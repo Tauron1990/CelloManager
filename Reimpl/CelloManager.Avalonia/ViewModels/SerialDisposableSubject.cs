@@ -4,7 +4,7 @@ using System.Reactive.Subjects;
 
 namespace CelloManager.ViewModels;
 
-public sealed class SerialDisposableSubject<TData> : IDisposable, IObservable<TData>, IObserver<TData>
+public sealed class SerialDisposableSubject<TData> : IObservable<TData>, IObserver<TData>, IDisposable
 {
     private readonly BehaviorSubject<TData> _dataHolder;
     private readonly SerialDisposable _disposer = new();
@@ -13,13 +13,6 @@ public sealed class SerialDisposableSubject<TData> : IDisposable, IObservable<TD
     {
         _disposer.Disposable = initial as IDisposable;
         _dataHolder = new BehaviorSubject<TData>(initial);
-    }
-
-
-    public void Dispose()
-    {
-        _disposer.Dispose();
-        _dataHolder.Dispose();
     }
 
     IDisposable IObservable<TData>.Subscribe(IObserver<TData> observer) => _dataHolder.Subscribe(observer);
@@ -32,5 +25,11 @@ public sealed class SerialDisposableSubject<TData> : IDisposable, IObservable<TD
     {
         _dataHolder.OnNext(value);
         _disposer.Disposable = value as IDisposable;
+    }
+
+    public void Dispose()
+    {
+        _dataHolder.Dispose();
+        _disposer.Dispose();
     }
 }

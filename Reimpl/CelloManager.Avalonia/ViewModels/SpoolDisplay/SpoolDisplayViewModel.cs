@@ -4,12 +4,15 @@ using System.Reactive.Linq;
 using CelloManager.Core.Logic;
 using DynamicData;
 using DynamicData.Alias;
-using ReactiveUI;
+using ReactiveUI.Reactive;
+using ReflectionIT.DisposeGenerator.Attributes;
 
 namespace CelloManager.ViewModels.SpoolDisplay;
 
-public sealed class SpoolDisplayViewModel : ViewModelBase, ITabInfoProvider, IDisposable
+[Disposable]
+public sealed partial class SpoolDisplayViewModel : ViewModelBase, ITabInfoProvider
 {
+    [Dispose]
     private readonly IDisposable _subscription;
 
     public SpoolDisplayViewModel(SpoolManager manager)
@@ -18,8 +21,8 @@ public sealed class SpoolDisplayViewModel : ViewModelBase, ITabInfoProvider, IDi
                                .Select(g => new SpoolGroupViewModel(g.Key, g.Cache))
                                .DisposeMany()
                                .Select(m => TabViewModel.Create(m, tabs: null))
-                               .ObserveOn(RxApp.MainThreadScheduler)
-                               .Bind(out ReadOnlyObservableCollection<TabViewModel> observableCollection)
+                               .ObserveOn(RxSchedulers.MainThreadScheduler)
+                               .SortAndBind(out ReadOnlyObservableCollection<TabViewModel> observableCollection)
                                .Subscribe();
 
         Groups = observableCollection;
@@ -27,12 +30,6 @@ public sealed class SpoolDisplayViewModel : ViewModelBase, ITabInfoProvider, IDi
 
     public ReadOnlyObservableCollection<TabViewModel> Groups { get; }
 
-    public void Dispose()
-        => _subscription.Dispose();
-
     public string Title => "Rollen";
     public bool CanClose => false;
-
-    // private static int CompareCategory(IGroup<ReadySpoolModel, string, string> x, IGroup<ReadySpoolModel, string, string> y)
-    //     => ReadySpoolSorter.CategorySorter.Compare(x.Key, y.Key);
 }

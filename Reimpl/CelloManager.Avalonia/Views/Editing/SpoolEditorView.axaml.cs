@@ -4,9 +4,10 @@ using System.Reactive.Disposables;
 using Avalonia;
 using Avalonia.Input;
 using Avalonia.Interactivity;
-using Avalonia.ReactiveUI;
 using CelloManager.ViewModels.Editing;
-using ReactiveUI;
+using ReactiveUI.Avalonia.Reactive;
+using ReactiveUI.Binding.Reactive;
+using ReactiveUI.Reactive;
 
 namespace CelloManager.Views.Editing;
 
@@ -38,8 +39,8 @@ public partial class SpoolEditorView : ReactiveUserControl<ModifySpoolEditorView
             yield break;
         }
 
-        yield return this.BindCommand(ViewModel, m => m.Save, v => v.SaveButton);
-        yield return this.BindCommand(ViewModel, m => m.Delete, v => v.DeleteButton);
+        yield return this.BindCommand(ViewModel, m => m.SaveCommand, v => v.SaveButton);
+        yield return this.BindCommand(ViewModel, m => m.DeleteCommand, v => v.DeleteButton);
 
         yield return this.Bind(ViewModel, m => m.Name, v => v.NameTextBox.Text);
         yield return this.Bind(ViewModel, m => m.Category, v => v.CategoryTextBox.Text);

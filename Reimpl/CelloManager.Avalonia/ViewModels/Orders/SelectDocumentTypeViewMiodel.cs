@@ -1,28 +1,29 @@
 ﻿using System;
-using System.Reactive;
 using CelloManager.Core.Printing;
-using ReactiveUI;
+using ReactiveUI.SourceGenerators;
 
 namespace CelloManager.ViewModels.Orders;
 
-public sealed class SelectDocumentTypeViewMiodel : ViewModelBase
+public sealed partial class SelectDocumentTypeViewMiodel(Action<DocumentType> close) : ViewModelBase
 {
-    //public ReactiveCommand<DocumentType?, Unit> WindowsSelectCommand { get; }
-
-    public SelectDocumentTypeViewMiodel(Action<DocumentType?> close)
-    {
-        SelectCommand = ReactiveCommand.Create<DocumentType?, Unit>(Execute);
-
-        // WindowsSelectCommand = ReactiveCommand.Create<DocumentType?, Unit>(
-        //     Execute, Observable.Return(RuntimeInformation.IsOSPlatform(OSPlatform.Windows)));
-        return;
-
-        Unit Execute(DocumentType? dt)
-        {
-            close(dt);
-            return Unit.Default;
-        }
-    }
-
-    public ReactiveCommand<DocumentType?, Unit> SelectCommand { get; }
+    [ReactiveCommand]
+    private void NewImage() => close(DocumentType.Image);
+    
+    [ReactiveCommand]
+    private void NewText() => close(DocumentType.Text);
+    
+    [ReactiveCommand]
+    private void NewPdf() => close(DocumentType.Pdf);
+    
+    [ReactiveCommand]
+    private void NewPrint() => close(DocumentType.Print);
+    
+    [ReactiveCommand]
+    private void NewMail() => close(DocumentType.Mail);
+    
+    [ReactiveCommand]
+    private void NewNone() => close(DocumentType.None);
+    
+    
+    
 }

@@ -4,7 +4,7 @@
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         mc:Ignorable="d" SizeToContent="WidthAndHeight" CanResize="False" WindowStartupLocation="CenterOwner"
         x:Class="CelloManager.Views.Orders.SelectDocumentTypeWindow"
-        Title="Dokument Type" Icon="/Assets/avalonia-logo.ico">
+        Title="Dokument Type" Icon="/Assets/4945342_document_documents_files_folder_format_icon.png">
     <StackPanel>
         <Button Name="NewEmail" Margin="5" Padding="5">E-Mail</Button>
         <Button Name="NewPdF" Margin="5" Padding="5">PDF</Button>

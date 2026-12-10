@@ -19,20 +19,20 @@ namespace CelloManager.Core.Data;
 
 public sealed partial class SpoolRepository(ErrorDispatcher errorDispatcher, DataOperationManager manager, ILogger<SpoolRepository> logger) : IDisposable
 {
-    private readonly SourceCache<PendingOrder, string> _orders = new(po => po.Id);
-    private readonly SourceCache<PriceDefinition, string> _priceses = new(pd => pd.Id);
-    private readonly SourceCache<SpoolData, string> _spools = new(sd => sd.Id);
+    private readonly SourceCache<PendingOrder, EntityId> _orders = new(po => po.Id);
+    private readonly SourceCache<PriceDefinition, EntityId> _priceses = new(pd => pd.Id);
+    private readonly SourceCache<SpoolData, EntityId> _spools = new(sd => sd.Id);
     private readonly CompositeDisposable _subscriptions = new();
 
-    public IObservable<int> SpoolCount => _spools.CountChanged;
+    public IObservable<SpoolAmount> SpoolCount => _spools.CountChanged.Select(c => new SpoolAmount(c));
 
     public IEnumerable<SpoolData> SpoolItems => _spools.Items;
 
-    public IObservable<IChangeSet<SpoolData, string>> Spools => _spools.Connect().ObserveOn(Scheduler.Default);
+    public IObservable<IChangeSet<SpoolData, EntityId>> Spools => _spools.Connect().ObserveOn(Scheduler.Default);
 
-    public IObservable<IChangeSet<PendingOrder, string>> Orders => _orders.Connect().ObserveOn(Scheduler.Default);
+    public IObservable<IChangeSet<PendingOrder, EntityId>> Orders => _orders.Connect().ObserveOn(Scheduler.Default);
 
-    public IObservable<IChangeSet<PriceDefinition, string>> Prices => _priceses.Connect().ObserveOn(Scheduler.Default);
+    public IObservable<IChangeSet<PriceDefinition, EntityId>> Prices => _priceses.Connect().ObserveOn(Scheduler.Default);
 
     public void Dispose()
     {
@@ -51,7 +51,6 @@ public sealed partial class SpoolRepository(ErrorDispatcher errorDispatcher, Dat
     [LoggerMessage(EventId = 102, Message = "Queued a {EntityType} cache change for persistence", Level = LogLevel.Debug)]
     private partial void CacheChangeQueued(string entityType);
 
-    [RequiresUnreferencedCode("Access to Database (EF Core)")]
     public async Task Init()
     {
         Batteries_V2.Init();
@@ -95,13 +94,13 @@ public sealed partial class SpoolRepository(ErrorDispatcher errorDispatcher, Dat
     }
 
     private void CreateSavePipeLine<TData, TDatabase>(
-        SourceCache<TData, string> cache,
+        SourceCache<TData, EntityId> cache,
         Func<SpoolDataBase, DbSet<TDatabase>> setSelector,
         Func<TData, TDatabase> converter)
         where TData : IHasId
         where TDatabase : class
     {
-        IObservable<IChangeSet<TData, string>> data = cache.Connect();
+        IObservable<IChangeSet<TData, EntityId>> data = cache.Connect();
         if (cache.Count != 0)
         {
             data = data.SkipInitial();
@@ -131,10 +130,10 @@ public sealed partial class SpoolRepository(ErrorDispatcher errorDispatcher, Dat
         }
     }
 
-    public Optional<PriceDefinition> TryFindPrice(string name)
+    public Optional<PriceDefinition> TryFindPrice(PriceName name)
         => _priceses.Lookup(PriceDefinition.CreateId(name));
 
-    public Optional<SpoolData> LookUp(string name, string category)
+    public Optional<SpoolData> LookUp(SpoolName name, SpoolCategory category)
         => _spools.Lookup(SpoolData.CreateId(name, category));
 
     public Unit UpdateSpool(SpoolData data)
@@ -143,17 +142,17 @@ public sealed partial class SpoolRepository(ErrorDispatcher errorDispatcher, Dat
         return Unit.Default;
     }
 
-    public void Edit(Action<ISourceUpdater<SpoolData, string>> editor) => _spools.Edit(editor);
+    public void Edit(Action<ISourceUpdater<SpoolData, EntityId>> editor) => _spools.Edit(editor);
 
-    public bool ValidateName([NotNullWhen(true)] string? name, [NotNullWhen(true)] string? category)
+    public bool ValidateName([NotNullWhen(true)] SpoolName? name, [NotNullWhen(true)] SpoolCategory? category)
     {
         if (string.IsNullOrWhiteSpace(name) || string.IsNullOrWhiteSpace(category))
         {
             return false;
         }
 
-        string id = SpoolData.CreateId(name, category);
-        return !_spools.Keys.Contains(id, StringComparer.Ordinal);
+        EntityId id = SpoolData.CreateId(name, category);
+        return !_spools.Keys.Contains(id);
     }
 
     public void AddOrder(PendingOrder order)
@@ -170,21 +169,11 @@ public sealed partial class SpoolRepository(ErrorDispatcher errorDispatcher, Dat
             return;
         }
 
-        _priceses.Edit(
-            e =>
-            {
-                PriceDefinition? there = e.Items.FirstOrDefault(pd => string.Equals(pd.Id, definition.Id, StringComparison.Ordinal));
-                if (there is not null)
-                    // ReSharper disable CompareOfFloatsByEqualityOperator
-                {
-                    if (there.Price == definition.Price && there.Lenght == definition.Lenght)
-                        // ReSharper restore CompareOfFloatsByEqualityOperator
-                    {
-                        return;
-                    }
-                }
-
-                e.AddOrUpdate(definition);
-            });
+        if (_priceses.Lookup(definition.Id) is { HasValue: true, Value: var oldDefinition } && oldDefinition.Price == definition.Price && oldDefinition.Lenght == definition.Lenght)
+        {
+            return;
+        }
+        
+        _priceses.AddOrUpdate(definition);
     }
 }

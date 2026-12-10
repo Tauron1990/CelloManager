@@ -4,7 +4,7 @@
              xmlns:avalonia="clr-namespace:Material.Icons.Avalonia;assembly=Material.Icons.Avalonia"
              x:Class="CelloManager.App">
     <Application.DataTemplates>
-        <local:ViewLocator />
+        <local:ViewTemplateLocator />
     </Application.DataTemplates>
 
     <Application.Styles>

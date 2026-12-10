@@ -1,37 +1,43 @@
-﻿using System.Reactive;
+﻿using System;
 using System.Reactive.Linq;
 using CelloManager.Core.Logic;
-using ReactiveUI;
+using ReactiveUI.Binding.Reactive;
+using ReactiveUI.Reactive;
+using ReactiveUI.SourceGenerators;
 
 namespace CelloManager.ViewModels.Editing;
 
-public class ModifySpoolEditorViewModel : SpoolEditorViewModelBase
+public partial class ModifySpoolEditorViewModel : SpoolEditorViewModelBase
 {
+    private readonly ReadySpoolModel _model;
+    private readonly SpoolManager _manager;
+
     private ModifySpoolEditorViewModel(ReadySpoolModel model, SpoolManager manager)
         : base(manager)
     {
+        _model = model;
+        _manager = manager;
         Name = model.Name;
         Category = model.Category;
         Amount = model.Amount;
         NeedAmount = model.NeedAmount;
-
-        Save = ReactiveCommand.Create(
-            () => manager.UpdateSpool(model, Name, Category, Amount, NeedAmount),
-            manager.ValidateModifyName(
-                        this.WhenAnyValue(m => m.Name, m => m.Category)
-                            .Select(p => new OldValidateNameRequest(model, p.Item1, p.Item2)))
-                   .ObserveOn(RxApp.MainThreadScheduler));
-
-        Delete = ReactiveCommand.Create(
-            () => manager.Delete(model),
-            manager.CanDelete(model)
-                   .ObserveOn(RxApp.MainThreadScheduler));
     }
 
+    private IObservable<bool> CanSave()
+        => _manager.ValidateModifyName(
+                        this.WhenAnyValue(m => m.Name, m => m.Category)
+                            .Select(p => new OldValidateNameRequest(_model, p.Property1, p.Property2)))
+                   .ObserveOn(RxSchedulers.MainThreadScheduler);
 
-    public ReactiveCommand<Unit, Unit> Save { get; }
+    [ReactiveCommand(CanExecute = nameof(CanSave))]
+    private void Save() => _manager.UpdateSpool(_model, Name, Category, Amount, NeedAmount);
 
-    public ReactiveCommand<Unit, Unit> Delete { get; }
+    private IObservable<bool> CanDelete()
+        => _manager.CanDelete(_model)
+                  .ObserveOn(RxSchedulers.MainThreadScheduler);
+    
+    [ReactiveCommand(CanExecute = nameof(CanDelete))]
+    private void Delete() => _manager.Delete(_model);
 
     public static ViewModelBase Create(ReadySpoolModel model, SpoolManager manager)
         => new ModifySpoolEditorViewModel(model, manager);

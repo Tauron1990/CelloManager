@@ -31,7 +31,7 @@ public sealed class TextDocument(PrinterContext context) : IInternalDocument
                 async () =>
                 {
                     MainWindowProvider provider = context.ServiceProvider.GetRequiredService<MainWindowProvider>();
-                    
+
                     IClipboard? clipboard = provider.Clipboard;
                     string message;
                     

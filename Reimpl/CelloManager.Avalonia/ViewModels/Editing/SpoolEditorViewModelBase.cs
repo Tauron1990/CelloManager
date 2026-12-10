@@ -6,18 +6,23 @@ using System.Reactive.Linq;
 using CelloManager.Core.Logic;
 using DynamicData;
 using JetBrains.Annotations;
-using ReactiveUI;
+using ReactiveUI.Binding.Reactive;
+using ReactiveUI.Reactive;
+using ReflectionIT.DisposeGenerator.Attributes;
 
 namespace CelloManager.ViewModels.Editing;
 
-public class SpoolEditorViewModelBase : ViewModelBase, IDisposable
+[Disposable]
+public partial class SpoolEditorViewModelBase : ViewModelBase
 {
+    [Dispose]
     protected readonly CompositeDisposable Subscriptions = new();
 
     public SpoolEditorViewModelBase(SpoolManager manager)
     {
         manager.KnowenCategorys
-               .ObserveOn(RxApp.MainThreadScheduler)
+               .Transform(sc => sc.ToString())
+               .ObserveOn(RxSchedulers.MainThreadScheduler)
                .Bind(out ReadOnlyObservableCollection<string> categorys)
                .Subscribe()
                .DisposeWith(Subscriptions);
@@ -25,9 +30,9 @@ public class SpoolEditorViewModelBase : ViewModelBase, IDisposable
         this.WhenAnyValue(m => m.Category)
             .Subscribe(nc =>
                        {
-                           if (!string.IsNullOrWhiteSpace(nc) && KnowenCategorys?.Contains(nc, StringComparer.Ordinal) == true)
+                           if (!string.IsNullOrWhiteSpace(nc) && KnowenCategorys?.Contains(nc) == true)
                            {
-                               PopupSelection = KnowenCategorys.IndexOf(nc, StringComparer.Ordinal);
+                               PopupSelection = KnowenCategorys.IndexOf(nc);
                            }
                            else
                            {
@@ -44,7 +49,7 @@ public class SpoolEditorViewModelBase : ViewModelBase, IDisposable
 
         KnowenCategorys = categorys;
     }
-
+    
     public string? Name
     {
         get;
@@ -74,13 +79,6 @@ public class SpoolEditorViewModelBase : ViewModelBase, IDisposable
     public int? PopupSelection
     {
         get;
-        set => this.RaiseAndSetIfChanged(ref field, value);
-    }
-
-    public virtual void Dispose()
-    {
-        Subscriptions.Dispose();
-
-        GC.SuppressFinalize(this);
+        [UsedImplicitly] set => this.RaiseAndSetIfChanged(ref field, value);
     }
 }

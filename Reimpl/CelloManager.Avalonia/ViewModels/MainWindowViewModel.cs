@@ -1,6 +1,5 @@
 ﻿using System;
 using System.Collections.Generic;
-using System.Diagnostics.CodeAnalysis;
 using System.Linq;
 using System.Reactive;
 using System.Reactive.Disposables;
@@ -22,12 +21,14 @@ using DynamicData.Binding;
 using JetBrains.Annotations;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
-using ReactiveUI;
+using ReactiveUI.Binding.Reactive;
+using ReactiveUI.Primitives.Extensions;
+using ReactiveUI.Reactive;
 using ThingLing.Controls;
 
 namespace CelloManager.ViewModels;
 
-public class MainWindowViewModel : ViewModelBase, IAsyncDisposable
+public sealed class MainWindowViewModel : ViewModelBase, IAsyncDisposable
 {
     private readonly ObservableAsPropertyHelper<string> _errorFull;
     private readonly ErrorDispatcher _errors;
@@ -55,18 +56,23 @@ public class MainWindowViewModel : ViewModelBase, IAsyncDisposable
         _spoolManager = _modelScope.ServiceProvider.GetRequiredService<SpoolManager>();
         Dispatcher dispatcher = Dispatcher.UIThread;
 
-        _priceValue = priceManager.CompledPrice
-                                  .StartWith(0)
-                                  .Select(p => p > 0 ? $"{p:N} Euro" : "")
-                                  .ObserveOn(RxApp.MainThreadScheduler)
-                                  .ToProperty(this, m => m.PriceValue);
+        IObservable<string> temp = priceManager.CompledPrice
+                                               .Select(p => (double)p)
+                                               .StartWith(0)
+                                                #pragma warning disable MA0076
+                                               .Select(p => p > 0 ? $"{p:N} Euro" : "")
+                                                #pragma warning restore MA0076
+                                               .ObserveOn(RxSchedulers.MainThreadScheduler)
+                                               .OnErrorRetry<string, Exception>(errors.Send);
+        
+        _priceValue = temp.ToProperty(this, m => m.PriceValue);
 
         IObservable<IReadOnlyCollection<ViewModelBase>> currentTabs = _tabs.Connect().QueryWhenChanged().Publish().RefCount();
         OrderManager orderManager = _modelScope.ServiceProvider.GetRequiredService<OrderManager>();
 
         Options = ReactiveCommand.CreateFromTask(async () => { await MessageBox.ShowAsync("Noch nicht implementiert").ConfigureAwait(true); });
         
-        Export = ReactiveCommand.CreateFromTask(ExportToJson, _spoolManager.Count.Select(i => i != 0).ObserveOn(RxApp.MainThreadScheduler));
+        Export = ReactiveCommand.CreateFromTask(ExportToJson, _spoolManager.Count.Select(i => i != 0).ObserveOn(RxSchedulers.MainThreadScheduler));
 
         PrintAll = ReactiveCommand.CreateFromTask(
             async () =>
@@ -102,25 +108,25 @@ public class MainWindowViewModel : ViewModelBase, IAsyncDisposable
                                     () => Observable.Return(orderManager.PlaceOrder())
                                                     .Where(isPlaced => isPlaced)
                                                     .SelectMany(_ => Orders.Execute()),
-                                    orderManager.CanOrder.ObserveOn(RxApp.MainThreadScheduler))
+                                    orderManager.CanOrder.ObserveOn(RxSchedulers.MainThreadScheduler))
                                .DisposeWith(_subscriptions);
 
         _errorFull = errors.Errors
                            .Select(e => e.ToString())
-                           .ObserveOn(RxApp.MainThreadScheduler)
+                           .ObserveOn(RxSchedulers.MainThreadScheduler)
                            .ToProperty(this, m => m.ErrorFull)
                            .DisposeWith(_subscriptions);
 
         _errorSimple = errors.Errors
                              .Select(e => e.Message)
-                             .ObserveOn(RxApp.MainThreadScheduler)
+                             .ObserveOn(RxSchedulers.MainThreadScheduler)
                              .ToProperty(this, m => m.ErrorSimple)
                              .DisposeWith(_subscriptions);
 
         _tabs.Connect()
              .Select(t => TabViewModel.Create(t, _tabs))
              .DisposeMany()
-             .ObserveOn(RxApp.MainThreadScheduler)
+             .ObserveOn(RxSchedulers.MainThreadScheduler)
              .Bind(Tabs)
              .Subscribe()
              .DisposeWith(_subscriptions);
@@ -173,7 +179,6 @@ public class MainWindowViewModel : ViewModelBase, IAsyncDisposable
         _subscriptions.Dispose();
         _tabs.Clear();
         _tabs.Dispose();
-        GC.SuppressFinalize(this);
         _modelScope.Dispose();
 
         return ValueTask.CompletedTask;
@@ -205,7 +210,6 @@ public class MainWindowViewModel : ViewModelBase, IAsyncDisposable
         }
     }
 
-    [RequiresUnreferencedCode("Database (EF Core)")]
     private async Task ExportToJson()
     {
         try
@@ -250,5 +254,5 @@ public class MainWindowViewModel : ViewModelBase, IAsyncDisposable
     }
 
     private IObservable<bool> ContainsViewModel<TModel>(IObservable<IReadOnlyCollection<ViewModelBase>> query)
-        => query.Select(l => l.All(vm => vm.GetType() != typeof(TModel))).ObserveOn(RxApp.MainThreadScheduler);
+        => query.Select(l => l.All(vm => vm.GetType() != typeof(TModel))).ObserveOn(RxSchedulers.MainThreadScheduler);
 }

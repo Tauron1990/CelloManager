@@ -1,35 +1,36 @@
 ﻿using System;
+using System.Collections.ObjectModel;
 using System.Reactive.Linq;
+using CelloManager.Core.Data;
 using CelloManager.Core.DataOperators;
 using CelloManager.Core.Logic;
 using DynamicData;
-using DynamicData.Binding;
-using ReactiveUI;
+using ReactiveUI.Reactive;
+using ReflectionIT.DisposeGenerator.Attributes;
 
 namespace CelloManager.ViewModels.SpoolDisplay;
 
-public sealed class SpoolGroupViewModel : ViewModelBase, ITabInfoProvider, IDisposable
+[Disposable]
+public sealed partial class SpoolGroupViewModel : ViewModelBase, ITabInfoProvider, IDisposable
 {
+    [Dispose]
     private readonly IDisposable _subscription;
+    private readonly ReadOnlyObservableCollection<SpoolViewModel> _spools;
 
-    public SpoolGroupViewModel(string category, IConnectableCache<ReadySpoolModel, string> spools)
+    public SpoolGroupViewModel(SpoolCategory category, IConnectableCache<ReadySpoolModel, EntityId> spools)
     {
         Title = category;
 
         _subscription = spools.Connect()
-                              .Sort(ReadySpoolSorter.ModelSorter)
-                              //.Filter(rsm => rsm.Amount > 0 || rsm.NeedAmountSet)
                               .SelectUpdate(m => new SpoolViewModel(m))
-                              .ObserveOn(RxApp.MainThreadScheduler)
+                              .ObserveOn(RxSchedulers.MainThreadScheduler)
                               .DisposeMany()
-                              .Bind(Spools)
+                              .SortAndBind(out _spools)
                               .Subscribe();
     }
 
 
-    public IObservableCollection<SpoolViewModel> Spools { get; } = new ObservableCollectionExtended<SpoolViewModel>();
-
-    public void Dispose() => _subscription.Dispose();
+    public ReadOnlyObservableCollection<SpoolViewModel> Spools => _spools;
 
     public bool CanClose => false;
 

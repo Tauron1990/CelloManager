@@ -2,16 +2,17 @@
 using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
+using CelloManager.Core.Data;
 
 namespace CelloManager.Core.Logic;
 
 public static class ReadySpoolSorter
 {
-    public static readonly IComparer<string> NameSorter = new NameComparer();
+    public static readonly IComparer<SpoolName> NameSorter = new NameComparer();
 
     public static readonly IComparer<ReadySpoolModel> ModelSorter = Comparer<ReadySpoolModel>.Create(Comparison);
 
-    public static readonly IComparer<string> CategorySorter = StringComparer.CurrentCulture;
+    public static readonly IComparer<SpoolCategory> CategorySorter = Comparer<SpoolCategory>.Create((x, y) => x.CompareTo(y));
 
     public static readonly IComparer<ReadySpoolModel> CategoryModelSorter = Comparer<ReadySpoolModel>.Create(CatComparison);
 
@@ -20,8 +21,8 @@ public static class ReadySpoolSorter
 
     private static int CatComparison(ReadySpoolModel x, ReadySpoolModel y)
         => CategorySorter.Compare(x.Category, y.Category);
-
-    private sealed class NameComparer : IComparer<string>
+    
+    private sealed class NameComparer : IComparer<SpoolName>, IComparer<string>
     {
         public int Compare(string? x, string? y)
         {
@@ -69,5 +70,7 @@ public static class ReadySpoolSorter
 
             return -1;
         }
+
+        public int Compare(SpoolName? x, SpoolName? y) => Compare(x?.ToString(), y?.ToString());
     }
 }

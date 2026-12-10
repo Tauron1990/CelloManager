@@ -2,17 +2,28 @@
 using System.Reactive.Concurrency;
 using System.Reactive.Linq;
 using System.Reactive.Subjects;
+using ReflectionIT.DisposeGenerator.Attributes;
 
 namespace CelloManager.Core.Data;
 
-public sealed class ErrorDispatcher : IDisposable
+[Disposable]
+public sealed partial class ErrorDispatcher
 {
+    [Dispose]
     private readonly Subject<Exception> _errors = new();
 
-    public IObservable<Exception> Errors => _errors.ObserveOn(Scheduler.Default).AsObservable();
-
-    public void Dispose() => _errors.Dispose();
+    public IObservable<Exception> Errors
+    {
+        get
+        {
+            ThrowIfDisposed(); 
+            return _errors.ObserveOn(Scheduler.Default).AsObservable();
+        }
+    }
 
     public void Send(Exception error)
-        => _errors.OnNext(error);
+    {
+        ThrowIfDisposed();
+        _errors.OnNext(error);
+    }
 }

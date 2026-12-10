@@ -1,25 +1,18 @@
-using System;
-using System.Diagnostics.CodeAnalysis;
 using Avalonia.Controls;
 using Avalonia.Controls.Templates;
 using CelloManager.ViewModels;
-using CelloManager.ViewModels.Editing;
-using CelloManager.ViewModels.Importing;
-using CelloManager.ViewModels.Orders;
-using CelloManager.ViewModels.SpoolDisplay;
-using CelloManager.Views.Editing;
-using CelloManager.Views.Importing;
-using CelloManager.Views.Orders;
-using CelloManager.Views.SpoolDisplay;
+using ReactiveUI.Binding.Reactive;
 
 namespace CelloManager;
 
-[RequiresUnreferencedCode("Database (EF Core)")]
-public class ViewLocator : IDataTemplate
+public class ViewTemplateLocator : IDataTemplate
 {
     public Control Build(object? data)
     {
-        return data switch
+        return (ViewLocator.GetCurrent().ResolveView(data) as Control)
+            ?? new ContentControl() { Content = "Keine ansicht gefunden"};
+
+        /*return data switch
         {
             SpoolDisplayViewModel spoolDisplayViewModel => new SpoolDisplayView { ViewModel = spoolDisplayViewModel },
             SpoolGroupViewModel groupViewModel => new SpoolGroupView { ViewModel = groupViewModel },
@@ -30,11 +23,11 @@ public class ViewLocator : IDataTemplate
             OrderDisplayViewModel orderDisplayViewModel => new OrderDisplayView { ViewModel = orderDisplayViewModel },
             ImportViewModel importViewModel => new ImportView { ViewModel = importViewModel },
             OrderDisplayListViewModel orderDisplayListViewModel => new OrderDisplayListView { ViewModel = orderDisplayListViewModel },
-            // Should not end Here 
-            #pragma warning disable MA0025 
+            // Should not end Here
+            #pragma warning disable MA0025
             _ => throw new InvalidOperationException("The Implementenion of the Requested Model is not Found"),
             #pragma warning restore MA0025
-        };
+        };*/
 
         /*Control TryFindByConvertion()
         {

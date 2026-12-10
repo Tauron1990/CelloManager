@@ -1,8 +1,9 @@
 ﻿using System;
 using System.Collections.Generic;
-using Avalonia.ReactiveUI;
 using CelloManager.ViewModels.Orders;
-using ReactiveUI;
+using ReactiveUI.Avalonia.Reactive;
+using ReactiveUI.Binding.Reactive;
+using ReactiveUI.Reactive;
 
 namespace CelloManager.Views.Orders;
 

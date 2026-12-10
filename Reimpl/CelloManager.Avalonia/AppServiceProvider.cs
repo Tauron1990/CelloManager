@@ -1,5 +1,4 @@
 ﻿using System;
-using System.Diagnostics.CodeAnalysis;
 using System.Threading.Tasks;
 using Avalonia.Logging;
 using CelloManager.Core.Comp;
@@ -19,13 +18,11 @@ namespace CelloManager;
 
 internal sealed class AppServiceProvider : IServiceProvider, IDisposable, IAsyncDisposable
 {
-    private readonly ServiceProvider _serviceProvider;
+    private ServiceProvider? _serviceProvider;
 
-    [RequiresUnreferencedCode("Database (EF Core)")]
-    public AppServiceProvider()
+    public void Config(IServiceCollection collection)
     {
-        ServiceCollection collection = new();
-
+        MainViewModule.Config(collection);
         DataModule.Config(collection);
         ViewModelModule.Config(collection);
         LogicModule.Config(collection);
@@ -41,12 +38,17 @@ internal sealed class AppServiceProvider : IServiceProvider, IDisposable, IAsync
         
         Logger.Sink = new AvaloniaLogSink(_serviceProvider.GetRequiredService<ILoggerFactory>());
     }
+    
+    public void SetServiceProvider(IServiceProvider serviceProvider)
+    {
+        _serviceProvider = (ServiceProvider)serviceProvider;
+    }
 
-    public ValueTask DisposeAsync() => _serviceProvider.DisposeAsync();
-    public void Dispose() => _serviceProvider.Dispose();
+    public ValueTask DisposeAsync() => _serviceProvider?.DisposeAsync() ?? ValueTask.CompletedTask;
+    public void Dispose() => _serviceProvider?.Dispose();
 
 
-    public object? GetService(Type serviceType) => _serviceProvider.GetService(serviceType);
+    public object? GetService(Type serviceType) => _serviceProvider?.GetService(serviceType);
 
     private void ConfigurateLogger(ILoggingBuilder builder)
     {

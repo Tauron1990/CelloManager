@@ -10,13 +10,13 @@ public sealed class ReadySpoolModel(SpoolData data, SpoolRepository spools)
 {
     private readonly object _lock = new();
 
-    public string Category => Data.Category;
+    public SpoolCategory Category => Data.Category;
 
-    public string Name => Data.Name;
+    public SpoolName Name => Data.Name;
 
-    public int Amount => Data.Amount;
+    public SpoolAmount Amount => Data.Amount;
 
-    public int NeedAmount => Data.NeedAmount;
+    public SpoolAmount NeedAmount => Data.NeedAmount;
 
     public bool NeedAmountSet => Data.NeedAmount > 0;
 

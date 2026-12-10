@@ -1,3 +1,5 @@
-﻿namespace CelloManager.Core.Logic;
+﻿using CelloManager.Core.Data;
 
-public sealed record OldValidateNameRequest(ReadySpoolModel Old, string? Name, string? Category);
+namespace CelloManager.Core.Logic;
+
+public sealed record OldValidateNameRequest(ReadySpoolModel Old, SpoolName? Name, SpoolCategory? Category);

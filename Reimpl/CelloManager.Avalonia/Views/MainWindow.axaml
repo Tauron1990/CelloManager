@@ -40,7 +40,7 @@
                     <StackPanel Orientation="Horizontal">
                         <TextBlock Text="{Binding Title}" Margin="2" />
                         <!-- ReSharper disable once Xaml.StyleClassNotFound -->
-                        <Button Classes="Outline" Padding="1" IsVisible="{Binding CanClose}" Command="{Binding Close}"
+                        <Button Classes="Outline" Padding="1" IsVisible="{Binding CanClose}" Command="{Binding CloseCommand}"
                                 Margin="2">
                             X
                         </Button>

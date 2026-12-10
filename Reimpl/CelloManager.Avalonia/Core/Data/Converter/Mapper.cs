@@ -1,48 +1,50 @@
 ﻿using System.Collections.Immutable;
-using System.Diagnostics.CodeAnalysis;
+using System.Globalization;
 using System.Text.Json;
 using CelloManager.Data;
+using Riok.Mapperly.Abstractions;
 
 namespace CelloManager.Core.Data.Converter;
 
-[RequiresUnreferencedCode("Database (EF Core)")]
-public static class Mapper
+[Mapper]
+public static partial class Mapper
 {
-    public static SpoolDataDb ToDatabase(this SpoolData data)
-        => new()
-           {
-               Id = data.Id,
-               Name = data.Name,
-               Category = data.Category,
-               Amount = data.Amount,
-               NeedAmount = data.NeedAmount
-           };
+    public static partial SpoolDataDb ToDatabase(this SpoolData data);
+    
+    public static partial SpoolData FromDatabase(this SpoolDataDb data);
 
-    public static SpoolData FromDatabase(this SpoolDataDb data)
-        => new(data.Id, data.Name, data.Category, data.Amount, data.NeedAmount);
+    public static partial PendingOrderDb ToDatabase(this PendingOrder order);
 
-    [RequiresUnreferencedCode("Access to Database (EF Core)")]
-    public static PendingOrderDb ToDatabase(this PendingOrder order)
-        => new()
-           {
-               Id = order.Id,
-               Time = order.Time,
-               Spools = JsonSerializer.Serialize(order.Spools, SerializerContext.Default.ImmutableListOrderedSpoolList),
-           };
+    public static partial PendingOrder FromDatabase(this PendingOrderDb data);
 
-    public static PendingOrder FromDatabase(this PendingOrderDb data)
-        => new(data.Id, JsonSerializer.Deserialize<ImmutableList<OrderedSpoolList>>(data.Spools, SerializerContext.Default.ImmutableListOrderedSpoolList) 
-                     ?? ImmutableList<OrderedSpoolList>.Empty, data.Time);
+    public static partial PriceDefinitionDb ToDatabase(this PriceDefinition data);
 
-    public static PriceDefinitionDb ToDatabase(this PriceDefinition data)
-        => new()
-           {
-               Id = data.Id,
-               Name = data.Name,
-               Lenght = data.Lenght,
-               Price = data.Price,
-           };
+    public static partial PriceDefinition FromDatabase(this PriceDefinitionDb data);
 
-    public static PriceDefinition FromDatabase(this PriceDefinitionDb data)
-        => new(data.Id, data.Name, data.Price, data.Lenght);
+    private static SpoolName StringToSpoolName(string input) => input;
+
+    private static EntityId StringToEntityId(string input) => EntityId.Parse(input, CultureInfo.InvariantCulture);
+
+    private static SpoolCategory StringToSpoolCategory(string input) => input;
+
+    private static SpoolAmount StringToSpoolAmount(int value) => value;
+    
+    private static int PoolAmountToInt(SpoolAmount amount) => amount;
+    
+    private static double SpoolLenghtToDouble(SpoolLenght lenght) => lenght;
+    
+    private static SpoolLenght DoubleToSpoolLenght(double lenght) => lenght;
+    
+    private static SpoolPrice DoubleToSpoolPrice(double price) => price;
+    
+    private static double DoubleToSpoolPrice(SpoolPrice price) => price;
+    
+    private static PriceName StringToPriceName(string input) => input;
+    
+    private static ImmutableList<OrderedSpoolList> StringToOrderedSpoolList(string input) 
+        => JsonSerializer.Deserialize<ImmutableList<OrderedSpoolList>>(input) ?? ImmutableList<OrderedSpoolList>.Empty; //, SerializerContext.Default.ImmutableListOrderedSpoolList) ?? ImmutableList<OrderedSpoolList>.Empty;
+    
+    private static string OrderedSpoolListToString(ImmutableList<OrderedSpoolList> input)
+        => JsonSerializer.Serialize(input); //, SerializerContext.Default.ImmutableListOrderedSpoolList);
+
 }

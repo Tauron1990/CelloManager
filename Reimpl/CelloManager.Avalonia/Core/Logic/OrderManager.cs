@@ -8,16 +8,20 @@ using CelloManager.Core.Data;
 using DynamicData;
 using DynamicData.Kernel;
 using Microsoft.Extensions.Logging;
+using ReflectionIT.DisposeGenerator.Attributes;
 
 namespace CelloManager.Core.Logic;
 
-public class OrderManager : IDisposable
+[Disposable]
+public sealed partial class OrderManager
 {
+    [Dispose]
     private readonly CompositeDisposable _disposer = new();
+    
     private readonly ILogger<OrderManager> _logger;
-    private readonly IObservableCache<PendingOrder, string> _orders;
+    private readonly IObservableCache<PendingOrder, EntityId> _orders;
     private readonly SpoolRepository _repository;
-    private readonly IObservableCache<SpoolData, string> _spools;
+    private readonly IObservableCache<SpoolData, EntityId> _spools;
 
     public OrderManager(SpoolRepository repository, ILogger<OrderManager> logger)
     {
@@ -38,25 +42,23 @@ public class OrderManager : IDisposable
 
     public IObservable<bool> CanOrder { get; }
 
-    public IObservable<IChangeSet<PendingOrder, string>> Orders { get; }
-
-    void IDisposable.Dispose() => _disposer.Dispose();
+    public IObservable<IChangeSet<PendingOrder, EntityId>> Orders { get; }
 
     private bool ValidateCanOrder((IEnumerable<SpoolData>, ImmutableList<PendingOrder>) arg)
     {
         (IEnumerable<SpoolData> data, ImmutableList<PendingOrder> orders) = arg;
 
-        SpoolData Selector(SpoolData spoolData)
-            => orders.SelectMany(o => o.Spools)
-                     .SelectMany(l => l.Spools)
-                     .Where(os => string.Equals(os.SpoolId, spoolData.Id, StringComparison.Ordinal))
-                     .Aggregate(
-                          spoolData,
-                          (spool, order) => spool with { Amount = spool.Amount + order.Amount });
-
         return data
               .Select(Selector)
               .Any(CanSpoolOrderd);
+
+        SpoolData Selector(SpoolData spoolData)
+            => orders.SelectMany(o => o.Spools)
+                     .SelectMany(l => l.Spools)
+                     .Where(os => os.SpoolId == spoolData.Id)
+                     .Aggregate(
+                          spoolData,
+                          (spool, order) => spool with { Amount = spool.Amount + order.Amount });
     }
 
     public PendingOrder GetAll()
@@ -67,14 +69,15 @@ public class OrderManager : IDisposable
         ImmutableList<SpoolData> toOrder =
         [
             .. _spools.Items
-                      .OrderBy(sd => sd.Id, StringComparer.Ordinal)
+                      .OrderBy(sd => sd.Id)
                       .Select(
                            sd => sd with
                                  {
                                      Amount = sd.Amount + _orders.Items
                                                                  .SelectMany(o => o.Spools)
                                                                  .SelectMany(l => l.Spools)
-                                                                 .Where(os => string.Equals(os.SpoolId, sd.Id, StringComparison.Ordinal)).Sum(os => os.Amount),
+                                                                 .Where(os => os.SpoolId == sd.Id)
+                                                                 .Sum(os => os.Amount),
                                  })
                       .Where(CanSpoolOrderd),
         ];
@@ -93,7 +96,7 @@ public class OrderManager : IDisposable
 
     private bool CanSpoolOrderd(SpoolData spoolData)
     {
-        return spoolData.NeedAmount switch
+        return (int)spoolData.NeedAmount switch
         {
             <= 0 => false,
             <= 5 => spoolData.NeedAmount - 2 > spoolData.Amount,  

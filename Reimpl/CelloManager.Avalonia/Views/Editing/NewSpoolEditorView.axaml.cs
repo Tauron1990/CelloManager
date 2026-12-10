@@ -4,9 +4,10 @@ using System.Reactive.Disposables;
 using Avalonia;
 using Avalonia.Input;
 using Avalonia.Interactivity;
-using Avalonia.ReactiveUI;
 using CelloManager.ViewModels.Editing;
-using ReactiveUI;
+using ReactiveUI.Avalonia.Reactive;
+using ReactiveUI.Binding.Reactive;
+using ReactiveUI.Reactive;
 
 namespace CelloManager.Views.Editing;
 
@@ -47,9 +48,7 @@ public partial class NewSpoolEditorView : ReactiveUserControl<NewSpoolEditorView
         yield return this.Bind(ViewModel, m => m.NeedAmount, v => v.NeedAmountTextBox.Text);
 
         yield return this.OneWayBind(ViewModel, m => m.KnowenCategorys, v => v.PopupCategoryList.ItemsSource);
-        yield return this.Bind(ViewModel, m => m.PopupSelection, v => v.PopupCategoryList.SelectedIndex,
-            i => i ?? 0,
-            i => i);
+        yield return this.Bind(ViewModel, m => m.PopupSelection, v => v.PopupCategoryList.SelectedIndex, i => i ?? 0, i => i);
 
         CategoryTextBox.AddHandler(TextInputEvent, CategoryTextBox_OnTextInput, RoutingStrategies.Tunnel);
         yield return Disposable.Create(this, el => el.CategoryTextBox.RemoveHandler(TextInputEvent, el.CategoryTextBox_OnTextInput));

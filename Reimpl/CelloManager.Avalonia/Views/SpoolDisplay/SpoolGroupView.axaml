@@ -32,11 +32,11 @@
                             </Grid>
                             <Grid Grid.Row="2" ColumnDefinitions="Auto,Auto">
                                 <!-- ReSharper disable once Xaml.StyleClassNotFound -->
-                                <controls:FloatingButton Command="{Binding Increment}" Classes="Mini" Margin="3">
+                                <controls:FloatingButton Command="{Binding IncrementCommand}" Classes="Mini" Margin="3">
                                     <avalonia:MaterialIcon Kind="Increment" Width="20" Height="20" />
                                 </controls:FloatingButton>
                                 <!-- ReSharper disable once Xaml.StyleClassNotFound -->
-                                <controls:FloatingButton Grid.Column="1" Command="{Binding Decrement}" Classes="Mini"
+                                <controls:FloatingButton Grid.Column="1" Command="{Binding DecrementCommand}" Classes="Mini"
                                                          Margin="3">
                                     <avalonia:MaterialIcon Kind="Decrement" Width="20" Height="20" />
                                 </controls:FloatingButton>

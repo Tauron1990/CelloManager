@@ -3,33 +3,26 @@ using System.Diagnostics.CodeAnalysis;
 using System.Linq;
 using System.Reactive;
 using System.Reactive.Linq;
+using CelloManager.Core.Data;
 using CelloManager.Core.DataOperators;
 using CelloManager.Core.Logic;
-using ReactiveUI;
+using ReactiveUI.Binding.Reactive;
+using ReactiveUI.Reactive;
+using ReactiveUI.SourceGenerators;
 
 namespace CelloManager.ViewModels.SpoolDisplay;
 
-public sealed class SpoolViewModel : ViewModelBase, IDisposable, IUpdateAware<ReadySpoolModel>
+#pragma warning disable MA0096
+#pragma warning disable MA0097
+public sealed partial class SpoolViewModel : ViewModelBase, IUpdateAware<ReadySpoolModel>, IComparable<SpoolViewModel>
+#pragma warning restore MA0097
+#pragma warning restore MA0096
 {
-    private string _largeName;
     private ReadySpoolModel _model;
-    private string _smallName;
 
     public SpoolViewModel(ReadySpoolModel model)
     {
         UpdateModel(model);
-
-        Increment = ReactiveCommand.CreateFromObservable(
-            () => Model.RunIncrement(),
-            this.WhenAnyValue(m => m.Amount)
-                .Select(amount => amount < 1000)
-                .ObserveOn(RxApp.MainThreadScheduler));
-
-        Decrement = ReactiveCommand.CreateFromObservable(
-            () => Model.RunDecrement(),
-            this.WhenAnyValue(m => m.Amount)
-                .Select(amount => amount > 0)
-                .ObserveOn(RxApp.MainThreadScheduler));
     }
 
     public ReadySpoolModel Model
@@ -38,53 +31,44 @@ public sealed class SpoolViewModel : ViewModelBase, IDisposable, IUpdateAware<Re
         private set => this.RaiseAndSetIfChanged(ref _model, value);
     }
 
-    public string LargeName
-    {
-        get => _largeName;
-        private set => this.RaiseAndSetIfChanged(ref _largeName, value);
-    }
+    [Reactive]
+    public partial SpoolName LargeName { get; private set; }
 
-    public string SmallName
-    {
-        get => _smallName;
-        private set => this.RaiseAndSetIfChanged(ref _smallName, value);
-    }
+    [Reactive]
+    public partial string SmallName { get; private set; }
 
-    public int Amount
-    {
-        get;
-        private set => this.RaiseAndSetIfChanged(ref field, value);
-    }
+    [Reactive]
+    public partial SpoolAmount Amount { get; private set; }
 
-    public int NeedAmount
-    {
-        get;
-        private set => this.RaiseAndSetIfChanged(ref field, value);
-    }
+    [Reactive]
+    public partial SpoolAmount NeedAmount { get; private set; }
 
-    public bool NeedAmountSet
-    {
-        get;
-        private set => this.RaiseAndSetIfChanged(ref field, value);
-    }
+    [Reactive]
+    public partial bool NeedAmountSet { get; private set; }
 
-    public ReactiveCommand<Unit, Unit> Increment { get; }
+    [ReactiveCommand(CanExecute = nameof(CanIncrement))]
+    private IObservable<Unit> Increment() => Model.RunIncrement();
 
-    public ReactiveCommand<Unit, Unit> Decrement { get; }
+    private IObservable<bool> CanIncrement()
+        => this.WhenAnyValue(m => m.Amount)
+               .Select(amount => amount < 1000)
+               .ObserveOn(RxSchedulers.MainThreadScheduler);
+    
+    [ReactiveCommand(CanExecute = nameof(CanDecrement))]
+    private IObservable<Unit> Decrement() => Model.RunDecrement();
 
-    public void Dispose()
-    {
-        Increment.Dispose();
-        Decrement.Dispose();
-    }
+    private IObservable<bool> CanDecrement()
+        => this.WhenAnyValue(m => m.Amount)
+               .Select(amount => amount > 0)
+               .ObserveOn(RxSchedulers.MainThreadScheduler);
 
     public void Update(ReadySpoolModel model) => UpdateModel(model);
 
     [MemberNotNull(nameof(LargeName))]
     [MemberNotNull(nameof(SmallName))]
     [MemberNotNull(nameof(Model))]
-    [MemberNotNull(nameof(_largeName))]
-    [MemberNotNull(nameof(_smallName))]
+    [MemberNotNull(nameof(LargeName))]
+    [MemberNotNull(nameof(SmallName))]
     [MemberNotNull(nameof(_model))]
     private void UpdateModel(ReadySpoolModel model)
     {
@@ -95,8 +79,8 @@ public sealed class SpoolViewModel : ViewModelBase, IDisposable, IUpdateAware<Re
         NeedAmount = model.NeedAmount;
         NeedAmountSet = model.NeedAmountSet;
 
-        ReadOnlySpan<char> str = model.Name.AsSpan();
-        int largeCount = model.Name.Count(char.IsDigit) + model.Name.Count(c => c == ',');
+        ReadOnlySpan<char> str = model.Name.ToString().AsSpan();
+        int largeCount = model.Name.ToString().Count(char.IsDigit) + model.Name.ToString().Count(c => c == ',');
 
         if (largeCount == 0)
         {
@@ -112,4 +96,5 @@ public sealed class SpoolViewModel : ViewModelBase, IDisposable, IUpdateAware<Re
         #pragma warning disable CS8774
     }
     #pragma warning restore CS8774
+    int IComparable<SpoolViewModel>.CompareTo(SpoolViewModel? other) => ReadySpoolSorter.ModelSorter.Compare(Model, other?.Model);
 }

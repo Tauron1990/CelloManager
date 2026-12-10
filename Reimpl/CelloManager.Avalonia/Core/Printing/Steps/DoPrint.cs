@@ -32,13 +32,13 @@ public class DoPrint : PrinterStep
         (
             documentType switch
             {
-                DocumentType.Image => ImageDocument.GenerateDocument(pages, context),
-                DocumentType.Pdf => PdfDocument.GenerateDocument(pages, context),
-                DocumentType.Print => PrinterDocument.GenerateDocument(pages),
-                DocumentType.Text => TextDocument.GenerateDocument(context),
-                DocumentType.Mail => MailDocument.GenerateDocument(context),
+                ImageType => ImageDocument.GenerateDocument(pages, context),
+                PdfType => PdfDocument.GenerateDocument(pages, context),
+                PrintType => PrinterDocument.GenerateDocument(pages),
+                TextType => TextDocument.GenerateDocument(context),
+                MailType => MailDocument.GenerateDocument(context),
                 // ReSharper disable once LocalizableElement
-                _ => throw new ArgumentOutOfRangeException(nameof(documentType), documentType, "The Document Type ist not Supported"),
+                NoneType => throw new ArgumentOutOfRangeException(nameof(documentType), documentType, "The Document Type ist not Supported"),
             }
         );
     }

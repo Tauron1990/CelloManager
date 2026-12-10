@@ -11,23 +11,23 @@ public sealed class DocumentTypeSelector : PrinterStep
 {
     public override async ValueTask<StepId> OnExecute(PrinterContext context)
     {
-        DocumentType? type = await context.Dispatcher
+        DocumentType type = await context.Dispatcher
                                           .InvokeAsync(
                                                () =>
                                                {
                                                    MainWindowProvider provider = context.ServiceProvider.GetRequiredService<MainWindowProvider>();
                                                    SelectDocumentTypeWindow window = new();
-                                                   return window.ShowDialog<DocumentType?>(provider.MainWindow);
+                                                   return window.ShowDialog<DocumentType>(provider.MainWindow);
                                                }).ConfigureAwait(false);
 
         context.DocumentType = type;
 
-        if (type is null)
+        if (type is NoneType)
         {
             context.ServiceProvider.GetRequiredService<ILogger<DocumentTypeSelector>>()
                    .LogInformation(new EventId(4003, "DocumentSelectionCanceled"), "Document type selection was canceled");
         }
 
-        return type is null ? StepId.Finish : StepId.None;
+        return type is NoneType ? StepId.Finish : StepId.None;
     }
 }

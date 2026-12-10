@@ -5,12 +5,12 @@ using System.Runtime.CompilerServices;
 using System.Text.Json;
 using System.Threading.Tasks;
 using Avalonia.Media;
-using CelloManager.Core;
 using CelloManager.Data;
 using Material.Colors;
 using Material.Styles.Themes;
 using Microsoft.Extensions.Logging;
-using ReactiveUI;
+using ReactiveUI.Binding.Reactive;
+using ReactiveUI.Reactive;
 
 namespace CelloManager;
 
@@ -30,7 +30,7 @@ public partial class AppManager : ReactiveObject
         {
             if (File.Exists(_themeFile))
             {
-                Theme theme = JsonSerializer.Deserialize<Theme>(File.ReadAllText(_themeFile), SerializerContext.Default.Theme)!;
+                Theme theme = JsonSerializer.Deserialize<Theme>(File.ReadAllText(_themeFile)) ?? new Theme(); //, SerializerContext.Default.Theme)!;
                 if (theme.Background == default)
                 {
                     _currentTheme = CreateDefaultTheme();
@@ -181,7 +181,7 @@ public partial class AppManager : ReactiveObject
     {
         try
         {
-            await File.WriteAllTextAsync(_themeFile, JsonSerializer.Serialize(theme, SerializerContext.Default.Theme)).ConfigureAwait(false);
+            await File.WriteAllTextAsync(_themeFile, JsonSerializer.Serialize(theme)).ConfigureAwait(false); //, SerializerContext.Default.Theme)).ConfigureAwait(false);
             return true;
         }
         catch (Exception e)

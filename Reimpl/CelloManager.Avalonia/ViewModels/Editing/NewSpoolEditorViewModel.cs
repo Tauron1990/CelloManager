@@ -1,25 +1,23 @@
-﻿using System.Reactive;
+﻿using System;
 using System.Reactive.Linq;
 using CelloManager.Core.Logic;
-using ReactiveUI;
+using ReactiveUI.Binding.Reactive;
+using ReactiveUI.Reactive;
+using ReactiveUI.SourceGenerators;
 
 namespace CelloManager.ViewModels.Editing;
 
-public class NewSpoolEditorViewModel : SpoolEditorViewModelBase
+public sealed partial class NewSpoolEditorViewModel(SpoolManager manager) : SpoolEditorViewModelBase(manager)
 {
-    public NewSpoolEditorViewModel(SpoolManager manager)
-        : base(manager)
-    {
-        SaveCommand = ReactiveCommand.Create
-        (
-            () => manager.CreateSpool(Name, Category, Amount, NeedAmount),
-            manager
-               .ValidateName(
-                    this.WhenAnyValue(m => m.Name, m => m.Category)
-                        .Select(t => new ValidateNameRequest(t.Item1, t.Item2)))
-               .ObserveOn(RxApp.MainThreadScheduler)
-        ).DisposeWith(Subscriptions);
-    }
+    private readonly SpoolManager _manager = manager;
 
-    public ReactiveCommand<Unit, Unit> SaveCommand { get; }
+    private IObservable<bool> CanSave()
+        => _manager
+          .ValidateName(
+               this.WhenAnyValue(m => m.Name, m => m.Category)
+                   .Select(t => new ValidateNameRequest(t.Property1, t.Property2)))
+          .ObserveOn(RxSchedulers.MainThreadScheduler);
+    
+    [ReactiveCommand(CanExecute = nameof(CanSave))]
+    private void Save() => _manager.CreateSpool(Name, Category, Amount, NeedAmount);
 }

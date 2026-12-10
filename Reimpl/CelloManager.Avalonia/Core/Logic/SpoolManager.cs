@@ -1,5 +1,4 @@
 ﻿using System;
-using System.Diagnostics.CodeAnalysis;
 using System.IO;
 using System.Linq;
 using System.Reactive;
@@ -28,19 +27,21 @@ public sealed class SpoolManager
     {
         _repository = repository;
         _logger = logger;
+        #pragma warning disable CS0618 // Type or member is obsolete
         CurrentSpools = repository.Spools
                                   .Select(set => new ReadySpoolModel(set, repository))
                                   .Sort(ReadySpoolSorter.CategoryModelSorter)
+                                   #pragma warning restore CS0618 // Type or member is obsolete
                                   .Group(m => m.Category);
 
         KnowenCategorys = CurrentSpools.Select(g => g.Key);
     }
 
-    public IObservable<IGroupChangeSet<ReadySpoolModel, string, string>> CurrentSpools { get; }
+    public IObservable<IGroupChangeSet<ReadySpoolModel, EntityId, SpoolCategory>> CurrentSpools { get; }
 
-    public IObservable<int> Count => _repository.SpoolCount;
+    public IObservable<SpoolAmount> Count => _repository.SpoolCount;
 
-    public IObservable<IChangeSet<string, string>> KnowenCategorys { get; }
+    public IObservable<IChangeSet<SpoolCategory, SpoolCategory>> KnowenCategorys { get; }
 
     public IObservable<bool> ValidateName(IObservable<ValidateNameRequest> requests) =>
         requests
@@ -62,18 +63,18 @@ public sealed class SpoolManager
                 (r, _) => r)
            .Select(r =>
                    {
-                       string id = SpoolData.CreateId(r.Name ?? string.Empty, r.Category ?? string.Empty);
-                       return string.Equals(id, r.Old.Data.Id, StringComparison.Ordinal) || _repository.ValidateName(r.Name, r.Category);
+                       EntityId id = SpoolData.CreateId(r.Name ?? string.Empty, r.Category ?? string.Empty);
+                       return id == r.Old.Data.Id || _repository.ValidateName(r.Name, r.Category);
                    });
 
-    public bool Exist(string name, string category)
+    public bool Exist(SpoolName name, SpoolCategory category)
         => _repository.LookUp(name, category).HasValue;
 
     public IObservable<bool> CanDelete(ReadySpoolModel model)
-        => _repository.Spools.QueryWhenChanged().Select(l => l.Keys.Contains(model.Data.Id, StringComparer.Ordinal));
+        => _repository.Spools.QueryWhenChanged().Select(l => l.Keys.Contains(model.Data.Id));
 
 
-    public void CreateSpool(string? name, string? category, int amount, int needAmount)
+    public void CreateSpool(SpoolName? name, SpoolCategory? category, SpoolAmount amount, SpoolAmount needAmount)
     {
         if (!_repository.ValidateName(name, category))
         {
@@ -96,16 +97,16 @@ public sealed class SpoolManager
         _logger.LogInformation(new EventId(2000, "SpoolCreated"), "Spool added to the inventory cache");
     }
 
-    public void UpdateSpool(SpoolData old, string? name, string? category, int amount, int needAmount)
+    public void UpdateSpool(SpoolData old, SpoolName? name, SpoolCategory? category, SpoolAmount amount, SpoolAmount needAmount)
     {
         if (needAmount <= 0)
         {
             needAmount = -1;
         }
 
-        string id = SpoolData.CreateId(name ?? string.Empty, category ?? string.Empty);
+        EntityId id = SpoolData.CreateId(name ?? old.Name, category ?? old.Category);
 
-        if (string.Equals(id, old.Id, StringComparison.Ordinal))
+        if (id == old.Id)
         {
             _repository.UpdateSpool(old with { Amount = amount, NeedAmount = needAmount });
             _logger.LogInformation(new EventId(2002, "SpoolUpdated"), "Spool updated in the inventory cache");
@@ -125,7 +126,6 @@ public sealed class SpoolManager
         }
     }
 
-    [RequiresUnreferencedCode("The serializer options are not known at compile time.")]
     public async Task<Exception?> ExportToJson(IStorageFile path)
     {
         try
@@ -135,7 +135,7 @@ public sealed class SpoolManager
             Stream stream = await path.OpenWriteAsync().ConfigureAwait(false);
             await using (stream.ConfigureAwait(false))
             {
-                await JsonSerializer.SerializeAsync(stream, array, SerializerContext.Default.Options).ConfigureAwait(false);
+                await JsonSerializer.SerializeAsync(stream, array).ConfigureAwait(false); //, SerializerContext.Default.Options).ConfigureAwait(false);
             }
 
             _logger.LogInformation(new EventId(2010, "InventoryExportCompleted"), "Inventory export completed for {SpoolCount} spools", array.Length);
@@ -148,7 +148,6 @@ public sealed class SpoolManager
         }
     }
 
-    [RequiresUnreferencedCode("The serializer options are not known at compile time.")]
     public async Task<Exception?> ImportFromJson(IStorageFile path)
     {
         try
@@ -157,7 +156,7 @@ public sealed class SpoolManager
             Stream stream = await path.OpenReadAsync().ConfigureAwait(false);
             await using (stream.ConfigureAwait(false))
             {
-                SpoolData[]? array = await JsonSerializer.DeserializeAsync<SpoolData[]>(stream, SerializerContext.Default.Options).ConfigureAwait(false);
+                SpoolData[]? array = await JsonSerializer.DeserializeAsync<SpoolData[]>(stream).ConfigureAwait(false); //, SerializerContext.Default.Options).ConfigureAwait(false);
 
                 if (array is null)
                 {
@@ -191,7 +190,6 @@ public sealed class SpoolManager
         }
     }
 
-    [RequiresUnreferencedCode("EF Core")]
     public async Task<Exception?> ImportFromLegacy(IStorageFile path)
     {
         try

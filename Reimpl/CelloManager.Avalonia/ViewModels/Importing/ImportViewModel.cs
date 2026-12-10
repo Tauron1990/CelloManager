@@ -2,53 +2,49 @@
 using System.Collections.Generic;
 using System.Linq;
 using System.Reactive.Concurrency;
+using System.Reactive.Disposables;
 using System.Reactive.Linq;
 using Avalonia.Platform.Storage;
 using CelloManager.Core.Logic;
 using CelloManager.Views;
-using ReactiveUI;
+using ReactiveUI.Binding.Reactive;
+using ReactiveUI.Reactive;
+using ReactiveUI.SourceGenerators;
+using ReflectionIT.DisposeGenerator.Attributes;
 
 namespace CelloManager.ViewModels.Importing;
 
-public sealed class ImportViewModel : ViewModelBase, ITabInfoProvider, IDisposable
+[Disposable]
+public sealed partial class ImportViewModel : ViewModelBase, ITabInfoProvider
 {
-    private readonly ObservableAsPropertyHelper<bool> _canClose;
-    private readonly ObservableAsPropertyHelper<string?> _error;
-    private readonly ObservableAsPropertyHelper<bool> _isRunning;
     private readonly SpoolManager _manager;
     private readonly IStorageProvider _storageProvider;
+    
+    [Dispose] private readonly CompositeDisposable _disposable = new();
 
     public ImportViewModel(SpoolManager manager, MainWindowProvider provider)
     {
         _storageProvider = provider.StorageProvider;
         _manager = manager;
-        
-        Import = ReactiveCommand.CreateFromObservable<string?, Exception?>(ExecuteImport);
 
-        _error = Import.Select(e => e?.Message).ToProperty(this, m => m.Error, scheduler: RxApp.MainThreadScheduler);
-        _canClose = Import.IsExecuting.Select(e => !e).ToProperty(this, m => m.CanClose, scheduler: RxApp.MainThreadScheduler);
-        _isRunning = Import.IsExecuting.ToProperty(this, m => m.IsRunning, scheduler: RxApp.MainThreadScheduler);
+        _errorHelper = ImportCommand.Select(e => e?.Message).ToProperty(this, m => m.Error, scheduler: RxSchedulers.MainThreadScheduler).DisposeWith(_disposable);
+        _canCloseHelper = ImportCommand.IsExecuting.Select(e => !e).ToProperty(this, m => m.CanClose, scheduler: RxSchedulers.MainThreadScheduler).DisposeWith(_disposable);
+        _isRunningHelper = ImportCommand.IsExecuting.ToProperty(this, m => m.IsRunning, scheduler: RxSchedulers.MainThreadScheduler).DisposeWith(_disposable);
     }
 
-    public bool IsRunning => _isRunning.Value;
+    [ObservableAsProperty]
+    public partial bool IsRunning { get; }
 
-    public string? Error => _error.Value;
-
-    public ReactiveCommand<string?, Exception?> Import { get; }
-
-    public void Dispose()
-    {
-        _error.Dispose();
-        _isRunning.Dispose();
-        _canClose.Dispose();
-        Import.Dispose();
-    }
+    [ObservableAsProperty]
+    public partial string? Error { get; }
 
     public string Title => "Importieren";
 
-    public bool CanClose => _canClose.Value;
+    [ObservableAsProperty]
+    public partial bool CanClose { get; }
 
-    private IObservable<Exception?> ExecuteImport(string? path)
+    [ReactiveCommand]
+    private IObservable<Exception?> Import(string? path)
         => Observable.Return(path)
                      .SelectMany<string?, IStorageFile?>(
                           async p =>

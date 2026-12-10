@@ -1,6 +1,5 @@
 ﻿using System;
 using System.Globalization;
-using System.Reactive;
 using System.Reactive.Linq;
 using System.Reactive.Subjects;
 using System.Threading.Tasks;
@@ -10,73 +9,45 @@ using CelloManager.Core.Printing;
 using CelloManager.Views;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
-using ReactiveUI;
+using ReactiveUI.Reactive;
+using ReactiveUI.SourceGenerators;
 using ThingLing.Controls;
 
 namespace CelloManager.ViewModels.Orders;
 
-public sealed class PendingOrderViewModel : ViewModelBase, IDisposable
+public sealed partial class PendingOrderViewModel(PendingOrder order, IServiceProvider serviceProvider, Action<PendingOrder, bool> commit, MainWindowProvider provider)
+    : ViewModelBase
 {
     private readonly BehaviorSubject<bool> _canPrint = new(value: true);
-    private readonly ErrorDispatcher _errors;
-    private readonly ILogger<PendingOrderViewModel> _logger;
-    private readonly IServiceProvider _serviceProvider;
-    private readonly Action<PendingOrder, bool> _commit;
-    private readonly MainWindowProvider _provider;
+    private readonly ErrorDispatcher _errors = serviceProvider.GetRequiredService<ErrorDispatcher>();
+    private readonly ILogger<PendingOrderViewModel> _logger = serviceProvider.GetRequiredService<ILogger<PendingOrderViewModel>>();
 
-    public PendingOrderViewModel(PendingOrder order, IServiceProvider serviceProvider, Action<PendingOrder, bool> commit, MainWindowProvider provider)
+    public PendingOrder Order { get; } = order;
+
+    public string TimeOfOrder { get; } = order.Time.ToString("f", CultureInfo.CurrentUICulture);
+
+    [ReactiveCommand]
+    private void Commit() => commit(Order, false);
+
+    [ReactiveCommand]
+    private async Task Delete()
     {
-        _serviceProvider = serviceProvider;
-        _commit = commit;
-        _provider = provider;
-        _errors = serviceProvider.GetRequiredService<ErrorDispatcher>();
-        _logger = serviceProvider.GetRequiredService<ILogger<PendingOrderViewModel>>();
-        Order = order;
-        TimeOfOrder = order.Time.ToString("f", CultureInfo.CurrentUICulture);
+        MessageBoxResult result = await MessageBox.ShowAsync(provider.MainWindow, "Soll die Bestellung Gelöscht werden?", "Löschen", MessageBoxButton.YesNo, MessageBoxImage.Warning).ConfigureAwait(true);
 
-        CommitCommand = ReactiveCommand.CreateFromTask<bool>(ExecuteCommit);
-
-        PrintCommand = ReactiveCommand.CreateFromTask(RunPrint,
-            _canPrint.ObserveOn(RxApp.MainThreadScheduler));
-        
-    }
-
-    private async Task ExecuteCommit(bool skipApplying)
-    {
-        if (skipApplying)
+        if (result == MessageBoxResult.Yes)
         {
-            MessageBoxResult result = await MessageBox.ShowAsync(_provider.MainWindow, "Soll die Bestellung Gelöscht werden?", "Löschen", MessageBoxButton.YesNo, MessageBoxImage.Warning).ConfigureAwait(true);
-
-            if (result == MessageBoxResult.Yes)
-            {
-                _commit(Order, true);
-            }
-        }
-        else
-        {
-            _commit(Order, false);
+            commit(Order, true);
         }
     }
     
-    public PendingOrder Order { get; }
+    private IObservable<bool> CanPrint() => _canPrint.ObserveOn(RxSchedulers.MainThreadScheduler);
 
-    public string TimeOfOrder { get; }
-
-    public ReactiveCommand<Unit, Unit> PrintCommand { get; }
-
-    public ReactiveCommand<bool, Unit> CommitCommand { get; }
-
-    public void Dispose()
-    {
-        PrintCommand.Dispose();
-        CommitCommand.Dispose();
-    }
-
-    private async Task RunPrint()
+    [ReactiveCommand(CanExecute = nameof(CanPrint))]
+    private async Task Print()
     {
         try
         {
-            await PrintBuilder.PrintPendingOrder(Order, Dispatcher.UIThread, _serviceProvider, null).ConfigureAwait(false);
+            await PrintBuilder.PrintPendingOrder(Order, Dispatcher.UIThread, serviceProvider, null).ConfigureAwait(false);
         }
         catch (Exception e)
         {

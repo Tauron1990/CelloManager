@@ -2,11 +2,11 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Markup.Xaml;
+using CelloManager.Core.Data;
+using CelloManager.Data;
 using CelloManager.ViewModels;
 using CelloManager.Views;
 using Microsoft.Extensions.DependencyInjection;
-
-#pragma warning disable IL2026
 
 namespace CelloManager;
 
@@ -16,6 +16,9 @@ public sealed class App : Application
 
     public override void OnFrameworkInitializationCompleted()
     {
+        Bootstrapper.DataOperationManager = Bootstrapper.ServiceProvider.GetRequiredService<DataOperationManager>();
+        Bootstrapper.ServiceProvider.GetRequiredService<SpoolRepository>().Init().Wait();
+        
         if (ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop)
         {
             desktop.MainWindow = new MainWindow
@@ -25,6 +28,7 @@ public sealed class App : Application
 
             Window window = desktop.MainWindow;
             window.Closed += (_, _) => desktop.Shutdown();
+            
             Bootstrapper.ServiceProvider.GetRequiredService<MainWindowProvider>().SetMainWindow(window);
         }
 

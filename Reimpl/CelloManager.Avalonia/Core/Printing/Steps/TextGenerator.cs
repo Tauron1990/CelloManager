@@ -1,4 +1,6 @@
 ﻿using System;
+using System.IO;
+using Avalonia.Platform;
 using Scriban;
 using Scriban.Runtime;
 
@@ -6,22 +8,14 @@ namespace CelloManager.Core.Printing.Steps;
 
 public static class TextGenerator
 {
-    private static readonly Lazy<Template> DefaultTemplate = new(
-        () =>
-            Template.Parse("""
-                           Grüß Gott,
+    private static readonly Lazy<Template> DefaultTemplate = new(CreateTemplate);
 
-                           Bitte:
-
-                           {{~ for spools in order.spools ~}}
-                           {{spools.category}}:
-                           {{~ for spool in spools.spools ~}}
-                               {{spool.name}}:{{spool.amount}}
-                           {{~ end ~}}
-                           {{~ end ~}}
-
-                           Danke
-                           """));
+    private static Template CreateTemplate()
+    {
+        using Stream stream = AssetLoader.Open(new Uri("avares://CelloManager.Avalonia/Assets/DefaultTemplate.txt"));
+        
+        return Template.Parse(new StreamReader(stream).ReadToEnd());
+    }
 
     private static TemplateContext ConfigurateContext(PrinterContext printerContext)
     {

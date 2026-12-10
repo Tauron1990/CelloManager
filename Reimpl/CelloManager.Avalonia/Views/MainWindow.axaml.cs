@@ -3,10 +3,11 @@ using System.Collections.Generic;
 using System.Reactive.Linq;
 using Avalonia.Controls;
 using Avalonia.Data;
-using Avalonia.ReactiveUI;
 using CelloManager.ViewModels;
 using CelloManager.Views.Controls;
-using ReactiveUI;
+using ReactiveUI.Avalonia.Reactive;
+using ReactiveUI.Binding.Reactive;
+using ReactiveUI.Reactive;
 
 namespace CelloManager.Views;
 

@@ -2,4 +2,4 @@
 
 namespace CelloManager.Core.Data;
 
-public sealed record OrderedSpoolList(string Category, ImmutableList<OrderedSpool> Spools);
+public sealed record OrderedSpoolList(SpoolCategory Category, ImmutableList<OrderedSpool> Spools);

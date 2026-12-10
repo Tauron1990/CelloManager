@@ -2,5 +2,5 @@
 
 public interface IHasId
 {
-    string Id { get; }
+    EntityId Id { get; }
 }

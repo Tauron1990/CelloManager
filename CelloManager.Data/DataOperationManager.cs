@@ -1,34 +1,28 @@
 ﻿using System.Collections.Concurrent;
-using System.Diagnostics.CodeAnalysis;
 using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
+using ReflectionIT.DisposeGenerator.Attributes;
 
 namespace CelloManager.Data;
 
-public sealed class DataOperationManager
+[Disposable, AutoConstructor]
+public sealed partial class DataOperationManager
 {
     private readonly ILogger<DataOperationManager> _logger;
-    private readonly Task _workerThread;
+    private Task _workerThread;
 
+    [Dispose]
     private readonly BlockingCollection<DatabaseWorkitem> _workitems = new();
     private readonly string? _databasePath;
+    
+    [Dispose]
     private SpoolDataBase? _dataBase;
 
     private bool _needMigration = true;
 
-    [RequiresUnreferencedCode("Calls CelloManager.Data.DataOperationManager.ProcessItems()")]
-    public DataOperationManager(ILogger<DataOperationManager> logger) : this(logger, null)
-    {
-    }
-
-    [RequiresUnreferencedCode("Calls CelloManager.Data.DataOperationManager.ProcessItems()")]
-    internal DataOperationManager(ILogger<DataOperationManager> logger, string? databasePath)
-    {
-        _logger = logger;
-        _databasePath = databasePath;
-        _workerThread = Task.Run(ProcessItems);
-    }
+    [AutoConstructorInitializer]
+    private void Initialize() => _workerThread = Task.Run(ProcessItems);
 
     public static string DatabaseDic
     {
@@ -54,6 +48,8 @@ public sealed class DataOperationManager
 
     public void RunItem(DatabaseWorkitem item)
     {
+        ThrowIfDisposed();
+        
         if (_workitems.IsAddingCompleted)
         {
             _logger.LogDebug(new EventId(1001, "WorkItemRejected"), "Database work item rejected because the worker is shutting down");
@@ -69,6 +65,8 @@ public sealed class DataOperationManager
         Func<IQueryable<TData>, IQueryable<TSelector>> converter)
         where TData : class
     {
+        ThrowIfDisposed();
+        
         var source = new TaskCompletionSource<IEnumerable<TSelector>>(TaskCreationOptions.RunContinuationsAsynchronously);
 
         DatabaseWorkitem workItem = new(
@@ -86,7 +84,6 @@ public sealed class DataOperationManager
         return source.Task;
     }
 
-    [RequiresUnreferencedCode("Calls CelloManager.Data.DataOperationManager.CreateDatabase()")]
     private async Task ProcessItems()
     {
         _logger.LogInformation(new EventId(1000, "WorkerStarted"), "Database worker started");
@@ -139,7 +136,6 @@ public sealed class DataOperationManager
         }
     }
 
-    [RequiresUnreferencedCode("Calls CelloManager.Data.SpoolDataBase.SpoolDataBase(DbContextOptions<SpoolDataBase>)")]
     private async ValueTask<SpoolDataBase> CreateDatabase()
     {
         SpoolDataBase dataBase = new(
@@ -156,12 +152,18 @@ public sealed class DataOperationManager
             if (_needMigration)
             {
                 _logger.LogInformation(new EventId(1010, "MigrationStarted"), "Database migration started");
-                await dataBase.Database.MigrateAsync().ConfigureAwait(false);
+
+                IEnumerable<string> migrations = await dataBase.Database.GetPendingMigrationsAsync().ConfigureAwait(false);
+                if(migrations.Any())
+                {
+                    await dataBase.Database.MigrateAsync().ConfigureAwait(false);
+                }
                 _needMigration = false;
                 _logger.LogInformation(new EventId(1011, "MigrationCompleted"), "Database migration completed");
             }
 
-            await dataBase.Database.ExecuteSqlAsync($"VACUUM;").ConfigureAwait(false);
+            //TODO Proper Vacoum Implementaion
+            //await dataBase.Database.ExecuteSqlAsync($"VACUUM;").ConfigureAwait(false);
             _logger.LogDebug(new EventId(1012, "DatabaseReady"), "Database initialized and ready");
 
             return dataBase;

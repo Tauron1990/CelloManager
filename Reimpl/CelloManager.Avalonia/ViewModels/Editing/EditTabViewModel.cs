@@ -1,89 +1,90 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
-using System.Reactive;
 using System.Reactive.Disposables;
 using System.Reactive.Linq;
+using CelloManager.Core.Data;
 using CelloManager.Core.Logic;
 using DynamicData;
 using DynamicData.Alias;
-using JetBrains.Annotations;
-using ReactiveUI;
+using ReactiveUI.Binding.Reactive;
+using ReactiveUI.Reactive;
+using ReactiveUI.SourceGenerators;
 
 namespace CelloManager.ViewModels.Editing;
 
-public sealed class EditTabViewModel : ViewModelBase, ITabInfoProvider, IActivatableViewModel, IDisposable
+public sealed partial class EditTabViewModel : ViewModelBase, ITabInfoProvider, IActivatableViewModel, IDisposable
 {
-    private readonly ObservableAsPropertyHelper<ViewModelBase?> _currentEditorModel;
-    private readonly SerialDisposableSubject<ViewModelBase?> _currentEditorModelSubject = new(null);
+    private readonly SpoolManager _spoolManager;
+    private readonly SpoolPriceManager _priceManager;
+    private readonly ErrorDispatcher _errorDispatcher;
+    private readonly SerialDisposableSubject<ViewModelBase?> _currentEditorModelSubject = new(initial: null);
 
-    public EditTabViewModel(SpoolManager spoolManager, SpoolPriceManager priceManager)
+    public EditTabViewModel(SpoolManager spoolManager, SpoolPriceManager priceManager, ErrorDispatcher errorDispatcher)
     {
+        _spoolManager = spoolManager;
+        _priceManager = priceManager;
+        _errorDispatcher = errorDispatcher;
         this.WhenActivated(Init);
 
-        NewSpool = ReactiveCommand.Create(() => _currentEditorModelSubject.OnNext(new NewSpoolEditorViewModel(spoolManager)));
-        _currentEditorModel = _currentEditorModelSubject
-                             .ObserveOn(RxApp.MainThreadScheduler)
+        _currentEditorModelHelper = _currentEditorModelSubject
+                             .ObserveOn(RxSchedulers.MainThreadScheduler)
                              .ToProperty(this, m => m.CurrentEditorModel);
-        return;
-
-        IEnumerable<IDisposable> Init()
-        {
-            CurrentSelected = null;
-
-            yield return spoolManager.CurrentSpools
-                                     .Select(s => new EditorSpoolGroup(s.Key, s.Cache))
-                                     .DisposeMany()
-                                     .ObserveOn(RxApp.MainThreadScheduler)
-                                     .Bind(out ReadOnlyObservableCollection<EditorSpoolGroup> groups)
-                                     .Subscribe();
-
-            SpoolGroups = groups;
-
-            yield return this.WhenAny(m => m.CurrentSelected, c => c.Value)
-                             .Select(o => o switch
-                              {
-                                  EditorSpoolGroup group =>
-                                      EditSpoolGroupViewModel.Create(
-                                          group.Spools,
-                                          spoolManager,
-                                          model => CurrentSelected = model,
-                                          priceManager,
-                                          group.CategoryName),
-
-                                  ReadySpoolModel spoolModel => ModifySpoolEditorViewModel.Create(spoolModel, spoolManager),
-                                  _ => null
-                              })
-                             .ObserveOn(RxApp.MainThreadScheduler)
-                             .Subscribe(_currentEditorModelSubject);
-
-            yield return Disposable.Create(this, self => self._currentEditorModelSubject.OnNext(null));
-        }
     }
-
-    public ReadOnlyObservableCollection<EditorSpoolGroup>? SpoolGroups
+    
+    private IEnumerable<IDisposable> Init()
     {
-        get;
-        private set => this.RaiseAndSetIfChanged(ref field, value);
+        CurrentSelected = null;
+
+        yield return _spoolManager.CurrentSpools
+                                 .Select(s => new EditorSpoolGroup(s.Key, s.Cache))
+                                 .DisposeMany()
+                                 .ObserveOn(RxSchedulers.MainThreadScheduler)
+                                 .Bind(out ReadOnlyObservableCollection<EditorSpoolGroup> groups)
+                                 .Subscribe();
+
+        SpoolGroups = groups;
+
+        yield return this.WhenAny(m => m.CurrentSelected, c => c.Value)
+                         .Select(o => o switch
+                          {
+                              EditorSpoolGroup group =>
+                                  EditSpoolGroupViewModel.Create(
+                                      group.Spools,
+                                      _spoolManager,
+                                      model => CurrentSelected = model,
+                                      _priceManager,
+                                      group.CategoryName,
+                                      _errorDispatcher),
+
+                              ReadySpoolModel spoolModel => ModifySpoolEditorViewModel.Create(spoolModel, _spoolManager),
+                              _ => null,
+                          })
+                         .ObserveOn(RxSchedulers.MainThreadScheduler)
+                         .Subscribe(_currentEditorModelSubject);
+
+        yield return Disposable.Create(this, self => self._currentEditorModelSubject.OnNext(value: null));
     }
 
-    public ReactiveCommand<Unit, Unit> NewSpool { get; }
+    [ReactiveCommand]
+    private void NewSpool() => _currentEditorModelSubject.OnNext(new NewSpoolEditorViewModel(_spoolManager));
+    
+    [Reactive]
+    public partial ReadOnlyObservableCollection<EditorSpoolGroup>? SpoolGroups { get; private set; }
+    
+    [Reactive]
+    public partial object? CurrentSelected { get; set; }
 
-    public object? CurrentSelected
-    {
-        get;
-        [UsedImplicitly] set => this.RaiseAndSetIfChanged(ref field, value);
-    }
-
-    public ViewModelBase? CurrentEditorModel => _currentEditorModel.Value;
+    [ObservableAsProperty]
+    public partial ViewModelBase? CurrentEditorModel { get; }
 
     ViewModelActivator IActivatableViewModel.Activator { get; } = new();
 
     public void Dispose()
     {
         _currentEditorModelSubject.Dispose();
-        _currentEditorModel.Dispose();
-        NewSpool.Dispose();
+        _currentEditorModelHelper?.Dispose();
+        _newSpoolCommand?.Dispose();
         ((IActivatableViewModel)this).Activator.Dispose();
     }
 

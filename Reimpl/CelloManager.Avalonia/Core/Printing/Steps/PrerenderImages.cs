@@ -1,5 +1,4 @@
-﻿using System.Globalization;
-using System.Threading.Tasks;
+﻿using System.Threading.Tasks;
 using CelloManager.Core.Data;
 using CelloManager.Core.Printing.Internal;
 using CelloManager.Core.Printing.Workflow;
@@ -69,7 +68,7 @@ public sealed class PrerenderImages : PrinterStep
                             {
                                 td.Cell().ColumnSpan(2).BorderBottom(0.5f);
                                 td.Cell().Padding(3).Text(spool.Name);
-                                td.Cell().Padding(3).Text(spool.Amount.ToString(CultureInfo.CurrentUICulture));
+                                td.Cell().Padding(3).Text(spool.Amount.ToString());
                             }
                         });
 

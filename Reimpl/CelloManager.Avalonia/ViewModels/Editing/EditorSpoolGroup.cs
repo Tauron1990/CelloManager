@@ -1,29 +1,32 @@
 ﻿using System;
 using System.Collections.ObjectModel;
 using System.Reactive.Linq;
+using CelloManager.Core.Data;
 using CelloManager.Core.Logic;
 using DynamicData;
-using ReactiveUI;
+using ReactiveUI.Reactive;
+using ReflectionIT.DisposeGenerator.Attributes;
 
 namespace CelloManager.ViewModels.Editing;
 
-public sealed class EditorSpoolGroup : ViewModelBase, IDisposable
+[Disposable]
+public sealed partial class EditorSpoolGroup : ViewModelBase
 {
+    [Dispose]
     private readonly IDisposable _subscription;
 
-    public EditorSpoolGroup(string categoryName, IObservableCache<ReadySpoolModel, string> spools)
+    public EditorSpoolGroup(SpoolCategory categoryName, IObservableCache<ReadySpoolModel, EntityId> spools)
     {
         CategoryName = categoryName;
         _subscription = spools
                        .Connect()
-                       .Sort(ReadySpoolSorter.ModelSorter)
-                       .ObserveOn(RxApp.MainThreadScheduler).Bind(out ReadOnlyObservableCollection<ReadySpoolModel> list).Subscribe();
+                       .ObserveOn(RxSchedulers.MainThreadScheduler)
+                       .SortAndBind(out ReadOnlyObservableCollection<ReadySpoolModel> list, ReadySpoolSorter.ModelSorter)
+                       .Subscribe();
         Spools = list;
     }
 
-    public string CategoryName { get; }
+    public SpoolCategory CategoryName { get; }
 
     public ReadOnlyObservableCollection<ReadySpoolModel> Spools { get; }
-
-    public void Dispose() => _subscription.Dispose();
 }

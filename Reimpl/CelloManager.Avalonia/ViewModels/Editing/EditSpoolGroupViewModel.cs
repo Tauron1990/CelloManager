@@ -1,26 +1,36 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
-using System.Linq;
-using System.Reactive;
 using System.Reactive.Linq;
 using System.Threading.Tasks;
 using CelloManager.Core.Data;
 using CelloManager.Core.Logic;
 using DynamicData.Kernel;
 using JetBrains.Annotations;
-using ReactiveUI;
+using ReactiveUI.Binding.Reactive;
+using ReactiveUI.Reactive;
+using ReactiveUI.SourceGenerators;
 
 namespace CelloManager.ViewModels.Editing;
 
-public class EditSpoolGroupViewModel : ViewModelBase, IActivatableViewModel, IDisposable
+public sealed partial class EditSpoolGroupViewModel : ViewModelBase, IActivatableViewModel
 {
+    private readonly Action<ReadySpoolModel> _modelSelected;
+    private readonly SpoolManager _spoolManager;
+    private readonly SpoolPriceManager _priceManager;
+    private readonly SpoolCategory _category;
+    private readonly ErrorDispatcher _errorDispatcher;
     private PriceDefinition? _start;
 
     private EditSpoolGroupViewModel(
         ReadOnlyObservableCollection<ReadySpoolModel> spools, Action<ReadySpoolModel> modelSelected,
-        SpoolManager spoolManager, SpoolPriceManager priceManager, string category)
+        SpoolManager spoolManager, SpoolPriceManager priceManager, SpoolCategory category, ErrorDispatcher errorDispatcher)
     {
+        _modelSelected = modelSelected;
+        _spoolManager = spoolManager;
+        _priceManager = priceManager;
+        _category = category;
+        _errorDispatcher = errorDispatcher;
         Spools = spools;
 
         this.WhenActivated(Init);
@@ -40,74 +50,52 @@ public class EditSpoolGroupViewModel : ViewModelBase, IActivatableViewModel, IDi
                                Lenght = -1;
                                Price = -1;
                            });
-
-
-        DeleteAll = ReactiveCommand.Create(DeleteAllImpl);
-
-        IEnumerable<IDisposable> Init()
-        {
-            Selected = null;
-
-            yield return this.WhenAnyValue(m => m.Selected).Where(m => m is not null).Subscribe(modelSelected!);
-
-            yield return this.WhenAny(
-                                  m => m.Lenght,
-                                  m => m.Price,
-                                  (lenght, price) => PriceDefinition.New(category, price.Value, lenght.Value))
-                             .StartWith(_start)
-                             .DistinctUntilChanged()
-                             .Subscribe(priceManager.Update);
-        }
-
-        void DeleteAllImpl()
-        {
-            #pragma warning disable MA0134
-            Task.Run(() =>
-                     {
-                         foreach (ReadySpoolModel model in spools.ToArray())
-                         {
-                             spoolManager.Delete(model);
-                         }
-                     });
-            #pragma warning restore MA0134
-        }
+        
     }
-
+    
     public IEnumerable<ReadySpoolModel> Spools { get; }
 
-    public ReactiveCommand<Unit, Unit> DeleteAll { get; }
+    [Reactive]
+    public partial double Price { get; set; }
 
-    public double Price
-    {
-        get;
-        [UsedImplicitly]
-        set => this.RaiseAndSetIfChanged(ref field, value);
-    }
+    [Reactive]
+    public partial double Lenght { get; set; }
 
-    public double Lenght
-    {
-        get;
-        [UsedImplicitly]
-        set => this.RaiseAndSetIfChanged(ref field, value);
-    }
-
-    public ReadySpoolModel? Selected
-    {
-        get;
-        [UsedImplicitly]
-        set => this.RaiseAndSetIfChanged(ref field, value);
-    }
+    [Reactive]
+    public partial ReadySpoolModel? Selected { get; [UsedImplicitly]set; }
 
     public ViewModelActivator Activator { get; } = new();
-
-    void IDisposable.Dispose()
+    
+    private IEnumerable<IDisposable> Init()
     {
-        DeleteAll.Dispose();
-        GC.SuppressFinalize(this);
+        Selected = null;
+
+        yield return this.WhenAnyValue(m => m.Selected).Where(m => m is not null).Subscribe(_modelSelected!);
+
+        yield return this.WhenAnyValue(m => m.Lenght, m => m.Price)
+                         .Where(values => values is { Property1: > -2, Property2: > -2 })
+                         .Throttle(TimeSpan.FromSeconds(1))
+                         .Select(values => PriceDefinition.New(_category, values.Property2, values.Property1))
+                         .StartWith(_start)
+                         .DistinctUntilChanged()
+                         .SelectMany(_priceManager.Update)
+                         .Subscribe(_ => {}, _errorDispatcher.Send);
+    }
+    
+    [ReactiveCommand]
+    private Task DeleteAllImpl()
+    {
+        return Task.Run(() =>
+                 {
+                     foreach (ReadySpoolModel model in Spools)
+                     {
+                         _spoolManager.Delete(model);
+                     }
+                 });
     }
 
     public static ViewModelBase Create(
-        ReadOnlyObservableCollection<ReadySpoolModel> spools, SpoolManager manager,
-        Action<ReadySpoolModel> modelSelected, SpoolPriceManager priceManager, string category)
-        => new EditSpoolGroupViewModel(spools, modelSelected, manager, priceManager, category);
+        ReadOnlyObservableCollection<ReadySpoolModel> spools, SpoolManager manager, Action<ReadySpoolModel> modelSelected, 
+        SpoolPriceManager priceManager, SpoolCategory category, ErrorDispatcher errorDispatcher)
+        => new EditSpoolGroupViewModel(spools, modelSelected, manager, priceManager, category, errorDispatcher);
 }

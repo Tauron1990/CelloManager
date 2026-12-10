@@ -8,14 +8,11 @@ using DynamicData.Aggregation;
 
 namespace CelloManager.Core.Logic;
 
-public sealed class SpoolPriceModel : IDisposable
+public sealed class SpoolPriceModel
 {
-    public SpoolPriceModel(IGroup<PriceDefinition, string, string> group, IObservable<IChangeSet<SpoolData, string>> spools)
+    public SpoolPriceModel(IGroup<PriceDefinition, EntityId, PriceName> group, IObservable<IChangeSet<SpoolData, EntityId>> spools)
     {
-        //Key = group.Key;
-
         Price = spools
-               .InvalidateWhen(group.Cache.Connect())
                .Synchronize()
                .Filter(s => string.Equals(s.Category, group.Key, StringComparison.Ordinal))
                .Transform(d => (Data: d, Price: group.Cache.Items.SingleOrDefault()))
@@ -23,15 +20,12 @@ public sealed class SpoolPriceModel : IDisposable
                .Transform(p => (p.Data.Amount, Weith: ExtractFromName(p.Data.Name), p.Price))
                 // ReSharper disable once CompareOfFloatsByEqualityOperator
                .Filter(p => p.Amount > 0 && p.Weith != -1)
-               .Sum(p => p.Weith / 100 * p.Price!.Lenght * p.Amount * p.Price.Price);
+               .Sum(p => p.Weith / 100 * p.Price!.Lenght * p.Amount * p.Price.Price)
+               .InvalidateWhen(group.Cache.Connect())
+               .Select(result => new SpoolPrice(result));
     }
-    //public string Key { get; }
 
-    public IObservable<double> Price { get; }
-
-    public void Dispose()
-    {
-    }
+    public IObservable<SpoolPrice> Price { get; }
 
     private static double ExtractFromName(string name)
     {

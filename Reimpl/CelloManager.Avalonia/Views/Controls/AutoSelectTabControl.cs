@@ -4,7 +4,7 @@ using System.Reactive.Disposables;
 using System.Reactive.Linq;
 using Avalonia.Controls;
 using ReactiveMarbles.ObservableEvents;
-using ReactiveUI;
+using ReactiveUI.Reactive;
 
 namespace CelloManager.Views.Controls;
 
@@ -36,7 +36,7 @@ public class AutoSelectTabControl
                       .Where(a => a.Action == NotifyCollectionChangedAction.Add && a.NewItems is not null)
                       .Select(a => a.NewItems![0])
                       .Where(e => e is not null)
-                      .ObserveOn(RxApp.MainThreadScheduler)
+                      .ObserveOn(RxSchedulers.MainThreadScheduler)
                       .Subscribe(NewItem!);
     }
 

@@ -1,27 +1,41 @@
 ﻿using System;
-using System.Reactive;
+using System.Reactive.Disposables;
 using System.Reactive.Linq;
 using System.Threading.Tasks;
 using DynamicData;
-using ReactiveUI;
+using ReactiveUI.Binding.Reactive;
+using ReactiveUI.Reactive;
+using ReactiveUI.SourceGenerators;
+using ReflectionIT.DisposeGenerator.Attributes;
 
 namespace CelloManager.ViewModels;
 
-public sealed class TabViewModel : ViewModelBase, IDisposable
+[Disposable]
+#pragma warning disable MA0096
+#pragma warning disable MA0097
+public sealed partial class TabViewModel : ViewModelBase, IComparable<TabViewModel>
+#pragma warning restore MA0097
+#pragma warning restore MA0096
 {
-    private readonly ObservableAsPropertyHelper<bool> _canClose;
-    private readonly ObservableAsPropertyHelper<string> _title;
+    private readonly Action _close;
+    private readonly IObservable<bool> _canClose;
 
+    [Dispose]
+    private readonly CompositeDisposable _disposables = new();
+    
     private TabViewModel(Action close, IObservable<string> titleProvider, IObservable<bool> canClose)
     {
-        _canClose = canClose.ObserveOn(RxApp.MainThreadScheduler).ToProperty(this, model => model.CanClose);
-        Close = ReactiveCommand.Create(close, canClose);
-        _title = titleProvider.ObserveOn(RxApp.MainThreadScheduler).ToProperty(this, model => model.Title);
+        _close = close;
+        _canClose = canClose;
+        _canCloseHelper = canClose.ObserveOn(RxSchedulers.MainThreadScheduler).ToProperty(this, model => model.CanClose).DisposeWith(_disposables);
+        _titleHelper = titleProvider.ObserveOn(RxSchedulers.MainThreadScheduler).ToProperty(this, model => model.Title).DisposeWith(_disposables);
     }
 
-    public bool CanClose => _canClose.Value;
+    [ObservableAsProperty]
+    public partial bool CanClose { get; }
 
-    public string Title => _title.Value;
+    [ObservableAsProperty]
+    public partial string Title { get; }
 
     public ViewModelBase? Content
     {
@@ -29,14 +43,11 @@ public sealed class TabViewModel : ViewModelBase, IDisposable
         set => this.RaiseAndSetIfChanged(ref field, value);
     }
 
-    public ReactiveCommand<Unit, Unit> Close { get; }
+    [ReactiveCommand(CanExecute = nameof(_canClose))]
+    private void Close() => _close();
 
-    public void Dispose()
-    {
-        Close.Dispose();
-        _title.Dispose();
-        _canClose.Dispose();
-    }
+    public int CompareTo(TabViewModel? other) => string.Compare(Title, other?.Title, StringComparison.Ordinal);
+    
 
     public static TabViewModel Create(ViewModelBase viewModelBase, ISourceList<ViewModelBase>? tabs)
     {
@@ -49,7 +60,7 @@ public sealed class TabViewModel : ViewModelBase, IDisposable
         IObservable<bool> canclose = viewModelBase switch
         {
             ITabInfoProvider provider when tabs is not null => provider.WhenAny(tp => tp.CanClose, change => change.Value),
-            _ => Observable.Return(value: false)
+            _ => Observable.Return(value: false),
         };
 
         #pragma warning disable MA0134

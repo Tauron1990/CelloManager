@@ -1,10 +1,9 @@
 ﻿using System;
 using System.Collections.Generic;
-using System.Reactive.Linq;
-using Avalonia.ReactiveUI;
-using CelloManager.Core.Printing;
 using CelloManager.ViewModels.Orders;
-using ReactiveUI;
+using ReactiveUI.Avalonia.Reactive;
+using ReactiveUI.Binding.Reactive;
+using ReactiveUI.Reactive;
 
 namespace CelloManager.Views.Orders;
 
@@ -26,14 +25,11 @@ public partial class SelectDocumentTypeWindow : ReactiveWindow<SelectDocumentTyp
             yield break;
         }
 
-        yield return this.BindCommand(ViewModel, m => m.SelectCommand, v => v.NewPdF, WithType(DocumentType.Pdf));
-        yield return this.BindCommand(ViewModel, m => m.SelectCommand, v => v.NewImage, WithType(DocumentType.Image));
-        yield return this.BindCommand(ViewModel, m => m.SelectCommand, v => v.NewPrint, WithType(DocumentType.Print));
-        yield return this.BindCommand(ViewModel, m => m.SelectCommand, v => v.NewText, WithType(DocumentType.Text));
-        yield return this.BindCommand(ViewModel, m => m.SelectCommand, v => v.NewEmail, WithType(DocumentType.Mail));
-        yield return this.BindCommand(ViewModel, m => m.SelectCommand, v => v.Cancel, WithType(null));
+        yield return this.BindCommand(ViewModel, m => m.NewPdfCommand, v => v.NewPdF);
+        yield return this.BindCommand(ViewModel, m => m.NewImageCommand, v => v.NewImage);
+        yield return this.BindCommand(ViewModel, m => m.NewPrintCommand, v => v.NewPrint);
+        yield return this.BindCommand(ViewModel, m => m.NewTextCommand, v => v.NewText);
+        yield return this.BindCommand(ViewModel, m => m.NewMailCommand, v => v.NewEmail);
+        yield return this.BindCommand(ViewModel, m => m.NewNoneCommand, v => v.Cancel);
     }
-
-    private static IObservable<DocumentType?> WithType(DocumentType? type)
-        => Observable.Return(type);
 }
