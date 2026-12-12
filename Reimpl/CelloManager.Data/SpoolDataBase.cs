@@ -4,6 +4,8 @@ namespace CelloManager.Data;
 
 public sealed class SpoolDataBase(DbContextOptions<SpoolDataBase> options) : DbContext(options)
 {
+    public DbSet<OptionEntryDb> Options => Set<OptionEntryDb>();
+    
     public DbSet<SpoolDataDb> Spools => Set<SpoolDataDb>();
 
     public DbSet<PendingOrderDb> Orders => Set<PendingOrderDb>();

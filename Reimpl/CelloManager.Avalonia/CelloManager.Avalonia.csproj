@@ -36,10 +36,6 @@
           <PrivateAssets>all</PrivateAssets>
           <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
         </PackageReference>
-        <PackageReference Include="AutoConstructor" Version="5.6.0">
-          <PrivateAssets>all</PrivateAssets>
-          <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
-        </PackageReference>
         <PackageReference Include="Avalonia" Version="12.2.1" />
         <PackageReference Include="Avalonia.Controls.DataGrid" Version="12.1.2"/>
         <PackageReference Include="Avalonia.Desktop" Version="12.2.1" />
@@ -53,7 +49,7 @@
         <PackageReference Include="Material.Avalonia.DataGrid" Version="3.22.1" />
         <PackageReference Include="Material.Avalonia.Dialogs" Version="3.22.1" />
         <PackageReference Include="Material.Icons.Avalonia" Version="3.0.2"/>
-        <PackageReference Include="Meziantou.Analyzer" Version="3.0.346">
+        <PackageReference Include="Meziantou.Analyzer" Version="3.0.354">
             <PrivateAssets>all</PrivateAssets>
             <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
         </PackageReference>
@@ -83,6 +79,10 @@
         <PackageReference Include="Serilog.Sinks.Async" Version="2.2.0" />
         <PackageReference Include="Serilog.Sinks.Console" Version="6.1.2" />
         <PackageReference Include="Serilog.Sinks.File" Version="8.0.0" />
+        <PackageReference Include="SonarAnalyzer.CSharp" Version="10.38.0.16364">
+          <PrivateAssets>all</PrivateAssets>
+          <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+        </PackageReference>
     </ItemGroup>
     <ItemGroup>
         <None Remove="Core\Movere\Views\PrintDialog.xaml"/>
@@ -94,7 +94,7 @@
         </Compile>
     </ItemGroup>
     <ItemGroup>
-        <ProjectReference Include="..\..\CelloManager.Data\CelloManager.Data.csproj"/>
+        <ProjectReference Include="..\CelloManager.Data\CelloManager.Data.csproj" />
         <ProjectReference Include="..\Extern\ThingLing.Avalonia.Controls.MessageBox\ThingLing.Avalonia.Controls.MessageBox.csproj" />
     </ItemGroup>
 </Project>

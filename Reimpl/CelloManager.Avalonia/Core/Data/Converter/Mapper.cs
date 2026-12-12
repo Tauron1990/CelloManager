@@ -9,6 +9,8 @@ namespace CelloManager.Core.Data.Converter;
 [Mapper]
 public static partial class Mapper
 {
+    public static partial OptionEntry FromDatabase(this OptionEntryDb entry);
+    
     public static partial SpoolDataDb ToDatabase(this SpoolData data);
     
     public static partial SpoolData FromDatabase(this SpoolDataDb data);

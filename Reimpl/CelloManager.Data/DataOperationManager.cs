@@ -1,28 +1,31 @@
 ﻿using System.Collections.Concurrent;
-using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 using ReflectionIT.DisposeGenerator.Attributes;
 
 namespace CelloManager.Data;
 
-[Disposable, AutoConstructor]
+[Disposable]
 public sealed partial class DataOperationManager
 {
     private readonly ILogger<DataOperationManager> _logger;
-    private Task _workerThread;
+    private readonly IDbContextFactory<SpoolDataBase> _dbContextFactory;
+    private readonly Task _workerThread;
 
     [Dispose]
     private readonly BlockingCollection<DatabaseWorkitem> _workitems = new();
-    private readonly string? _databasePath;
     
     [Dispose]
     private SpoolDataBase? _dataBase;
 
     private bool _needMigration = true;
 
-    [AutoConstructorInitializer]
-    private void Initialize() => _workerThread = Task.Run(ProcessItems);
+    public DataOperationManager(ILogger<DataOperationManager> logger, IDbContextFactory<SpoolDataBase> dbContextFactory)
+    {
+        _logger = logger;
+        _dbContextFactory = dbContextFactory;
+        _workerThread = Task.Run(ProcessItems);
+    }
 
     public static string DatabaseDic
     {
@@ -73,7 +76,7 @@ public sealed partial class DataOperationManager
             async db =>
             {
                 DbSet<TData> set = setSelector(db);
-                IQueryable<TSelector> selector = converter(set);
+                IQueryable<TSelector> selector = converter(set.AsNoTracking());
                 List<TSelector> result = await selector.ToListAsync().ConfigureAwait(false);
                 source.SetResult(result);
             },
@@ -138,14 +141,7 @@ public sealed partial class DataOperationManager
 
     private async ValueTask<SpoolDataBase> CreateDatabase()
     {
-        SpoolDataBase dataBase = new(
-            new DbContextOptionsBuilder<SpoolDataBase>()
-               .UseSqlite(new SqliteConnectionStringBuilder
-                          {
-                              Pooling = true,
-                              DataSource = _databasePath ?? Path.Combine(DatabaseDic, "spools.db"),
-                          }.ConnectionString)
-               .Options);
+        SpoolDataBase dataBase = await _dbContextFactory.CreateDbContextAsync().ConfigureAwait(false);
 
         try
         {

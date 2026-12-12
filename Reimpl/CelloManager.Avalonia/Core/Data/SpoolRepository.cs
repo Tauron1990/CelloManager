@@ -11,7 +11,6 @@ using CelloManager.Core.Data.Converter;
 using CelloManager.Data;
 using DynamicData;
 using DynamicData.Kernel;
-using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 using SQLitePCL;
 
@@ -48,8 +47,8 @@ public sealed partial class SpoolRepository(ErrorDispatcher errorDispatcher, Dat
     [LoggerMessage(EventId = 101, Message = "Spool repository loaded {SpoolCount} spools, {OrderCount} orders, and {PriceCount} price definitions", Level = LogLevel.Information)]
     private partial void RepositoryLoaded(int spoolCount, int orderCount, int priceCount);
 
-    [LoggerMessage(EventId = 102, Message = "Queued a {EntityType} cache change for persistence", Level = LogLevel.Debug)]
-    private partial void CacheChangeQueued(string entityType);
+    // [LoggerMessage(EventId = 102, Message = "Queued a {EntityType} cache change for persistence", Level = LogLevel.Debug)]
+    // private partial void CacheChangeQueued(string entityType);
 
     public async Task Init()
     {
@@ -57,78 +56,18 @@ public sealed partial class SpoolRepository(ErrorDispatcher errorDispatcher, Dat
 
         InitRepository();
 
-        SpoolData[] spools = [.. await manager.Query(context => context.Spools, sel => sel.Select(d => d.FromDatabase())).ConfigureAwait(false)];
-        PendingOrder[] orders = [.. await manager.Query(context => context.Orders, sel => sel.Select(d => d.FromDatabase())).ConfigureAwait(false)];
-        PriceDefinition[] prices = [.. await manager.Query(context => context.Prices, sel => sel.Select(d => d.FromDatabase())).ConfigureAwait(false)];
+        _spools.AddOrUpdate(await manager.Query(context => context.Spools, sel => sel.Select(d => d.FromDatabase())).ConfigureAwait(false));
+        _orders.AddOrUpdate(await manager.Query(context => context.Orders, sel => sel.Select(d => d.FromDatabase())).ConfigureAwait(false));
+        _priceses.AddOrUpdate(await manager.Query(context => context.Prices, sel => sel.Select(d => d.FromDatabase())).ConfigureAwait(false));
 
-        _spools.Edit(e =>
-                     {
-                         foreach (SpoolData spoolData in spools)
-                         {
-                             e.AddOrUpdate(spoolData);
-                         }
-                     });
+        RepositoryLoaded(_spools.Count, _orders.Count, _priceses.Count);
 
-        _orders.Edit(e =>
-                     {
-                         foreach (PendingOrder order in orders)
-                         {
-                             e.AddOrUpdate(order);
-                         }
-                     });
-
-        _priceses.Edit(
-            e =>
-            {
-                foreach (PriceDefinition price in prices)
-                {
-                    e.AddOrUpdate(price);
-                }
-            });
-
-        RepositoryLoaded(spools.Length, orders.Length, prices.Length);
-
-        CreateSavePipeLine(_spools, sdb => sdb.Spools, data => data.ToDatabase());
-        CreateSavePipeLine(_orders, sdb => sdb.Orders, order => order.ToDatabase());
-        CreateSavePipeLine(_priceses, sdb => sdb.Prices, definition => definition.ToDatabase());
+        manager.CreateSavePipeLine(errorDispatcher, _spools, sdb => sdb.Spools, data => data.ToDatabase()).DisposeWith(_subscriptions);
+        manager.CreateSavePipeLine(errorDispatcher, _orders, sdb => sdb.Orders, order => order.ToDatabase()).DisposeWith(_subscriptions);
+        manager.CreateSavePipeLine(errorDispatcher, _priceses, sdb => sdb.Prices, definition => definition.ToDatabase()).DisposeWith(_subscriptions);
     }
 
-    private void CreateSavePipeLine<TData, TDatabase>(
-        SourceCache<TData, EntityId> cache,
-        Func<SpoolDataBase, DbSet<TDatabase>> setSelector,
-        Func<TData, TDatabase> converter)
-        where TData : IHasId
-        where TDatabase : class
-    {
-        IObservable<IChangeSet<TData, EntityId>> data = cache.Connect();
-        if (cache.Count != 0)
-        {
-            data = data.SkipInitial();
-        }
 
-        _subscriptions.Add(
-            data
-               .OnItemRemoved(r => EnqueueWorkItme(set => set.Remove(converter(r))))
-               .OnItemAdded(a => EnqueueWorkItme(set => set.Add(converter(a))))
-               .OnItemUpdated((u, _) => EnqueueWorkItme(set => set.Update(converter(u))))
-               .Subscribe()
-        );
-        return;
-
-        void EnqueueWorkItme(Action<DbSet<TDatabase>> op)
-        {
-            DatabaseWorkitem item = new(
-                db =>
-                {
-                    DbSet<TDatabase> set = setSelector(db);
-                    op(set);
-                    return ValueTask.CompletedTask;
-                },
-                errorDispatcher.Send);
-            manager.RunItem(item);
-            CacheChangeQueued(typeof(TDatabase).Name);
-        }
-    }
 
     public Optional<PriceDefinition> TryFindPrice(PriceName name)
         => _priceses.Lookup(PriceDefinition.CreateId(name));

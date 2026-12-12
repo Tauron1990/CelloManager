@@ -16,21 +16,21 @@
     </PropertyGroup>
 
     <ItemGroup>
-        <PackageReference Include="AutoConstructor" Version="5.6.0">
-          <PrivateAssets>all</PrivateAssets>
-          <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
-        </PackageReference>
         <PackageReference Include="Avalonia.Controls.DataGrid" Version="12.1.2"/>
         <PackageReference Include="Avalonia.Desktop" Version="12.2.1" />
-        <PackageReference Include="Meziantou.Analyzer" Version="3.0.346">
+        <PackageReference Include="Meziantou.Analyzer" Version="3.0.354">
             <PrivateAssets>all</PrivateAssets>
             <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
         </PackageReference>
         <PackageReference Include="QuestPDF" Version="2026.9.2" />
+        <PackageReference Include="SonarAnalyzer.CSharp" Version="10.38.0.16364">
+          <PrivateAssets>all</PrivateAssets>
+          <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+        </PackageReference>
     </ItemGroup>
 
     <ItemGroup>
-        <ProjectReference Include="..\Reimpl\CelloManager.Avalonia\CelloManager.Avalonia.csproj"/>
+      <ProjectReference Include="..\CelloManager.Avalonia\CelloManager.Avalonia.csproj" />
     </ItemGroup>
 
 </Project>

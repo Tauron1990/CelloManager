@@ -18,6 +18,7 @@ public sealed class App : Application
     {
         Bootstrapper.DataOperationManager = Bootstrapper.ServiceProvider.GetRequiredService<DataOperationManager>();
         Bootstrapper.ServiceProvider.GetRequiredService<SpoolRepository>().Init().Wait();
+        Bootstrapper.ServiceProvider.GetRequiredService<OptionsRepository>().Init().Wait();
         
         if (ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop)
         {
