@@ -3,31 +3,44 @@ using CelloManager.Data;
 using EverTask.Logging.Serilog;
 using EverTask.Storage.Sqlite;
 using Microsoft.Data.Sqlite;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace CelloManager.Core.Data;
 
 public static class DataModule
 {
-    public static void Config(IServiceCollection services)
+    public static void Config(IServiceCollection services) => Config(services, null);
+
+    internal static void Config(IServiceCollection services, DataModuleConfiguration? configuration)
     {
-        services.AddSqlite<SpoolDataBase>(AssembleConnectionString("spools.db"));
+        string spoolDatabasePath = configuration?.SpoolDatabasePath ?? Path.Combine(DataOperationManager.DatabaseDic, "spools.db");
+        string taskDatabasePath = configuration?.TaskDatabasePath ?? Path.Combine(DataOperationManager.DatabaseDic, "tasks.db");
+
+        services.AddDbContext<SpoolDataBase>(options =>
+                                             {
+                                                 options.UseSqlite(AssembleConnectionString(spoolDatabasePath));
+                                                 if (configuration?.DatabaseInterceptor is { } interceptor)
+                                                 {
+                                                     options.AddInterceptors(interceptor);
+                                                 }
+                                             });
         services.AddEverTask(c => c.RegisterTasksFromAssembly(typeof(DataModule).Assembly))
                 .AddSerilog()
-                .AddSqliteStorage(AssembleConnectionString("tasks.db"));
-        
+                .AddSqliteStorage(AssembleConnectionString(taskDatabasePath));
+
         services.AddSingleton<DataOperationManager>();
         services.AddSingleton<SpoolRepository>();
         services.AddSingleton<OptionsRepository>();
         services.AddSingleton<ErrorDispatcher>();
     }
 
-    private static string AssembleConnectionString(string fileName)
+    private static string AssembleConnectionString(string databasePath)
     {
         return new SqliteConnectionStringBuilder
-        {
-            Pooling = true,
-            DataSource = Path.Combine(DataOperationManager.DatabaseDic, fileName),
-        }.ConnectionString;
+               {
+                   Pooling = true,
+                   DataSource = databasePath,
+               }.ConnectionString;
     }
 }

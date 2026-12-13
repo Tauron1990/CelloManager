@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Diagnostics.CodeAnalysis;
 using System.Linq;
 using System.Reactive;
 using System.Reactive.Disposables;
@@ -24,15 +25,18 @@ using Microsoft.Extensions.Logging;
 using ReactiveUI.Binding.Reactive;
 using ReactiveUI.Primitives.Extensions;
 using ReactiveUI.Reactive;
+using ReactiveUI.SourceGenerators;
 using ThingLing.Controls;
+using LoadingDialog = CelloManager.Views.Controls.LoadingDialog;
 
 namespace CelloManager.ViewModels;
 
-public sealed class MainWindowViewModel : ViewModelBase, IAsyncDisposable
+public sealed partial class MainWindowViewModel : ViewModelBase, IAsyncDisposable
 {
     private readonly ObservableAsPropertyHelper<string> _errorFull;
     private readonly ErrorDispatcher _errors;
     private readonly ILogger<MainWindowViewModel> _logger;
+    private readonly StartUpTask _startUpTask;
     private readonly ObservableAsPropertyHelper<string> _errorSimple;
     private readonly IServiceScope _modelScope;
 
@@ -43,15 +47,16 @@ public sealed class MainWindowViewModel : ViewModelBase, IAsyncDisposable
     private readonly SourceList<ViewModelBase> _tabs = new();
 
     public MainWindowProvider WindowProvider { get; }
-
-    #pragma warning disable MA0051
-    public MainWindowViewModel(ErrorDispatcher errors, ILogger<MainWindowViewModel> logger, MainWindowProvider mainWindowProvider, IServiceScopeFactory scopeFactory)
-        #pragma warning restore MA0051
+    
+    public MainWindowViewModel(ErrorDispatcher errors, ILogger<MainWindowViewModel> logger, MainWindowProvider mainWindowProvider, IServiceScopeFactory scopeFactory, StartUpTask startUpTask)
     {
         _modelScope = scopeFactory.CreateScope();
         _errors = errors;
         _logger = logger;
+        _startUpTask = startUpTask;
         WindowProvider = mainWindowProvider;
+        
+        EnableEdit = false;
         
         SpoolPriceManager priceManager = _modelScope.ServiceProvider.GetRequiredService<SpoolPriceManager>();
         _spoolManager = _modelScope.ServiceProvider.GetRequiredService<SpoolManager>();
@@ -71,6 +76,43 @@ public sealed class MainWindowViewModel : ViewModelBase, IAsyncDisposable
         IObservable<IReadOnlyCollection<ViewModelBase>> currentTabs = _tabs.Connect().QueryWhenChanged().Publish().RefCount();
         OrderManager orderManager = _modelScope.ServiceProvider.GetRequiredService<OrderManager>();
 
+        SetCommands(errors, scopeFactory, orderManager, dispatcher, currentTabs);
+
+        _errorFull = errors.Errors
+                           .Select(e => e.ToString())
+                           .ObserveOn(RxSchedulers.MainThreadScheduler)
+                           .ToProperty(this, m => m.ErrorFull)
+                           .DisposeWith(_subscriptions);
+
+        _errorSimple = errors.Errors
+                             .Select(e => e.Message)
+                             .ObserveOn(RxSchedulers.MainThreadScheduler)
+                             .ToProperty(this, m => m.ErrorSimple)
+                             .DisposeWith(_subscriptions);
+
+        _tabs.Connect()
+             .Select(t => TabViewModel.Create(t, _tabs))
+             .DisposeMany()
+             .ObserveOn(RxSchedulers.MainThreadScheduler)
+             .Bind(Tabs)
+             .DurableSubscribe(_errors)
+             .DisposeWith(_subscriptions);
+
+        _tabs.Add(_modelScope.ServiceProvider.GetRequiredService<SpoolDisplayViewModel>());
+
+        _subscriptions.Add(errors.Errors.SelectMany(
+                                      ex => dispatcher.InvokeAsync(
+                                          async () =>
+                                          {
+                                              await MessageBox.ShowAsync(WindowProvider.MainWindow, ex.Message, "Fehler", MessageBoxButton.Ok).ConfigureAwait(false);
+                                              return Unit.Default;
+                                          }))
+                                 .DurableSubscribe(_errors));
+    }
+
+    [MemberNotNull(nameof(Options), nameof(Edit), nameof(Import), nameof(Order), nameof(Orders), nameof(PrintAll), nameof(Export))]
+    private void SetCommands(ErrorDispatcher errors, IServiceScopeFactory scopeFactory, OrderManager orderManager, Dispatcher dispatcher, IObservable<IReadOnlyCollection<ViewModelBase>> currentTabs)
+    {
         Options = ReactiveCommand.CreateFromTask(async () => { await MessageBox.ShowAsync("Noch nicht implementiert").ConfigureAwait(true); });
         
         Export = ReactiveCommand.CreateFromTask(ExportToJson, _spoolManager.Count.Select(i => i != 0).ObserveOn(RxSchedulers.MainThreadScheduler));
@@ -112,69 +154,52 @@ public sealed class MainWindowViewModel : ViewModelBase, IAsyncDisposable
                                                     .SelectMany(_ => Orders.Execute()),
                                     orderManager.CanOrder.ObserveOn(RxSchedulers.MainThreadScheduler))
                                .DisposeWith(_subscriptions);
-
-        _errorFull = errors.Errors
-                           .Select(e => e.ToString())
-                           .ObserveOn(RxSchedulers.MainThreadScheduler)
-                           .ToProperty(this, m => m.ErrorFull)
-                           .DisposeWith(_subscriptions);
-
-        _errorSimple = errors.Errors
-                             .Select(e => e.Message)
-                             .ObserveOn(RxSchedulers.MainThreadScheduler)
-                             .ToProperty(this, m => m.ErrorSimple)
-                             .DisposeWith(_subscriptions);
-
-        _tabs.Connect()
-             .Select(t => TabViewModel.Create(t, _tabs))
-             .DisposeMany()
-             .ObserveOn(RxSchedulers.MainThreadScheduler)
-             .Bind(Tabs)
-             .DurableSubscribe(_errors)
-             .DisposeWith(_subscriptions);
-
-        _tabs.Add(_modelScope.ServiceProvider.GetRequiredService<SpoolDisplayViewModel>());
-
-        _subscriptions.Add(errors.Errors.SelectMany(
-                                      ex => dispatcher.InvokeAsync(
-                                          async () =>
-                                          {
-                                              await MessageBox.ShowAsync(WindowProvider.MainWindow, ex.Message, "Fehler", MessageBoxButton.Ok).ConfigureAwait(false);
-                                              return Unit.Default;
-                                          }))
-                                 .DurableSubscribe(_errors));
     }
 
     public string ErrorSimple => _errorSimple.Value;
 
     public string ErrorFull => _errorFull.Value;
 
-    public int CurrentTab
-    {
-        get;
-        [UsedImplicitly] 
-        set => this.RaiseAndSetIfChanged(ref field, value);
-    }
+    [Reactive]
+    public partial int CurrentTab { get; set; }
 
     [UsedImplicitly] 
     public string PriceValue => _priceValue.Value;
+
+    [Reactive]
+    public partial bool EnableEdit { get; set; }
     
     public IObservableCollection<TabViewModel> Tabs { get; } = new ObservableCollectionExtended<TabViewModel>();
 
-    public ReactiveCommand<Unit, Unit> Options { get; }
+    public ReactiveCommand<Unit, Unit> Options { get; private set; }
+
+    public ReactiveCommand<Unit, Unit> Edit { get; private set; }
+
+    public ReactiveCommand<Unit, Unit> Import { get; private set; }
+
+    public ReactiveCommand<Unit, Unit> Order { get; private set; }
+
+    public ReactiveCommand<Unit, Unit> Orders { get; private set; }
+
+    public ReactiveCommand<Unit, Unit> PrintAll { get; private set; }
+
+    public ReactiveCommand<Unit, Unit> Export { get; private set; }
+
+    #pragma warning disable S3168 //Called from Window EventHandler
+    public async void ShowLoadingDialog(MainWindow mainWindow)
+        #pragma warning restore S3168
+    {
+        try
+        {
+            await LoadingDialog.ShowLoadingDialogAsync(mainWindow, _startUpTask).ConfigureAwait(false);
+            EnableEdit = true;
+        }
+        catch (Exception e)
+        {
+            _logger.LogError(e, "Error showing loading dialog");
+        }
+    }
     
-    public ReactiveCommand<Unit, Unit> Edit { get; }
-
-    public ReactiveCommand<Unit, Unit> Import { get; }
-
-    public ReactiveCommand<Unit, Unit> Order { get; }
-
-    public ReactiveCommand<Unit, Unit> Orders { get; }
-
-    public ReactiveCommand<Unit, Unit> PrintAll { get; }
-
-    public ReactiveCommand<Unit, Unit> Export { get; }
-
     public ValueTask DisposeAsync()
     {
         _priceValue.Dispose();

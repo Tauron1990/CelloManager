@@ -20,6 +20,7 @@ public partial class MainWindow : ReactiveWindow<MainWindowViewModel>
         InitializeComponent();
 
         _autoSelectTabControl.Init(MainContentTabs);
+        Opened += OnOpened;
 
         this.WhenActivated(Init);
 
@@ -34,6 +35,7 @@ public partial class MainWindow : ReactiveWindow<MainWindowViewModel>
             yield return this.OneWayBind(ViewModel, m => m.Tabs, v => v.MainContentTabs.ItemsSource);
             yield return this.Bind(ViewModel, m => m.CurrentTab, v => v.MainContentTabs.SelectedIndex);
 
+            yield return this.OneWayBind(ViewModel, m => m.EnableEdit, v => v.MainContentGrid.IsEnabled);
             yield return this.OneWayBind(ViewModel, m => m.ErrorSimple, v => v.ErrorDisplay.Content);
             yield return ErrorDisplay.Bind(
                 ToolTip.TipProperty,
@@ -50,4 +52,6 @@ public partial class MainWindow : ReactiveWindow<MainWindowViewModel>
             yield return this.BindCommand(ViewModel, m => m.Options, v => v.OptionsMenu);
         }
     }
+
+    private void OnOpened(object? sender, EventArgs e) => ViewModel?.ShowLoadingDialog(this);
 }
