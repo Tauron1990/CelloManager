@@ -68,6 +68,6 @@ IEnumerable<SpoolData> GenerateSpoolData()
             cat = "Matt";
         }
 
-        yield return new SpoolData(Guid.NewGuid().ToString(), i.ToString(), cat, i, i + 4);
+        yield return new SpoolData(EntityId.CreateNew(), i.ToString(), cat, i, i + 4);
     }
 }
