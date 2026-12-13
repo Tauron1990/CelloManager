@@ -47,6 +47,18 @@ internal sealed class AppServiceHost(DataModuleConfiguration? dataModuleConfigur
         Logger.Sink = new AvaloniaLogSink(_host.Services.GetRequiredService<ILoggerFactory>());
     }
 
+    public void NewInstance()
+    {
+        try
+        {
+            _host?.Services.GetRequiredService<MainWindowProvider>().MainWindow.Show();
+        }
+        catch (InvalidOperationException)
+        {
+            //Properly Not Initilized
+        }
+    }
+
     public Task StartAsync(CancellationToken cancellationToken = default)
     {
         if (_host is null)

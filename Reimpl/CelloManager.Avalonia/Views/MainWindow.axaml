@@ -23,6 +23,8 @@
                     <SplitButton.Flyout>
                         <MenuFlyout>
                             <MenuItem Name="OptionsMenu" Header="Optionen"/>
+                            <Separator/>
+                            <MenuItem Name="ShutdownApp" Header="Beenden"/>
                         </MenuFlyout>
                     </SplitButton.Flyout>
                 </SplitButton>

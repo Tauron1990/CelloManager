@@ -170,6 +170,9 @@ public sealed partial class MainWindowViewModel : ViewModelBase, IAsyncDisposabl
                                   .DurableSubscribe(_errors));
     }
 
+    [Reactive]
+    public partial bool CanClose { get; private set; }
+    
     public string ErrorSimple => _errorSimple.Value;
 
     public string ErrorFull => _errorFull.Value;
@@ -183,10 +186,17 @@ public sealed partial class MainWindowViewModel : ViewModelBase, IAsyncDisposabl
     public string PriceValue => _priceValue.Value;
 
     [Reactive]
-    public partial bool EnableEdit { get; set; }
+    public partial bool EnableEdit { get; private set; }
     
     public IObservableCollection<TabViewModel> Tabs { get; } = new ObservableCollectionExtended<TabViewModel>();
 
+    [ReactiveCommand]
+    private void ShutDown()
+    {
+        CanClose = true;
+        WindowProvider.MainWindow.Close();
+    }
+    
     public ReactiveCommand<Unit, Unit> Options { get; private set; }
 
     public ReactiveCommand<Unit, Unit> Edit { get; private set; }

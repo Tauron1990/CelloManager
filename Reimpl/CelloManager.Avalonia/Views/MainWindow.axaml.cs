@@ -5,6 +5,7 @@ using Avalonia.Controls;
 using Avalonia.Data;
 using CelloManager.ViewModels;
 using CelloManager.Views.Controls;
+using ReactiveMarbles.ObservableEvents;
 using ReactiveUI.Avalonia.Reactive;
 using ReactiveUI.Binding.Reactive;
 using ReactiveUI.Reactive;
@@ -20,7 +21,9 @@ public partial class MainWindow : ReactiveWindow<MainWindowViewModel>
         InitializeComponent();
 
         _autoSelectTabControl.Init(MainContentTabs);
-        Opened += OnOpened;
+        this.Events().Opened
+            .Take(1)
+            .Subscribe(WhenOpened);
 
         this.WhenActivated(Init);
 
@@ -31,7 +34,19 @@ public partial class MainWindow : ReactiveWindow<MainWindowViewModel>
                 yield break;
             }
 
+            yield return this.Events().Closing
+                             .CombineLatest(ViewModel.WhenAnyValue(m => m.CanClose))
+                             .Subscribe(evtData =>
+                                        {
+                                            if (evtData.First.IsProgrammatic || evtData.Second)
+                                            {
+                                                return;
+                                            }
 
+                                            evtData.First.Cancel = true;
+                                            Hide();
+                                        });
+            
             yield return this.OneWayBind(ViewModel, m => m.Tabs, v => v.MainContentTabs.ItemsSource);
             yield return this.Bind(ViewModel, m => m.CurrentTab, v => v.MainContentTabs.SelectedIndex);
 
@@ -43,6 +58,7 @@ public partial class MainWindow : ReactiveWindow<MainWindowViewModel>
 
             yield return this.OneWayBind(ViewModel, m => m.PriceValue, v => v.PriceDisplay.Text);
 
+            yield return this.BindCommand(ViewModel, m => m.ShutDownCommand, v => v.ShutdownApp);
             yield return this.BindCommand(ViewModel, m => m.Edit, v => v.EditSpools);
             yield return this.BindCommand(ViewModel, m => m.Import, v => v.ImportOld);
             yield return this.BindCommand(ViewModel, m => m.Order, v => v.StartOrder);
@@ -53,5 +69,8 @@ public partial class MainWindow : ReactiveWindow<MainWindowViewModel>
         }
     }
 
-    private void OnOpened(object? sender, EventArgs e) => ViewModel?.ShowLoadingDialog(this);
+    private void WhenOpened(EventArgs e)
+    {
+        ViewModel?.ShowLoadingDialog(this);
+    }
 }
