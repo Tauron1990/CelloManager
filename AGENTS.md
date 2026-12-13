@@ -9,6 +9,16 @@
 - `Reimpl\Extern\ThingLing.Avalonia.Controls.MessageBox` is a referenced external control project. `Reimpl\SideApp\ScanHelper` is a separate MAUI app.
 - `CelloManager.Data` and `CelloManager.Windows` also appear at the repository root; do not assume they are the same projects as their `Reimpl` counterparts.
 
+## Avalonia UI architecture
+
+- The Avalonia application follows MVVM with ReactiveUI. `ViewModelBase` derives from `ReactiveObject`; keep UI state and application actions in view models, and use views for presentation and UI-specific event handling.
+- `MainViewModule` explicitly maps view-model types to views. `ViewTemplateLocator` resolves data templates for `ViewModelBase` instances through that locator, so add a mapping when adding a view/view-model pair. The main window is assigned separately in `App.OnFrameworkInitializationCompleted`.
+- Views commonly inherit from `ReactiveUserControl<TViewModel>` or `ReactiveWindow<TViewModel>`. Follow the existing view's binding style: some use XAML bindings, while others bind controls and commands in code-behind within `WhenActivated`, returning the resulting disposables so bindings are released on deactivation.
+- Prefer ReactiveUI source generators when declaring observable properties and commands in view models (for example, `[ReactiveCommand]` generates command properties on partial view models). Existing code may use manual patterns such as `RaiseAndSetIfChanged`; use those when a generator is unsuitable.
+- Reactive streams and DynamicData collections that update UI-bound state are observed on `RxSchedulers.MainThreadScheduler` before binding or mutating UI-facing collections. Follow nearby pipelines' error handling, including `DurableSubscribe` with `ErrorDispatcher` where used.
+- Dispose subscriptions according to their owner: view activation bindings are activation-scoped; view-model streams use `DisposeWith`, generated disposal attributes, or explicit `IDisposable`/`IAsyncDisposable` cleanup. Inspect ownership when adding subscriptions to avoid retaining views or scoped services.
+- Services are registered through modules called by `AppServiceHost`; view-model lifetimes vary (for example, `MainWindowViewModel` is singleton while several feature view models are scoped). Inspect the module and factory path before changing registration or resolving scoped dependencies.
+
 ## SDK and useful commands
 
 `global.json` requests .NET SDK `11.0.100`, with `latestMajor` roll-forward and prereleases allowed. Work from the repository root in PowerShell; confirm a compatible SDK and the required workloads are installed before building.
