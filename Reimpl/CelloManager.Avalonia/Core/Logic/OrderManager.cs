@@ -98,10 +98,10 @@ public sealed partial class OrderManager
     {
         return (int)spoolData.NeedAmount switch
         {
-            <= 0 => false,
-            <= 5 => spoolData.NeedAmount - 2 > spoolData.Amount,  
-            <= 7 => spoolData.NeedAmount - 3 > spoolData.Amount,
-            <= 10 => spoolData.NeedAmount - 4 > spoolData.Amount,
+            0 => false,
+            >= 10 => spoolData.NeedAmount - 4 > spoolData.Amount,
+            >= 7 => spoolData.NeedAmount - 2 > spoolData.Amount,
+            >= 3 => spoolData.NeedAmount - 1 > spoolData.Amount,
             _ => spoolData.Amount < spoolData.NeedAmount,
         };
     }
