@@ -70,7 +70,7 @@ public sealed partial class EditSpoolGroupViewModel : ViewModelBase, IActivatabl
     {
         Selected = null;
 
-        yield return this.WhenAnyValue(m => m.Selected).Where(m => m is not null).Subscribe(_modelSelected!);
+        yield return this.WhenAnyValue(m => m.Selected).NotNull().DurableSubscribe(_errorDispatcher, _modelSelected);
 
         yield return this.WhenAnyValue(m => m.Lenght, m => m.Price)
                          .Where(values => values is { Property1: > -2, Property2: > -2 })
@@ -79,7 +79,7 @@ public sealed partial class EditSpoolGroupViewModel : ViewModelBase, IActivatabl
                          .StartWith(_start)
                          .DistinctUntilChanged()
                          .SelectMany(_priceManager.Update)
-                         .Subscribe(_ => {}, _errorDispatcher.Send);
+                         .DurableSubscribe(_errorDispatcher);
     }
     
     [ReactiveCommand]

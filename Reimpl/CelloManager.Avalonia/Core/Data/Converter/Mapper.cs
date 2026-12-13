@@ -11,17 +11,17 @@ public static partial class Mapper
 {
     public static partial OptionEntry FromDatabase(this OptionEntryDb entry);
     
+    public static partial SpoolData FromDatabase(this SpoolDataDb data);
+    
+    public static partial PendingOrder FromDatabase(this PendingOrderDb data);
+    
+    public static partial PriceDefinition FromDatabase(this PriceDefinitionDb data);
+    
     public static partial SpoolDataDb ToDatabase(this SpoolData data);
     
-    public static partial SpoolData FromDatabase(this SpoolDataDb data);
-
     public static partial PendingOrderDb ToDatabase(this PendingOrder order);
-
-    public static partial PendingOrder FromDatabase(this PendingOrderDb data);
-
+    
     public static partial PriceDefinitionDb ToDatabase(this PriceDefinition data);
-
-    public static partial PriceDefinition FromDatabase(this PriceDefinitionDb data);
 
     private static SpoolName StringToSpoolName(string input) => input;
 
@@ -44,9 +44,9 @@ public static partial class Mapper
     private static PriceName StringToPriceName(string input) => input;
     
     private static ImmutableList<OrderedSpoolList> StringToOrderedSpoolList(string input) 
-        => JsonSerializer.Deserialize<ImmutableList<OrderedSpoolList>>(input) ?? ImmutableList<OrderedSpoolList>.Empty; //, SerializerContext.Default.ImmutableListOrderedSpoolList) ?? ImmutableList<OrderedSpoolList>.Empty;
+        => JsonSerializer.Deserialize<ImmutableList<OrderedSpoolList>>(input) ?? ImmutableList<OrderedSpoolList>.Empty;
     
     private static string OrderedSpoolListToString(ImmutableList<OrderedSpoolList> input)
-        => JsonSerializer.Serialize(input); //, SerializerContext.Default.ImmutableListOrderedSpoolList);
+        => JsonSerializer.Serialize(input);
 
 }

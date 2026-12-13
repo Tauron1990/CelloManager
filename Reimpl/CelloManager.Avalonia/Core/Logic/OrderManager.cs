@@ -94,7 +94,7 @@ public sealed partial class OrderManager
         return true;
     }
 
-    private bool CanSpoolOrderd(SpoolData spoolData)
+    private static bool CanSpoolOrderd(SpoolData spoolData)
     {
         return (int)spoolData.NeedAmount switch
         {

@@ -1,8 +1,7 @@
-﻿using System;
-using System.Collections.ObjectModel;
-using System.Linq;
+﻿using System.Collections.ObjectModel;
 using System.Reactive.Disposables;
 using System.Reactive.Linq;
+using CelloManager.Core.Data;
 using CelloManager.Core.Logic;
 using DynamicData;
 using JetBrains.Annotations;
@@ -18,19 +17,22 @@ public partial class SpoolEditorViewModelBase : ViewModelBase
     [Dispose]
     protected readonly CompositeDisposable Subscriptions = new();
 
-    public SpoolEditorViewModelBase(SpoolManager manager)
+    public SpoolEditorViewModelBase(SpoolManager manager, ErrorDispatcher errorDispatcher)
     {
         manager.KnowenCategorys
                .Transform(sc => sc.ToString())
                .ObserveOn(RxSchedulers.MainThreadScheduler)
                .Bind(out ReadOnlyObservableCollection<string> categorys)
-               .Subscribe()
+               .DurableSubscribe(errorDispatcher)
                .DisposeWith(Subscriptions);
 
+        KnowenCategorys = categorys;
+        
         this.WhenAnyValue(m => m.Category)
-            .Subscribe(nc =>
+            .DurableSubscribe(errorDispatcher,
+                 nc =>
                        {
-                           if (!string.IsNullOrWhiteSpace(nc) && KnowenCategorys?.Contains(nc) == true)
+                           if (!string.IsNullOrWhiteSpace(nc) && KnowenCategorys.Contains(nc))
                            {
                                PopupSelection = KnowenCategorys.IndexOf(nc);
                            }
@@ -43,11 +45,14 @@ public partial class SpoolEditorViewModelBase : ViewModelBase
 
         this.WhenAnyValue(m => m.PopupSelection)
             .Where(s => s >= 0)
-            .Subscribe(s => Category = KnowenCategorys?.ElementAt(s ?? 0))
+            .DurableSubscribe(
+                 errorDispatcher, 
+                 s =>
+                 {
+                     
+                     Category = KnowenCategorys[s ?? 0];
+                 })
             .DisposeWith(Subscriptions);
-
-
-        KnowenCategorys = categorys;
     }
     
     public string? Name

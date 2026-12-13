@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Linq;
+using System.Reactive.Disposables;
 using System.Threading.Tasks;
 using CelloManager.Core.Data.Converter;
 using CelloManager.Data;
@@ -12,8 +13,9 @@ namespace CelloManager.Core.Data;
 public sealed partial class OptionsRepository(ErrorDispatcher errorDispatcher, DataOperationManager manager)
 {
     private readonly SourceCache<OptionEntry, EntityId> _options = new(ent => ent.Id);
+    
     [Dispose]
-    private IDisposable? _subscription;
+    private IDisposable _subscription = Disposable.Empty;
     
     public IObservable<IChangeSet<OptionEntry, EntityId>> OptionChanges => _options.Connect();
 

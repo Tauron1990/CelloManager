@@ -1,2 +1,4 @@
 [*.cs]
 dotnet_diagnostic.SA1600.severity = none
+
+dotnet_diagnostic.S1210.severity = none

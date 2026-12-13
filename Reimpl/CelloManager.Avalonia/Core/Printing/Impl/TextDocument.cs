@@ -21,7 +21,7 @@ public sealed class TextDocument(PrinterContext context) : IInternalDocument
 
     public DocumentType Type => DocumentType.Text;
 
-    public async ValueTask Execute(Dispatcher dispatcher, Action end)
+    public async Task Execute(Dispatcher dispatcher, Action end)
     {
         try
         {

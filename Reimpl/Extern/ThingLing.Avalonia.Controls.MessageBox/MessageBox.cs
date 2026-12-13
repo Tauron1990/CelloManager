@@ -1,11 +1,11 @@
-﻿using Avalonia;
+﻿using System;
+using System.Threading.Tasks;
+using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.ApplicationLifetimes;
+using Avalonia.Media;
 using Avalonia.Media.Imaging;
 using Avalonia.Platform;
-using System;
-using System.Threading.Tasks;
-using Avalonia.Media;
 using JetBrains.Annotations;
 
 namespace ThingLing.Controls
@@ -14,7 +14,7 @@ namespace ThingLing.Controls
     /// Displays a message box.
     /// </summary>
     [PublicAPI]
-    public class MessageBox
+    public static class MessageBox
     {
         private const double UniformThickness = 2;
 
@@ -57,10 +57,12 @@ namespace ThingLing.Controls
                     window.NoButton.IsDefault = true;
                     window.NoButton.BorderThickness = new Thickness(UniformThickness);
                     break;
+                #pragma warning disable S1871
                 default:
                     window.OkButton.IsDefault = true;
                     window.OkButton.BorderThickness = new Thickness(UniformThickness);
                     break;
+                #pragma warning restore S1871
             }
         }
 

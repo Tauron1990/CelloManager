@@ -24,8 +24,8 @@ public class AutoSelectTabControl
         tab.Events().PropertyChanged
            .Where(e => e.Property == ItemsControl.ItemsSourceProperty)
            .Select(e => e.NewValue as INotifyCollectionChanged)
-           .Where(e => e is not null)
-           .Subscribe(NewCollection!);
+           .NotNull()
+           .Subscribe(NewCollection);
     }
 
     private void NewCollection(INotifyCollectionChanged collection)
@@ -35,9 +35,9 @@ public class AutoSelectTabControl
                       .CollectionChanged
                       .Where(a => a.Action == NotifyCollectionChangedAction.Add && a.NewItems is not null)
                       .Select(a => a.NewItems![0])
-                      .Where(e => e is not null)
+                      .NotNull()
                       .ObserveOn(RxSchedulers.MainThreadScheduler)
-                      .Subscribe(NewItem!);
+                      .Subscribe(NewItem);
     }
 
     private void NewItem(object item)

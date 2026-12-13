@@ -23,7 +23,8 @@ public sealed partial class OrderDisplayListViewModel : ViewModelBase
         IObservable<IChangeSet<PendingOrder, EntityId>> orders,
         IServiceProvider serviceProvider,
         OrderManager manger,
-        MainWindowViewModel mainWindow)
+        MainWindowViewModel mainWindow,
+        ErrorDispatcher errorDispatcher)
     {
         _manger = manger;
         _mainWindow = mainWindow;
@@ -32,7 +33,7 @@ public sealed partial class OrderDisplayListViewModel : ViewModelBase
                        .DisposeMany()
                        .ObserveOn(RxSchedulers.MainThreadScheduler)
                        .Bind(out ReadOnlyObservableCollection<PendingOrderViewModel> list)
-                       .Subscribe();
+                       .DurableSubscribe(errorDispatcher);
 
         Orders = list;
     }

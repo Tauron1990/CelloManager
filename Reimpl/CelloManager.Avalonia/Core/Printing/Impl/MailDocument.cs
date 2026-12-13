@@ -21,7 +21,7 @@ public sealed class MailDocument(PrinterContext context) : IInternalDocument
 
     public DocumentType Type => DocumentType.Mail;
 
-    public async ValueTask Execute(Dispatcher dispatcher, Action end)
+    public async Task Execute(Dispatcher dispatcher, Action end)
     {
         try
         {

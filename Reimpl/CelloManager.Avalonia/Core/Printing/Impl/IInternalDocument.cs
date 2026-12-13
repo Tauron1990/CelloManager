@@ -6,5 +6,5 @@ namespace CelloManager.Core.Printing.Impl;
 
 public interface IInternalDocument : IPrintDocument
 {
-    ValueTask Execute(Dispatcher dispatcher, Action end);
+    Task Execute(Dispatcher dispatcher, Action end);
 }

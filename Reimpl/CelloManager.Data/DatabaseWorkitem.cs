@@ -1,3 +1,3 @@
 ﻿namespace CelloManager.Data;
 
-public sealed record DatabaseWorkitem(Func<SpoolDataBase, ValueTask> Worker, Action<Exception> ErrorReporter);
+public sealed record DatabaseWorkitem(Func<SpoolDataBase, Task> Worker, Action<Exception> ErrorReporter);

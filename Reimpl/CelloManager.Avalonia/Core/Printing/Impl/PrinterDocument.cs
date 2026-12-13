@@ -22,7 +22,7 @@ public sealed class PrinterDocument : IInternalDocument
     public static IPrintDocument GenerateDocument(IDocument pages)
         => new PrinterDocument(pages);
 
-    public async ValueTask Execute(Dispatcher dispatcher, Action end)
+    public async Task Execute(Dispatcher dispatcher, Action end)
     {
         try
         {

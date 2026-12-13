@@ -34,7 +34,7 @@ public sealed class MainWindowViewModel : ViewModelBase, IAsyncDisposable
     private readonly ErrorDispatcher _errors;
     private readonly ILogger<MainWindowViewModel> _logger;
     private readonly ObservableAsPropertyHelper<string> _errorSimple;
-    private readonly IServiceScope _modelScope = Bootstrapper.ServiceProvider.CreateScope();
+    private readonly IServiceScope _modelScope;
 
     private readonly ObservableAsPropertyHelper<string> _priceValue;
 
@@ -45,9 +45,10 @@ public sealed class MainWindowViewModel : ViewModelBase, IAsyncDisposable
     public MainWindowProvider WindowProvider { get; }
 
     #pragma warning disable MA0051
-    public MainWindowViewModel(ErrorDispatcher errors, ILogger<MainWindowViewModel> logger, MainWindowProvider mainWindowProvider)
+    public MainWindowViewModel(ErrorDispatcher errors, ILogger<MainWindowViewModel> logger, MainWindowProvider mainWindowProvider, IServiceScopeFactory scopeFactory)
         #pragma warning restore MA0051
     {
+        _modelScope = scopeFactory.CreateScope();
         _errors = errors;
         _logger = logger;
         WindowProvider = mainWindowProvider;
@@ -79,7 +80,8 @@ public sealed class MainWindowViewModel : ViewModelBase, IAsyncDisposable
             {
                 try
                 {
-                    await PrintBuilder.PrintPendingOrder(orderManager.GetAll(), dispatcher, Bootstrapper.ServiceProvider, null).ConfigureAwait(false);
+                    using IServiceScope scope = scopeFactory.CreateScope();
+                    await PrintBuilder.PrintPendingOrder(orderManager.GetAll(), dispatcher, scope.ServiceProvider, end: null).ConfigureAwait(false);
                 }
                 catch (Exception e)
                 {
@@ -128,7 +130,7 @@ public sealed class MainWindowViewModel : ViewModelBase, IAsyncDisposable
              .DisposeMany()
              .ObserveOn(RxSchedulers.MainThreadScheduler)
              .Bind(Tabs)
-             .Subscribe()
+             .DurableSubscribe(_errors)
              .DisposeWith(_subscriptions);
 
         _tabs.Add(_modelScope.ServiceProvider.GetRequiredService<SpoolDisplayViewModel>());
@@ -140,7 +142,7 @@ public sealed class MainWindowViewModel : ViewModelBase, IAsyncDisposable
                                               await MessageBox.ShowAsync(WindowProvider.MainWindow, ex.Message, "Fehler", MessageBoxButton.Ok).ConfigureAwait(false);
                                               return Unit.Default;
                                           }))
-                                 .Subscribe());
+                                 .DurableSubscribe(_errors));
     }
 
     public string ErrorSimple => _errorSimple.Value;
@@ -191,7 +193,7 @@ public sealed class MainWindowViewModel : ViewModelBase, IAsyncDisposable
 
         for (var i = 0; i < _tabs.Count; i++)
         {
-            if (_tabs.Items.ElementAt(i) is not TTab)
+            if (_tabs.Items[i] is not TTab)
             {
                 continue;
             }
@@ -253,6 +255,6 @@ public sealed class MainWindowViewModel : ViewModelBase, IAsyncDisposable
         }
     }
 
-    private IObservable<bool> ContainsViewModel<TModel>(IObservable<IReadOnlyCollection<ViewModelBase>> query)
+    private static IObservable<bool> ContainsViewModel<TModel>(IObservable<IReadOnlyCollection<ViewModelBase>> query)
         => query.Select(l => l.All(vm => vm.GetType() != typeof(TModel))).ObserveOn(RxSchedulers.MainThreadScheduler);
 }

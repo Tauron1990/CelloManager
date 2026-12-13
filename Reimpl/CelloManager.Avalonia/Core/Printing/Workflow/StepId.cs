@@ -5,8 +5,6 @@ namespace CelloManager.Core.Printing.Workflow;
 [PublicAPI]
 public readonly record struct StepId(string Name)
 {
-    //public static readonly StepId Null = new StepId();
-
     public static readonly StepId Fail = new("Fail");
     public static readonly StepId None = new("None");
     public static readonly StepId Finish = new("Finish");

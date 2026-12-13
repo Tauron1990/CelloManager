@@ -24,6 +24,8 @@ public static class ReadySpoolSorter
     
     private sealed class NameComparer : IComparer<SpoolName>, IComparer<string>
     {
+        public int Compare(SpoolName? x, SpoolName? y) => Compare(x?.ToString(), y?.ToString());
+        
         public int Compare(string? x, string? y)
         {
             if (ReferenceEquals(x, y))
@@ -45,7 +47,9 @@ public static class ReadySpoolSorter
             double digit2 = ExtractDigit(y);
 
             // ReSharper disable CompareOfFloatsByEqualityOperator
+            #pragma warning disable S1244
             if (digit1 != -1 && digit2 != -1)
+                #pragma warning restore S1244
                 // ReSharper restore CompareOfFloatsByEqualityOperator
             {
                 return digit2.CompareTo(digit1);
@@ -70,7 +74,5 @@ public static class ReadySpoolSorter
 
             return -1;
         }
-
-        public int Compare(SpoolName? x, SpoolName? y) => Compare(x?.ToString(), y?.ToString());
     }
 }

@@ -37,11 +37,11 @@ public sealed partial class EditTabViewModel : ViewModelBase, ITabInfoProvider, 
         CurrentSelected = null;
 
         yield return _spoolManager.CurrentSpools
-                                 .Select(s => new EditorSpoolGroup(s.Key, s.Cache))
+                                 .Select(s => new EditorSpoolGroup(s.Key, s.Cache, _errorDispatcher))
                                  .DisposeMany()
                                  .ObserveOn(RxSchedulers.MainThreadScheduler)
                                  .Bind(out ReadOnlyObservableCollection<EditorSpoolGroup> groups)
-                                 .Subscribe();
+                                 .DurableSubscribe(_errorDispatcher);
 
         SpoolGroups = groups;
 
@@ -57,17 +57,18 @@ public sealed partial class EditTabViewModel : ViewModelBase, ITabInfoProvider, 
                                       group.CategoryName,
                                       _errorDispatcher),
 
-                              ReadySpoolModel spoolModel => ModifySpoolEditorViewModel.Create(spoolModel, _spoolManager),
+                              ReadySpoolModel spoolModel => ModifySpoolEditorViewModel.Create(spoolModel, _spoolManager, _errorDispatcher),
                               _ => null,
                           })
                          .ObserveOn(RxSchedulers.MainThreadScheduler)
-                         .Subscribe(_currentEditorModelSubject);
+                         .NotNull()
+                         .DurableSubscribe(_errorDispatcher, _currentEditorModelSubject);
 
         yield return Disposable.Create(this, self => self._currentEditorModelSubject.OnNext(value: null));
     }
 
     [ReactiveCommand]
-    private void NewSpool() => _currentEditorModelSubject.OnNext(new NewSpoolEditorViewModel(_spoolManager));
+    private void NewSpool() => _currentEditorModelSubject.OnNext(new NewSpoolEditorViewModel(_spoolManager, _errorDispatcher));
     
     [Reactive]
     public partial ReadOnlyObservableCollection<EditorSpoolGroup>? SpoolGroups { get; private set; }

@@ -27,7 +27,7 @@ public static class SavePipeline
               .OnItemRemoved(r => EnqueueWorkItme(set => set.Remove(converter(r))))
               .OnItemAdded(a => EnqueueWorkItme(set => set.Add(converter(a))))
               .OnItemUpdated((u, _) => EnqueueWorkItme(set => set.Update(converter(u))))
-              .Subscribe();
+              .DurableSubscribe(errorDispatcher);
 
         void EnqueueWorkItme(Action<DbSet<TDatabase>> op)
         {
@@ -36,7 +36,7 @@ public static class SavePipeline
                 {
                     DbSet<TDatabase> set = setSelector(db);
                     op(set);
-                    return ValueTask.CompletedTask;
+                    return Task.CompletedTask;
                 },
                 errorDispatcher.Send);
             manager.RunItem(item);

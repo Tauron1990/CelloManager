@@ -17,7 +17,7 @@ public sealed partial class SpoolGroupViewModel : ViewModelBase, ITabInfoProvide
     private readonly IDisposable _subscription;
     private readonly ReadOnlyObservableCollection<SpoolViewModel> _spools;
 
-    public SpoolGroupViewModel(SpoolCategory category, IConnectableCache<ReadySpoolModel, EntityId> spools)
+    public SpoolGroupViewModel(SpoolCategory category, IConnectableCache<ReadySpoolModel, EntityId> spools, ErrorDispatcher errorDispatcher)
     {
         Title = category;
 
@@ -26,7 +26,7 @@ public sealed partial class SpoolGroupViewModel : ViewModelBase, ITabInfoProvide
                               .ObserveOn(RxSchedulers.MainThreadScheduler)
                               .DisposeMany()
                               .SortAndBind(out _spools)
-                              .Subscribe();
+                              .DurableSubscribe(errorDispatcher);
     }
 
 

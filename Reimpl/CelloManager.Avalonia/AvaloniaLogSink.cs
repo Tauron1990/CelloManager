@@ -24,8 +24,6 @@ internal sealed class AvaloniaLogSink(ILoggerFactory loggerFactory) : ILogSink
             LogEventLevel.Fatal => true,
             _ => false,
         };
-        
-        //return GetLogger(area).IsEnabled(ToLogLevel(level));
     }
 
     public void Log(LogEventLevel level, string area, object? source, string messageTemplate)

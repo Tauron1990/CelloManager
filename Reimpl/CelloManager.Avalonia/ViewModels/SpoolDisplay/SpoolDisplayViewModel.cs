@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Collections.ObjectModel;
 using System.Reactive.Linq;
+using CelloManager.Core.Data;
 using CelloManager.Core.Logic;
 using DynamicData;
 using DynamicData.Alias;
@@ -15,15 +16,15 @@ public sealed partial class SpoolDisplayViewModel : ViewModelBase, ITabInfoProvi
     [Dispose]
     private readonly IDisposable _subscription;
 
-    public SpoolDisplayViewModel(SpoolManager manager)
+    public SpoolDisplayViewModel(SpoolManager manager, ErrorDispatcher errorDispatcher)
     {
         _subscription = manager.CurrentSpools
-                               .Select(g => new SpoolGroupViewModel(g.Key, g.Cache))
+                               .Select(g => new SpoolGroupViewModel(g.Key, g.Cache, errorDispatcher))
                                .DisposeMany()
                                .Select(m => TabViewModel.Create(m, tabs: null))
                                .ObserveOn(RxSchedulers.MainThreadScheduler)
                                .SortAndBind(out ReadOnlyObservableCollection<TabViewModel> observableCollection)
-                               .Subscribe();
+                               .DurableSubscribe(errorDispatcher);
 
         Groups = observableCollection;
     }

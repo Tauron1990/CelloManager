@@ -1,5 +1,6 @@
 ﻿using System.Collections.Concurrent;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using ReflectionIT.DisposeGenerator.Attributes;
 
@@ -9,21 +10,18 @@ namespace CelloManager.Data;
 public sealed partial class DataOperationManager
 {
     private readonly ILogger<DataOperationManager> _logger;
-    private readonly IDbContextFactory<SpoolDataBase> _dbContextFactory;
+    private readonly IServiceScopeFactory _scopeFactory;
     private readonly Task _workerThread;
 
     [Dispose]
     private readonly BlockingCollection<DatabaseWorkitem> _workitems = new();
-    
-    [Dispose]
-    private SpoolDataBase? _dataBase;
 
     private bool _needMigration = true;
 
-    public DataOperationManager(ILogger<DataOperationManager> logger, IDbContextFactory<SpoolDataBase> dbContextFactory)
+    public DataOperationManager(ILogger<DataOperationManager> logger, IServiceScopeFactory scopeFactory)
     {
         _logger = logger;
-        _dbContextFactory = dbContextFactory;
+        _scopeFactory = scopeFactory;
         _workerThread = Task.Run(ProcessItems);
     }
 
@@ -43,7 +41,7 @@ public sealed partial class DataOperationManager
         }
     }
 
-    public async ValueTask Shutdown()
+    public async Task Shutdown()
     {
         _workitems.CompleteAdding();
         await _workerThread.ConfigureAwait(false);
@@ -90,103 +88,60 @@ public sealed partial class DataOperationManager
     private async Task ProcessItems()
     {
         _logger.LogInformation(new EventId(1000, "WorkerStarted"), "Database worker started");
-        try
-        {
-            await Task.Yield();
 
-            foreach (DatabaseWorkitem workitem in _workitems.GetConsumingEnumerable())
-            {
-                try
-                {
-                    _dataBase ??= await CreateDatabase().ConfigureAwait(false);
+        await Task.Yield();
 
-                    await workitem.Worker(_dataBase).ConfigureAwait(false);
-
-                    await _dataBase.SaveChangesAsync().ConfigureAwait(false);
-                    _logger.LogDebug(new EventId(1003, "WorkItemCommitted"), "Database work item committed");
-                }
-                catch (Exception e)
-                {
-                    _logger.LogError(new EventId(1004, "WorkItemFailed"), e, "Database work item failed");
-                    try
-                    {
-                        workitem.ErrorReporter(e);
-                    }
-                    catch (Exception callbackException)
-                    {
-                        _logger.LogError(new EventId(1005, "ErrorReporterFailed"), callbackException, "Database work item error callback failed");
-                    }
-                }
-
-                if (_dataBase is null || _workitems.Count != 0)
-                {
-                    continue;
-                }
-
-                await DisposeDatabase().ConfigureAwait(false);
-            }
-        }
-        finally
+        foreach (DatabaseWorkitem workitem in _workitems.GetConsumingEnumerable())
         {
             try
             {
-                await DisposeDatabase().ConfigureAwait(false);
+                await CreateDatabase(
+                    async dataBase =>
+                    {
+
+                        await workitem.Worker(dataBase).ConfigureAwait(false);
+
+                        await dataBase.SaveChangesAsync().ConfigureAwait(false);
+                        _logger.LogDebug(new EventId(1003, "WorkItemCommitted"), "Database work item committed");
+                    }).ConfigureAwait(false);
             }
-            finally
+            catch (Exception e)
             {
-                _logger.LogInformation(new EventId(1006, "WorkerStopped"), "Database worker stopped");
-            }
-        }
-    }
-
-    private async ValueTask<SpoolDataBase> CreateDatabase()
-    {
-        SpoolDataBase dataBase = await _dbContextFactory.CreateDbContextAsync().ConfigureAwait(false);
-
-        try
-        {
-            if (_needMigration)
-            {
-                _logger.LogInformation(new EventId(1010, "MigrationStarted"), "Database migration started");
-
-                IEnumerable<string> migrations = await dataBase.Database.GetPendingMigrationsAsync().ConfigureAwait(false);
-                if(migrations.Any())
+                _logger.LogError(new EventId(1004, "WorkItemFailed"), e, "Database work item failed");
+                try
                 {
-                    await dataBase.Database.MigrateAsync().ConfigureAwait(false);
+                    workitem.ErrorReporter(e);
                 }
-                _needMigration = false;
-                _logger.LogInformation(new EventId(1011, "MigrationCompleted"), "Database migration completed");
+                catch (Exception callbackException)
+                {
+                    _logger.LogError(new EventId(1005, "ErrorReporterFailed"), callbackException, "Database work item error callback failed");
+                }
             }
-
-            //TODO Proper Vacoum Implementaion
-            //await dataBase.Database.ExecuteSqlAsync($"VACUUM;").ConfigureAwait(false);
-            _logger.LogDebug(new EventId(1012, "DatabaseReady"), "Database initialized and ready");
-
-            return dataBase;
-        }
-        catch
-        {
-            await dataBase.DisposeAsync().ConfigureAwait(false);
-            throw;
         }
     }
 
-    private async ValueTask DisposeDatabase()
+    private async Task CreateDatabase(Func<SpoolDataBase, Task> runner)
     {
-        if (_dataBase is not { } dataBase)
+        using IServiceScope scope = _scopeFactory.CreateScope();
+
+        SpoolDataBase dataBase = scope.ServiceProvider.GetRequiredService<SpoolDataBase>();
+
+        if (_needMigration)
         {
-            return;
+            _logger.LogInformation(new EventId(1010, "MigrationStarted"), "Database migration started");
+
+            IEnumerable<string> migrations = await dataBase.Database.GetPendingMigrationsAsync().ConfigureAwait(false);
+            if (migrations.Any())
+            {
+                await dataBase.Database.MigrateAsync().ConfigureAwait(false);
+            }
+
+            _needMigration = false;
+            _logger.LogInformation(new EventId(1011, "MigrationCompleted"), "Database migration completed");
         }
 
-        _dataBase = null;
-        try
-        {
-            await dataBase.DisposeAsync().ConfigureAwait(false);
-        }
-        catch (Exception exception)
-        {
-            _logger.LogError(new EventId(1013, "DatabaseDisposeFailed"), exception, "Database context disposal failed");
-            throw;
-        }
+        _logger.LogDebug(new EventId(1012, "DatabaseReady"), "Database initialized and ready");
+
+        await runner(dataBase).ConfigureAwait(false);
     }
 }

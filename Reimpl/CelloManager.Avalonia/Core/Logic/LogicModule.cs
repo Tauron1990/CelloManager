@@ -6,8 +6,10 @@ public static class LogicModule
 {
     public static void Config(IServiceCollection services)
     {
-        services.AddScoped<SpoolManager>()
-                .AddScoped<OrderManager>()
-                .AddScoped<SpoolPriceManager>();
+        services
+           .AddHostedService<StartUpManager>()
+           .AddScoped<SpoolManager>()
+           .AddScoped<OrderManager>()
+           .AddScoped<SpoolPriceManager>();
     }
 }

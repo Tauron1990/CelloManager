@@ -15,14 +15,16 @@ public sealed partial class EditorSpoolGroup : ViewModelBase
     [Dispose]
     private readonly IDisposable _subscription;
 
-    public EditorSpoolGroup(SpoolCategory categoryName, IObservableCache<ReadySpoolModel, EntityId> spools)
+    public EditorSpoolGroup(SpoolCategory categoryName, 
+        IObservableCache<ReadySpoolModel, EntityId> spools, 
+        ErrorDispatcher errorDispatcher)
     {
         CategoryName = categoryName;
         _subscription = spools
                        .Connect()
                        .ObserveOn(RxSchedulers.MainThreadScheduler)
                        .SortAndBind(out ReadOnlyObservableCollection<ReadySpoolModel> list, ReadySpoolSorter.ModelSorter)
-                       .Subscribe();
+                       .DurableSubscribe(errorDispatcher);
         Spools = list;
     }
 

@@ -9,7 +9,9 @@ using QuestPDF.Infrastructure;
 
 namespace CelloManager.Core.Printing.Impl;
 
+#pragma warning disable S3881
 public abstract class FileSelectingDocument<TSelf> : IInternalDocument
+#pragma warning restore S3881
     where TSelf : FileSelectingDocument<TSelf>, new()
 {
     private IDocument? _printView;
@@ -30,7 +32,7 @@ public abstract class FileSelectingDocument<TSelf> : IInternalDocument
         return doc;
     }
 
-    public async ValueTask Execute(Dispatcher dispatcher, Action end)
+    public async Task Execute(Dispatcher dispatcher, Action end)
     {
         try
         {

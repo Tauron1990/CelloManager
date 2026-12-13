@@ -9,7 +9,7 @@ public static class Program
     public static async Task Main(string[] args)
     {
         AppDomain.CurrentDomain.UnhandledException +=
-            (_0, e) =>
+            (_, e) =>
             {
                 if (!e.IsTerminating)
                 {

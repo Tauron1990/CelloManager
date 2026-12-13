@@ -41,7 +41,6 @@ internal sealed class TransformUpdate<TDestination, TSource, TKey>(
                                    _elemnts[change.Key].Update(change.Current);
                                    cache.Refresh(change.Key);
                                    break;
-                               case ChangeReason.Moved:
                                default:
                                    cache.Refresh(change.Key);
                                    break;

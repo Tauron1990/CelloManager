@@ -135,7 +135,7 @@ public sealed class SpoolManager
             Stream stream = await path.OpenWriteAsync().ConfigureAwait(false);
             await using (stream.ConfigureAwait(false))
             {
-                await JsonSerializer.SerializeAsync(stream, array).ConfigureAwait(false); //, SerializerContext.Default.Options).ConfigureAwait(false);
+                await JsonSerializer.SerializeAsync(stream, array).ConfigureAwait(false);
             }
 
             _logger.LogInformation(new EventId(2010, "InventoryExportCompleted"), "Inventory export completed for {SpoolCount} spools", array.Length);
@@ -156,7 +156,7 @@ public sealed class SpoolManager
             Stream stream = await path.OpenReadAsync().ConfigureAwait(false);
             await using (stream.ConfigureAwait(false))
             {
-                SpoolData[]? array = await JsonSerializer.DeserializeAsync<SpoolData[]>(stream).ConfigureAwait(false); //, SerializerContext.Default.Options).ConfigureAwait(false);
+                SpoolData[]? array = await JsonSerializer.DeserializeAsync<SpoolData[]>(stream).ConfigureAwait(false);
 
                 if (array is null)
                 {

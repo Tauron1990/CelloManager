@@ -33,13 +33,5 @@ public sealed class MainViewModule : IViewModule
         collection.AddSingleton<IViewLocator, DefaultViewLocator>();
 
         collection.AddTransient<SpoolDisplayView>();
-        // .AddTransient<SpoolGroupView>()
-        // .AddTransient<EditTabView>()
-        // .AddTransient<NewSpoolEditorView>()
-        // .AddTransient<SpoolEditorView>()
-        // .AddTransient<EditSpoolGroupView>()
-        // .AddTransient<OrderDisplayView>()
-        // .AddTransient<ImportView>()
-        // .AddTransient<OrderDisplayListView>();
     }
 }

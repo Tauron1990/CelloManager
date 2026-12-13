@@ -1,6 +1,5 @@
 ﻿using System;
 using Material.Styles.Themes;
-using Microsoft.Extensions.DependencyInjection;
 using ReactiveUI.Binding.Reactive;
 
 #pragma warning disable IL2026
@@ -15,7 +14,7 @@ public sealed class AppTheme : MaterialThemeBase
         : base(serviceProvider)
     {
         
-        _appManager = Bootstrapper.ServiceProvider.GetRequiredService<AppManager>();
+        _appManager = Bootstrapper.ServiceHost.Activate<AppManager>();
         _appManager
            .WhenAny(m => m.CurrentTheme, observedChange => observedChange.Value)
            .Subscribe(t => CurrentTheme = t);

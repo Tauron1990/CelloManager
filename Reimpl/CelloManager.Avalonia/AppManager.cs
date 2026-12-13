@@ -116,6 +116,7 @@ public partial class AppManager : ReactiveObject
         set => SetColor(t => t.CardBackground = value);
     }
 
+    #pragma warning disable S125
     /*public Color ToolBarBackground { get; set; }
 
     public Color Body { get; set; }
@@ -163,6 +164,7 @@ public partial class AppManager : ReactiveObject
     public Color TextAreaInactiveBorder { get; set; }
 
     public Color DataGridRowHoverBackground { get; set; }*/
+    #pragma warning restore S125
 
     [LoggerMessage(Level = LogLevel.Warning, EventId = 1, Message = "Error on Deserialize Theme")]
     private partial void ThemeDeserialitionError(Exception e);
@@ -177,11 +179,11 @@ public partial class AppManager : ReactiveObject
         this.RaisePropertyChanged(nameof(CurrentTheme));
     }
 
-    private async ValueTask<bool> SaveTheme(ITheme theme)
+    private async Task<bool> SaveTheme(ITheme theme)
     {
         try
         {
-            await File.WriteAllTextAsync(_themeFile, JsonSerializer.Serialize(theme)).ConfigureAwait(false); //, SerializerContext.Default.Theme)).ConfigureAwait(false);
+            await File.WriteAllTextAsync(_themeFile, JsonSerializer.Serialize(theme)).ConfigureAwait(false);
             return true;
         }
         catch (Exception e)
@@ -191,7 +193,7 @@ public partial class AppManager : ReactiveObject
         }
     }
 
-    private Theme CreateDefaultTheme()
+    private static Theme CreateDefaultTheme()
         => Theme.Create(
             Theme.Dark,
             SwatchHelper.Lookup[MaterialColor.BlueGrey],

@@ -2,12 +2,13 @@
 using System.Reactive.Concurrency;
 using System.Reactive.Linq;
 using System.Reactive.Subjects;
+using Microsoft.Extensions.Logging;
 using ReflectionIT.DisposeGenerator.Attributes;
 
 namespace CelloManager.Core.Data;
 
 [Disposable]
-public sealed partial class ErrorDispatcher
+public sealed partial class ErrorDispatcher(ILoggerFactory loggerFactory)
 {
     [Dispose]
     private readonly Subject<Exception> _errors = new();
@@ -20,6 +21,8 @@ public sealed partial class ErrorDispatcher
             return _errors.ObserveOn(Scheduler.Default).AsObservable();
         }
     }
+
+    public ILogger AquireLogger<TContext>() => loggerFactory.CreateLogger<TContext>();
 
     public void Send(Exception error)
     {

@@ -18,6 +18,7 @@
     <Version>2.0.0</Version>
     <PackageReadmeFile>README.md</PackageReadmeFile>
     <IsPackable>false</IsPackable>
+      <Features>runtime-async=on</Features>
   </PropertyGroup>
   <ItemGroup>
     <PackageReference Include="Avalonia.Desktop" Version="12.2.1" />

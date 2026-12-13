@@ -4,6 +4,8 @@ using Avalonia.Platform;
 using Scriban;
 using Scriban.Runtime;
 
+#pragma warning disable S1075
+
 namespace CelloManager.Core.Printing.Steps;
 
 public static class TextGenerator

@@ -47,9 +47,6 @@ public sealed partial class SpoolRepository(ErrorDispatcher errorDispatcher, Dat
     [LoggerMessage(EventId = 101, Message = "Spool repository loaded {SpoolCount} spools, {OrderCount} orders, and {PriceCount} price definitions", Level = LogLevel.Information)]
     private partial void RepositoryLoaded(int spoolCount, int orderCount, int priceCount);
 
-    // [LoggerMessage(EventId = 102, Message = "Queued a {EntityType} cache change for persistence", Level = LogLevel.Debug)]
-    // private partial void CacheChangeQueued(string entityType);
-
     public async Task Init()
     {
         Batteries_V2.Init();

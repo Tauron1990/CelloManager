@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Reactive.Linq;
+using CelloManager.Core.Data;
 using CelloManager.Core.Logic;
 using ReactiveUI.Binding.Reactive;
 using ReactiveUI.Reactive;
@@ -12,8 +13,8 @@ public partial class ModifySpoolEditorViewModel : SpoolEditorViewModelBase
     private readonly ReadySpoolModel _model;
     private readonly SpoolManager _manager;
 
-    private ModifySpoolEditorViewModel(ReadySpoolModel model, SpoolManager manager)
-        : base(manager)
+    private ModifySpoolEditorViewModel(ReadySpoolModel model, SpoolManager manager, ErrorDispatcher errorDispatcher)
+        : base(manager, errorDispatcher)
     {
         _model = model;
         _manager = manager;
@@ -39,6 +40,6 @@ public partial class ModifySpoolEditorViewModel : SpoolEditorViewModelBase
     [ReactiveCommand(CanExecute = nameof(CanDelete))]
     private void Delete() => _manager.Delete(_model);
 
-    public static ViewModelBase Create(ReadySpoolModel model, SpoolManager manager)
-        => new ModifySpoolEditorViewModel(model, manager);
+    public static ViewModelBase Create(ReadySpoolModel model, SpoolManager manager, ErrorDispatcher errorDispatcher)
+        => new ModifySpoolEditorViewModel(model, manager, errorDispatcher);
 }
