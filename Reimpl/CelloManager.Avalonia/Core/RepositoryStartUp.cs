@@ -7,7 +7,7 @@ using Microsoft.Extensions.Hosting;
 
 namespace CelloManager.Core;
 
-public sealed class StartUpManager(SpoolRepository spoolRepository, OptionsRepository optionsRepository, ITaskDispatcher taskDispatcher) : IHostedService
+public sealed class RepositoryStartUp(SpoolRepository spoolRepository, OptionsRepository optionsRepository, ITaskDispatcher taskDispatcher) : IHostedService
 {
     public async Task StartAsync(CancellationToken cancellationToken)
     {

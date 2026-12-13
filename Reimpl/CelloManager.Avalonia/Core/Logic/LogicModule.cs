@@ -7,7 +7,7 @@ public static class LogicModule
     public static void Config(IServiceCollection services)
     {
         services
-           .AddHostedService<StartUpManager>()
+           .AddHostedService<RepositoryStartUp>()
            .AddScoped<SpoolManager>()
            .AddScoped<OrderManager>()
            .AddScoped<SpoolPriceManager>();

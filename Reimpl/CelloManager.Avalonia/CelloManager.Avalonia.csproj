@@ -23,6 +23,14 @@
         <Compile Remove="ViewModels\Printing\PrinterSettingModel.cs"/>
         <AvaloniaXaml Remove="Views\Printing\PrintingDialog.axaml"/>
         <Compile Remove="Views\Printing\PrintingDialog.axaml.cs"/>
+        <Compile Update="Views\Controls\StartUpError.axaml.cs">
+          <DependentUpon>StartUpError.axaml</DependentUpon>
+          <SubType>Code</SubType>
+        </Compile>
+        <Compile Update="Views\Controls\LoadingDialog.axaml.cs">
+          <DependentUpon>LoadingDialog.axaml</DependentUpon>
+          <SubType>Code</SubType>
+        </Compile>
     </ItemGroup>
     <ItemGroup>
         <!--This helps with theme dll-s trimming.
@@ -96,6 +104,9 @@
             <DependentUpon>PendingOrderPrintView.axaml</DependentUpon>
             <SubType>Code</SubType>
         </Compile>
+    </ItemGroup>
+    <ItemGroup>
+        <InternalsVisibleTo Include="CelloManager.Startup.Tests" />
     </ItemGroup>
     <ItemGroup>
         <ProjectReference Include="..\CelloManager.Data\CelloManager.Data.csproj" />
