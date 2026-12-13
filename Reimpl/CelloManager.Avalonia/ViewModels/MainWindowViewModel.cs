@@ -5,6 +5,7 @@ using System.Linq;
 using System.Reactive;
 using System.Reactive.Disposables;
 using System.Reactive.Linq;
+using System.Threading;
 using System.Threading.Tasks;
 using Avalonia.Platform.Storage;
 using Avalonia.Threading;
@@ -37,6 +38,7 @@ public sealed partial class MainWindowViewModel : ViewModelBase, IAsyncDisposabl
     private readonly ErrorDispatcher _errors;
     private readonly ILogger<MainWindowViewModel> _logger;
     private readonly StartUpTask _startUpTask;
+    private readonly OrdinaryErrorDialogCoordinator _errorDialogCoordinator;
     private readonly ObservableAsPropertyHelper<string> _errorSimple;
     private readonly IServiceScope _modelScope;
 
@@ -55,6 +57,13 @@ public sealed partial class MainWindowViewModel : ViewModelBase, IAsyncDisposabl
         _logger = logger;
         _startUpTask = startUpTask;
         WindowProvider = mainWindowProvider;
+        _errorDialogCoordinator = new(exception => MessageBox.ShowAsync(WindowProvider.MainWindow, exception.Message, "Fehler", MessageBoxButton.Ok));
+
+        _ = errors.FatalError.ContinueWith(
+            _ => _errorDialogCoordinator.Stop(),
+            CancellationToken.None,
+            TaskContinuationOptions.ExecuteSynchronously,
+            TaskScheduler.Default);
         
         EnableEdit = false;
         
@@ -100,14 +109,7 @@ public sealed partial class MainWindowViewModel : ViewModelBase, IAsyncDisposabl
 
         _tabs.Add(_modelScope.ServiceProvider.GetRequiredService<SpoolDisplayViewModel>());
 
-        _subscriptions.Add(errors.Errors.SelectMany(
-                                      ex => dispatcher.InvokeAsync(
-                                          async () =>
-                                          {
-                                              await MessageBox.ShowAsync(WindowProvider.MainWindow, ex.Message, "Fehler", MessageBoxButton.Ok).ConfigureAwait(false);
-                                              return Unit.Default;
-                                          }))
-                                 .DurableSubscribe(_errors));
+        ConfigureErrorDialogHandling(errors, dispatcher);
     }
 
     [MemberNotNull(nameof(Options), nameof(Edit), nameof(Import), nameof(Order), nameof(Orders), nameof(PrintAll), nameof(Export))]
@@ -156,9 +158,23 @@ public sealed partial class MainWindowViewModel : ViewModelBase, IAsyncDisposabl
                                .DisposeWith(_subscriptions);
     }
 
+    private void ConfigureErrorDialogHandling(ErrorDispatcher errors, Dispatcher dispatcher)
+    {
+        _subscriptions.Add(errors.Errors.SelectMany(
+                                       ex => dispatcher.InvokeAsync(
+                                           async () =>
+                                           {
+                                               await _errorDialogCoordinator.DisplayAsync(ex).ConfigureAwait(true);
+                                               return Unit.Default;
+                                           }))
+                                  .DurableSubscribe(_errors));
+    }
+
     public string ErrorSimple => _errorSimple.Value;
 
     public string ErrorFull => _errorFull.Value;
+
+    internal Task StopOrdinaryErrorDialogsAsync() => _errorDialogCoordinator.StopAndWaitAsync();
 
     [Reactive]
     public partial int CurrentTab { get; set; }

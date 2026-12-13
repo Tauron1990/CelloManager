@@ -3,9 +3,9 @@
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="450" Width="520"
-             x:Class="CelloManager.Views.Controls.StartUpError">
+             x:Class="CelloManager.Views.Controls.ErrorView">
     <StackPanel Spacing="12" Margin="20">
-        <TextBlock>Anwendung konnte nicht gestartet werden</TextBlock>
+        <TextBlock Name="ContextTextBlock"/>
         <TextBlock Name="ErrorTextBlock"/>
         <TextBlock Name="StackTraceBlock"/>
     </StackPanel>

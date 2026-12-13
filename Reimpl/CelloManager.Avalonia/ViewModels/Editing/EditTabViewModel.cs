@@ -61,7 +61,6 @@ public sealed partial class EditTabViewModel : ViewModelBase, ITabInfoProvider, 
                               _ => null,
                           })
                          .ObserveOn(RxSchedulers.MainThreadScheduler)
-                         .NotNull()
                          .DurableSubscribe(_errorDispatcher, _currentEditorModelSubject);
 
         yield return Disposable.Create(this, self => self._currentEditorModelSubject.OnNext(value: null));

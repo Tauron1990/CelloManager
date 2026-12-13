@@ -23,7 +23,7 @@
         <Compile Remove="ViewModels\Printing\PrinterSettingModel.cs"/>
         <AvaloniaXaml Remove="Views\Printing\PrintingDialog.axaml"/>
         <Compile Remove="Views\Printing\PrintingDialog.axaml.cs"/>
-        <Compile Update="Views\Controls\StartUpError.axaml.cs">
+        <Compile Update="Views\Controls\ErrorView.axaml.cs">
           <DependentUpon>StartUpError.axaml</DependentUpon>
           <SubType>Code</SubType>
         </Compile>

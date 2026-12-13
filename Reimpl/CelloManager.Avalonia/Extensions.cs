@@ -29,22 +29,32 @@ public static class Extensions
                     errorDispatcher.Send(ex);
                 }, 5);
         
-        return onNext is null ? retry.Subscribe() : retry.Subscribe(onNext);
+        return onNext is null
+            ? retry.Subscribe(_ => { }, ex => errorDispatcher.TryReportFatal(ex))
+            : retry.Subscribe(onNext, ex => errorDispatcher.TryReportFatal(ex));
     }
     
     public static IDisposable DurableSubscribe<TValue>(this IObservable<TValue> observable, ErrorDispatcher errorDispatcher, IObserver<TValue> observer) 
-        where TValue : notnull
     {
         ILogger logger = errorDispatcher.AquireLogger<IObservable<TValue>>();
         IObservable<TValue> retry = observable
+            #pragma warning disable CS8714 // The type cannot be used as type parameter in the generic type or method. Nullability of type argument doesn't match 'notnull' constraint.
            .OnErrorRetry<TValue, Exception>(
+                #pragma warning restore CS8714 // The type cannot be used as type parameter in the generic type or method. Nullability of type argument doesn't match 'notnull' constraint.
                 ex =>
                 {
                     logger.LogError(ex, "Error in Observable occured");
                     errorDispatcher.Send(ex);
                 }, 5);
         
-        return retry.Subscribe(observer);
+        return retry.Subscribe(
+            observer.OnNext,
+            ex =>
+            {
+                errorDispatcher.TryReportFatal(ex);
+                observer.OnError(ex);
+            },
+            observer.OnCompleted);
     }
     
     public static IObservable<TValue> NotNull<TValue>(this IObservable<TValue?> observable) 

@@ -6,6 +6,8 @@ using System.Threading.Tasks;
 using Avalonia;
 using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Markup.Xaml;
+using Avalonia.Threading;
+using CelloManager.Core.Data;
 using CelloManager.Data;
 using CelloManager.ViewModels;
 using CelloManager.Views;
@@ -22,8 +24,10 @@ public sealed class App(
     MainWindowViewModel mainWindowViewModel,
     MainWindowProvider provider,
     StartUpTask startUpTask,
+    ErrorDispatcher errorDispatcher,
     ILogger<App> logger) : Application
 {
+    private FatalErrorCoordinator? _fatalErrorCoordinator;
 
     public override void Initialize() => AvaloniaXamlLoader.Load(this);
 
@@ -42,10 +46,26 @@ public sealed class App(
                                             ViewModel = mainWindowViewModel,
                                         };
                 desktop.MainWindow = mainWindow;
-                mainWindow.Closed += (_, _) => desktop.Shutdown();
                 provider.SetMainWindow(mainWindow);
-                
+
+                FatalErrorCoordinator fatalErrorCoordinator = new(
+                    DispatchToUiThreadAsync,
+                    mainWindowViewModel.StopOrdinaryErrorDialogsAsync,
+                    () => WaitForOwnerToOpenAsync(mainWindow),
+                    (exception, isStartupFailure) => ShowFatalErrorDialogAsync(mainWindow, exception, isStartupFailure),
+                    () => desktop.Shutdown(),
+                    logger);
+                _fatalErrorCoordinator = fatalErrorCoordinator;
+                mainWindow.Closed += (_, _) =>
+                {
+                    if (!fatalErrorCoordinator.IsStarted && !errorDispatcher.FatalError.IsCompleted)
+                    {
+                        desktop.Shutdown();
+                    }
+                };
+
                 startUpTask.StartupFailureHandler = exception => ShowStartupFailureAsync(mainWindow, desktop, exception);
+                _ = ObserveFatalErrorAsync(fatalErrorCoordinator);
             }
 
             base.OnFrameworkInitializationCompleted();
@@ -66,23 +86,83 @@ public sealed class App(
         }
     }
 
-    private async Task ShowStartupFailureAsync(MainWindow owner, IClassicDesktopStyleApplicationLifetime desktop, Exception exception)
-    {
-        logger.LogError(exception, "Application startup failed");
+    private Task ShowStartupFailureAsync(MainWindow owner, IClassicDesktopStyleApplicationLifetime desktop, Exception exception)
+        => ShowFatalErrorAsync(owner, desktop, exception, isStartupFailure: true);
 
+    private Task ShowFatalErrorAsync(MainWindow owner, IClassicDesktopStyleApplicationLifetime desktop, Exception exception, bool isStartupFailure)
+        => _fatalErrorCoordinator?.RequestAsync(exception, isStartupFailure)
+           ?? ShutdownWhenCoordinatorIsUnavailableAsync(owner, desktop, exception);
+
+    private Task ShutdownWhenCoordinatorIsUnavailableAsync(MainWindow owner, IClassicDesktopStyleApplicationLifetime desktop, Exception exception)
+    {
+        logger.LogError(exception, "Fatal error occurred before the fatal-error coordinator was initialized; owner visible: {OwnerIsVisible}", owner.IsVisible);
+        desktop.Shutdown();
+        return Task.CompletedTask;
+    }
+
+    private async Task ObserveFatalErrorAsync(FatalErrorCoordinator fatalErrorCoordinator)
+    {
+        try
+        {
+            Exception exception = await errorDispatcher.FatalError.ConfigureAwait(false);
+            await fatalErrorCoordinator.RequestAsync(exception, isStartupFailure: false).ConfigureAwait(false);
+        }
+        catch (Exception exception)
+        {
+            fatalErrorCoordinator.ShutdownAfterDispatcherFailure(exception);
+        }
+    }
+
+    private static async Task ShowFatalErrorDialogAsync(MainWindow owner, Exception exception, bool isStartupFailure)
+    {
         IDialogWindow<DialogResult> errorDialog = DialogHelper.CreateCustomDialog(
             new CustomDialogBuilderParams()
             {
-                ContentHeader = "Start Fehlgeschladen",
-                Content = new StartUpError(exception),
+                ContentHeader = isStartupFailure ? "Start fehlgeschlagen" : "Schwerwiegender Fehler",
+                Content = new ErrorView(exception, isStartupFailure),
                 Borderless = true,
                 DialogHeaderIcon = DialogIconKind.Error,
-                DialogButtons = [new DialogButton { Content = "Beenden"}],
+                DialogButtons = [new DialogButton { Content = "Beenden" }],
             });
-        
 
         await errorDialog.ShowDialog(owner).ConfigureAwait(true);
-        desktop.Shutdown();
+    }
+
+    private static Task DispatchToUiThreadAsync(Func<Task> action)
+        => Dispatcher.UIThread.CheckAccess() ? action() : Dispatcher.UIThread.InvokeAsync(action);
+
+    private static Task<bool> WaitForOwnerToOpenAsync(MainWindow owner)
+    {
+        if (owner.IsVisible)
+        {
+            return Task.FromResult(true);
+        }
+
+        TaskCompletionSource<bool> ownerReady = new(TaskCreationOptions.RunContinuationsAsynchronously);
+        EventHandler openedHandler = (_, _) => ownerReady.TrySetResult(true);
+        EventHandler closedHandler = (_, _) => ownerReady.TrySetResult(false);
+        owner.Opened += openedHandler;
+        owner.Closed += closedHandler;
+
+        if (owner.IsVisible)
+        {
+            ownerReady.TrySetResult(true);
+        }
+
+        return WaitForOwnerAsync();
+
+        async Task<bool> WaitForOwnerAsync()
+        {
+            try
+            {
+                return await ownerReady.Task.ConfigureAwait(true);
+            }
+            finally
+            {
+                owner.Opened -= openedHandler;
+                owner.Closed -= closedHandler;
+            }
+        }
     }
 
     private static string ToString(object e, StringBuilder stringBuilder)
