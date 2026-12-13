@@ -1,5 +1,3 @@
-﻿using CelloManager.Core.Data;
+﻿namespace CelloManager.Core.Logic;
 
-namespace CelloManager.Core.Logic;
-
-public sealed record ValidateNameRequest(SpoolName? Name, SpoolCategory? Category);
+public sealed record ValidateNameRequest(string? Name, string? Category);

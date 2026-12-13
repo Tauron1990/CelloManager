@@ -68,6 +68,7 @@ namespace ThingLing.Controls
 
         private static void ApplyIcon(MessageBoxImage? icon, MainWindow window)
         {
+            #pragma warning disable S1075
             switch (icon)
             {
                 case null:
@@ -77,6 +78,7 @@ namespace ThingLing.Controls
                 case MessageBoxImage.Error:
                     window.IconImage.Source =
                         LoadBitmap("avares://ThingLing.Controls.MessageBox/Images/delete.png");
+
                     break;
                 case MessageBoxImage.Stop:
                     window.IconImage.Source =
@@ -91,6 +93,7 @@ namespace ThingLing.Controls
                         LoadBitmap("avares://ThingLing.Controls.MessageBox/Images/Info.png");
                     break;
             }
+            #pragma warning restore S1075
         }
 
         private static void ApplyButton(MessageBoxButton? button, MainWindow window)

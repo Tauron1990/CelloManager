@@ -193,7 +193,9 @@ namespace ThingLing.Controls
 
         private void CancelButton_Click(object? sender, RoutedEventArgs e) => Close(MessageBoxResult.Cancel);
 
+        #pragma warning disable S2325
         private void Button_OnGotFocus(object? sender, FocusChangedEventArgs e) => (sender as Button)?.BorderThickness = new Thickness(UniformThickness);
+        #pragma warning restore S2325
 
         private void HeaderPanel_OnPointerPressed(object? sender, PointerPressedEventArgs e) => BeginMoveDrag(e);
     }

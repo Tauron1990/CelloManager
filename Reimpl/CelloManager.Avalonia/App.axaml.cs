@@ -12,6 +12,7 @@ using CelloManager.Views;
 
 namespace CelloManager;
 
+
 public sealed class App(DataOperationManager dataOperationManager, MainWindowViewModel mainWindowViewModel, MainWindowProvider provider) : Application
 {
     public override void Initialize() => AvaloniaXamlLoader.Load(this);
@@ -20,7 +21,7 @@ public sealed class App(DataOperationManager dataOperationManager, MainWindowVie
     {
         try
         {
-            #pragma warning disable S2696 Need for Disposing
+            #pragma warning disable S2696 //Need for Disposing
             Bootstrapper.DataOperationManager = dataOperationManager;
             #pragma warning restore S2696
 

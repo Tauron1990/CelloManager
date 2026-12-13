@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Globalization;
 using System.IO;
 using System.Linq;
 using System.Reactive;
@@ -43,15 +44,28 @@ public sealed class SpoolManager
 
     public IObservable<IChangeSet<SpoolCategory, SpoolCategory>> KnowenCategorys { get; }
 
-    public IObservable<bool> ValidateName(IObservable<ValidateNameRequest> requests) =>
-        requests
-           .CombineLatest(
-                _repository.Spools
-                           .QueryWhenChanged()
-                           .Select(_ => Unit.Default)
-                           .StartWith(Unit.Default),
-                (r, _) => r)
-           .Select(r => _repository.ValidateName(r.Name, r.Category));
+    public IObservable<bool> ValidateName(IObservable<ValidateNameRequest> requests)
+    {
+        return requests
+              .CombineLatest(
+                   _repository.Spools
+                              .QueryWhenChanged()
+                              .Select(_ => Unit.Default)
+                              .StartWith(Unit.Default),
+                   (r, _) => r)
+              .Select(Validator);
+
+        bool Validator(ValidateNameRequest r)
+        {
+            if (SpoolName.TryParse(r.Name, CultureInfo.InvariantCulture, out SpoolName? name)
+             && SpoolCategory.TryParse(r.Category, CultureInfo.InvariantCulture, out SpoolCategory? category))
+            {
+                return _repository.ValidateName(name, category);
+            }
+
+            return false;
+        }
+    }
 
     public IObservable<bool> ValidateModifyName(IObservable<OldValidateNameRequest> requests) =>
         requests

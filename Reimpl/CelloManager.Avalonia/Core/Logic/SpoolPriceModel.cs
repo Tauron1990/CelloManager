@@ -19,7 +19,9 @@ public sealed class SpoolPriceModel
                .Filter(p => p.Price is not null && p.Price.Price > 0 && p.Price.Lenght > 0)
                .Transform(p => (p.Data.Amount, Weith: ExtractFromName(p.Data.Name), p.Price))
                 // ReSharper disable once CompareOfFloatsByEqualityOperator
+                #pragma warning disable S1244
                .Filter(p => p.Amount > 0 && p.Weith != -1)
+                #pragma warning restore S1244
                .Sum(p => p.Weith / 100 * p.Price!.Lenght * p.Amount * p.Price.Price)
                .InvalidateWhen(group.Cache.Connect())
                .Select(result => new SpoolPrice(result));
