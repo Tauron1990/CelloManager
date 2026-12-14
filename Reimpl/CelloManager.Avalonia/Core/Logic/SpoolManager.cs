@@ -10,6 +10,7 @@ using Avalonia.Platform.Storage;
 using CelloManager.Core.Comp;
 using CelloManager.Core.Comp.OldData;
 using CelloManager.Core.Data;
+using CelloManager.ViewModels.Importing;
 using DynamicData;
 using DynamicData.Alias;
 using DynamicData.Kernel;
@@ -166,6 +167,97 @@ public sealed class SpoolManager
     {
         try
         {
+            int recordCount = 0;
+            ImportResult result = await TryImportNewFormat(path).ConfigureAwait(false);
+            
+            switch (result)
+            {
+                case int records:
+                    recordCount = records;
+                    break;
+                case Exception:
+                    recordCount = await TryImportOldFormat(path).ConfigureAwait(false) switch
+                    {
+                        int records => records,
+                        Exception e => throw e,
+                    };
+                    break;
+            }
+            
+            _logger.LogInformation(new EventId(2012, "JsonImportCompleted"), "JSON inventory import processed {SpoolCount} records", recordCount);
+            return null;
+        }
+        catch (Exception e)
+        {
+            _logger.LogError(new EventId(2013, "JsonImportFailed"), e, "JSON inventory import failed");
+            return e;
+        }
+    }
+
+    private async Task<ImportResult> TryImportOldFormat(IStorageFile path)
+    {
+        int foundRecords = 0;
+        
+        Stream reader = await path.OpenReadAsync().ConfigureAwait(false);
+        await using (reader.ConfigureAwait(false))
+        {
+            using JsonDocument document = await JsonDocument.ParseAsync(reader).ConfigureAwait(false);
+
+            foreach (JsonElement spoolEntry in document.RootElement.EnumerateArray())
+            {
+                var name = string.Empty;
+                var category = string.Empty;
+                var needAmount = 0;
+                var amount = 0;
+                
+                name = ReadJsonProperty(spoolEntry, name, ref category, ref needAmount, ref amount);
+
+                if (string.IsNullOrWhiteSpace(name) || string.IsNullOrWhiteSpace(category))
+                {
+                    continue;
+                }
+
+                SpoolData data = SpoolData.New(name, category, amount);
+                if (needAmount != -1)
+                {
+                    data = data with{ NeedAmount = needAmount };
+                }
+                
+                ImportUpdateData(data);
+            }
+        }
+
+        return foundRecords;
+    }
+
+    private static string ReadJsonProperty(JsonElement spoolEntry, string name, ref string category, ref int needAmount, ref int amount)
+    {
+        foreach (JsonProperty spoolDataValue in spoolEntry.EnumerateObject())
+        {
+            switch (spoolDataValue.Name)
+            {
+                case "Name":
+                    name = spoolDataValue.Value.GetString() ?? string.Empty;
+                    break;
+                case "Category":
+                    category = spoolDataValue.Value.GetString() ?? string.Empty;
+                    break;
+                case "NeedAmount":
+                    needAmount = spoolDataValue.Value.GetInt32();
+                    break;
+                case "Amount":
+                    amount = spoolDataValue.Value.GetInt32();
+                    break;
+            }
+        }
+
+        return name;
+    }
+
+    private async Task<ImportResult> TryImportNewFormat(IStorageFile path)
+    {
+        try
+        {
             int recordCount;
             Stream stream = await path.OpenReadAsync().ConfigureAwait(false);
             await using (stream.ConfigureAwait(false))
@@ -179,28 +271,31 @@ public sealed class SpoolManager
 
                 foreach (SpoolData spool in array)
                 {
-                    Optional<SpoolData> old = _repository.LookUp(spool.Name, spool.Category);
-
-                    if (old.HasValue)
-                    {
-                        UpdateSpool(old.Value, spool.Name, spool.Category, spool.Amount, spool.NeedAmount);
-                    }
-                    else
-                    {
-                        CreateSpool(spool.Name, spool.Category, spool.Amount, spool.NeedAmount);
-                    }
+                    ImportUpdateData(spool);
                 }
 
                 recordCount = array.Length;
             }
 
-            _logger.LogInformation(new EventId(2012, "JsonImportCompleted"), "JSON inventory import processed {SpoolCount} records", recordCount);
-            return null;
+            return recordCount;
         }
-        catch (Exception e)
+        catch (Exception e) when(e is JsonException or NotSupportedException)
         {
-            _logger.LogError(new EventId(2013, "JsonImportFailed"), e, "JSON inventory import failed");
             return e;
+        }
+    }
+
+    private void ImportUpdateData(SpoolData spool)
+    {
+        Optional<SpoolData> old = _repository.LookUp(spool.Name, spool.Category);
+
+        if (old.HasValue)
+        {
+            UpdateSpool(old.Value, spool.Name, spool.Category, spool.Amount, spool.NeedAmount);
+        }
+        else
+        {
+            CreateSpool(spool.Name, spool.Category, spool.Amount, spool.NeedAmount);
         }
     }
 
