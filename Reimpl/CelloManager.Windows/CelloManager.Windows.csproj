@@ -12,7 +12,8 @@
         <TrimMode>partial</TrimMode>
         <_SuppressWpfTrimError>true</_SuppressWpfTrimError>
         <BuiltInComInteropSupport>true</BuiltInComInteropSupport>
-        <AssemblyVersion>1.6</AssemblyVersion>
+        <AssemblyVersion>1.7</AssemblyVersion>
+        <FileVersion>1.7</FileVersion>
     </PropertyGroup>
 
     <ItemGroup>

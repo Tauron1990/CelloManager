@@ -7,8 +7,9 @@
         <RootNamespace>CelloManager</RootNamespace>
         <TargetFramework>net11.0</TargetFramework>
         <LangVersion>default</LangVersion>
-        <AssemblyVersion>1.6</AssemblyVersion>
+        <AssemblyVersion>1.7</AssemblyVersion>
         <Features>runtime-async=on</Features>
+        <FileVersion>1.7</FileVersion>
     </PropertyGroup>
     <ItemGroup>
         <AvaloniaResource Include="Assets\**"/>

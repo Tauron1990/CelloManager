@@ -5,8 +5,8 @@
         <ImplicitUsings>enable</ImplicitUsings>
         <Nullable>enable</Nullable>
         <LangVersion>default</LangVersion>
-        <AssemblyVersion>1.6</AssemblyVersion>
-        <FileVersion>1.6</FileVersion>
+        <AssemblyVersion>1.7</AssemblyVersion>
+        <FileVersion>1.7</FileVersion>
         <Features>runtime-async=on</Features>
     </PropertyGroup>
 
