@@ -1,0 +1,40 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+    <PropertyGroup>
+        <TargetFramework>net11.0</TargetFramework>
+        <ImplicitUsings>enable</ImplicitUsings>
+        <Nullable>enable</Nullable>
+    </PropertyGroup>
+
+    <ItemGroup>
+        <PackageReference Include="ReactiveUI.Primitives.ObservableEvents" Version="*" PrivateAssets="all" />
+      <PackageReference Include="EverTask.Logging.Serilog" Version="4.0.0" />
+      <PackageReference Include="EverTask.Storage.Sqlite" Version="4.0.0" />
+      <PackageReference Include="Meziantou.Analyzer" Version="3.0.357">
+        <PrivateAssets>all</PrivateAssets>
+        <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+      </PackageReference>
+      <PackageReference Include="obo.MailtoBuilder" Version="1.1.0" />
+      <PackageReference Include="QuestPDF" Version="2026.9.2" />
+      <PackageReference Include="ReactiveUI.SourceGenerators.Analyzers.CodeFixes" Version="7.2.0">
+        <PrivateAssets>all</PrivateAssets>
+        <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+      </PackageReference>
+      <PackageReference Include="ReflectionIT.DisposeGenerator" Version="1.0.0" />
+      <PackageReference Include="Riok.Mapperly" Version="4.3.1" />
+      <PackageReference Include="Scriban" Version="7.6.1" />
+      <PackageReference Include="SonarAnalyzer.CSharp" Version="10.38.0.16364">
+        <PrivateAssets>all</PrivateAssets>
+        <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+      </PackageReference>
+      <PackageReference Include="System.Security.Cryptography.Pkcs" Version="11.0.1" />
+      <PackageReference Include="System.Security.Cryptography.Xml" Version="11.0.1" />
+      <PackageReference Include="Vogen" Version="8.0.7" />
+    </ItemGroup>
+
+    <ItemGroup>
+      <ProjectReference Include="..\..\Reimpl\CelloManager.Data\CelloManager.Data.csproj" />
+      <ProjectReference Include="..\ColloManager.Services\ColloManager.Services.csproj" />
+    </ItemGroup>
+
+</Project>

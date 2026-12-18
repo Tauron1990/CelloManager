@@ -3,7 +3,7 @@ using System.Collections.Specialized;
 using System.Reactive.Disposables;
 using System.Reactive.Linq;
 using Avalonia.Controls;
-using ReactiveMarbles.ObservableEvents;
+using ReactiveUI.Primitives.ObservableEvents;
 using ReactiveUI.Reactive;
 
 namespace CelloManager.Views.Controls;

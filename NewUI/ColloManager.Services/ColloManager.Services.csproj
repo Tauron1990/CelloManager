@@ -1,0 +1,27 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+    <PropertyGroup>
+        <TargetFramework>net11.0</TargetFramework>
+        <ImplicitUsings>enable</ImplicitUsings>
+        <Nullable>enable</Nullable>
+    </PropertyGroup>
+
+    <ItemGroup>
+      <PackageReference Include="Be.Vlaanderen.Basisregisters.Generators.Guid.Deterministic" Version="5.1.0" />
+      <PackageReference Include="DynamicData" Version="9.5.0" />
+      <PackageReference Include="JetBrains.Annotations" Version="2026.2.0" />
+      <PackageReference Include="Meziantou.Analyzer" Version="3.0.357">
+        <PrivateAssets>all</PrivateAssets>
+        <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+      </PackageReference>
+      <PackageReference Include="ReactiveUI.Primitives.Reactive" Version="11.1.0" />
+      <PackageReference Include="ReflectionIT.DisposeGenerator" Version="1.0.0" />
+      <PackageReference Include="SonarAnalyzer.CSharp" Version="10.38.0.16364">
+        <PrivateAssets>all</PrivateAssets>
+        <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+      </PackageReference>
+      <PackageReference Include="Vogen" Version="8.0.7" />
+      <PackageReference Include="Zio" Version="0.25.0" />
+    </ItemGroup>
+
+</Project>

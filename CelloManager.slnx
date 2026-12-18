@@ -1,0 +1,56 @@
+<Solution>
+  <Configurations>
+    <BuildType Name="Debug" />
+    <BuildType Name="Release" />
+    <BuildType Name="Release Debug" />
+  </Configurations>
+  <Folder Name="/Extern/">
+    <Project Path="Reimpl/Extern/ThingLing.Avalonia.Controls.MessageBox/ThingLing.Avalonia.Controls.MessageBox.csproj">
+      <BuildType Solution="Release Debug|*" Project="Debug" />
+    </Project>
+  </Folder>
+  <Folder Name="/NewUI/">
+    <Project Path="NewUI/CelloManager.Core/CelloManager.Core.csproj">
+      <BuildType Solution="Release Debug|*" Project="Debug" />
+    </Project>
+    <Project Path="NewUI/CelloManager.UI.Hosting/CelloManager.UI.Hosting.Client/CelloManager.UI.Hosting.Client.csproj">
+      <BuildType Solution="Release Debug|*" Project="Debug" />
+    </Project>
+    <Project Path="NewUI/CelloManager.UI.Hosting/CelloManager.UI.Hosting/CelloManager.UI.Hosting.csproj">
+      <BuildType Solution="Release Debug|*" Project="Debug" />
+    </Project>
+    <Project Path="NewUI/CelloManager.UI/CelloManager.UI.csproj">
+      <BuildType Solution="Release Debug|*" Project="Debug" />
+    </Project>
+    <Project Path="NewUI/ColloManager.Services/ColloManager.Services.csproj">
+      <BuildType Solution="Release Debug|*" Project="Debug" />
+    </Project>
+  </Folder>
+  <Folder Name="/Reimplementation/">
+    <Project Path="Reimpl/CelloManager.Avalonia/CelloManager.Avalonia.csproj">
+      <BuildType Solution="Release Debug|*" Project="Debug" />
+    </Project>
+    <Project Path="Reimpl/CelloManager.Data/CelloManager.Data.csproj">
+      <BuildType Solution="Release Debug|*" Project="Debug" />
+    </Project>
+    <Project Path="Reimpl/CelloManager.Windows/CelloManager.Windows.csproj">
+      <BuildType Solution="Release Debug|*" Project="Debug" />
+    </Project>
+  </Folder>
+  <Folder Name="/Test/">
+    <Project Path="Test/ConsoleApp1/ConsoleApp1.csproj">
+      <BuildType Solution="Release Debug|*" Project="Debug" />
+    </Project>
+  </Folder>
+  <Properties Name="AutomaticVersions" Scope="PostLoad">
+    <Property Name="AssemblyFileVersionSettings.Release|Any CPU" Value="IncrementOnDemandWithReset.Increment.Increment.DateStamp" />
+    <Property Name="AssemblyInfoVersionSettings.Release|Any CPU" Value="IncrementOnDemandWithReset.Increment.Increment.DateStamp" />
+    <Property Name="AssemblyVersionSettings.Release|Any CPU" Value="IncrementOnDemandWithReset.Increment.Increment.DateStamp" />
+    <Property Name="UpdateAssemblyFileVersion.Release|Any CPU" Value="True" />
+    <Property Name="UpdateAssemblyInfoVersion.Release|Any CPU" Value="True" />
+    <Property Name="UpdateAssemblyVersion.Release|Any CPU" Value="True" />
+  </Properties>
+  <Properties Name="ExtensibilityGlobals" Scope="PostLoad">
+    <Property Name="EnterpriseLibraryConfigurationToolBinariesPathV6" Value="packages\EnterpriseLibrary.Common.6.0.1304.0\lib\NET45;packages\EnterpriseLibrary.Logging.6.0.1304.0\lib\NET45;packages\EnterpriseLibrary.ExceptionHandling.6.0.1304.0\lib\NET45;packages\EnterpriseLibrary.ExceptionHandling.Logging.6.0.1304.0\lib\NET45" />
+  </Properties>
+</Solution>

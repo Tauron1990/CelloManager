@@ -7,9 +7,9 @@ using CelloManager.Views;
 using Meziantou.Framework;
 using QuestPDF;
 using QuestPDF.Infrastructure;
-using ReactiveMarbles.ObservableEvents;
 using ReactiveUI.Avalonia.Reactive;
 using ReactiveUI.Binding.Reactive;
+using ReactiveUI.Primitives.ObservableEvents;
 using ReactiveUI.Reactive.Builder;
 using Serilog;
 

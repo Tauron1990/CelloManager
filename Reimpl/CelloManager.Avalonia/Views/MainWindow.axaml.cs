@@ -5,9 +5,9 @@ using Avalonia.Controls;
 using Avalonia.Data;
 using CelloManager.ViewModels;
 using CelloManager.Views.Controls;
-using ReactiveMarbles.ObservableEvents;
 using ReactiveUI.Avalonia.Reactive;
 using ReactiveUI.Binding.Reactive;
+using ReactiveUI.Primitives.ObservableEvents;
 using ReactiveUI.Reactive;
 
 namespace CelloManager.Views;
