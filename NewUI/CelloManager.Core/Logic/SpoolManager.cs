@@ -27,6 +27,7 @@ public sealed class SpoolManager : ISpoolManager
 {
     private readonly ILogger<SpoolManager> _logger;
     private readonly SpoolRepository _repository;
+    private readonly Lock _lock = new();
 
     public SpoolManager(SpoolRepository repository, ILogger<SpoolManager> logger)
     {
@@ -112,6 +113,7 @@ public sealed class SpoolManager : ISpoolManager
         }
 
         _repository.UpdateSpool(data);
+
         _logger.LogInformation(new EventId(2000, "SpoolCreated"), "Spool added to the inventory cache");
     }
 
@@ -127,6 +129,7 @@ public sealed class SpoolManager : ISpoolManager
         if (id == old.Id)
         {
             _repository.UpdateSpool(old with { Amount = amount, NeedAmount = needAmount });
+
             _logger.LogInformation(new EventId(2002, "SpoolUpdated"), "Spool updated in the inventory cache");
         }
         else if (_repository.ValidateName(name, category))
@@ -136,6 +139,7 @@ public sealed class SpoolManager : ISpoolManager
                                  u.Remove(old);
                                  u.AddOrUpdate(SpoolData.New(name, category, amount) with { NeedAmount = needAmount });
                              });
+
             _logger.LogInformation(new EventId(2003, "SpoolRenamed"), "Spool renamed in the inventory cache");
         }
         else
@@ -172,7 +176,7 @@ public sealed class SpoolManager : ISpoolManager
         {
             int recordCount = 0;
             ImportResult result = await TryImportNewFormat(path).ConfigureAwait(false);
-            
+
             switch (result)
             {
                 case int records:
@@ -186,7 +190,7 @@ public sealed class SpoolManager : ISpoolManager
                     };
                     break;
             }
-            
+
             _logger.LogInformation(new EventId(2012, "JsonImportCompleted"), "JSON inventory import processed {SpoolCount} records", recordCount);
             return null;
         }
@@ -200,7 +204,7 @@ public sealed class SpoolManager : ISpoolManager
     private async Task<ImportResult> TryImportOldFormat(FileEntryAsync path)
     {
         int foundRecords = 0;
-        
+
         Stream reader = await path.OpenAsync(FileMode.Open, FileAccess.Read).ConfigureAwait(false);
         await using (reader.ConfigureAwait(false))
         {
@@ -212,7 +216,7 @@ public sealed class SpoolManager : ISpoolManager
                 var category = string.Empty;
                 var needAmount = 0;
                 var amount = 0;
-                
+
                 name = ReadJsonProperty(spoolEntry, name, ref category, ref needAmount, ref amount);
 
                 if (string.IsNullOrWhiteSpace(name) || string.IsNullOrWhiteSpace(category))
@@ -223,10 +227,11 @@ public sealed class SpoolManager : ISpoolManager
                 SpoolData data = SpoolData.New(name, category, amount);
                 if (needAmount != -1)
                 {
-                    data = data with{ NeedAmount = needAmount };
+                    data = data with { NeedAmount = needAmount };
                 }
-                
+
                 ImportUpdateData(data);
+                foundRecords++;
             }
         }
 
@@ -282,7 +287,7 @@ public sealed class SpoolManager : ISpoolManager
 
             return recordCount;
         }
-        catch (Exception e) when(e is JsonException or NotSupportedException)
+        catch (Exception e) when (e is JsonException or NotSupportedException)
         {
             return e;
         }
@@ -312,13 +317,15 @@ public sealed class SpoolManager : ISpoolManager
                 return null;
             }
 
+            string pathString = await path.FileSystem.ConvertPathToInternalAsync(path.Path).ConfigureAwait(false);
+            
             int recordCount = 0;
             CoreDatabase database = new();
             await using (database.ConfigureAwait(false))
             {
                 SqliteConnectionStringBuilder builder = new()
                                                         {
-                                                            DataSource = path.Path.FullName,
+                                                            DataSource = pathString,
                                                         };
 
                 database.Database.SetConnectionString(builder.ConnectionString);
@@ -354,18 +361,20 @@ public sealed class SpoolManager : ISpoolManager
         _repository.Delete(model.Data);
         _logger.LogInformation(new EventId(2005, "SpoolDeleted"), "Spool removed from the inventory cache");
     }
-    
+
     public IObservable<Unit> RunDecrement(ReadySpoolModel model)
-        => Observable.Return((model.Amount, model.Data, _spools: _repository))
-                     .ObserveOn(Scheduler.Default)
-                     .Synchronize(this)
-                     .Where(d => d.Amount > 0)
-                     .Select(d => d._spools.UpdateSpool(d.Data with { Amount = model.Data.Amount - 1 }));
+        => from id in Observable.Return(model.Data.Id)
+                                .ObserveOn(Scheduler.Default)
+                                .Synchronize(_lock)
+           let data = _repository.LookUp(id)
+           where data.HasValue && data.Value.Amount > 0
+           select _repository.UpdateSpool(data.Value with { Amount = data.Value.Amount - 1 });
 
     public IObservable<Unit> RunIncrement(ReadySpoolModel model)
-        => Observable.Return((model.Amount, model.Data, _spools: _repository))
-                     .ObserveOn(Scheduler.Default)
-                     .Synchronize(this)
-                     .Where(d => d.Amount != int.MaxValue)
-                     .Select(d => d._spools.UpdateSpool(d.Data with { Amount = model.Data.Amount + 1 }));
+        => from id in Observable.Return(model.Data.Id)
+                                .ObserveOn(Scheduler.Default)
+                                .Synchronize(_lock)
+           let data = _repository.LookUp(id)
+           where data.HasValue && data.Value.Amount > 0
+           select _repository.UpdateSpool(data.Value with { Amount = data.Value.Amount + 1 });
 }

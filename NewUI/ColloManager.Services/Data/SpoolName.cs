@@ -20,6 +20,6 @@ public sealed partial class SpoolName
     }
     private static string NormalizeInput(string input)
     {
-        return input.AsSpan().FilterChar(char.IsLetterOrDigit);
+        return input.AsSpan().FilterChar(c => char.IsLetterOrDigit(c) || c == ',' || c == ' ');
     }
 }

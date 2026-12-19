@@ -23,7 +23,9 @@ public sealed partial class OrderManager : IOrderManager, IDisposable
     private readonly IObservableCache<PendingOrder, EntityId> _orders;
     private readonly SpoolRepository _repository;
     private readonly IObservableCache<SpoolData, EntityId> _spools;
-
+    
+    private readonly ReaderWriterLockSlim _lock = new();
+    
     public OrderManager(SpoolRepository repository, ILogger<OrderManager> logger)
     {
         _repository = repository;
@@ -47,6 +49,7 @@ public sealed partial class OrderManager : IOrderManager, IDisposable
 
     private bool ValidateCanOrder((IEnumerable<SpoolData>, ImmutableList<PendingOrder>) arg)
     {
+        using IDisposable _ = _lock.EnterReadLockScope();
         (IEnumerable<SpoolData> data, ImmutableList<PendingOrder> orders) = arg;
 
         return data
@@ -63,10 +66,14 @@ public sealed partial class OrderManager : IOrderManager, IDisposable
     }
 
     public PendingOrder GetAll()
-        => PendingOrder.New(_spools.Items, data => data.Amount);
+    {
+        using IDisposable _ = _lock.EnterReadLockScope();
+        return PendingOrder.New(_spools.Items, data => data.Amount);
+    }
 
     public bool PlaceOrder()
     {
+        using IDisposable _ = _lock.EnterWriteLockScope();
         ImmutableList<SpoolData> toOrder =
         [
             .. _spools.Items
@@ -106,11 +113,16 @@ public sealed partial class OrderManager : IOrderManager, IDisposable
             _ => spoolData.Amount < spoolData.NeedAmount,
         };
     }
-    
+
     public void CompledOrder(PendingOrder order, bool skipApplying)
     {
-        _repository.Delete(order);
-
+        using IDisposable _ = _lock.EnterWriteLockScope();
+        
+        if(!_repository.Delete(order))
+        {
+            return;    
+        }
+        
         if (!skipApplying)
         {
             foreach (OrderedSpool orderSpool in order.Spools.SelectMany(l => l.Spools))
@@ -120,6 +132,10 @@ public sealed partial class OrderManager : IOrderManager, IDisposable
                 if (data.HasValue)
                 {
                     _repository.UpdateSpool(data.Value with { Amount = data.Value.Amount + orderSpool.Amount });
+                }
+                else
+                {
+                    _repository.UpdateSpool(SpoolData.New(orderSpool.Name, orderSpool.Category, orderSpool.Amount));
                 }
             }
         }

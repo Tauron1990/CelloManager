@@ -29,11 +29,11 @@ public readonly partial struct SpoolAmount
     }
     private static int NormalizeInput(int input)
     {
-        return input > byte.MaxValue ? byte.MaxValue : input;
+        return input > short.MaxValue ? short.MaxValue : input;
     }
     private static Validation Validate(int input)
     {
-        bool isValid = input is > 0 and < byte.MaxValue;
-        return isValid ? Validation.Ok : Validation.Invalid("Der wert muss Über 0 und Kleiner als 255 sein");
+        bool isValid = input is >= 0 and < short.MaxValue;
+        return isValid ? Validation.Ok : Validation.Invalid("Der wert muss Über/gleich 0 und Kleiner als 32000 sein");
     }
 }

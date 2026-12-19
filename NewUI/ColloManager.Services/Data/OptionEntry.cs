@@ -19,7 +19,7 @@ public sealed record OptionEntry(EntityId Id, string Value, string VerifyData) :
     public TType? Deserialize<TType>()
     {
         string verifyData = typeof(TType).FullName ?? string.Empty;
-        return !string.Equals(verifyData, verifyData, StringComparison.Ordinal) 
+        return !string.Equals(verifyData, VerifyData, StringComparison.Ordinal) 
             ? throw new InvalidOperationException("Invalid data type") 
             : JsonSerializer.Deserialize<TType>(Value.AsSpan());
     }

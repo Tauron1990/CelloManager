@@ -10,18 +10,27 @@ using ColloManager.Services.Data;
 using DynamicData;
 using DynamicData.Kernel;
 using Microsoft.Extensions.Logging;
+using ReflectionIT.DisposeGenerator.Attributes;
 using SQLitePCL;
 
 namespace CelloManager.Core.Data;
 
+[Disposable]
 public sealed partial class SpoolRepository(ErrorDispatcher errorDispatcher, DataOperationManager manager, ILogger<SpoolRepository> logger) : IDisposable
 {
+    [Dispose]
     private readonly SourceCache<PendingOrder, EntityId> _orders = new(po => po.Id);
+    [Dispose]
     private readonly SourceCache<PriceDefinition, EntityId> _priceses = new(pd => pd.Id);
+    [Dispose]
     private readonly SourceCache<SpoolData, EntityId> _spools = new(sd => sd.Id);
+    [Dispose]
     private readonly CompositeDisposable _subscriptions = new();
+    [Dispose]
+    private readonly ReaderWriterLockSlim _lock = new();
+    
 
-    public IObservable<SpoolAmount> SpoolCount => _spools.CountChanged.Select(SpoolAmount.From);
+    public IObservable<SpoolAmount> SpoolCount => _spools.CountChanged.ObserveOn(Scheduler.Default).Select(SpoolAmount.From);
 
     public IEnumerable<SpoolData> SpoolItems => _spools.Items;
 
@@ -30,14 +39,7 @@ public sealed partial class SpoolRepository(ErrorDispatcher errorDispatcher, Dat
     public IObservable<IChangeSet<PendingOrder, EntityId>> Orders => _orders.Connect().ObserveOn(Scheduler.Default);
 
     public IObservable<IChangeSet<PriceDefinition, EntityId>> Prices => _priceses.Connect().ObserveOn(Scheduler.Default);
-
-    public void Dispose()
-    {
-        _subscriptions.Dispose();
-        _spools.Dispose();
-        _orders.Dispose();
-        _priceses.Dispose();
-    }
+    
 
     [LoggerMessage(EventId = 100, Message = "Initializing spool repository", Level = LogLevel.Information)]
     private partial void InitRepository();
@@ -65,18 +67,35 @@ public sealed partial class SpoolRepository(ErrorDispatcher errorDispatcher, Dat
 
 
     public Optional<PriceDefinition> TryFindPrice(PriceName name)
-        => _priceses.Lookup(PriceDefinition.CreateId(name));
+    {
+        using IDisposable _ = _lock.EnterReadLockScope();
+        return _priceses.Lookup(PriceDefinition.CreateId(name));
+    }
 
     public Optional<SpoolData> LookUp(SpoolName name, SpoolCategory category)
-        => _spools.Lookup(SpoolData.CreateId(name, category));
+    {
+        using IDisposable _ = _lock.EnterReadLockScope();
+        return _spools.Lookup(SpoolData.CreateId(name, category));
+    }
+
+    public Optional<SpoolData> LookUp(EntityId id)
+    {
+        using IDisposable _ = _lock.EnterReadLockScope();
+        return _spools.Lookup(id);
+    }
 
     public Unit UpdateSpool(SpoolData data)
     {
+        using IDisposable _ = _lock.EnterWriteLockScope();
         _spools.AddOrUpdate(data);
         return Unit.Default;
     }
 
-    public void Edit(Action<ISourceUpdater<SpoolData, EntityId>> editor) => _spools.Edit(editor);
+    public void Edit(Action<ISourceUpdater<SpoolData, EntityId>> editor)
+    {
+        using IDisposable _ = _lock.EnterWriteLockScope();
+        _spools.Edit(editor);
+    }
 
     public bool ValidateName([NotNullWhen(true)] SpoolName? name, [NotNullWhen(true)] SpoolCategory? category)
     {
@@ -86,15 +105,35 @@ public sealed partial class SpoolRepository(ErrorDispatcher errorDispatcher, Dat
         }
 
         EntityId id = SpoolData.CreateId(name, category);
+        
+        using IDisposable _ = _lock.EnterReadLockScope();
         return !_spools.Keys.Contains(id);
     }
 
     public void AddOrder(PendingOrder order)
-        => _orders.AddOrUpdate(order);
+    {
+        using IDisposable _ = _lock.EnterWriteLockScope();
+        _orders.AddOrUpdate(order);
+    }
 
-    public void Delete(SpoolData data) => _spools.Remove(data);
+    public void Delete(SpoolData data)
+    {
+        using IDisposable _ = _lock.EnterWriteLockScope();
+        _spools.Remove(data);
+    }
 
-    public void Delete(PendingOrder order) => _orders.Remove(order);
+    public bool Delete(PendingOrder order)
+    {
+        using IDisposable _ = _lock.EnterWriteLockScope();
+        
+        bool isIn = _orders.Keys.Contains(order.Id);
+        if (isIn)
+        {
+            _orders.Remove(order);
+        }
+
+        return isIn;
+    }
 
     public void UpdatePrice(PriceDefinition? definition)
     {
@@ -103,6 +142,7 @@ public sealed partial class SpoolRepository(ErrorDispatcher errorDispatcher, Dat
             return;
         }
 
+        using IDisposable _ = _lock.EnterWriteLockScope();
         if (_priceses.Lookup(definition.Id) is { HasValue: true, Value: var oldDefinition } && oldDefinition.Price == definition.Price && oldDefinition.Lenght == definition.Lenght)
         {
             return;

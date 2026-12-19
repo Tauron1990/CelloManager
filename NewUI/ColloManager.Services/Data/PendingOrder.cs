@@ -18,7 +18,7 @@ public sealed record PendingOrder(EntityId Id, ImmutableList<OrderedSpoolList> S
                                                             g.Key,
                                                             [
                                                                 .. g.OrderBy(d => d.Name, ReadySpoolSorter.NameSorter)
-                                                                    .Select(sd => new OrderedSpool(sd.Id, sd.Name, amountSelector(sd))),
+                                                                    .Select(sd => new OrderedSpool(sd.Id, sd.Category, sd.Name, amountSelector(sd))),
                                                             ]))),
             DateTimeOffset.Now);
     }

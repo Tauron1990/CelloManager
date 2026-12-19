@@ -1,4 +1,5 @@
-﻿using System.Reactive.Linq;
+﻿using System.Reactive.Disposables;
+using System.Reactive.Linq;
 using System.Text;
 using Microsoft.Extensions.Logging;
 using ReactiveUI.Primitives.Extensions.Reactive;
@@ -72,5 +73,42 @@ public static class Extensions
         }
 
         return builder.ToString();
+    }
+
+    public static IObservable<TSource> Synchronize<TSource>(this IObservable<TSource> source, Lock gate)
+    {
+        return Observable.Create<TSource>(o =>
+                                 {
+                                     return source.Subscribe(
+                                         v =>
+                                         {
+                                             using Lock.Scope _ = gate.EnterScope();
+                                             o.OnNext(v);
+                                         },
+                                         e =>
+                                         {
+                                             using Lock.Scope _ = gate.EnterScope();
+                                             o.OnError(e);
+                                         },
+                                         () =>
+                                         {
+                                             using Lock.Scope _ = gate.EnterScope();
+                                             o.OnCompleted();
+                                         });
+                                 });
+    }
+
+    public static IDisposable EnterReadLockScope(this ReaderWriterLockSlim locker)
+    {
+        locker.EnterReadLock();
+        
+        return Disposable.Create(locker, l => l.ExitReadLock());
+    }
+    
+    public static IDisposable EnterWriteLockScope(this ReaderWriterLockSlim locker)
+    {
+        locker.EnterWriteLock();
+        
+        return Disposable.Create(locker, l => l.ExitWriteLock());
     }
 }

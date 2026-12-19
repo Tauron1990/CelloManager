@@ -24,7 +24,7 @@ public static class SavePipeline
         }
 
         return data
-              .OnItemRemoved(r => EnqueueWorkItme(set => set.Remove(converter(r))))
+              .OnItemRemoved(r => EnqueueWorkItme(set => set.Remove(converter(r))), invokeOnUnsubscribe:false)
               .OnItemAdded(a => EnqueueWorkItme(set => set.Add(converter(a))))
               .OnItemUpdated((u, _) => EnqueueWorkItme(set => set.Update(converter(u))))
               .DurableSubscribe(errorDispatcher);
