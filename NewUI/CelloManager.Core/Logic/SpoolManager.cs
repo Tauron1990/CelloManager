@@ -80,11 +80,7 @@ public sealed class SpoolManager : ISpoolManager
             amount = 0;
         }
 
-        SpoolData data = SpoolData.New(name, category, amount);
-        if (needAmount > 0)
-        {
-            data = data with { NeedAmount = needAmount };
-        }
+        SpoolData data = SpoolData.New(name, category, amount, needAmount);
 
         _repository.UpdateSpool(data);
 
@@ -115,7 +111,7 @@ public sealed class SpoolManager : ISpoolManager
             _repository.Edit(u =>
                              {
                                  u.Remove(old);
-                                 u.AddOrUpdate(SpoolData.New(name, category, amount) with { NeedAmount = needAmount });
+                                 u.AddOrUpdate(SpoolData.New(name, category, amount, needAmount));
                              });
 
             _logger.LogInformation(new EventId(2003, "SpoolRenamed"), "Spool renamed in the inventory cache");
@@ -164,21 +160,18 @@ public sealed class SpoolManager : ISpoolManager
             }
             
             int recordCount = 0;
-            ImportResult result = TryImportNewFormat(document);
+            ImportResult result = await TryImportNewFormat(document).ConfigureAwait(false);
 
-            switch (result)
+            recordCount = result switch
             {
-                case int records:
-                    recordCount = records;
-                    break;
-                case Exception:
-                    recordCount = TryImportOldFormat(document) switch
-                    {
-                        int records => records,
-                        Exception e => throw e,
-                    };
-                    break;
-            }
+                int records => records,
+                Exception => await TryImportOldFormat(document).ConfigureAwait(false) switch
+                {
+                    int records => records,
+                    Exception e => throw e,
+                },
+                _ => recordCount,
+            };
 
             _logger.LogInformation(new EventId(2012, "JsonImportCompleted"), "JSON inventory import processed {SpoolCount} records", recordCount);
             return null;
@@ -190,7 +183,7 @@ public sealed class SpoolManager : ISpoolManager
         }
     }
 
-    private ImportResult TryImportOldFormat(JsonDocument document)
+    private async Task<ImportResult> TryImportOldFormat(JsonDocument document)
     {
         int foundRecords = 0;
 
@@ -208,13 +201,9 @@ public sealed class SpoolManager : ISpoolManager
                 continue;
             }
 
-            SpoolData data = SpoolData.New(name, category, amount);
-            if (needAmount != -1)
-            {
-                data = data with { NeedAmount = needAmount };
-            }
-
-            ImportUpdateData(data);
+            SpoolData data = SpoolData.New(name, category, amount, needAmount);
+            
+            await ImportUpdateData(data).ConfigureAwait(false);
             foundRecords++;
         }
 
@@ -245,7 +234,7 @@ public sealed class SpoolManager : ISpoolManager
         return name;
     }
 
-    private ImportResult TryImportNewFormat(JsonDocument document)
+    private async Task<ImportResult> TryImportNewFormat(JsonDocument document)
     {
         try
         {
@@ -258,7 +247,7 @@ public sealed class SpoolManager : ISpoolManager
 
             foreach (SpoolData spool in array)
             {
-                ImportUpdateData(spool);
+                await ImportUpdateData(spool).ConfigureAwait(false);
             }
 
             int recordCount = array.Length;
@@ -271,17 +260,17 @@ public sealed class SpoolManager : ISpoolManager
         }
     }
 
-    private void ImportUpdateData(SpoolData spool)
+    private async Task ImportUpdateData(SpoolData spool)
     {
         Optional<SpoolData> old = _repository.LookUp(spool.Name, spool.Category);
 
         if (old.HasValue)
         {
-            UpdateSpool(old.Value, spool.Name, spool.Category, spool.Amount, spool.NeedAmount);
+            await UpdateSpool(old.Value, spool.Name, spool.Category, spool.Amount, spool.NeedAmount).ConfigureAwait(false);
         }
         else
         {
-            CreateSpool(spool.Name, spool.Category, spool.Amount, spool.NeedAmount);
+            await CreateSpool(spool.Name, spool.Category, spool.Amount, spool.NeedAmount).ConfigureAwait(false);
         }
     }
 
@@ -313,11 +302,11 @@ public sealed class SpoolManager : ISpoolManager
 
                     if (old.HasValue)
                     {
-                        UpdateSpool(old.Value, spool.Name, spool.Type, spool.Amount, spool.Neededamount);
+                        await UpdateSpool(old.Value, spool.Name, spool.Type, spool.Amount, spool.Neededamount).ConfigureAwait(false);
                     }
                     else
                     {
-                        CreateSpool(spool.Name, spool.Type, spool.Amount, spool.Neededamount);
+                        await CreateSpool(spool.Name, spool.Type, spool.Amount, spool.Neededamount).ConfigureAwait(false);
                     }
                 }
             }

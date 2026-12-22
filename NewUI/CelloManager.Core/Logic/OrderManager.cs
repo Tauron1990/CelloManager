@@ -135,7 +135,7 @@ public sealed partial class OrderManager : IOrderManager, IDisposable
                 }
                 else
                 {
-                    _repository.UpdateSpool(SpoolData.New(orderSpool.Name, orderSpool.Category, orderSpool.Amount));
+                    _repository.UpdateSpool(SpoolData.New(orderSpool.Name, orderSpool.Category, orderSpool.Amount, SpoolAmount.NotSet));
                 }
             }
         }

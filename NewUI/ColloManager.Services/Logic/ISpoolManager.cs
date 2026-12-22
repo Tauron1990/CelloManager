@@ -13,7 +13,7 @@ public interface ISpoolManager
     Task<bool> ValidateModifyName(OldValidateNameRequest request);
     Task<bool> Exist(SpoolName name, SpoolCategory category);
     Task<bool> CanDelete(EntityId spool);
-    Task<bool> CreateSpool(SpoolName? name, SpoolCategory? category, SpoolAmount amount, SpoolAmount needAmount);
+    Task<bool> CreateSpool(SpoolName name, SpoolCategory category, SpoolAmount amount, SpoolAmount needAmount);
     Task<bool> UpdateSpool(SpoolData old, SpoolName? name, SpoolCategory? category, SpoolAmount amount, SpoolAmount needAmount);
     Task<ExportResult> ExportToJson();
     Task<ErrorMessage?> ImportFromJson(string data);

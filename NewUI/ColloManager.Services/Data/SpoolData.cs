@@ -6,6 +6,6 @@ public sealed record SpoolData(EntityId Id, SpoolName Name, SpoolCategory Catego
 
     public static EntityId CreateId(SpoolName name, SpoolCategory category) => EntityId.Create(Namespace, $"{name}-{category}");
 
-    public static SpoolData New(SpoolName name, SpoolCategory category, SpoolAmount amount)
-        => new(CreateId(name, category), name, category, amount, -1);
+    public static SpoolData New(SpoolName name, SpoolCategory category, SpoolAmount amount, SpoolAmount needAmount)
+        => new(CreateId(name, category), name, category, amount, needAmount);
 }

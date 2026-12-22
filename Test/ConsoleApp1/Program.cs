@@ -1,4 +1,5 @@
-﻿using CelloManager.Core.Data;
+﻿using System.Globalization;
+using CelloManager.Core.Data;
 using CelloManager.Core.Printing.Internal;
 using CelloManager.Core.Printing.Steps;
 using Scriban;
@@ -31,7 +32,7 @@ PrinterContext context = new(new PrintUiModel())
                          };
 
 CollectInfoStep collectInfoStep = new();
-await collectInfoStep.OnExecute(context);
+await collectInfoStep.OnExecute(context). ConfigureAwait(false);
 
 Template testTemplate = Template.Parse(test);
 TemplateContext templateContext = ConfigurateContext(context);
@@ -43,14 +44,14 @@ return;
 
 TemplateContext ConfigurateContext(PrinterContext printerContext)
 {
-    ScriptObject scriptObject = new()
+    ScriptObject scriptObject = new(StringComparer.Ordinal)
                                 {
                                     { "order", printerContext.Order },
                                     { "pages", printerContext.Pages },
                                     { "uimodel", printerContext.PrintUiModel },
                                 };
 
-    return new TemplateContext(scriptObject);
+    return new TemplateContext(scriptObject, StringComparer.Ordinal);
 }
 
 IEnumerable<SpoolData> GenerateSpoolData()
@@ -68,6 +69,6 @@ IEnumerable<SpoolData> GenerateSpoolData()
             cat = "Matt";
         }
 
-        yield return new SpoolData(EntityId.CreateNew(), i.ToString(), cat, i, i + 4);
+        yield return new SpoolData(EntityId.CreateNew(), i.ToString(CultureInfo.InvariantCulture), cat, i, i + 4);
     }
 }

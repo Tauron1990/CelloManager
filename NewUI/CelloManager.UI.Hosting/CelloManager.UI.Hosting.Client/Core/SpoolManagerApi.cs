@@ -1,0 +1,41 @@
+﻿using System.Reactive;
+using ColloManager.Services.Data;
+using ColloManager.Services.Logic;
+using DynamicData;
+
+namespace CelloManager.UI.Hosting.Client.Core;
+
+public sealed class SpoolManagerApi(IEventApi eventApiConnection, ISpoolManagerApi spoolManagerApi) : ISpoolManager
+{
+    public IObservable<IChangeSet<ReadySpoolModel, EntityId>> CurrentSpools => eventApiConnection.CurrentSpools;
+
+    public IObservable<SpoolAmount> Count => eventApiConnection.SpoolAmount;
+
+    public IObservable<IChangeSet<SpoolCategory, SpoolCategory>> KnowenCategorys => eventApiConnection.KnownCategorys;
+
+    public Task<bool> ValidateName(ValidateNameRequest request) => spoolManagerApi.ValidateName(request);
+    
+    public Task<bool> ValidateModifyName(OldValidateNameRequest request) => spoolManagerApi.ValidateModifyName(request);
+
+    public Task<bool> Exist(SpoolName name, SpoolCategory category) => spoolManagerApi.Exist(name, category);
+
+    public Task<bool> CanDelete(EntityId spool) => spoolManagerApi.CanDelete(spool);
+
+    public Task<bool> CreateSpool(SpoolName name, SpoolCategory category, SpoolAmount amount, SpoolAmount needAmount) 
+        => spoolManagerApi.CreateSpool(SpoolData.New(name, category, amount, needAmount));
+
+    public Task<bool> UpdateSpool(SpoolData old, SpoolName? name, SpoolCategory? category, SpoolAmount amount, SpoolAmount needAmount) 
+        => spoolManagerApi.UpdateSpool(new UpdateSpoolRequest(old, name, category, amount, needAmount));
+
+    public Task<ExportResult> ExportToJson() => spoolManagerApi.ExportToJson();
+
+    public Task<ErrorMessage?> ImportFromJson(string data) => spoolManagerApi.ImportFromJson(data);
+
+    public Task<ErrorMessage?> ImportFromLegacy(string data) => spoolManagerApi.ImportFromLegacy(data);
+
+    public Task<bool> Delete(SpoolData model) => spoolManagerApi.Delete(model);
+
+    public Task<Unit> RunDecrement(SpoolData model) => spoolManagerApi.RunDecrement(model);
+
+    public Task<Unit> RunIncrement(SpoolData model) => spoolManagerApi.RunIncrement(model);
+}
