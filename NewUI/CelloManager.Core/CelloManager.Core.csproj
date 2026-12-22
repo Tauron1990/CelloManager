@@ -10,7 +10,7 @@
         <PackageReference Include="ReactiveUI.Primitives.ObservableEvents" Version="*" PrivateAssets="all" />
       <PackageReference Include="EverTask.Logging.Serilog" Version="4.0.0" />
       <PackageReference Include="EverTask.Storage.Sqlite" Version="4.0.0" />
-      <PackageReference Include="Meziantou.Analyzer" Version="3.0.357">
+      <PackageReference Include="Meziantou.Analyzer" Version="3.0.359">
         <PrivateAssets>all</PrivateAssets>
         <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
       </PackageReference>
@@ -22,7 +22,7 @@
       </PackageReference>
       <PackageReference Include="ReflectionIT.DisposeGenerator" Version="1.0.0" />
       <PackageReference Include="Riok.Mapperly" Version="4.3.1" />
-      <PackageReference Include="Scriban" Version="7.6.1" />
+      <PackageReference Include="Scriban" Version="7.7.0" />
       <PackageReference Include="SonarAnalyzer.CSharp" Version="10.38.0.16364">
         <PrivateAssets>all</PrivateAssets>
         <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>

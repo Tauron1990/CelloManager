@@ -1,0 +1,74 @@
+﻿using System.Net.ServerSentEvents;
+using System.Reactive;
+using System.Reactive.Linq;
+using System.Text.Json;
+using System.Threading.Channels;
+using ColloManager.Services;
+using ColloManager.Services.Logic;
+using DynamicData;
+using Microsoft.Extensions.Options;
+using ReactiveUI.Primitives.Extensions.Reactive;
+
+namespace CelloManager.UI.Hosting.Services;
+
+public sealed class EventsApiHelper(IOptions<JsonSerializerOptions> options, ISpoolManager spoolManager)
+{
+    private IResult NewChannel(CancellationToken cancellationToken, params IObservable<SseItem<string>>[] sources)
+    {
+        var channel = Channel.CreateBounded<SseItem<string>>(new BoundedChannelOptions(10_000)
+                                                   {
+                                                       FullMode = BoundedChannelFullMode.Wait,
+                                                   });
+        IDisposable subscription =
+            Observable.Merge(sources)
+                      .Merge(CreateTimer())
+                      .SelectAsync(async data =>
+                                   {
+                                       await channel.Writer.WriteAsync(data, cancellationToken).ConfigureAwait(false);
+                                       return Unit.Default;
+                                   })
+                      .CatchAndReturn<Unit, OperationCanceledException>(_ => Unit.Default)
+                      .CatchAndReturn<Unit, TaskCanceledException>(_ => Unit.Default)
+                      .CatchAndReturn<Unit, ObjectDisposedException>(_ => Unit.Default)
+                      .Subscribe(_ => { }, ex => channel.Writer.TryComplete(ex));
+        
+        cancellationToken.Register(sub => ((IDisposable)sub!).Dispose(), subscription);
+        cancellationToken.Register(chan => ((Channel<SseItem<string>>)chan!).Writer.TryComplete(), channel);
+        
+        return Results.ServerSentEvents(channel.Reader.ReadAllAsync(cancellationToken));
+
+        IObservable<SseItem<string>> CreateTimer()
+        {
+            return Observable.Timer(TimeSpan.FromSeconds(10), TimeSpan.FromSeconds(10))
+                      .Select(l =>
+                              {
+                                  string data = JsonSerializer.Serialize(new EventTick(TimeSpan.FromTicks(l), DateTimeOffset.UtcNow), options.Value);
+                                  return new SseItem<string>(data, nameof(EventTick));
+                              });
+        }
+    }
+    
+    private IObservable<SseItem<string>> SerializeC<TItem>(IObservable<TItem> itemSource, string eventName) 
+    {
+        return from item in itemSource
+               let data = JsonSerializer.Serialize(item, options.Value)
+               select new SseItem<string>(data, eventName);
+    }
+    
+    private IObservable<SseItem<string>> SerializeChangeSet<TItem, TId>(IObservable<IChangeSet<TItem, TId>> changeSet, string eventName) 
+        where TItem : notnull 
+        where TId : notnull
+    {
+        return from shanges in changeSet
+               let data = JsonSerializer.Serialize(shanges.ToArray(), options.Value)
+               select new SseItem<string>(data, eventName);
+    }
+
+    public IResult GetServerEvents(CancellationToken cancellationToken)
+    {
+        return NewChannel(cancellationToken, 
+            SerializeChangeSet(spoolManager.CurrentSpools, SsEventNames.CurrentSpools),
+            SerializeChangeSet(spoolManager.KnowenCategorys, SsEventNames.KnownSpools),
+            SerializeC(spoolManager.Count, SsEventNames.SpoolAmount));
+    }
+}

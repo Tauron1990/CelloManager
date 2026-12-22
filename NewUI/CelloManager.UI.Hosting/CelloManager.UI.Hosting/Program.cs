@@ -1,8 +1,12 @@
+using System.Text.Json.Serialization.Metadata;
 using CelloManager.Core;
 using CelloManager.UI;
 using CelloManager.UI.Hosting;
 using CelloManager.UI.Hosting.Components;
 using CelloManager.UI.Hosting.Services;
+using ColloManager_Services;
+using ColloManager.Services;
+using ColloManager.Services.Serialization;
 using Microsoft.AspNetCore.Hosting.StaticWebAssets;
 using _Imports = CelloManager.UI.Hosting.Client._Imports;
 
@@ -12,6 +16,12 @@ WebApplicationBuilder builder = WebApplication.CreateBuilder(args);
 builder.Services.AddRazorComponents()
        .AddInteractiveServerComponents()
        .AddInteractiveWebAssemblyComponents();
+builder.Services.ConfigureHttpJsonOptions(jo =>
+                                          {
+                                              jo.SerializerOptions.TypeInfoResolver = JsonTypeInfoResolver.Combine(jo.SerializerOptions.TypeInfoResolver, SerializerContext.Instance);
+                                              jo.SerializerOptions.Converters.Add(new VogenTypesFactory());
+                                              jo.SerializerOptions.Converters.Add(new ChangeJsonConverterFactory());
+                                          });
 
 builder.Services.AddBackEndServices();
 Logging.ConfigurateLogger(builder.Logging);
@@ -27,6 +37,8 @@ if (!app.Environment.IsDevelopment())
 StaticWebAssetsLoader.UseStaticWebAssets(app.Environment, app.Configuration);
 app.UseStatusCodePagesWithReExecute("/not-found", createScopeForStatusCodePages: true);
 app.MapStaticAssets();
+
+app.MapGet("/api/Events", (EventsApiHelper eventsApiHelper, CancellationToken ct) => eventsApiHelper.GetServerEvents(ct));
 
 SpoolManagerApi.RegisterEndpoints(app);
 

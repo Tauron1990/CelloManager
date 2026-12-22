@@ -1,4 +1,5 @@
 ﻿using System.Reactive;
+using System.Reactive.Threading.Tasks;
 using ColloManager.Services.Data;
 using SpoolAmount = ColloManager.Services.Data.SpoolAmount;
 using SpoolCategory = ColloManager.Services.Data.SpoolCategory;
@@ -24,8 +25,8 @@ public sealed class ReadySpoolModel(SpoolData data, ISpoolManager spools)
         => model.Data;
 
     public IObservable<Unit> RunDecrement()
-        => spools.RunDecrement(this);
+        => spools.RunDecrement(Data).ToObservable();
 
     public IObservable<Unit> RunIncrement()
-        => spools.RunIncrement(this);
+        => spools.RunIncrement(Data).ToObservable();
 }

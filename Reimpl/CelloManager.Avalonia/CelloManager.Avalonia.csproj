@@ -61,7 +61,7 @@
         <PackageReference Include="Material.Avalonia.DataGrid" Version="3.22.1" />
         <PackageReference Include="Material.Avalonia.Dialogs" Version="3.22.1" />
         <PackageReference Include="Material.Icons.Avalonia" Version="3.0.2"/>
-        <PackageReference Include="Meziantou.Analyzer" Version="3.0.357">
+        <PackageReference Include="Meziantou.Analyzer" Version="3.0.359">
             <PrivateAssets>all</PrivateAssets>
             <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
         </PackageReference>
@@ -83,7 +83,7 @@
         </PackageReference>
         <PackageReference Include="ReflectionIT.DisposeGenerator" Version="1.0.0" />
         <PackageReference Include="Riok.Mapperly" Version="4.3.1" />
-        <PackageReference Include="Scriban" Version="7.6.1" />
+        <PackageReference Include="Scriban" Version="7.7.0" />
         <PackageReference Include="Serilog.Exceptions" Version="8.4.0"/>
         <PackageReference Include="Serilog.Extensions.Logging" Version="11.0.1" />
         <PackageReference Include="Serilog.Sinks.Async" Version="2.2.0" />

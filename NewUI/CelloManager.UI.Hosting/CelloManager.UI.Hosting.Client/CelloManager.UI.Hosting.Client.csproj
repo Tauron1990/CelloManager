@@ -10,11 +10,18 @@
     </PropertyGroup>
 
     <ItemGroup>
+        <PackageReference Include="Meziantou.Analyzer" Version="3.0.359">
+          <PrivateAssets>all</PrivateAssets>
+          <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+        </PackageReference>
         <PackageReference Include="Microsoft.AspNetCore.Components.WebAssembly" Version="11.0.1"/>
+        <PackageReference Include="Observables.RestAPI.Reactive" Version="1.0.0" />
+        <PackageReference Include="Observables.Sse.Reactive" Version="1.0.0" />
     </ItemGroup>
 
     <ItemGroup>
       <ProjectReference Include="..\..\CelloManager.UI\CelloManager.UI.csproj" />
+      <ProjectReference Include="..\..\ColloManager.Services\ColloManager.Services.csproj" />
     </ItemGroup>
 
 </Project>

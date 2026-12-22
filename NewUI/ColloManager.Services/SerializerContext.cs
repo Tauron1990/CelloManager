@@ -3,18 +3,27 @@ using System.Text.Json;
 using System.Text.Json.Serialization;
 using ColloManager_Services;
 using ColloManager.Services.Data;
+using ColloManager.Services.Logic;
+using ColloManager.Services.Serialization;
 
 namespace ColloManager.Services;
 
+[JsonSerializable(typeof(ExportResult))]
+[JsonSerializable(typeof(ErrorMessage))]
+[JsonSerializable(typeof(OldValidateNameRequest))]
+[JsonSerializable(typeof(ValidateNameRequest))]
+[JsonSerializable(typeof(SpoolData))]
 [JsonSerializable(typeof(SpoolData[]))]
 [JsonSerializable(typeof(OrderedSpoolList))]
 [JsonSerializable(typeof(ImmutableList<OrderedSpoolList>))]
+[JsonSerializable(typeof(EventTick))]
+[JsonSerializable(typeof(UpdateSpoolRequest))]
 public sealed partial class SerializerContext : JsonSerializerContext
 {
     public static SerializerContext Instance { get; }
         = new(new JsonSerializerOptions
               {
                   WriteIndented = true,
-                  Converters = { new VogenTypesFactory(), },
+                  Converters = { new VogenTypesFactory(), new ChangeJsonConverterFactory(), },
               });
 }

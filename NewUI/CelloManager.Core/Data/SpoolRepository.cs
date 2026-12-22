@@ -116,10 +116,16 @@ public sealed partial class SpoolRepository(ErrorDispatcher errorDispatcher, Dat
         _orders.AddOrUpdate(order);
     }
 
-    public void Delete(SpoolData data)
+    public bool Delete(SpoolData data)
     {
         using IDisposable _ = _lock.EnterWriteLockScope();
-        _spools.Remove(data);
+        if (_spools.Keys.Contains(data.Id))
+        {
+            _spools.Remove(data);
+            return true;
+        }
+
+        return false;
     }
 
     public bool Delete(PendingOrder order)

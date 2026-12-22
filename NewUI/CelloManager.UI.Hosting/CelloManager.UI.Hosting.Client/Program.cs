@@ -1,5 +1,8 @@
+using CelloManager.UI.Hosting.Client.Core;
 using Microsoft.AspNetCore.Components.WebAssembly.Hosting;
 
-var builder = WebAssemblyHostBuilder.CreateDefault(args);
+WebAssemblyHostBuilder builder = WebAssemblyHostBuilder.CreateDefault(args);
 
-await builder.Build().RunAsync();
+ClientCoreConfig.Config(builder.Services, builder.HostEnvironment.BaseAddress);
+
+await builder.Build().RunAsync().ConfigureAwait(false);

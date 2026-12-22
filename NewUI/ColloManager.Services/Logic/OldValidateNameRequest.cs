@@ -1,6 +1,5 @@
-﻿using SpoolCategory = ColloManager.Services.Data.SpoolCategory;
-using SpoolName = ColloManager.Services.Data.SpoolName;
+﻿using ColloManager.Services.Data;
 
 namespace ColloManager.Services.Logic;
 
-public sealed record OldValidateNameRequest(ReadySpoolModel Old, SpoolName? Name, SpoolCategory? Category);
+public sealed record OldValidateNameRequest(SpoolData Old, SpoolName? Name, SpoolCategory? Category);

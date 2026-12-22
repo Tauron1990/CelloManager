@@ -10,7 +10,7 @@
       <PackageReference Include="Be.Vlaanderen.Basisregisters.Generators.Guid.Deterministic" Version="5.1.0" />
       <PackageReference Include="DynamicData" Version="9.5.0" />
       <PackageReference Include="JetBrains.Annotations" Version="2026.2.0" />
-      <PackageReference Include="Meziantou.Analyzer" Version="3.0.357">
+      <PackageReference Include="Meziantou.Analyzer" Version="3.0.359">
         <PrivateAssets>all</PrivateAssets>
         <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
       </PackageReference>
@@ -21,7 +21,6 @@
         <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
       </PackageReference>
       <PackageReference Include="Vogen" Version="8.0.7" />
-      <PackageReference Include="Zio" Version="0.25.0" />
     </ItemGroup>
 
 </Project>

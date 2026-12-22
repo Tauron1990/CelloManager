@@ -15,11 +15,6 @@ using DynamicData.Kernel;
 using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
-using Zio;
-using EntityId = ColloManager.Services.Data.EntityId;
-using SpoolAmount = ColloManager.Services.Data.SpoolAmount;
-using SpoolCategory = ColloManager.Services.Data.SpoolCategory;
-using SpoolName = ColloManager.Services.Data.SpoolName;
 
 namespace CelloManager.Core.Logic;
 
@@ -36,69 +31,48 @@ public sealed class SpoolManager : ISpoolManager
         #pragma warning disable CS0618 // Type or member is obsolete
         CurrentSpools = repository.Spools
                                   .Select(set => new ReadySpoolModel(set, this))
-                                  .Sort(ReadySpoolSorter.CategoryModelSorter)
+                                  .Sort(ReadySpoolSorter.CategoryModelSorter);
                                    #pragma warning restore CS0618 // Type or member is obsolete
-                                  .Group(m => m.Category);
 
-        KnowenCategorys = CurrentSpools.Select(g => g.Key);
+        KnowenCategorys = CurrentSpools.Group(m => m.Category).Select(g => g.Key);
     }
 
-    public IObservable<IGroupChangeSet<ReadySpoolModel, EntityId, SpoolCategory>> CurrentSpools { get; }
+    public IObservable<IChangeSet<ReadySpoolModel, EntityId>> CurrentSpools { get; }
 
     public IObservable<SpoolAmount> Count => _repository.SpoolCount;
 
     public IObservable<IChangeSet<SpoolCategory, SpoolCategory>> KnowenCategorys { get; }
 
-    public IObservable<bool> ValidateName(IObservable<ValidateNameRequest> requests)
+    public Task<bool> ValidateName(ValidateNameRequest request)
     {
-        return requests
-              .CombineLatest(
-                   _repository.Spools
-                              .QueryWhenChanged()
-                              .Select(_ => Unit.Default)
-                              .StartWith(Unit.Default),
-                   (r, _) => r)
-              .Select(Validator);
-
-        bool Validator(ValidateNameRequest r)
+        if (SpoolName.TryParse(request.Name, CultureInfo.InvariantCulture, out SpoolName? name)
+         && SpoolCategory.TryParse(request.Category, CultureInfo.InvariantCulture, out SpoolCategory? category))
         {
-            if (SpoolName.TryParse(r.Name, CultureInfo.InvariantCulture, out SpoolName? name)
-             && SpoolCategory.TryParse(r.Category, CultureInfo.InvariantCulture, out SpoolCategory? category))
-            {
-                return _repository.ValidateName(name, category);
-            }
-
-            return false;
+            return Task.FromResult(_repository.ValidateName(name, category));
         }
+
+        return Task.FromResult(false);
     }
 
-    public IObservable<bool> ValidateModifyName(IObservable<OldValidateNameRequest> requests) =>
-        requests
-           .CombineLatest(
-                _repository.Spools
-                           .QueryWhenChanged()
-                           .Select(_ => Unit.Default)
-                           .StartWith(Unit.Default),
-                (r, _) => r)
-           .Select(r =>
-                   {
-                       EntityId id = SpoolData.CreateId(r.Name ?? string.Empty, r.Category ?? string.Empty);
-                       return id == r.Old.Data.Id || _repository.ValidateName(r.Name, r.Category);
-                   });
+    public Task<bool> ValidateModifyName(OldValidateNameRequest request)
+    {
+        EntityId id = SpoolData.CreateId(request.Name ?? string.Empty, request.Category ?? string.Empty);
+        return Task.FromResult(id == request.Old.Id || _repository.ValidateName(request.Name, request.Category));
+    }
 
-    public bool Exist(SpoolName name, SpoolCategory category)
-        => _repository.LookUp(name, category).HasValue;
+    public Task<bool> Exist(SpoolName name, SpoolCategory category)
+        => Task.FromResult(_repository.LookUp(name, category).HasValue);
 
-    public IObservable<bool> CanDelete(ReadySpoolModel model)
-        => _repository.Spools.QueryWhenChanged().Select(l => l.Keys.Contains(model.Data.Id));
+    public Task<bool> CanDelete(EntityId spool)
+        => Task.FromResult(_repository.LookUp(spool).HasValue);
 
 
-    public void CreateSpool(SpoolName? name, SpoolCategory? category, SpoolAmount amount, SpoolAmount needAmount)
+    public Task<bool> CreateSpool(SpoolName? name, SpoolCategory? category, SpoolAmount amount, SpoolAmount needAmount)
     {
         if (!_repository.ValidateName(name, category))
         {
             _logger.LogDebug(new EventId(2001, "SpoolCreationRejected"), "Spool creation was ignored because the name was not accepted");
-            return;
+            return Task.FromResult(false);
         }
 
         if (amount < 0)
@@ -115,9 +89,11 @@ public sealed class SpoolManager : ISpoolManager
         _repository.UpdateSpool(data);
 
         _logger.LogInformation(new EventId(2000, "SpoolCreated"), "Spool added to the inventory cache");
+        
+        return Task.FromResult(true);
     }
 
-    public void UpdateSpool(SpoolData old, SpoolName? name, SpoolCategory? category, SpoolAmount amount, SpoolAmount needAmount)
+    public Task<bool> UpdateSpool(SpoolData old, SpoolName? name, SpoolCategory? category, SpoolAmount amount, SpoolAmount needAmount)
     {
         if (needAmount <= 0)
         {
@@ -131,8 +107,10 @@ public sealed class SpoolManager : ISpoolManager
             _repository.UpdateSpool(old with { Amount = amount, NeedAmount = needAmount });
 
             _logger.LogInformation(new EventId(2002, "SpoolUpdated"), "Spool updated in the inventory cache");
+            return Task.FromResult(true);
         }
-        else if (_repository.ValidateName(name, category))
+
+        if (_repository.ValidateName(name, category))
         {
             _repository.Edit(u =>
                              {
@@ -141,41 +119,52 @@ public sealed class SpoolManager : ISpoolManager
                              });
 
             _logger.LogInformation(new EventId(2003, "SpoolRenamed"), "Spool renamed in the inventory cache");
+
+            return Task.FromResult(true);
         }
-        else
-        {
-            _logger.LogDebug(new EventId(2004, "SpoolUpdateRejected"), "Spool update was ignored because the new name was not accepted");
-        }
+
+        _logger.LogDebug(new EventId(2004, "SpoolUpdateRejected"), "Spool update was ignored because the new name was not accepted");
+            
+        return Task.FromResult(false);
     }
 
-    public async Task<Exception?> ExportToJson(FileEntryAsync path)
+    public Task<ExportResult> ExportToJson()
     {
         try
         {
             SpoolData[] array = [.. _repository.SpoolItems];
 
-            Stream stream = await path.OpenAsync(FileMode.Create, FileAccess.Write).ConfigureAwait(false);
-            await using (stream.ConfigureAwait(false))
-            {
-                await JsonSerializer.SerializeAsync(stream, array, SerializerContext.Instance.SpoolDataArray).ConfigureAwait(false);
-            }
+
+            string data = JsonSerializer.Serialize(array, SerializerContext.Instance.SpoolDataArray);
 
             _logger.LogInformation(new EventId(2010, "InventoryExportCompleted"), "Inventory export completed for {SpoolCount} spools", array.Length);
-            return null;
+            return Task.FromResult<ExportResult>(data);
         }
         catch (Exception e)
         {
             _logger.LogError(new EventId(2011, "InventoryExportFailed"), e, "Inventory export failed");
-            return e;
+            return Task.FromResult<ExportResult>(new ErrorMessage(e.GetType().Name, e.Message));
         }
     }
 
-    public async Task<Exception?> ImportFromJson(FileEntryAsync path)
+    public async Task<ErrorMessage?> ImportFromJson(string data)
     {
         try
         {
+            JsonDocument document;
+            
+            if (File.Exists(data))
+            {
+                Stream dataStream = File.OpenRead(data);
+                document = await JsonDocument.ParseAsync(dataStream).ConfigureAwait(false);
+            }
+            else
+            {
+                document = JsonDocument.Parse(data);
+            }
+            
             int recordCount = 0;
-            ImportResult result = await TryImportNewFormat(path).ConfigureAwait(false);
+            ImportResult result = TryImportNewFormat(document);
 
             switch (result)
             {
@@ -183,7 +172,7 @@ public sealed class SpoolManager : ISpoolManager
                     recordCount = records;
                     break;
                 case Exception:
-                    recordCount = await TryImportOldFormat(path).ConfigureAwait(false) switch
+                    recordCount = TryImportOldFormat(document) switch
                     {
                         int records => records,
                         Exception e => throw e,
@@ -197,42 +186,36 @@ public sealed class SpoolManager : ISpoolManager
         catch (Exception e)
         {
             _logger.LogError(new EventId(2013, "JsonImportFailed"), e, "JSON inventory import failed");
-            return e;
+            return new ErrorMessage(e.GetType().Name, e.Message);
         }
     }
 
-    private async Task<ImportResult> TryImportOldFormat(FileEntryAsync path)
+    private ImportResult TryImportOldFormat(JsonDocument document)
     {
         int foundRecords = 0;
 
-        Stream reader = await path.OpenAsync(FileMode.Open, FileAccess.Read).ConfigureAwait(false);
-        await using (reader.ConfigureAwait(false))
+        foreach (JsonElement spoolEntry in document.RootElement.EnumerateArray())
         {
-            using JsonDocument document = await JsonDocument.ParseAsync(reader).ConfigureAwait(false);
+            var name = string.Empty;
+            var category = string.Empty;
+            var needAmount = 0;
+            var amount = 0;
 
-            foreach (JsonElement spoolEntry in document.RootElement.EnumerateArray())
+            name = ReadJsonProperty(spoolEntry, name, ref category, ref needAmount, ref amount);
+
+            if (string.IsNullOrWhiteSpace(name) || string.IsNullOrWhiteSpace(category))
             {
-                var name = string.Empty;
-                var category = string.Empty;
-                var needAmount = 0;
-                var amount = 0;
-
-                name = ReadJsonProperty(spoolEntry, name, ref category, ref needAmount, ref amount);
-
-                if (string.IsNullOrWhiteSpace(name) || string.IsNullOrWhiteSpace(category))
-                {
-                    continue;
-                }
-
-                SpoolData data = SpoolData.New(name, category, amount);
-                if (needAmount != -1)
-                {
-                    data = data with { NeedAmount = needAmount };
-                }
-
-                ImportUpdateData(data);
-                foundRecords++;
+                continue;
             }
+
+            SpoolData data = SpoolData.New(name, category, amount);
+            if (needAmount != -1)
+            {
+                data = data with { NeedAmount = needAmount };
+            }
+
+            ImportUpdateData(data);
+            foundRecords++;
         }
 
         return foundRecords;
@@ -262,28 +245,23 @@ public sealed class SpoolManager : ISpoolManager
         return name;
     }
 
-    private async Task<ImportResult> TryImportNewFormat(FileEntryAsync path)
+    private ImportResult TryImportNewFormat(JsonDocument document)
     {
         try
         {
-            int recordCount;
-            Stream stream = await path.OpenAsync(FileMode.Open, FileAccess.Read).ConfigureAwait(false);
-            await using (stream.ConfigureAwait(false))
+            SpoolData[]? array = document.Deserialize<SpoolData[]>(SerializerContext.Instance.SpoolDataArray);
+
+            if (array is null)
             {
-                SpoolData[]? array = await JsonSerializer.DeserializeAsync<SpoolData[]>(stream, SerializerContext.Instance.SpoolDataArray).ConfigureAwait(false);
-
-                if (array is null)
-                {
-                    throw new InvalidOperationException("Lesen der Daten Fehlgeschlagen");
-                }
-
-                foreach (SpoolData spool in array)
-                {
-                    ImportUpdateData(spool);
-                }
-
-                recordCount = array.Length;
+                throw new InvalidOperationException("Lesen der Daten Fehlgeschlagen");
             }
+
+            foreach (SpoolData spool in array)
+            {
+                ImportUpdateData(spool);
+            }
+
+            int recordCount = array.Length;
 
             return recordCount;
         }
@@ -307,25 +285,23 @@ public sealed class SpoolManager : ISpoolManager
         }
     }
 
-    public async Task<Exception?> ImportFromLegacy(FileEntryAsync path)
+    public async Task<ErrorMessage?> ImportFromLegacy(string data)
     {
         try
         {
-            if (!await path.ExistsAsync().ConfigureAwait(false))
+            if (!File.Exists(data))
             {
                 _logger.LogWarning(new EventId(2014, "LegacyImportFileMissing"), "Legacy inventory import skipped because the selected file is missing");
                 return null;
             }
 
-            string pathString = await path.FileSystem.ConvertPathToInternalAsync(path.Path).ConfigureAwait(false);
-            
             int recordCount = 0;
             CoreDatabase database = new();
             await using (database.ConfigureAwait(false))
             {
                 SqliteConnectionStringBuilder builder = new()
                                                         {
-                                                            DataSource = pathString,
+                                                            DataSource = data,
                                                         };
 
                 database.Database.SetConnectionString(builder.ConnectionString);
@@ -352,29 +328,31 @@ public sealed class SpoolManager : ISpoolManager
         catch (Exception e)
         {
             _logger.LogError(new EventId(2016, "LegacyImportFailed"), e, "Legacy inventory import failed");
-            return e;
+            return new ErrorMessage(e.GetType().Name, e.Message);
         }
     }
 
-    public void Delete(ReadySpoolModel model)
+    public Task<bool> Delete(SpoolData model)
     {
-        _repository.Delete(model.Data);
+        bool result = _repository.Delete(model);
         _logger.LogInformation(new EventId(2005, "SpoolDeleted"), "Spool removed from the inventory cache");
+
+        return Task.FromResult(result);
     }
 
-    public IObservable<Unit> RunDecrement(ReadySpoolModel model)
-        => from id in Observable.Return(model.Data.Id)
+    public async Task<Unit> RunDecrement(SpoolData model)
+        => await (from id in Observable.Return(model.Id)
                                 .ObserveOn(Scheduler.Default)
                                 .Synchronize(_lock)
            let data = _repository.LookUp(id)
            where data.HasValue && data.Value.Amount > 0
-           select _repository.UpdateSpool(data.Value with { Amount = data.Value.Amount - 1 });
+           select _repository.UpdateSpool(data.Value with { Amount = data.Value.Amount - 1 }));
 
-    public IObservable<Unit> RunIncrement(ReadySpoolModel model)
-        => from id in Observable.Return(model.Data.Id)
+    public async Task<Unit> RunIncrement(SpoolData model)
+        => await (from id in Observable.Return(model.Id)
                                 .ObserveOn(Scheduler.Default)
                                 .Synchronize(_lock)
            let data = _repository.LookUp(id)
            where data.HasValue && data.Value.Amount > 0
-           select _repository.UpdateSpool(data.Value with { Amount = data.Value.Amount + 1 });
+           select _repository.UpdateSpool(data.Value with { Amount = data.Value.Amount + 1 }));
 }
