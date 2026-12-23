@@ -5,7 +5,7 @@ using SpoolAmount = ColloManager.Services.Data.SpoolAmount;
 using SpoolCategory = ColloManager.Services.Data.SpoolCategory;
 using SpoolName = ColloManager.Services.Data.SpoolName;
 
-namespace ColloManager.Services.Logic;
+namespace ColloManager.Services.Logic.Foil.SpoolManager;
 
 public sealed class ReadySpoolModel(SpoolData data, ISpoolManager spools)
 {

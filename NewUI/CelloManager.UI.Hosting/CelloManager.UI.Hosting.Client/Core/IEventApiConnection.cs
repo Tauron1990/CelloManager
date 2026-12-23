@@ -1,6 +1,6 @@
 ﻿using ColloManager.Services;
 using ColloManager.Services.Data;
-using ColloManager.Services.Logic;
+using ColloManager.Services.Logic.Foil.SpoolManager;
 using DynamicData;
 using Observables.Sse;
 
@@ -17,4 +17,7 @@ public interface IEventApiConnection
     
     [SseEvent(SsEventNames.SpoolAmount)]
     IObservable<SpoolAmount> SpoolAmount { get; }
+    
+    [SseEvent(SsEventNames.CompledPrice)]
+    IObservable<SpoolPrice> CompledPrice { get; }
 }

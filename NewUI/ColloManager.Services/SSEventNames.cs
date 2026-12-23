@@ -7,4 +7,6 @@ public static class SsEventNames
     public const string KnownSpools = "KnownSpools";
     
     public const string SpoolAmount = "SpoolAmount";
+
+    public const string CompledPrice = "CompledPrice";
 }

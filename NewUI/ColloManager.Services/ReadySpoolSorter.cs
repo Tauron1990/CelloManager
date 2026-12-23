@@ -1,6 +1,6 @@
 ﻿using System.Globalization;
 using ColloManager.Services.Data;
-using ColloManager.Services.Logic;
+using ColloManager.Services.Logic.Foil.SpoolManager;
 
 namespace ColloManager.Services;
 

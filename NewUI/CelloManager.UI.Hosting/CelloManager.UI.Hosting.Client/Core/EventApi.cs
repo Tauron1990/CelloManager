@@ -2,7 +2,7 @@
 using System.Reactive.Linq;
 using ColloManager.Services;
 using ColloManager.Services.Data;
-using ColloManager.Services.Logic;
+using ColloManager.Services.Logic.Foil.SpoolManager;
 using DynamicData;
 using ReflectionIT.DisposeGenerator.Attributes;
 
@@ -18,7 +18,8 @@ public sealed partial class EventApi : IEventApi
     
     public EventApi(IEventApiConnection connection)
     {
-        SpoolAmount = connection.SpoolAmount.Replay(1).RefCount();
+        SpoolAmount = connection.SpoolAmount.Replay(1).AutoConnect(0, d => _subscriptions.Add(d));
+        CompledPrice = connection.CompledPrice.Replay(1).AutoConnect(0, d => _subscriptions.Add(d));
         
         connection.CurrentSpools
                   .Select(changes => new ChangeSet<ReadySpoolModel, EntityId>(changes))
@@ -35,4 +36,6 @@ public sealed partial class EventApi : IEventApi
     public IObservable<IChangeSet<SpoolCategory, SpoolCategory>> KnownCategorys => _knowenCategorys.Connect();
 
     public IObservable<SpoolAmount> SpoolAmount { get; }
+
+    public IObservable<SpoolPrice> CompledPrice { get; }
 }

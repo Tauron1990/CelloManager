@@ -1,5 +1,6 @@
 ﻿using System.Text.Json;
-using ColloManager.Services.Logic;
+using ColloManager.Services.Logic.Foil.SpoolManager;
+using ColloManager.Services.Logic.Foil.SpoolPriceManager;
 using Microsoft.Extensions.Options;
 using Observables.RestAPI;
 using Observables.Sse;
@@ -13,11 +14,17 @@ public static class ClientCoreConfig
         collection.AddScoped<HttpClient>();
         collection.AddTransient<RestApiSettings>(sp => new RestApiSettings { ContentSerializer = new SystemTextJsonContentSerializer(sp.GetRequiredService<IOptions<JsonSerializerOptions>>().Value)});
         collection.AddTransient<IEventApiConnection>(sp => GetSseService<IEventApiConnection>(sp, baseAdress, "/api/Events"));
-        collection.AddTransient<ISpoolManagerApi>(sp => RestService.For<ISpoolManagerApi>($"{baseAdress}/api/spoolmanager", sp.GetRequiredService<RestApiSettings>()));
+        
+        collection.AddTransient(GetRestService<ISpoolManagerApi>(baseAdress, "/api/spoolmanager"));
+        collection.AddTransient(GetRestService<ISpoolPriceManagerApi>(baseAdress, "api/spool-price-manager"));
 
         collection.AddSingleton<IEventApi, EventApi>();
         collection.AddScoped<ISpoolManager, SpoolManagerApi>();
+        collection.AddScoped<ISpoolPriceManager, SpoolPriceManagerApi>();
     }
+    
+    private static Func<IServiceProvider, TService> GetRestService<TService>(string basePath, string path) 
+        => sp => RestService.For<TService>($"{basePath}{path}", sp.GetRequiredService<RestApiSettings>());
 
     private static TService GetSseService<TService>(IServiceProvider sp, string basePath, string path)
     {

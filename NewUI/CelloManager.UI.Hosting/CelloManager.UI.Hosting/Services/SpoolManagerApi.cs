@@ -1,6 +1,6 @@
 ﻿using System.Reactive;
 using ColloManager.Services.Data;
-using ColloManager.Services.Logic;
+using ColloManager.Services.Logic.Foil.SpoolManager;
 using Microsoft.AspNetCore.Mvc;
 using Observables.RestAPI;
 

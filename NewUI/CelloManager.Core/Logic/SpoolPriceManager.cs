@@ -1,8 +1,9 @@
 ﻿using System.Reactive;
 using System.Reactive.Linq;
 using CelloManager.Core.Data;
+using ColloManager.Services;
 using ColloManager.Services.Data;
-using ColloManager.Services.Logic;
+using ColloManager.Services.Logic.Foil.SpoolPriceManager;
 using DynamicData;
 using DynamicData.Kernel;
 using PriceName = ColloManager.Services.Data.PriceName;
@@ -29,10 +30,23 @@ public sealed class SpoolPriceManager : ISpoolPriceManager
 
     public IObservable<SpoolPrice> CompledPrice { get; }
 
-    public Optional<PriceDefinition> Find(PriceName name)
-        => _repository.TryFindPrice(name);
+    public Task<Maybe<PriceDefinition>> Find(PriceName name)
+    {
+        Maybe<PriceDefinition> result;
+        Optional<PriceDefinition> lookUp = _repository.TryFindPrice(name);
+        if (lookUp.HasValue)
+        {
+            result = lookUp.Value;
+        }
+        else
+        {
+            result = Unit.Default;
+        }
+        
+        return Task.FromResult(result);
+    }
 
-    public async Task<Unit> Update(PriceDefinition? definition)
+    public async Task<Unit> Update(PriceDefinition definition)
     {
         await Task.Run(() => _repository.UpdatePrice(definition)).ConfigureAwait(false);
         return Unit.Default;

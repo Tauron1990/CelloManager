@@ -2,7 +2,7 @@
 using ColloManager.Services.Data;
 using DynamicData;
 
-namespace ColloManager.Services.Logic;
+namespace ColloManager.Services.Logic.Foil.SpoolManager;
 
 public interface ISpoolManager
 {

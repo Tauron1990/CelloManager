@@ -3,7 +3,7 @@ using System.Text.Json;
 using System.Text.Json.Serialization;
 using ColloManager_Services;
 using ColloManager.Services.Data;
-using ColloManager.Services.Logic;
+using ColloManager.Services.Logic.Foil.SpoolManager;
 using ColloManager.Services.Serialization;
 
 namespace ColloManager.Services;
@@ -18,6 +18,8 @@ namespace ColloManager.Services;
 [JsonSerializable(typeof(ImmutableList<OrderedSpoolList>))]
 [JsonSerializable(typeof(EventTick))]
 [JsonSerializable(typeof(UpdateSpoolRequest))]
+[JsonSerializable(typeof(Maybe<PriceDefinition>))]
+[JsonSerializable(typeof(SpoolPrice))]
 public sealed partial class SerializerContext : JsonSerializerContext
 {
     public static SerializerContext Instance { get; }

@@ -41,6 +41,7 @@ app.MapStaticAssets();
 app.MapGet("/api/Events", (EventsApiHelper eventsApiHelper, CancellationToken ct) => eventsApiHelper.GetServerEvents(ct));
 
 SpoolManagerApi.RegisterEndpoints(app);
+SpoolPriceManagerApi.RegisterEndpoints(app);
 
 app.MapRazorComponents<App>()
    .AddInteractiveServerRenderMode()

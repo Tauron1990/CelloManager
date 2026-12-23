@@ -1,5 +1,5 @@
 ﻿using ColloManager.Services.Data;
-using ColloManager.Services.Logic;
+using ColloManager.Services.Logic.Foil.SpoolManager;
 using DynamicData;
 
 namespace CelloManager.UI.Hosting.Client.Core;
@@ -11,4 +11,6 @@ public interface IEventApi
     IObservable<IChangeSet<SpoolCategory, SpoolCategory>> KnownCategorys { get; }
     
     IObservable<SpoolAmount> SpoolAmount { get; }
+    
+    IObservable<SpoolPrice> CompledPrice { get; }
 }

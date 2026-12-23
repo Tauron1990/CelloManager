@@ -8,7 +8,7 @@ using CelloManager.Core.Comp.OldData;
 using CelloManager.Core.Data;
 using ColloManager.Services;
 using ColloManager.Services.Data;
-using ColloManager.Services.Logic;
+using ColloManager.Services.Logic.Foil.SpoolManager;
 using DynamicData;
 using DynamicData.Alias;
 using DynamicData.Kernel;
