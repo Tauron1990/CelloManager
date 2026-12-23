@@ -1,4 +1,5 @@
 ﻿using System.Text.Json;
+using ColloManager.Services.Logic.Foil.Orders;
 using ColloManager.Services.Logic.Foil.SpoolManager;
 using ColloManager.Services.Logic.Foil.SpoolPriceManager;
 using Microsoft.Extensions.Options;
@@ -17,10 +18,12 @@ public static class ClientCoreConfig
         
         collection.AddTransient(GetRestService<ISpoolManagerApi>(baseAdress, "/api/spoolmanager"));
         collection.AddTransient(GetRestService<ISpoolPriceManagerApi>(baseAdress, "api/spool-price-manager"));
+        collection.AddTransient(GetRestService<IOrderManagerApi>(baseAdress, "api/order-manager"));
 
         collection.AddSingleton<IEventApi, EventApi>();
         collection.AddScoped<ISpoolManager, SpoolManagerApi>();
         collection.AddScoped<ISpoolPriceManager, SpoolPriceManagerApi>();
+        collection.AddScoped<IOrderManager, OrderManagerApi>();
     }
     
     private static Func<IServiceProvider, TService> GetRestService<TService>(string basePath, string path) 

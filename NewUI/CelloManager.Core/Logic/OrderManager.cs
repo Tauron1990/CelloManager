@@ -65,13 +65,13 @@ public sealed partial class OrderManager : IOrderManager, IDisposable
                           (spool, order) => spool with { Amount = spool.Amount + order.Amount });
     }
 
-    public PendingOrder GetAll()
+    public Task<PendingOrder> GetAll()
     {
         using IDisposable _ = _lock.EnterReadLockScope();
-        return PendingOrder.New(_spools.Items, data => data.Amount);
+        return Task.FromResult(PendingOrder.New(_spools.Items, data => data.Amount));
     }
 
-    public bool PlaceOrder()
+    public Task<bool> PlaceOrder()
     {
         using IDisposable _ = _lock.EnterWriteLockScope();
         ImmutableList<SpoolData> toOrder =
@@ -93,13 +93,13 @@ public sealed partial class OrderManager : IOrderManager, IDisposable
         if (toOrder.Count == 0)
         {
             _logger.LogDebug(new EventId(3001, "OrderNotPlaced"), "No order was placed because no inventory items require ordering");
-            return false;
+            return Task.FromResult(false);
         }
 
         _repository.AddOrder(PendingOrder.New(toOrder, sd => sd.NeedAmount - sd.Amount));
         _logger.LogInformation(new EventId(3000, "OrderPlaced"), "Order added to the order cache for {SpoolCount} spools", toOrder.Count);
 
-        return true;
+        return Task.FromResult(true);
     }
 
     private static bool CanSpoolOrderd(SpoolData spoolData)
@@ -114,13 +114,13 @@ public sealed partial class OrderManager : IOrderManager, IDisposable
         };
     }
 
-    public void CompledOrder(PendingOrder order, bool skipApplying)
+    public Task CompledOrder(PendingOrder order, bool skipApplying)
     {
         using IDisposable _ = _lock.EnterWriteLockScope();
         
         if(!_repository.Delete(order))
         {
-            return;    
+            return Task.CompletedTask;    
         }
         
         if (!skipApplying)
@@ -141,5 +141,7 @@ public sealed partial class OrderManager : IOrderManager, IDisposable
         }
 
         _logger.LogInformation(new EventId(3002, "OrderCompleted"), "Order completed in inventory cache for {SpoolCount} spools", order.Spools.SelectMany(l => l.Spools).Count());
+        
+        return Task.CompletedTask;
     }
 }

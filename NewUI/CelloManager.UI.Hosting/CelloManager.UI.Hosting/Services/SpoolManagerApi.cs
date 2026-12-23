@@ -1,5 +1,4 @@
-﻿using System.Reactive;
-using ColloManager.Services.Data;
+﻿using ColloManager.Services.Data;
 using ColloManager.Services.Logic.Foil.SpoolManager;
 using Microsoft.AspNetCore.Mvc;
 using Observables.RestAPI;
@@ -99,17 +98,17 @@ public static class SpoolManagerApi
         return await manager.Delete(model).ConfigureAwait(false);
     }
 
-    private static async Task<Unit> RunDecrement([FromServices] ISpoolManager manager, [FromBody] SpoolData model)
+    private static async Task RunDecrement([FromServices] ISpoolManager manager, [FromBody] SpoolData model)
     {
         ArgumentNullException.ThrowIfNull(model);
         
-        return await manager.RunDecrement(model).ConfigureAwait(false);
+        await manager.RunDecrement(model).ConfigureAwait(false);
     }
 
-    private static async Task<Unit> RunIncrement([FromServices] ISpoolManager manager, [Body] SpoolData model)
+    private static async Task RunIncrement([FromServices] ISpoolManager manager, [Body] SpoolData model)
     {
         ArgumentNullException.ThrowIfNull(model);
 
-        return await manager.RunIncrement(model).ConfigureAwait(false);
+        await manager.RunIncrement(model).ConfigureAwait(false);
     }
 }

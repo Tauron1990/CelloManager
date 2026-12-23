@@ -1,5 +1,4 @@
-﻿using System.Reactive;
-using ColloManager.Services.Data;
+﻿using ColloManager.Services.Data;
 using DynamicData;
 
 namespace ColloManager.Services.Logic.Foil.SpoolManager;
@@ -20,7 +19,7 @@ public interface ISpoolManager
     Task<ErrorMessage?> ImportFromLegacy(string data);
     Task<bool> Delete(SpoolData model);
 
-    public Task<Unit> RunDecrement(SpoolData model);
+    Task RunDecrement(SpoolData model);
 
-    public Task<Unit> RunIncrement(SpoolData model);
+    Task RunIncrement(SpoolData model);
 }

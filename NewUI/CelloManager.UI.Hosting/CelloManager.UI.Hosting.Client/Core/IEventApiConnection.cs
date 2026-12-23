@@ -20,4 +20,10 @@ public interface IEventApiConnection
     
     [SseEvent(SsEventNames.CompledPrice)]
     IObservable<SpoolPrice> CompledPrice { get; }
+    
+    [SseEvent(SsEventNames.CanOrder)]
+    IObservable<bool> CanOrder { get; }
+    
+    [SseEvent(SsEventNames.Orders)]
+    IObservable<Change<PendingOrder, EntityId>[]> PendingOrders { get; }
 }

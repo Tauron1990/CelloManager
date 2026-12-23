@@ -13,4 +13,8 @@ public interface IEventApi
     IObservable<SpoolAmount> SpoolAmount { get; }
     
     IObservable<SpoolPrice> CompledPrice { get; }
+    
+    IObservable<bool> CanOrder { get; }
+    
+    IObservable<IChangeSet<PendingOrder, EntityId>> PendingOrders { get; }
 }

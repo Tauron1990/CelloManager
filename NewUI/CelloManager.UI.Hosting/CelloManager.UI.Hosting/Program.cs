@@ -21,12 +21,17 @@ builder.Services.ConfigureHttpJsonOptions(jo =>
                                               jo.SerializerOptions.TypeInfoResolver = JsonTypeInfoResolver.Combine(jo.SerializerOptions.TypeInfoResolver, SerializerContext.Instance);
                                               jo.SerializerOptions.Converters.Add(new VogenTypesFactory());
                                               jo.SerializerOptions.Converters.Add(new ChangeJsonConverterFactory());
-                                          });
+                                          })
+       .AddProblemDetails()
+       .AddHealthChecks();
 
 builder.Services.AddBackEndServices();
 Logging.ConfigurateLogger(builder.Logging);
 
 WebApplication app = builder.Build();
+
+app.UseForwardedHeaders();
+
 
 // Configure the HTTP request pipeline.
 if (!app.Environment.IsDevelopment())
@@ -36,12 +41,16 @@ if (!app.Environment.IsDevelopment())
 
 StaticWebAssetsLoader.UseStaticWebAssets(app.Environment, app.Configuration);
 app.UseStatusCodePagesWithReExecute("/not-found", createScopeForStatusCodePages: true);
+
 app.MapStaticAssets();
 
 app.MapGet("/api/Events", (EventsApiHelper eventsApiHelper, CancellationToken ct) => eventsApiHelper.GetServerEvents(ct));
 
 SpoolManagerApi.RegisterEndpoints(app);
 SpoolPriceManagerApi.RegisterEndpoints(app);
+OrderManagerApi.RegisterEndpoints(app);
+
+app.UseHealthChecks("/health");
 
 app.MapRazorComponents<App>()
    .AddInteractiveServerRenderMode()

@@ -4,6 +4,7 @@ using System.Reactive.Linq;
 using System.Text.Json;
 using System.Threading.Channels;
 using ColloManager.Services;
+using ColloManager.Services.Logic.Foil.Orders;
 using ColloManager.Services.Logic.Foil.SpoolManager;
 using ColloManager.Services.Logic.Foil.SpoolPriceManager;
 using DynamicData;
@@ -12,7 +13,8 @@ using ReactiveUI.Primitives.Extensions.Reactive;
 
 namespace CelloManager.UI.Hosting.Services;
 
-public sealed class EventsApiHelper(IOptions<JsonSerializerOptions> options, ISpoolManager spoolManager, ISpoolPriceManager spoolPriceManager)
+public sealed class EventsApiHelper(IOptions<JsonSerializerOptions> options, ISpoolManager spoolManager, 
+    ISpoolPriceManager spoolPriceManager, IOrderManager orderManager)
 {
     private IResult NewChannel(CancellationToken cancellationToken, params IObservable<SseItem<string>>[] sources)
     {
@@ -71,6 +73,8 @@ public sealed class EventsApiHelper(IOptions<JsonSerializerOptions> options, ISp
             SerializeChangeSet(spoolManager.CurrentSpools, SsEventNames.CurrentSpools),
             SerializeChangeSet(spoolManager.KnowenCategorys, SsEventNames.KnownSpools),
             SerializeC(spoolManager.Count, SsEventNames.SpoolAmount),
-            SerializeC(spoolPriceManager.CompledPrice, SsEventNames.CompledPrice));
+            SerializeC(spoolPriceManager.CompledPrice, SsEventNames.CompledPrice),
+            SerializeChangeSet(orderManager.Orders, SsEventNames.Orders),
+            SerializeC(orderManager.CanOrder, SsEventNames.CanOrder));
     }
 }

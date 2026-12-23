@@ -1,5 +1,4 @@
-﻿using System.Reactive;
-using ColloManager.Services.Data;
+﻿using ColloManager.Services.Data;
 using ColloManager.Services.Logic.Foil.SpoolManager;
 using DynamicData;
 
@@ -35,7 +34,7 @@ public sealed class SpoolManagerApi(IEventApi eventApiConnection, ISpoolManagerA
 
     public Task<bool> Delete(SpoolData model) => spoolManagerApi.Delete(model);
 
-    public Task<Unit> RunDecrement(SpoolData model) => spoolManagerApi.RunDecrement(model);
+    public Task RunDecrement(SpoolData model) => spoolManagerApi.RunDecrement(model);
 
-    public Task<Unit> RunIncrement(SpoolData model) => spoolManagerApi.RunIncrement(model);
+    public Task RunIncrement(SpoolData model) => spoolManagerApi.RunIncrement(model);
 }

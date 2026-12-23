@@ -1,5 +1,4 @@
-﻿using System.Reactive;
-using ColloManager.Services;
+﻿using ColloManager.Services;
 using ColloManager.Services.Data;
 using ColloManager.Services.Logic.Foil.SpoolPriceManager;
 using Microsoft.AspNetCore.Mvc;
@@ -26,6 +25,6 @@ public static class SpoolPriceManagerApi
     private static Task<Maybe<PriceDefinition>> Find([FromServices] ISpoolPriceManager manager, [FromRoute] PriceName name)
         => manager.Find(name);
 
-    private static Task<Unit> Update([FromServices]ISpoolPriceManager manager, [FromBody]PriceDefinition definition)
+    private static Task Update([FromServices]ISpoolPriceManager manager, [FromBody]PriceDefinition definition)
         => manager.Update(definition);
 }

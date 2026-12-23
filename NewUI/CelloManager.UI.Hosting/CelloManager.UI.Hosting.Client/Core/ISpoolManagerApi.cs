@@ -1,5 +1,4 @@
-﻿using System.Reactive;
-using ColloManager.Services.Data;
+﻿using ColloManager.Services.Data;
 using ColloManager.Services.Logic.Foil.SpoolManager;
 using Observables.RestAPI;
 
@@ -39,8 +38,8 @@ public interface ISpoolManagerApi
     Task<bool> Delete([Body]SpoolData model);
 
     [Post("/decrement")]
-    Task<Unit> RunDecrement([Body]SpoolData model);
+    Task RunDecrement([Body]SpoolData model);
 
     [Post("/increment")]
-    Task<Unit> RunIncrement([Body]SpoolData model);
+    Task RunIncrement([Body]SpoolData model);
 }

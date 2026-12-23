@@ -15,22 +15,32 @@ public sealed partial class EventApi : IEventApi
     private readonly CompositeDisposable _subscriptions = new();
     private readonly IntermediateCache<ReadySpoolModel, EntityId> _readySpools = new();
     private readonly IntermediateCache<SpoolCategory, SpoolCategory> _knowenCategorys = new();
+    private readonly IntermediateCache<PendingOrder, EntityId> _pendingOrders = new();
     
     public EventApi(IEventApiConnection connection)
     {
-        SpoolAmount = connection.SpoolAmount.Replay(1).AutoConnect(0, d => _subscriptions.Add(d));
-        CompledPrice = connection.CompledPrice.Replay(1).AutoConnect(0, d => _subscriptions.Add(d));
+        SpoolAmount = ConnectSimple(connection.SpoolAmount);
+        CompledPrice = ConnectSimple(connection.CompledPrice);
+        CanOrder = ConnectSimple(connection.CanOrder);
         
-        connection.CurrentSpools
-                  .Select(changes => new ChangeSet<ReadySpoolModel, EntityId>(changes))
-                  .Subscribe(s => _readySpools.Edit(e => e.Clone(s)))
-                  .DisposeWith(_subscriptions);
-        connection.KnownCategorys
-                  .Select(changes => new ChangeSet<SpoolCategory, SpoolCategory>(changes))
-                  .Subscribe(s => _knowenCategorys.Edit(e => e.Clone(s)))
-                  .DisposeWith(_subscriptions);
+        ConnectComplex(connection.CurrentSpools, _readySpools);
+        ConnectComplex(connection.KnownCategorys, _knowenCategorys);
+        ConnectComplex(connection.PendingOrders, _pendingOrders);
     }
 
+    private IObservable<TType> ConnectSimple<TType>(IObservable<TType> observable)
+        => observable.Replay(1).AutoConnect(0, d => _subscriptions.Add(d));
+
+    private void ConnectComplex<TData, TId>(IObservable<Change<TData, TId>[]> observable, IntermediateCache<TData, TId> cache) 
+        where TId : notnull 
+        where TData : notnull
+    {
+        observable
+           .Select(changes => new ChangeSet<TData, TId>(changes))
+           .Subscribe(s => cache.Edit(e => e.Clone(s)))
+           .DisposeWith(_subscriptions);
+    }
+    
     public IObservable<IChangeSet<ReadySpoolModel, EntityId>> CurrentSpools => _readySpools.Connect();
 
     public IObservable<IChangeSet<SpoolCategory, SpoolCategory>> KnownCategorys => _knowenCategorys.Connect();
@@ -38,4 +48,8 @@ public sealed partial class EventApi : IEventApi
     public IObservable<SpoolAmount> SpoolAmount { get; }
 
     public IObservable<SpoolPrice> CompledPrice { get; }
+
+    public IObservable<bool> CanOrder { get; }
+
+    public IObservable<IChangeSet<PendingOrder, EntityId>> PendingOrders => _pendingOrders.Connect();
 }

@@ -1,5 +1,4 @@
 ﻿using System.Globalization;
-using System.Reactive;
 using System.Reactive.Concurrency;
 using System.Reactive.Linq;
 using System.Text.Json;
@@ -329,7 +328,7 @@ public sealed class SpoolManager : ISpoolManager
         return Task.FromResult(result);
     }
 
-    public async Task<Unit> RunDecrement(SpoolData model)
+    public async Task RunDecrement(SpoolData model)
         => await (from id in Observable.Return(model.Id)
                                 .ObserveOn(Scheduler.Default)
                                 .Synchronize(_lock)
@@ -337,7 +336,7 @@ public sealed class SpoolManager : ISpoolManager
            where data.HasValue && data.Value.Amount > 0
            select _repository.UpdateSpool(data.Value with { Amount = data.Value.Amount - 1 }));
 
-    public async Task<Unit> RunIncrement(SpoolData model)
+    public async Task RunIncrement(SpoolData model)
         => await (from id in Observable.Return(model.Id)
                                 .ObserveOn(Scheduler.Default)
                                 .Synchronize(_lock)

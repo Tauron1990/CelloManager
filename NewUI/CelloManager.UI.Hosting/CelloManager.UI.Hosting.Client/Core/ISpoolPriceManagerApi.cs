@@ -1,5 +1,4 @@
-﻿using System.Reactive;
-using ColloManager.Services;
+﻿using ColloManager.Services;
 using ColloManager.Services.Data;
 using Observables.RestAPI;
 
@@ -12,5 +11,5 @@ public interface ISpoolPriceManagerApi
     Task<Maybe<PriceDefinition>> Find(PriceName name);
     
     [Post("/update")]
-    Task<Unit> Update([Body]PriceDefinition definition);
+    Task Update([Body]PriceDefinition definition);
 }
