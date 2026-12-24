@@ -46,8 +46,5 @@ public sealed class SpoolPriceManager : ISpoolPriceManager
         return Task.FromResult(result);
     }
 
-    public async Task Update(PriceDefinition definition)
-    {
-        await Task.Run(() => _repository.UpdatePrice(definition)).ConfigureAwait(false);
-    }
+    public async Task Update(PriceDefinition definition) => await _repository.UpdatePrice(definition).ConfigureAwait(false);
 }

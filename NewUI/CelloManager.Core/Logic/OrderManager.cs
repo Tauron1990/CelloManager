@@ -71,7 +71,7 @@ public sealed partial class OrderManager : IOrderManager, IDisposable
         return Task.FromResult(PendingOrder.New(_spools.Items, data => data.Amount));
     }
 
-    public Task<bool> PlaceOrder()
+    public async Task<bool> PlaceOrder()
     {
         using IDisposable _ = _lock.EnterWriteLockScope();
         ImmutableList<SpoolData> toOrder =
@@ -93,13 +93,13 @@ public sealed partial class OrderManager : IOrderManager, IDisposable
         if (toOrder.Count == 0)
         {
             _logger.LogDebug(new EventId(3001, "OrderNotPlaced"), "No order was placed because no inventory items require ordering");
-            return Task.FromResult(false);
+            return false;
         }
 
-        _repository.AddOrder(PendingOrder.New(toOrder, sd => sd.NeedAmount - sd.Amount));
+        await _repository.AddOrder(PendingOrder.New(toOrder, sd => sd.NeedAmount - sd.Amount)).ConfigureAwait(false);
         _logger.LogInformation(new EventId(3000, "OrderPlaced"), "Order added to the order cache for {SpoolCount} spools", toOrder.Count);
 
-        return Task.FromResult(true);
+        return true;
     }
 
     private static bool CanSpoolOrderd(SpoolData spoolData)
@@ -114,13 +114,13 @@ public sealed partial class OrderManager : IOrderManager, IDisposable
         };
     }
 
-    public Task CompledOrder(PendingOrder order, bool skipApplying)
+    public async Task CompledOrder(PendingOrder order, bool skipApplying)
     {
         using IDisposable _ = _lock.EnterWriteLockScope();
         
-        if(!_repository.Delete(order))
+        if(! await _repository.Delete(order).ConfigureAwait(false))
         {
-            return Task.CompletedTask;    
+            return;    
         }
         
         if (!skipApplying)
@@ -131,17 +131,15 @@ public sealed partial class OrderManager : IOrderManager, IDisposable
 
                 if (data.HasValue)
                 {
-                    _repository.UpdateSpool(data.Value with { Amount = data.Value.Amount + orderSpool.Amount });
+                    await _repository.UpdateSpool(data.Value with { Amount = data.Value.Amount + orderSpool.Amount }).ConfigureAwait(false);
                 }
                 else
                 {
-                    _repository.UpdateSpool(SpoolData.New(orderSpool.Name, orderSpool.Category, orderSpool.Amount, SpoolAmount.NotSet));
+                    await _repository.UpdateSpool(SpoolData.New(orderSpool.Name, orderSpool.Category, orderSpool.Amount, SpoolAmount.NotSet)).ConfigureAwait(false);
                 }
             }
         }
 
         _logger.LogInformation(new EventId(3002, "OrderCompleted"), "Order completed in inventory cache for {SpoolCount} spools", order.Spools.SelectMany(l => l.Spools).Count());
-        
-        return Task.CompletedTask;
     }
 }

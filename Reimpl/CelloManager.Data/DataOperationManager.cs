@@ -14,7 +14,7 @@ public sealed partial class DataOperationManager
     private readonly Task _workerThread;
 
     [Dispose]
-    private readonly BlockingCollection<DatabaseWorkitem> _workitems = new();
+    private readonly BlockingCollection<InternalWorkItem> _workitems = new();
 
     private bool _needMigration = true;
 
@@ -47,7 +47,7 @@ public sealed partial class DataOperationManager
         await _workerThread.ConfigureAwait(false);
     }
 
-    public void RunItem(DatabaseWorkitem item)
+    public async Task RunItem(DatabaseWorkitem item)
     {
         ThrowIfDisposed();
         
@@ -57,8 +57,12 @@ public sealed partial class DataOperationManager
             return;
         }
 
-        _workitems.Add(item);
+        InternalWorkItem internalItem = new(item);
+        
+        _workitems.Add(internalItem);
         _logger.LogDebug(new EventId(1002, "WorkItemQueued"), "Database work item queued; {PendingWorkItemCount} items pending", _workitems.Count);
+        
+        await internalItem.TaskSource.Task.ConfigureAwait(false);
     }
 
     public Task<IEnumerable<TSelector>> Query<TData, TSelector>(
@@ -80,7 +84,7 @@ public sealed partial class DataOperationManager
             },
             source.SetException);
 
-        RunItem(workItem);
+        _ = RunItem(workItem);
 
         return source.Task;
     }
@@ -91,7 +95,7 @@ public sealed partial class DataOperationManager
 
         await Task.Yield();
 
-        foreach (DatabaseWorkitem workitem in _workitems.GetConsumingEnumerable())
+        foreach (InternalWorkItem workitem in _workitems.GetConsumingEnumerable())
         {
             try
             {
@@ -99,7 +103,7 @@ public sealed partial class DataOperationManager
                     async dataBase =>
                     {
 
-                        await workitem.Worker(dataBase).ConfigureAwait(false);
+                        await workitem.Item.Worker(dataBase).ConfigureAwait(false);
 
                         await dataBase.SaveChangesAsync().ConfigureAwait(false);
                         _logger.LogDebug(new EventId(1003, "WorkItemCommitted"), "Database work item committed");
@@ -110,12 +114,18 @@ public sealed partial class DataOperationManager
                 _logger.LogError(new EventId(1004, "WorkItemFailed"), e, "Database work item failed");
                 try
                 {
-                    workitem.ErrorReporter(e);
+                    workitem.Item.ErrorReporter(e);
                 }
                 catch (Exception callbackException)
                 {
                     _logger.LogError(new EventId(1005, "ErrorReporterFailed"), callbackException, "Database work item error callback failed");
                 }
+
+                workitem.TaskSource.TrySetException(e);
+            }
+            finally
+            {
+                workitem.TaskSource.TrySetResult();
             }
         }
     }
@@ -143,5 +153,14 @@ public sealed partial class DataOperationManager
         _logger.LogDebug(new EventId(1012, "DatabaseReady"), "Database initialized and ready");
 
         await runner(dataBase).ConfigureAwait(false);
+    }
+    
+    private readonly record struct InternalWorkItem(DatabaseWorkitem Item, TaskCompletionSource TaskSource)
+    {
+        public InternalWorkItem(DatabaseWorkitem item)
+            : this(item, new TaskCompletionSource())
+        {
+            
+        }
     }
 }

@@ -6,6 +6,7 @@
         <ImplicitUsings>enable</ImplicitUsings>
         <BlazorDisableThrowNavigationException>true</BlazorDisableThrowNavigationException>
         <EnableRequestDelegateGenerator>true</EnableRequestDelegateGenerator>
+        <Features>runtime-async=on</Features>
     </PropertyGroup>
 
     <ItemGroup>

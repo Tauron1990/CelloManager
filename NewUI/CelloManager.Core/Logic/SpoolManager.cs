@@ -66,12 +66,12 @@ public sealed class SpoolManager : ISpoolManager
         => Task.FromResult(_repository.LookUp(spool).HasValue);
 
 
-    public Task<bool> CreateSpool(SpoolName? name, SpoolCategory? category, SpoolAmount amount, SpoolAmount needAmount)
+    public async Task<bool> CreateSpool(SpoolName? name, SpoolCategory? category, SpoolAmount amount, SpoolAmount needAmount)
     {
         if (!_repository.ValidateName(name, category))
         {
             _logger.LogDebug(new EventId(2001, "SpoolCreationRejected"), "Spool creation was ignored because the name was not accepted");
-            return Task.FromResult(false);
+            return false;
         }
 
         if (amount < 0)
@@ -81,14 +81,14 @@ public sealed class SpoolManager : ISpoolManager
 
         SpoolData data = SpoolData.New(name, category, amount, needAmount);
 
-        _repository.UpdateSpool(data);
+        await _repository.UpdateSpool(data).ConfigureAwait(false);
 
         _logger.LogInformation(new EventId(2000, "SpoolCreated"), "Spool added to the inventory cache");
         
-        return Task.FromResult(true);
+        return true;
     }
 
-    public Task<bool> UpdateSpool(SpoolData old, SpoolName? name, SpoolCategory? category, SpoolAmount amount, SpoolAmount needAmount)
+    public async Task<bool> UpdateSpool(SpoolData old, SpoolName? name, SpoolCategory? category, SpoolAmount amount, SpoolAmount needAmount)
     {
         if (needAmount <= 0)
         {
@@ -99,28 +99,24 @@ public sealed class SpoolManager : ISpoolManager
 
         if (id == old.Id)
         {
-            _repository.UpdateSpool(old with { Amount = amount, NeedAmount = needAmount });
+            await _repository.UpdateSpool(old with { Amount = amount, NeedAmount = needAmount }).ConfigureAwait(false);
 
             _logger.LogInformation(new EventId(2002, "SpoolUpdated"), "Spool updated in the inventory cache");
-            return Task.FromResult(true);
+            return true;
         }
 
         if (_repository.ValidateName(name, category))
         {
-            _repository.Edit(u =>
-                             {
-                                 u.Remove(old);
-                                 u.AddOrUpdate(SpoolData.New(name, category, amount, needAmount));
-                             });
+            await _repository.Replace(old, SpoolData.New(name, category, amount, needAmount)).ConfigureAwait(false);
 
             _logger.LogInformation(new EventId(2003, "SpoolRenamed"), "Spool renamed in the inventory cache");
 
-            return Task.FromResult(true);
+            return true;
         }
 
         _logger.LogDebug(new EventId(2004, "SpoolUpdateRejected"), "Spool update was ignored because the new name was not accepted");
             
-        return Task.FromResult(false);
+        return false;
     }
 
     public Task<ExportResult> ExportToJson()
@@ -320,12 +316,12 @@ public sealed class SpoolManager : ISpoolManager
         }
     }
 
-    public Task<bool> Delete(SpoolData model)
+    public async Task<bool> Delete(SpoolData model)
     {
-        bool result = _repository.Delete(model);
+        bool result = await _repository.Delete(model).ConfigureAwait(false);
         _logger.LogInformation(new EventId(2005, "SpoolDeleted"), "Spool removed from the inventory cache");
 
-        return Task.FromResult(result);
+        return result;
     }
 
     public async Task RunDecrement(SpoolData model)

@@ -131,7 +131,7 @@ namespace ThingLing.Controls
             
             ArgumentNullException.ThrowIfNull(owner);
 
-            return await window.ShowDialog<MessageBoxResult>(owner);
+            return await window.ShowDialog<MessageBoxResult>(owner).ConfigureAwait(true);
         }
         
         private static IImage LoadBitmap(string uri)
@@ -144,7 +144,7 @@ namespace ThingLing.Controls
         /// </summary>
         /// <param name="message">A System.String that specifies the text to display.</param>
         /// <returns>A ThingLing.Controls.MessageBoxResult value that specifies which message box button is clicked by the user.</returns>
-        public static async Task<MessageBoxResult> ShowAsync(string message) => await Show(CreateDialogWindow(message));
+        public static async Task<MessageBoxResult> ShowAsync(string message) => await Show(CreateDialogWindow(message)).ConfigureAwait(true);
 
         /// <summary>
         ///  Displays a message box that has a message and that returns a result.
@@ -152,7 +152,7 @@ namespace ThingLing.Controls
         /// <param name="owner">The main window that hosts this message box</param>
         /// <param name="message">A System.String that specifies the text to display.</param>
         /// <returns>A ThingLing.Controls.MessageBoxResult value that specifies which message box button is clicked by the user.</returns>
-        public static async Task<MessageBoxResult> ShowAsync(Window owner, string message) => await Show(CreateDialogWindow(message));
+        public static async Task<MessageBoxResult> ShowAsync(Window owner, string message) => await Show(CreateDialogWindow(message)).ConfigureAwait(true);
 
         /// <summary>
         /// Displays a message box that has a message and title bar caption; and that returns a result.
@@ -160,7 +160,7 @@ namespace ThingLing.Controls
         /// <param name="message">A System.String that specifies the text to display.</param>
         /// <param name="title">A System.String that specifies the title bar caption to display.</param>
         /// <returns>A ThingLing.Controls.MessageBoxResult value that specifies which message box button is clicked by the user.</returns>
-        public static async Task<MessageBoxResult> ShowAsync(string message, string title) => await Show(CreateDialogWindow(message, title));
+        public static async Task<MessageBoxResult> ShowAsync(string message, string title) => await Show(CreateDialogWindow(message, title)).ConfigureAwait(true);
 
         /// <summary>
         /// Displays a message box that has a message and title bar caption; and that returns a result.
@@ -169,7 +169,7 @@ namespace ThingLing.Controls
         /// <param name="message">A System.String that specifies the text to display.</param>
         /// <param name="title">A System.String that specifies the title bar caption to display.</param>
         /// <returns>A ThingLing.Controls.MessageBoxResult value that specifies which message box button is clicked by the user.</returns>
-        public static async Task<MessageBoxResult> ShowAsync(Window owner, string message, string title) => await Show(CreateDialogWindow(message, title));
+        public static async Task<MessageBoxResult> ShowAsync(Window owner, string message, string title) => await Show(CreateDialogWindow(message, title)).ConfigureAwait(true);
         
 
         /// <summary>
@@ -181,7 +181,7 @@ namespace ThingLing.Controls
         /// <returns>A ThingLing.Controls.MessageBoxResult value that specifies which message box button is clicked by the user.</returns>
         public static async Task<MessageBoxResult> ShowAsync(string message, string title,
             MessageBoxButton button)
-            => await Show(CreateDialogWindow(message, title, false, button));
+            => await Show(CreateDialogWindow(message, title, false, button)).ConfigureAwait(true);
 
         /// <summary>
         /// Displays a message box that has a message and title bar caption; and that returns a result.
@@ -193,7 +193,7 @@ namespace ThingLing.Controls
         /// <returns>A ThingLing.Controls.MessageBoxResult value that specifies which message box button is clicked by the user.</returns>
         public static async Task<MessageBoxResult> ShowAsync(Window owner, string message, string title,
             MessageBoxButton button)
-            => await Show(CreateDialogWindow(message, title, false, button));
+            => await Show(CreateDialogWindow(message, title, false, button)).ConfigureAwait(true);
 
         /// <summary>
         /// Displays a message box that has a message and title bar caption; and that returns a result.
@@ -205,7 +205,7 @@ namespace ThingLing.Controls
         /// <returns>A ThingLing.Controls.MessageBoxResult value that specifies which message box button is clicked by the user.</returns>
         public static async Task<MessageBoxResult> ShowAsync(string message, string title,
             MessageBoxButton button, MessageBoxImage icon)
-            => await Show(CreateDialogWindow(message, title, false, button, icon));
+            => await Show(CreateDialogWindow(message, title, false, button, icon)).ConfigureAwait(true);
 
         /// <summary>
         /// Displays a message box that has a message and title bar caption; and that returns a result.
@@ -218,7 +218,7 @@ namespace ThingLing.Controls
         /// <returns>A ThingLing.Controls.MessageBoxResult value that specifies which message box button is clicked by the user.</returns>
         public static async Task<MessageBoxResult> ShowAsync(Window owner, string message, string title,
             MessageBoxButton button, MessageBoxImage icon)
-            => await Show(CreateDialogWindow(message, title, false, button, icon));
+            => await Show(CreateDialogWindow(message, title, false, button, icon)).ConfigureAwait(true);
 
         /// <summary>
         /// Displays a message box that has a message and title bar caption; and that returns a result.
@@ -231,7 +231,7 @@ namespace ThingLing.Controls
         /// <returns>A ThingLing.Controls.MessageBoxResult value that specifies which message box button is clicked by the user.</returns>
         public static async Task<MessageBoxResult> ShowAsync(string message, string title,
             MessageBoxButton button, MessageBoxImage icon, MessageBoxResult defaultResult)
-            => await Show(CreateDialogWindow(message, title, false, button, icon, defaultResult));
+            => await Show(CreateDialogWindow(message, title, false, button, icon, defaultResult)).ConfigureAwait(true);
 
         /// <summary>
         /// Displays a message box that has a message and title bar caption; and that returns a result.
@@ -245,6 +245,6 @@ namespace ThingLing.Controls
         /// <returns>A ThingLing.Controls.MessageBoxResult value that specifies which message box button is clicked by the user.</returns>
         public static async Task<MessageBoxResult> ShowAsync(Window owner, string message, string title,
             MessageBoxButton button, MessageBoxImage icon, MessageBoxResult defaultResult)
-            => await Show(CreateDialogWindow(message, title, false, button, icon, defaultResult));
+            => await Show(CreateDialogWindow(message, title, false, button, icon, defaultResult)).ConfigureAwait(true);
     }
 }
