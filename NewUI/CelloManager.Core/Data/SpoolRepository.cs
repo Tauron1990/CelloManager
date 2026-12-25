@@ -17,15 +17,10 @@ namespace CelloManager.Core.Data;
 [Disposable]
 public sealed partial class SpoolRepository(ErrorDispatcher errorDispatcher, DataOperationManager manager, ILogger<SpoolRepository> logger) : IDisposable
 {
-    [Dispose]
-    private readonly SourceCache<PendingOrder, EntityId> _orders = new(po => po.Id);
-    [Dispose]
-    private readonly SourceCache<PriceDefinition, EntityId> _priceses = new(pd => pd.Id);
-    [Dispose]
-    private readonly SourceCache<SpoolData, EntityId> _spools = new(sd => sd.Id);
-    [Dispose]
-    private readonly ReaderWriterLockSlim _lock = new();
-    
+    [Dispose] private readonly SourceCache<PendingOrder, EntityId> _orders = new(po => po.Id);
+    [Dispose] private readonly SourceCache<PriceDefinition, EntityId> _priceses = new(pd => pd.Id);
+    [Dispose] private readonly SourceCache<SpoolData, EntityId> _spools = new(sd => sd.Id);
+
     private readonly IOperatorProvider<SpoolData> _spoolOperator = manager.CreateOperations<SpoolData, SpoolDataDb>(errorDispatcher, sdb => sdb.Spools, data => data.ToDatabase());
     private readonly IOperatorProvider<PendingOrder> _orderOperator = manager.CreateOperations<PendingOrder, PendingOrderDb>(errorDispatcher, sdb => sdb.Orders, order => order.ToDatabase());
     private readonly IOperatorProvider<PriceDefinition> _priceOperator = manager.CreateOperations<PriceDefinition, PriceDefinitionDb>(errorDispatcher, sdb => sdb.Prices, definition => definition.ToDatabase());
@@ -39,7 +34,7 @@ public sealed partial class SpoolRepository(ErrorDispatcher errorDispatcher, Dat
     public IObservable<IChangeSet<PendingOrder, EntityId>> Orders => _orders.Connect().ObserveOn(Scheduler.Default);
 
     public IObservable<IChangeSet<PriceDefinition, EntityId>> Prices => _priceses.Connect().ObserveOn(Scheduler.Default);
-    
+
 
     [LoggerMessage(EventId = 100, Message = "Initializing spool repository", Level = LogLevel.Information)]
     private partial void InitRepository();
@@ -60,23 +55,11 @@ public sealed partial class SpoolRepository(ErrorDispatcher errorDispatcher, Dat
         RepositoryLoaded(_spools.Count, _orders.Count, _priceses.Count);
     }
 
-    public Optional<PriceDefinition> TryFindPrice(PriceName name)
-    {
-        using IDisposable _ = _lock.EnterReadLockScope();
-        return _priceses.Lookup(PriceDefinition.CreateId(name));
-    }
+    public Optional<PriceDefinition> TryFindPrice(PriceName name) => _priceses.Lookup(PriceDefinition.CreateId(name));
 
-    public Optional<SpoolData> LookUp(SpoolName name, SpoolCategory category)
-    {
-        using IDisposable _ = _lock.EnterReadLockScope();
-        return _spools.Lookup(SpoolData.CreateId(name, category));
-    }
+    public Optional<SpoolData> LookUp(SpoolName name, SpoolCategory category) => _spools.Lookup(SpoolData.CreateId(name, category));
 
-    public Optional<SpoolData> LookUp(EntityId id)
-    {
-        using IDisposable _ = _lock.EnterReadLockScope();
-        return _spools.Lookup(id);
-    }
+    public Optional<SpoolData> LookUp(EntityId id) => _spools.Lookup(id);
 
     public bool ValidateName([NotNullWhen(true)] SpoolName? name, [NotNullWhen(true)] SpoolCategory? category)
     {
@@ -86,47 +69,39 @@ public sealed partial class SpoolRepository(ErrorDispatcher errorDispatcher, Dat
         }
 
         EntityId id = SpoolData.CreateId(name, category);
-        
-        using IDisposable _ = _lock.EnterReadLockScope();
+
         return !_spools.Keys.Contains(id);
     }
 
     public async Task Replace(SpoolData old, SpoolData newData)
     {
-        using IDisposable _ = _lock.EnterWriteLockScope();
         await _spoolOperator.Replace(old, newData).ConfigureAwait(false);
-        
+
         _spools.Edit(update =>
                      {
                          update.Remove(old);
                          update.AddOrUpdate(newData);
                      });
     }
-    
+
     public async Task<Unit> UpdateSpool(SpoolData data)
     {
-        using IDisposable _ = _lock.EnterWriteLockScope();
-        
         await _spoolOperator.AddOrUpdate(_spools.Lookup, data).ConfigureAwait(false);
         _spools.AddOrUpdate(data);
-        
+
         return Unit.Default;
     }
-    
+
     public async Task AddOrder(PendingOrder order)
     {
-        using IDisposable _ = _lock.EnterWriteLockScope();
-        
         await _orderOperator.AddOrUpdate(_orders.Lookup, order).ConfigureAwait(false);
         _orders.AddOrUpdate(order);
     }
 
     public async Task<bool> Delete(SpoolData data)
     {
-        using IDisposable _ = _lock.EnterWriteLockScope();
-        if (_spools.Keys.Contains(data.Id))
+        if (_spools.Keys.Contains(data.Id) && await _spoolOperator.Remove(data).ConfigureAwait(false))
         {
-            await _spoolOperator.Remove(data).ConfigureAwait(false);
             _spools.Remove(data);
             return true;
         }
@@ -136,16 +111,13 @@ public sealed partial class SpoolRepository(ErrorDispatcher errorDispatcher, Dat
 
     public async Task<bool> Delete(PendingOrder order)
     {
-        using IDisposable _ = _lock.EnterWriteLockScope();
-        
-        bool isIn = _orders.Keys.Contains(order.Id);
-        if (isIn)
+        if (_orders.Keys.Contains(order.Id) && await _orderOperator.Remove(order).ConfigureAwait(false))
         {
-            await _orderOperator.Remove(order).ConfigureAwait(false);
             _orders.Remove(order);
+            return true;
         }
 
-        return isIn;
+        return false;
     }
 
     public async Task UpdatePrice(PriceDefinition? definition)
@@ -155,12 +127,11 @@ public sealed partial class SpoolRepository(ErrorDispatcher errorDispatcher, Dat
             return;
         }
 
-        using IDisposable _ = _lock.EnterWriteLockScope();
         if (_priceses.Lookup(definition.Id) is { HasValue: true, Value: var oldDefinition } && oldDefinition.Price == definition.Price && oldDefinition.Lenght == definition.Lenght)
         {
             return;
         }
-        
+
         await _priceOperator.AddOrUpdate(_priceses.Lookup, definition).ConfigureAwait(false);
         _priceses.AddOrUpdate(definition);
     }

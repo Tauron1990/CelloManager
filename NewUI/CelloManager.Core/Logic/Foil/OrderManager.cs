@@ -24,8 +24,6 @@ public sealed partial class OrderManager : IOrderManager, IDisposable
     private readonly SpoolRepository _repository;
     private readonly IObservableCache<SpoolData, EntityId> _spools;
     
-    private readonly ReaderWriterLockSlim _lock = new();
-    
     public OrderManager(SpoolRepository repository, ILogger<OrderManager> logger)
     {
         _repository = repository;
@@ -49,7 +47,6 @@ public sealed partial class OrderManager : IOrderManager, IDisposable
 
     private bool ValidateCanOrder((IEnumerable<SpoolData>, ImmutableList<PendingOrder>) arg)
     {
-        using IDisposable _ = _lock.EnterReadLockScope();
         (IEnumerable<SpoolData> data, ImmutableList<PendingOrder> orders) = arg;
 
         return data
@@ -67,13 +64,11 @@ public sealed partial class OrderManager : IOrderManager, IDisposable
 
     public Task<PendingOrder> GetAll()
     {
-        using IDisposable _ = _lock.EnterReadLockScope();
         return Task.FromResult(PendingOrder.New(_spools.Items, data => data.Amount));
     }
 
     public async Task<bool> PlaceOrder()
     {
-        using IDisposable _ = _lock.EnterWriteLockScope();
         ImmutableList<SpoolData> toOrder =
         [
             .. _spools.Items
@@ -116,8 +111,6 @@ public sealed partial class OrderManager : IOrderManager, IDisposable
 
     public async Task CompledOrder(PendingOrder order, bool skipApplying)
     {
-        using IDisposable _ = _lock.EnterWriteLockScope();
-        
         if(! await _repository.Delete(order).ConfigureAwait(false))
         {
             return;    

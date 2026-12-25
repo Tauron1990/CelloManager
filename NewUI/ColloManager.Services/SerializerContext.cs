@@ -13,6 +13,7 @@ namespace ColloManager.Services;
 [JsonSerializable(typeof(ErrorMessage))]
 [JsonSerializable(typeof(OldValidateNameRequest))]
 [JsonSerializable(typeof(ValidateNameRequest))]
+[JsonSerializable(typeof(int))]
 [JsonSerializable(typeof(SpoolData))]
 [JsonSerializable(typeof(SpoolData[]))]
 [JsonSerializable(typeof(OrderedSpoolList))]

@@ -29,7 +29,7 @@ public static class DatabaseExtensions
             await EnqueueWorkItme(errorDispatcher, manager, setSelector, set =>
                                                                          {
                                                                              set.Remove(converter(old));
-                                                                             set.Update(converter(newData));
+                                                                             set.Add(converter(newData));
                                                                          }).ConfigureAwait(false);
         }
 
@@ -47,10 +47,12 @@ public static class DatabaseExtensions
             }
         }
 
-        public async Task Remove(TData data) 
-            => await EnqueueWorkItme(errorDispatcher, manager, setSelector, set => set.Remove(converter(data))).ConfigureAwait(false);
-        
-        private static async Task EnqueueWorkItme(ErrorDispatcher errorDispatcher, DataOperationManager manager,
+        public async Task<bool> Remove(TData data)
+        {
+            return await EnqueueWorkItme(errorDispatcher, manager, setSelector, set => set.Remove(converter(data))).ConfigureAwait(false) > 0;
+        }
+
+        private static async Task<int> EnqueueWorkItme(ErrorDispatcher errorDispatcher, DataOperationManager manager,
             Func<SpoolDataBase, DbSet<TDatabase>> setSelector, Action<DbSet<TDatabase>> op) 
         {
             DatabaseWorkitem item = new(
@@ -61,7 +63,7 @@ public static class DatabaseExtensions
                     return Task.CompletedTask;
                 },
                 errorDispatcher.Send);
-            await manager.RunItem(item).ConfigureAwait(false);
+            return await manager.RunItem(item).ConfigureAwait(false);
         }
     }
 }
@@ -73,5 +75,5 @@ public interface IOperatorProvider<TData>
 {
     Task Replace(TData old, TData newData);
     Task AddOrUpdate(Func<EntityId, Optional<TData>> valueSelector, TData data);
-    Task Remove(TData data);
+    Task<bool> Remove(TData data);
 }
