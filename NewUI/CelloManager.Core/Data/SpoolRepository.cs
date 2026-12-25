@@ -1,4 +1,5 @@
 ﻿using System.Diagnostics.CodeAnalysis;
+using System.Globalization;
 using System.Reactive;
 using System.Reactive.Concurrency;
 using System.Reactive.Linq;
@@ -8,6 +9,7 @@ using ColloManager.Services;
 using ColloManager.Services.Data;
 using DynamicData;
 using DynamicData.Kernel;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 using ReflectionIT.DisposeGenerator.Attributes;
 using SQLitePCL;
@@ -20,6 +22,7 @@ public sealed partial class SpoolRepository(ErrorDispatcher errorDispatcher, Dat
     [Dispose] private readonly SourceCache<PendingOrder, EntityId> _orders = new(po => po.Id);
     [Dispose] private readonly SourceCache<PriceDefinition, EntityId> _priceses = new(pd => pd.Id);
     [Dispose] private readonly SourceCache<SpoolData, EntityId> _spools = new(sd => sd.Id);
+    [Dispose] private readonly SemaphoreSlim _mutationGate = new(1, 1);
 
     private readonly IOperatorProvider<SpoolData> _spoolOperator = manager.CreateOperations<SpoolData, SpoolDataDb>(errorDispatcher, sdb => sdb.Spools, data => data.ToDatabase());
     private readonly IOperatorProvider<PendingOrder> _orderOperator = manager.CreateOperations<PendingOrder, PendingOrderDb>(errorDispatcher, sdb => sdb.Orders, order => order.ToDatabase());
@@ -75,50 +78,174 @@ public sealed partial class SpoolRepository(ErrorDispatcher errorDispatcher, Dat
 
     public async Task Replace(SpoolData old, SpoolData newData)
     {
-        await _spoolOperator.Replace(old, newData).ConfigureAwait(false);
+        await _mutationGate.WaitAsync().ConfigureAwait(false);
+        try
+        {
+            await _spoolOperator.Replace(old, newData).ConfigureAwait(false);
 
-        _spools.Edit(update =>
-                     {
-                         update.Remove(old);
-                         update.AddOrUpdate(newData);
-                     });
+            _spools.Edit(update =>
+                         {
+                             update.Remove(old);
+                             update.AddOrUpdate(newData);
+                         });
+        }
+        finally
+        {
+            _mutationGate.Release();
+        }
     }
 
     public async Task<Unit> UpdateSpool(SpoolData data)
     {
-        await _spoolOperator.AddOrUpdate(_spools.Lookup, data).ConfigureAwait(false);
-        _spools.AddOrUpdate(data);
+        await _mutationGate.WaitAsync().ConfigureAwait(false);
+        try
+        {
+            await _spoolOperator.AddOrUpdate(_spools.Lookup, data).ConfigureAwait(false);
+            _spools.AddOrUpdate(data);
 
-        return Unit.Default;
+            return Unit.Default;
+        }
+        finally
+        {
+            _mutationGate.Release();
+        }
     }
 
     public async Task AddOrder(PendingOrder order)
     {
-        await _orderOperator.AddOrUpdate(_orders.Lookup, order).ConfigureAwait(false);
-        _orders.AddOrUpdate(order);
+        await _mutationGate.WaitAsync().ConfigureAwait(false);
+        try
+        {
+            await _orderOperator.AddOrUpdate(_orders.Lookup, order).ConfigureAwait(false);
+            _orders.AddOrUpdate(order);
+        }
+        finally
+        {
+            _mutationGate.Release();
+        }
     }
 
     public async Task<bool> Delete(SpoolData data)
     {
-        if (_spools.Keys.Contains(data.Id) && await _spoolOperator.Remove(data).ConfigureAwait(false))
+        await _mutationGate.WaitAsync().ConfigureAwait(false);
+        try
         {
-            _spools.Remove(data);
-            return true;
-        }
+            if (_spools.Keys.Contains(data.Id) && await _spoolOperator.Remove(data).ConfigureAwait(false))
+            {
+                _spools.Remove(data);
+                return true;
+            }
 
-        return false;
+            return false;
+        }
+        finally
+        {
+            _mutationGate.Release();
+        }
     }
 
     public async Task<bool> Delete(PendingOrder order)
     {
-        if (_orders.Keys.Contains(order.Id) && await _orderOperator.Remove(order).ConfigureAwait(false))
+        await _mutationGate.WaitAsync().ConfigureAwait(false);
+        try
         {
-            _orders.Remove(order);
+            if (_orders.Keys.Contains(order.Id) && await _orderOperator.Remove(order).ConfigureAwait(false))
+            {
+                _orders.Remove(order);
+                return true;
+            }
+
+            return false;
+        }
+        finally
+        {
+            _mutationGate.Release();
+        }
+    }
+
+    public async Task<bool> CompleteOrder(PendingOrder order, bool skipApplying)
+    {
+        await _mutationGate.WaitAsync().ConfigureAwait(false);
+        try
+        {
+            bool orderExists = false;
+            List<SpoolData> changedSpools = [];
+            DatabaseWorkitem workItem = new(
+                async db => orderExists = await ApplyCompletion(db, order.Id, skipApplying, changedSpools).ConfigureAwait(false),
+                errorDispatcher.Send);
+
+            await manager.RunItem(workItem).ConfigureAwait(false);
+            if (!orderExists)
+            {
+                return false;
+            }
+
+            _spools.AddOrUpdate(changedSpools);
+            _orders.RemoveKey(order.Id);
+            return true;
+        }
+        finally
+        {
+            _mutationGate.Release();
+        }
+    }
+
+    private static async Task<bool> ApplyCompletion(SpoolDataBase db, EntityId orderId, bool skipApplying, List<SpoolData> changedSpools)
+    {
+        PendingOrderDb? storedOrder = await db.Orders
+                                              .SingleOrDefaultAsync(candidate => candidate.Id == IdToString(orderId))
+                                              .ConfigureAwait(false);
+        if (storedOrder is null)
+        {
+            return false;
+        }
+
+        db.Orders.Remove(storedOrder);
+        if (skipApplying)
+        {
             return true;
         }
 
-        return false;
+        Dictionary<EntityId, (OrderedSpool Spool, SpoolAmount Amount)> spoolAmounts = [];
+        foreach (OrderedSpool orderedSpool in storedOrder.FromDatabase().Spools.SelectMany(list => list.Spools))
+        {
+            if (spoolAmounts.TryGetValue(orderedSpool.SpoolId, out (OrderedSpool Spool, SpoolAmount Amount) current))
+            {
+                spoolAmounts[orderedSpool.SpoolId] = (current.Spool, current.Amount + orderedSpool.Amount);
+            }
+            else
+            {
+                spoolAmounts.Add(orderedSpool.SpoolId, (orderedSpool, orderedSpool.Amount));
+            }
+        }
+
+        string[] spoolIds = [.. spoolAmounts.Keys.Select(IdToString)];
+        List<SpoolDataDb> storedSpools = await db.Spools
+                                                   .Where(candidate => spoolIds.Contains(candidate.Id))
+                                                   .ToListAsync()
+                                                   .ConfigureAwait(false);
+        Dictionary<string, SpoolDataDb> existingSpools = storedSpools.ToDictionary(candidate => candidate.Id, StringComparer.Ordinal);
+
+        foreach ((EntityId spoolId, (OrderedSpool orderedSpool, SpoolAmount amount)) in spoolAmounts)
+        {
+            if (existingSpools.TryGetValue(IdToString(spoolId), out SpoolDataDb? storedSpool))
+            {
+                SpoolData updatedSpool = storedSpool.FromDatabase() with { Amount = storedSpool.Amount + amount };
+                db.Entry(storedSpool).CurrentValues.SetValues(updatedSpool.ToDatabase());
+                changedSpools.Add(updatedSpool);
+            }
+            else
+            {
+                SpoolData newSpool = SpoolData.New(orderedSpool.Name, orderedSpool.Category, amount, SpoolAmount.NotSet);
+                db.Spools.Add(newSpool.ToDatabase());
+                changedSpools.Add(newSpool);
+            }
+        }
+
+        return true;
     }
+
+    private static string IdToString(EntityId id) => id.Value.ToString("D", CultureInfo.InvariantCulture);
 
     public async Task UpdatePrice(PriceDefinition? definition)
     {

@@ -6,7 +6,6 @@ using ColloManager.Services;
 using ColloManager.Services.Data;
 using ColloManager.Services.Logic.Foil.Orders;
 using DynamicData;
-using DynamicData.Kernel;
 using Microsoft.Extensions.Logging;
 using ReflectionIT.DisposeGenerator.Attributes;
 using EntityId = ColloManager.Services.Data.EntityId;
@@ -111,26 +110,9 @@ public sealed partial class OrderManager : IOrderManager, IDisposable
 
     public async Task CompledOrder(PendingOrder order, bool skipApplying)
     {
-        if(! await _repository.Delete(order).ConfigureAwait(false))
+        if (!await _repository.CompleteOrder(order, skipApplying).ConfigureAwait(false))
         {
-            return;    
-        }
-        
-        if (!skipApplying)
-        {
-            foreach (OrderedSpool orderSpool in order.Spools.SelectMany(l => l.Spools))
-            {
-                Optional<SpoolData> data = _spools.Lookup(orderSpool.SpoolId);
-
-                if (data.HasValue)
-                {
-                    await _repository.UpdateSpool(data.Value with { Amount = data.Value.Amount + orderSpool.Amount }).ConfigureAwait(false);
-                }
-                else
-                {
-                    await _repository.UpdateSpool(SpoolData.New(orderSpool.Name, orderSpool.Category, orderSpool.Amount, SpoolAmount.NotSet)).ConfigureAwait(false);
-                }
-            }
+            return;
         }
 
         _logger.LogInformation(new EventId(3002, "OrderCompleted"), "Order completed in inventory cache for {SpoolCount} spools", order.Spools.SelectMany(l => l.Spools).Count());

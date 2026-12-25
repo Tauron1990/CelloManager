@@ -45,14 +45,14 @@ Use an isolated SQLite database and fresh contexts/repository instances for relo
 
 # Delivery Steps
 
-###   Step 1: Add atomic repository completion
+### ✓ Step 1: Add atomic repository completion
 The repository can complete an order using one transactional database work item and publish caches only after success.
 
 - Add the completion batch and error reporting in `SpoolRepository.cs`.
 - Coordinate relevant order and spool mutations with an asynchronous gate, including failure-safe release.
 - Add isolated SQLite tests for repository success, skip-apply, missing inventory, duplicate entries, and concurrent completion.
 
-###   Step 2: Route order completion through the batch
+### ✓ Step 2: Route order completion through the batch
 The existing order workflow uses the atomic batch and a failed second inventory write leaves the order retryable.
 
 - Replace the delete-then-update loop in `OrderManager.CompledOrder` with the repository operation while retaining its public contract and success logging.
