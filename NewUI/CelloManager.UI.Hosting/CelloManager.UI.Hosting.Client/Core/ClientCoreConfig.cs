@@ -10,15 +10,16 @@ namespace CelloManager.UI.Hosting.Client.Core;
 
 public static class ClientCoreConfig
 {
-    public static void Config(IServiceCollection collection, string baseAdress)
+    public static void Config(IServiceCollection collection, string baseAddress)
     {
-        collection.AddScoped<HttpClient>();
+        Uri baseUri = new(baseAddress, UriKind.Absolute);
+        collection.AddScoped(_ => new HttpClient { BaseAddress = baseUri });
         collection.AddTransient<RestApiSettings>(sp => new RestApiSettings { ContentSerializer = new SystemTextJsonContentSerializer(sp.GetRequiredService<IOptions<JsonSerializerOptions>>().Value)});
-        collection.AddTransient<IEventApiConnection>(sp => GetSseService<IEventApiConnection>(sp, baseAdress, "/api/Events"));
+        collection.AddTransient<IEventApiConnection>(sp => GetSseService<IEventApiConnection>(sp, baseUri, "api/Events"));
         
-        collection.AddTransient(GetRestService<ISpoolManagerApi>(baseAdress, "/api/spoolmanager"));
-        collection.AddTransient(GetRestService<ISpoolPriceManagerApi>(baseAdress, "api/spool-price-manager"));
-        collection.AddTransient(GetRestService<IOrderManagerApi>(baseAdress, "api/order-manager"));
+        collection.AddTransient(GetRestService<ISpoolManagerApi>(baseUri, "api/spoolmanager"));
+        collection.AddTransient(GetRestService<ISpoolPriceManagerApi>(baseUri, "api/spool-price-manager"));
+        collection.AddTransient(GetRestService<IOrderManagerApi>(baseUri, "api/order-manager"));
 
         collection.AddSingleton<IEventApi, EventApi>();
         collection.AddScoped<ISpoolManager, SpoolManagerApi>();
@@ -26,12 +27,12 @@ public static class ClientCoreConfig
         collection.AddScoped<IOrderManager, OrderManagerApi>();
     }
     
-    private static Func<IServiceProvider, TService> GetRestService<TService>(string basePath, string path) 
-        => sp => RestService.For<TService>($"{basePath}{path}", sp.GetRequiredService<RestApiSettings>());
+    private static Func<IServiceProvider, TService> GetRestService<TService>(Uri baseUri, string path)
+        => sp => RestService.For<TService>(new Uri(baseUri, path).AbsoluteUri, sp.GetRequiredService<RestApiSettings>());
 
-    private static TService GetSseService<TService>(IServiceProvider sp, string basePath, string path)
+    private static TService GetSseService<TService>(IServiceProvider sp, Uri baseUri, string path)
     {
-        Uri url = new($"{basePath}{path}");
+        Uri url = new(baseUri, path);
         SseConnection con = new(sp.GetRequiredService<HttpClient>(), url, new SseConnectionOptions{ AutoReconnect = true, ShareConnection = true });
         return SseService.For<TService>(con);
     }

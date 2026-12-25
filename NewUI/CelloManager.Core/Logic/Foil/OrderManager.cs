@@ -11,7 +11,7 @@ using Microsoft.Extensions.Logging;
 using ReflectionIT.DisposeGenerator.Attributes;
 using EntityId = ColloManager.Services.Data.EntityId;
 
-namespace CelloManager.Core.Logic;
+namespace CelloManager.Core.Logic.Foil;
 
 [Disposable]
 public sealed partial class OrderManager : IOrderManager, IDisposable

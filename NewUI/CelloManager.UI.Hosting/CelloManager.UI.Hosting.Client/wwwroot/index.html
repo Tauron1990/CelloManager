@@ -1,0 +1,41 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#18324b" />
+    <meta name="description" content="Verwalten Sie Ihre Cello Folien und Bestellungen." />
+    <base href="/" />
+    <link rel="manifest" href="manifest.webmanifest" />
+    <link rel="icon" type="image/svg+xml" href="icon-192.svg" />
+    <link rel="stylesheet" href="client.css" />
+    <link rel="stylesheet" href="CelloManager.UI.Hosting.Client.styles.css" />
+
+    <!-- One line: theme classes + anti-FOUC splash before the first frame -->
+    <script src="_content/Flare.Components/js/flare-bootstrap.js"
+            data-default-theme="md3-expressive" data-default-palette="md3-teal"></script>
+    <!-- All component styles -->
+    <link rel="stylesheet" href="_content/Flare.Components/css/flare-components.css" />
+    <!-- Material Symbols icons (optional, but recommended) -->
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" />
+    
+    <title>Cello Manager</title>
+</head>
+<body>
+    <div id="app"></div>
+    <div id="blazor-error-ui" role="alert">
+        Ein unerwarteter Fehler ist aufgetreten.
+        <a href="" class="reload">Neu laden</a>
+        <a class="dismiss">🗙</a>
+    </div>
+    <script src="_framework/blazor.webassembly.js"></script>
+    <script>
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('service-worker.js')
+                    .catch(error => console.warn('Service worker registration failed.', error));
+            });
+        }
+    </script>
+</body>
+</html>

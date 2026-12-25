@@ -1,6 +1,6 @@
 ﻿using CelloManager.Core.Comp;
 using CelloManager.Core.Data;
-using CelloManager.Core.Logic;
+using CelloManager.Core.Logic.Foil;
 using ColloManager.Services;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;

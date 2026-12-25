@@ -1,21 +1,15 @@
 using System.Text.Json.Serialization.Metadata;
 using CelloManager.Core;
-using CelloManager.UI;
 using CelloManager.UI.Hosting;
-using CelloManager.UI.Hosting.Components;
 using CelloManager.UI.Hosting.Services;
 using ColloManager_Services;
 using ColloManager.Services;
 using ColloManager.Services.Serialization;
 using Microsoft.AspNetCore.Hosting.StaticWebAssets;
-using _Imports = CelloManager.UI.Hosting.Client._Imports;
+using Microsoft.Extensions.FileProviders;
 
 WebApplicationBuilder builder = WebApplication.CreateBuilder(args);
 
-// Add services to the container.
-builder.Services.AddRazorComponents()
-       .AddInteractiveServerComponents()
-       .AddInteractiveWebAssemblyComponents();
 builder.Services.ConfigureHttpJsonOptions(jo =>
                                           {
                                               jo.SerializerOptions.TypeInfoResolver = JsonTypeInfoResolver.Combine(jo.SerializerOptions.TypeInfoResolver, SerializerContext.Instance);
@@ -32,17 +26,22 @@ WebApplication app = builder.Build();
 
 app.UseForwardedHeaders();
 
+string? pathBase = builder.Configuration["PathBase"]?.TrimEnd('/');
+if (!string.IsNullOrWhiteSpace(pathBase))
+{
+    app.UsePathBase(pathBase);
+}
+
 
 // Configure the HTTP request pipeline.
 if (!app.Environment.IsDevelopment())
 {
-    app.UseExceptionHandler("/Error", createScopeForErrors: true);
+    app.UseExceptionHandler();
 }
 
 StaticWebAssetsLoader.UseStaticWebAssets(app.Environment, app.Configuration);
-app.UseStatusCodePagesWithReExecute("/not-found", createScopeForStatusCodePages: true);
-
-app.MapStaticAssets();
+app.UseBlazorFrameworkFiles();
+app.UseStaticFiles();
 
 app.MapGet("/api/Events", (EventsApiHelper eventsApiHelper, CancellationToken ct) => eventsApiHelper.GetServerEvents(ct));
 
@@ -52,9 +51,33 @@ OrderManagerApi.RegisterEndpoints(app);
 
 app.UseHealthChecks("/health");
 
-app.MapRazorComponents<App>()
-   .AddInteractiveServerRenderMode()
-   .AddInteractiveWebAssemblyRenderMode()
-   .AddAdditionalAssemblies(typeof(_Imports).Assembly, typeof(UIMarker).Assembly);
+app.MapFallback(async context =>
+                {
+                    if (context.Request.Path.StartsWithSegments("/api", StringComparison.OrdinalIgnoreCase)
+                     || context.Request.Path.StartsWithSegments("/health", StringComparison.OrdinalIgnoreCase))
+                    {
+                        context.Response.StatusCode = StatusCodes.Status404NotFound;
+                        return;
+                    }
+
+                    IFileInfo indexFile = app.Environment.WebRootFileProvider.GetFileInfo("index.html");
+                    if (!indexFile.Exists)
+                    {
+                        context.Response.StatusCode = StatusCodes.Status404NotFound;
+                        return;
+                    }
+
+                    Stream stream = indexFile.CreateReadStream();
+                    await using (stream.ConfigureAwait(false))
+                    {
+                        using StreamReader reader = new(stream);
+                        string html = await reader.ReadToEndAsync(context.RequestAborted).ConfigureAwait(false);
+                        string baseHref = context.Request.PathBase.HasValue ? $"{context.Request.PathBase.Value!.TrimEnd('/')}/" : "/";
+                        html = html.Replace("<base href=\"/\" />", $"<base href=\"{baseHref}\" />", StringComparison.Ordinal);
+
+                        context.Response.ContentType = "text/html; charset=utf-8";
+                        await context.Response.WriteAsync(html, context.RequestAborted).ConfigureAwait(false);
+                    }
+                });
 
 app.Run();

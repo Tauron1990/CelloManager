@@ -13,6 +13,7 @@ public static class SpoolManagerApi
             "/api/spoolmanager",
             builder =>
             {
+                builder.UseRouting();
                 builder.UseEndpoints(
                     api =>
                     {

@@ -12,6 +12,11 @@
     </ItemGroup>
 
     <ItemGroup>
+        <PackageReference Include="Flare.Blazor" Version="0.73.8" />
+        <PackageReference Include="Flare.Theme.FluentUI2" Version="0.73.8" />
+        <PackageReference Include="Flare.Theme.MaterialDesign3" Version="0.73.8" />
+        <PackageReference Include="Flare.Theme.MaterialDesign3Expressive" Version="0.73.8" />
+        <PackageReference Include="Flare.Theme.VisualStudio" Version="0.73.8" />
         <PackageReference Include="Meziantou.Analyzer" Version="3.0.362">
           <PrivateAssets>all</PrivateAssets>
           <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>

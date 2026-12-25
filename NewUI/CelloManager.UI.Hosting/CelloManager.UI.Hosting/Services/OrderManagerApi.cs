@@ -9,9 +9,10 @@ public static class OrderManagerApi
     public static void RegisterEndpoints(WebApplication application)
     {
         application.Map(
-            "api/order-manager",
+            "/api/order-manager",
             app =>
             {
+                app.UseRouting();
                 app.UseEndpoints(
                     b =>
                     {

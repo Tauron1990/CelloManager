@@ -15,7 +15,7 @@ using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 
-namespace CelloManager.Core.Logic;
+namespace CelloManager.Core.Logic.Foil;
 
 public sealed class SpoolManager : ISpoolManager
 {

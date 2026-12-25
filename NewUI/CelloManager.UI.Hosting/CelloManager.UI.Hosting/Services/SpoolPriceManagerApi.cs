@@ -10,9 +10,10 @@ public static class SpoolPriceManagerApi
     public static void RegisterEndpoints(WebApplication application)
     {
         application.Map(
-            "api/spool-price-manager",
+            "/api/spool-price-manager",
             app =>
             {
+                app.UseRouting();
                 app.UseEndpoints(
                     builder =>
                     {

@@ -1,3 +1,3 @@
-﻿namespace CelloManager.Core.Logic;
+﻿namespace CelloManager.Core.Logic.Foil;
 
 public union ImportResult(int, Exception);

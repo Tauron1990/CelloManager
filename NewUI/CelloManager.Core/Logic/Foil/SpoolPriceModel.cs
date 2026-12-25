@@ -7,7 +7,7 @@ using EntityId = ColloManager.Services.Data.EntityId;
 using PriceName = ColloManager.Services.Data.PriceName;
 using SpoolPrice = ColloManager.Services.Data.SpoolPrice;
 
-namespace CelloManager.Core.Logic;
+namespace CelloManager.Core.Logic.Foil;
 
 public sealed class SpoolPriceModel
 {

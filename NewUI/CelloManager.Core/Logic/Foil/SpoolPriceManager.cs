@@ -9,7 +9,7 @@ using DynamicData.Kernel;
 using PriceName = ColloManager.Services.Data.PriceName;
 using SpoolPrice = ColloManager.Services.Data.SpoolPrice;
 
-namespace CelloManager.Core.Logic;
+namespace CelloManager.Core.Logic.Foil;
 
 public sealed class SpoolPriceManager : ISpoolPriceManager
 {
