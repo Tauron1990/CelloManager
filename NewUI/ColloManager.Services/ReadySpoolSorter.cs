@@ -59,7 +59,7 @@ public static class ReadySpoolSorter
 
         private static double ExtractDigit(string name)
         {
-            int count = name.Count(char.IsDigit);
+            int count = name.Count(c => char.IsDigit(c) || c == ',');
             if (count == 0)
             {
                 return -1;

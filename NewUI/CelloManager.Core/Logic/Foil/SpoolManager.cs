@@ -1,6 +1,4 @@
 ﻿using System.Globalization;
-using System.Reactive.Concurrency;
-using System.Reactive.Linq;
 using System.Text.Json;
 using CelloManager.Core.Comp;
 using CelloManager.Core.Comp.OldData;
@@ -14,14 +12,17 @@ using DynamicData.Kernel;
 using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
+using ReflectionIT.DisposeGenerator.Attributes;
 
 namespace CelloManager.Core.Logic.Foil;
 
-public sealed class SpoolManager : ISpoolManager
+[Disposable]
+public sealed partial class SpoolManager : ISpoolManager
 {
     private readonly ILogger<SpoolManager> _logger;
     private readonly SpoolRepository _repository;
-    private readonly Lock _lock = new();
+    [Dispose]
+    private readonly SemaphoreSlim _lock = new(1);
 
     public SpoolManager(SpoolRepository repository, ILogger<SpoolManager> logger)
     {
@@ -68,24 +69,32 @@ public sealed class SpoolManager : ISpoolManager
 
     public async Task<bool> CreateSpool(SpoolName? name, SpoolCategory? category, SpoolAmount amount, SpoolAmount needAmount)
     {
-        if (!_repository.ValidateName(name, category))
+        await _lock.WaitAsync().ConfigureAwait(false);
+        try
         {
-            _logger.LogDebug(new EventId(2001, "SpoolCreationRejected"), "Spool creation was ignored because the name was not accepted");
-            return false;
-        }
+            if (!_repository.ValidateName(name, category))
+            {
+                _logger.LogDebug(new EventId(2001, "SpoolCreationRejected"), "Spool creation was ignored because the name was not accepted");
+                return false;
+            }
 
-        if (amount < 0)
+            if (amount < 0)
+            {
+                amount = 0;
+            }
+
+            SpoolData data = SpoolData.New(name, category, amount, needAmount);
+
+            await _repository.UpdateSpool(data).ConfigureAwait(false);
+
+            _logger.LogInformation(new EventId(2000, "SpoolCreated"), "Spool added to the inventory cache");
+
+            return true;
+        }
+        finally
         {
-            amount = 0;
+            _lock.Release();
         }
-
-        SpoolData data = SpoolData.New(name, category, amount, needAmount);
-
-        await _repository.UpdateSpool(data).ConfigureAwait(false);
-
-        _logger.LogInformation(new EventId(2000, "SpoolCreated"), "Spool added to the inventory cache");
-        
-        return true;
     }
 
     public async Task<bool> UpdateSpool(SpoolData old, SpoolName? name, SpoolCategory? category, SpoolAmount amount, SpoolAmount needAmount)
@@ -140,10 +149,9 @@ public sealed class SpoolManager : ISpoolManager
 
     public async Task<ErrorMessage?> ImportFromJson(string data)
     {
+        JsonDocument? document = null;
         try
         {
-            JsonDocument document;
-            
             if (File.Exists(data))
             {
                 Stream dataStream = File.OpenRead(data);
@@ -153,7 +161,7 @@ public sealed class SpoolManager : ISpoolManager
             {
                 document = JsonDocument.Parse(data);
             }
-            
+
             int recordCount = 0;
             ImportResult result = await TryImportNewFormat(document).ConfigureAwait(false);
 
@@ -175,6 +183,10 @@ public sealed class SpoolManager : ISpoolManager
         {
             _logger.LogError(new EventId(2013, "JsonImportFailed"), e, "JSON inventory import failed");
             return new ErrorMessage(e.GetType().Name, e.Message);
+        }
+        finally
+        {
+            document?.Dispose();
         }
     }
 
@@ -276,7 +288,7 @@ public sealed class SpoolManager : ISpoolManager
             if (!File.Exists(data))
             {
                 _logger.LogWarning(new EventId(2014, "LegacyImportFileMissing"), "Legacy inventory import skipped because the selected file is missing");
-                return null;
+                return new ErrorMessage("Datei", "Die Datei existiert nicht");
             }
 
             int recordCount = 0;
@@ -325,18 +337,36 @@ public sealed class SpoolManager : ISpoolManager
     }
 
     public async Task RunDecrement(SpoolData model)
-        => await (from id in Observable.Return(model.Id)
-                                .ObserveOn(Scheduler.Default)
-                                .Synchronize(_lock)
-           let data = _repository.LookUp(id)
-           where data.HasValue && data.Value.Amount > 0
-           select _repository.UpdateSpool(data.Value with { Amount = data.Value.Amount - 1 }));
+    {
+        await _lock.WaitAsync().ConfigureAwait(false);
+        try
+        {
+            Optional<SpoolData> data = _repository.LookUp(model.Id);
+            if (data.HasValue && data.Value.Amount > 0)
+            {
+                await _repository.UpdateSpool(data.Value with { Amount = data.Value.Amount - 1 }).ConfigureAwait(false);
+            }
+        }
+        finally
+        {
+            _lock.Release();
+        }
+    }
 
     public async Task RunIncrement(SpoolData model)
-        => await (from id in Observable.Return(model.Id)
-                                .ObserveOn(Scheduler.Default)
-                                .Synchronize(_lock)
-           let data = _repository.LookUp(id)
-           where data.HasValue && data.Value.Amount > 0
-           select _repository.UpdateSpool(data.Value with { Amount = data.Value.Amount + 1 }));
+    {
+        await _lock.WaitAsync().ConfigureAwait(false);
+        try
+        {
+            Optional<SpoolData> data = _repository.LookUp(model.Id);
+            if (data.HasValue && data.Value.Amount >= 0)
+            {
+                await _repository.UpdateSpool(data.Value with { Amount = data.Value.Amount + 1 }).ConfigureAwait(false);
+            }
+        }
+        finally
+        {
+            _lock.Release();
+        }
+    }
 }

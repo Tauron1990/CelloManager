@@ -6,6 +6,7 @@ using ColloManager_Services;
 using ColloManager.Services;
 using ColloManager.Services.Serialization;
 using Microsoft.AspNetCore.Hosting.StaticWebAssets;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.FileProviders;
 
 WebApplicationBuilder builder = WebApplication.CreateBuilder(args);
@@ -20,6 +21,8 @@ builder.Services.ConfigureHttpJsonOptions(jo =>
        .AddHealthChecks();
 
 builder.Services.AddBackEndServices();
+builder.Services.AddSingleton<EventsApiHelper>();
+
 Logging.ConfigurateLogger(builder.Logging);
 
 WebApplication app = builder.Build();
@@ -43,7 +46,7 @@ StaticWebAssetsLoader.UseStaticWebAssets(app.Environment, app.Configuration);
 app.UseBlazorFrameworkFiles();
 app.UseStaticFiles();
 
-app.MapGet("/api/Events", (EventsApiHelper eventsApiHelper, CancellationToken ct) => eventsApiHelper.GetServerEvents(ct));
+app.MapGet("/api/Events", ([FromServices]EventsApiHelper eventsApiHelper, CancellationToken ct) => eventsApiHelper.GetServerEvents(ct));
 
 SpoolManagerApi.RegisterEndpoints(app);
 SpoolPriceManagerApi.RegisterEndpoints(app);
@@ -51,8 +54,14 @@ OrderManagerApi.RegisterEndpoints(app);
 
 app.UseHealthChecks("/health");
 
-app.MapFallback(async context =>
+app.Use(async (context, next) =>
                 {
+                    if (context.GetEndpoint() is not null)
+                    {
+                        await next(context).ConfigureAwait(false);
+                        return;
+                    }
+
                     if (context.Request.Path.StartsWithSegments("/api", StringComparison.OrdinalIgnoreCase)
                      || context.Request.Path.StartsWithSegments("/health", StringComparison.OrdinalIgnoreCase))
                     {
@@ -80,4 +89,4 @@ app.MapFallback(async context =>
                     }
                 });
 
-app.Run();
+await app.RunAsync().ConfigureAwait(false);

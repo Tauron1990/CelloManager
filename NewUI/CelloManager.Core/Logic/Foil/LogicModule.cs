@@ -11,8 +11,8 @@ public static class LogicModule
     {
         services
            .AddHostedService<RepositoryStartUp>()
+           .AddSingleton<IOrderManager, OrderManager>()
            .AddScoped<ISpoolManager, SpoolManager>()
-           .AddScoped<IOrderManager, OrderManager>()
            .AddScoped<ISpoolPriceManager, SpoolPriceManager>();
     }
 }

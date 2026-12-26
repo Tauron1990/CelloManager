@@ -35,7 +35,7 @@ public sealed class SpoolPriceModel
         ReadOnlySpan<char> str = name.AsSpan();
         int largeCount = name.Count(char.IsDigit) + name.Count(c => c == ',');
 
-        if (double.TryParse(str[..largeCount], NumberStyles.Any, CultureInfo.CurrentUICulture, out double number))
+        if (double.TryParse(str[..largeCount], NumberStyles.Any, CultureInfo.GetCultureInfo("de"), out double number))
         {
             return number;
         }

@@ -20,7 +20,7 @@ public static class SpoolManagerApi
                         api.MapGet("/exist", Exist);
                         api.MapGet("/canDelete/{spool}", CanDelete);
                         api.MapGet("/export", ExportToJson);
-                        
+
                         api.MapPost("/validate", ValidateName);
                         api.MapPost("/validateModify", ValidateModifyName);
                         api.MapPost("/create", CreateSpool);

@@ -32,7 +32,7 @@ public sealed partial class OrderManager : IOrderManager, IDisposable
         _spools = repository.Spools.AsObservableCache().DisposeWith(_disposer);
         Orders = repository.Orders;
 
-        CanOrder = repository.Spools.QueryWhenChanged().Select(q => q.Items).StartWith(Array.Empty<SpoolData>())
+        CanOrder = repository.Spools.QueryWhenChanged().Select(q => q.Items).StartWith()
                              .CombineLatest
                               (
                                   repository.Orders.QueryWhenChanged().Select(q => q.Items.ToImmutableList()).StartWith(ImmutableList<PendingOrder>.Empty)
