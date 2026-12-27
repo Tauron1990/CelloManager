@@ -2,46 +2,53 @@
 
 ## Repository map
 
-- `Reimpl\CelloManager.Windows` is the Windows executable; `Program.Main` hands off to `Bootstrapper.StartApp`.
-- `Reimpl\CelloManager.Avalonia` contains the Avalonia application, UI, view models, and service wiring. `Bootstrapper` initializes the app; `AppServiceHost` configures logging and dependency injection.
-- `Reimpl\CelloManager.Data` contains the current data layer. `DataOperationManager` queues database work and applies pending Entity Framework migrations.
-- `Reimpl\CelloManager.Avalonia.Tests` contains xUnit tests. It is not included in `CelloManager.sln`.
-- `Reimpl\Extern\ThingLing.Avalonia.Controls.MessageBox` is a referenced external control project. `Reimpl\SideApp\ScanHelper` is a separate MAUI app.
-- `CelloManager.Data` and `CelloManager.Windows` also appear at the repository root; do not assume they are the same projects as their `Reimpl` counterparts.
+- `NewUI\CelloManager.UI` contains shared Blazor components, pages and layout using Flare UI.
+- `NewUI\CelloManager.UI.Hosting\CelloManager.UI.Hosting.Client` is the Blazor WebAssembly client; `CelloManager.UI.Hosting` in the same directory is the ASP.NET Core web/API host.
+- `NewUI\ColloManager.Services` defines shared domain models, service contracts and serialization; preserve the `ColloManager` spelling in paths and namespaces.
+- `NewUI\CelloManager.Core` implements backend logic, repositories, database setup and background tasks. `Reimpl\CelloManager.legacy.zip` contains legacy application material.
+- `CelloManager.slnx` is the current solution; the `NewUI` Core, Services and Hosting xUnit test projects are invoked directly and are not included in it.
 
-## Avalonia UI architecture
+## Website architecture
 
-- The Avalonia application follows MVVM with ReactiveUI. `ViewModelBase` derives from `ReactiveObject`; keep UI state and application actions in view models, and use views for presentation and UI-specific event handling.
-- `MainViewModule` explicitly maps view-model types to views. `ViewTemplateLocator` resolves data templates for `ViewModelBase` instances through that locator, so add a mapping when adding a view/view-model pair. The main window is assigned separately in `App.OnFrameworkInitializationCompleted`.
-- Views commonly inherit from `ReactiveUserControl<TViewModel>` or `ReactiveWindow<TViewModel>`. Follow the existing view's binding style: some use XAML bindings, while others bind controls and commands in code-behind within `WhenActivated`, returning the resulting disposables so bindings are released on deactivation.
-- Prefer ReactiveUI source generators when declaring observable properties and commands in view models (for example, `[ReactiveCommand]` generates command properties on partial view models). Existing code may use manual patterns such as `RaiseAndSetIfChanged`; use those when a generator is unsuitable.
-- Reactive streams and DynamicData collections that update UI-bound state are observed on `RxSchedulers.MainThreadScheduler` before binding or mutating UI-facing collections. Follow nearby pipelines' error handling, including `DurableSubscribe` with `ErrorDispatcher` where used.
-- Dispose subscriptions according to their owner: view activation bindings are activation-scoped; view-model streams use `DisposeWith`, generated disposal attributes, or explicit `IDisposable`/`IAsyncDisposable` cleanup. Inspect ownership when adding subscriptions to avoid retaining views or scoped services.
-- Services are registered through modules called by `AppServiceHost`; view-model lifetimes vary (for example, `MainWindowViewModel` is singleton while several feature view models are scoped). Inspect the module and factory path before changing registration or resolving scoped dependencies.
+- The active host serves the WebAssembly client and API from the same origin. Server startup is in `CelloManager.UI.Hosting\Program.cs`; client startup and routing are in `CelloManager.UI.Hosting.Client\Program.cs` and `Routes.razor`. The latter discovers pages from `CelloManager.UI` and applies `MainLayout`.
+- Client `ClientCoreConfig` wires scoped manager proxies and `HttpClient`, plus the singleton event API and error dispatcher. Server `AddBackEndServices` composes data, logic and compatibility modules; manager implementations and repositories are singletons, and `RepositoryStartUp` initializes repositories and drains database work on shutdown. Check lifetimes before changing registrations.
+- The host exposes `/api/spoolmanager`, `/api/spool-price-manager`, `/api/order-manager`, `/api/Events` (SSE) and `/health`. Keep shared contracts, client proxies, server endpoints, JSON converters and event streams consistent when changing an API.
+- Repositories use DynamicData caches and queued database operations; preserve persistence/cache ordering, error handling, subscription disposal and thread safety. UI components should follow nearby Blazor/Flare patterns and dispose subscriptions they own.
+- Unmatched non-API routes fall back to the client shell; unknown API/health routes return 404. `PathBase` exists, but the client `index.html` currently comments out its base element: verify deep links and assets in a browser before relying on subpath hosting.
+- The published PWA caches the static shell, not API/health requests; data and live events require the backend. Installation/service workers require HTTPS or localhost. See `NewUI\CelloManager.UI.Hosting\README.md` for publishing and deployment details.
+
+## Data safety
+
+- `DataModule` configures SQLite `spools.db` and EverTask `tasks.db` under `DataOperationManager.DatabaseDic`. Legacy compatibility code also refers to `%LOCALAPPDATA%\Tauron\CelloManager\App.db`; treat all user databases as production data.
+- Do not open, replace, delete or migrate a real user database during development/tests unless explicitly required and safely backed up. Use disposable databases for persistence tests and preserve EF migration history, including `NewUI\CelloManager.Core\Migrations`.
 
 ## SDK and useful commands
 
-`global.json` requests .NET SDK `11.0.100`, with `latestMajor` roll-forward and prereleases allowed. Work from the repository root in PowerShell; confirm a compatible SDK and the required workloads are installed before building.
+`global.json` requests .NET SDK `11.0.100` with `latestMajor` roll-forward and prereleases allowed. Run from the repository root in PowerShell; confirm the SDK and required workloads first.
 
 ```powershell
 dotnet --info
-dotnet build .\Reimpl\CelloManager.Windows\CelloManager.Windows.csproj
-dotnet run --project .\Reimpl\CelloManager.Windows\CelloManager.Windows.csproj
-dotnet test .\Reimpl\CelloManager.Avalonia.Tests\CelloManager.Avalonia.Tests.csproj
+dotnet build .\NewUI\CelloManager.UI.Hosting\CelloManager.UI.Hosting\CelloManager.UI.Hosting.csproj
+dotnet run --project .\NewUI\CelloManager.UI.Hosting\CelloManager.UI.Hosting\CelloManager.UI.Hosting.csproj
+dotnet test .\NewUI\ColloManager.Services.Tests\ColloManager.Services.Tests.csproj
+dotnet test .\NewUI\CelloManager.Core.Tests\CelloManager.Core.Tests.csproj
+dotnet test .\NewUI\CelloManager.UI.Hosting\CelloManager.UI.Hosting.Tests\CelloManager.UI.Hosting.Tests.csproj
 ```
 
-Run focused tests when changing a specific area. The test project targets `net11.0` and uses xUnit; invoke it directly rather than expecting `dotnet test .\CelloManager.sln` to include it.
+The solution and Core project reference `Reimpl\CelloManager.Data\CelloManager.Data.csproj`, which is currently absent from the working tree; Core/host builds and dependent tests may therefore fail. Do not silently restore or rewrite this reference for unrelated work; report the blocker separately.
 
-## Known project-file mismatches
+## Change guidance
 
-- `CelloManager.sln` refers to `SideApp\ScanHelper\ScanHelper.csproj`, but the checked-in project is at `Reimpl\SideApp\ScanHelper\ScanHelper.csproj`. The MAUI project targets Android and, on Windows, Windows; building it also requires the corresponding MAUI workloads.
-- `Reimpl\CelloManager.Avalonia.Tests\CelloManager.Avalonia.Tests.csproj` references `..\..\CelloManager.Data\CelloManager.Data.csproj`, which resolves to a missing root-level project file. The current data project is at `Reimpl\CelloManager.Data\CelloManager.Data.csproj`.
-- Treat solution-wide build/test failures involving these paths as existing repository configuration issues; do not silently rewrite project references as part of an unrelated task. Report any such failures separately from failures introduced by a change.
+- When preparing an implementation plan, follow [Plan.md](Plan.md) for granular steps, acceptance criteria and verification.
+- Follow surrounding C#/Razor conventions; nullable reference types are enabled, and C# generally uses file-scoped namespaces, four-space indentation and braces.
+- Keep changes focused; inspect callers and tests before changing startup, service lifetimes, database behavior or UI workflows. Do not overwrite unrelated user changes.
+- Before finishing, inspect the diff and run the narrowest meaningful build or tests; report existing configuration blockers separately. Documentation-only changes do not require a build.
 
-## Change and data-safety guidance
+## Language
+- All code identifiers, commit messages, and comments in English.
+- Respond to the user in German.
+- Explain plans and progress in German.
 
-- Follow the surrounding C# conventions: nullable reference types are enabled in the main projects, and existing code generally uses file-scoped namespaces, four-space indentation, and braces. Preserve the style of the file being changed.
-- Keep changes focused. Inspect related callers and tests before changing service registration, app startup, database behavior, or UI workflows.
-- Database files are stored under the current user's application data directory at `%APPDATA%\Tauron\CelloManager`. Avoid opening, replacing, deleting, or migrating a real user database during development or tests unless the task explicitly requires it and the data is safely backed up.
-- Database migrations live in `Reimpl\CelloManager.Data\Migrations` and `Reimpl\CelloManager.Avalonia\Migrations`. Do not edit or remove migrations casually; preserve migration history and verify schema-related changes against a disposable database.
-- Do not overwrite or discard unrelated user changes. Before finishing, inspect the diff and run the narrowest meaningful build or test available; mention when a known broken reference prevents verification.
+## Code Conventions
+- Use constructor injection (no field injection)
+- Keep functions under 40 lines
