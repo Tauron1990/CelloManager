@@ -78,16 +78,28 @@ public static class SpoolManagerApi
         return await manager.ExportToJson().ConfigureAwait(false);
     }
 
-    private static async Task<ErrorMessage?> ImportFromJson([FromServices] ISpoolManager manager, [FromBody] string data)
+    private static async Task<ErrorMessage?> ImportFromJson([FromServices] ISpoolManager manager, HttpRequest request, CancellationToken cancellationToken)
     {
-        ArgumentException.ThrowIfNullOrWhiteSpace(data);
+        using StreamReader reader = new(request.Body);
+        string data = await reader.ReadToEndAsync(cancellationToken).ConfigureAwait(false);
+        
+        if(string.IsNullOrWhiteSpace(data))
+        {
+            return new ErrorMessage("Api", "Data is null or whitespace");
+        }
         
         return await manager.ImportFromJson(data).ConfigureAwait(false);
     }
 
-    private static async Task<ErrorMessage?> ImportFromLegacy([FromServices] ISpoolManager manager, [FromBody] string data)
+    private static async Task<ErrorMessage?> ImportFromLegacy([FromServices] ISpoolManager manager, HttpRequest request, CancellationToken cancellationToken)
     {
-        ArgumentException.ThrowIfNullOrWhiteSpace(data);
+        using StreamReader reader = new(request.Body);
+        string data = await reader.ReadToEndAsync(cancellationToken).ConfigureAwait(false);
+        
+        if(string.IsNullOrWhiteSpace(data))
+        {
+            return new ErrorMessage("Api", "Data is null or whitespace");
+        }
         
         return await manager.ImportFromLegacy(data).ConfigureAwait(false);
     }

@@ -29,8 +29,8 @@ public static class Extensions
                 }, 5);
         
         return onNext is null
-            ? retry.Subscribe(_ => { }, errorDispatcher.TryReportFatal)
-            : retry.Subscribe(onNext, errorDispatcher.TryReportFatal);
+            ? retry.Subscribe(_ => { }, errorDispatcher.Send)
+            : retry.Subscribe(onNext, errorDispatcher.Send);
     }
     
     public static IDisposable DurableSubscribe<TValue>(this IObservable<TValue> observable, ErrorDispatcher errorDispatcher, IObserver<TValue> observer) 
@@ -50,7 +50,7 @@ public static class Extensions
             observer.OnNext,
             ex =>
             {
-                errorDispatcher.TryReportFatal(ex);
+                errorDispatcher.Send(ex);
                 observer.OnError(ex);
             },
             observer.OnCompleted);

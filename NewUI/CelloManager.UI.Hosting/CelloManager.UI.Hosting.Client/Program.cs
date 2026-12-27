@@ -1,10 +1,25 @@
+using System.Text.Encodings.Web;
+using System.Text.Json;
+using System.Text.Json.Serialization.Metadata;
 using CelloManager.UI.Hosting.Client;
 using CelloManager.UI.Hosting.Client.Core;
+using ColloManager_Services;
+using ColloManager.Services;
+using ColloManager.Services.Serialization;
 using Microsoft.AspNetCore.Components.WebAssembly.Hosting;
 
 WebAssemblyHostBuilder builder = WebAssemblyHostBuilder.CreateDefault(args);
 
 builder.RootComponents.Add<Routes>("#app");
+
+builder.Services.Configure<JsonSerializerOptions>(jo =>
+                                                         {
+                                                             jo.PropertyNamingPolicy = JsonNamingPolicy.CamelCase;
+                                                             jo.Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping;
+                                                             jo.TypeInfoResolver = JsonTypeInfoResolver.Combine(SerializerContext.Instance, new DefaultJsonTypeInfoResolver());
+                                                             jo.Converters.Add(new VogenTypesFactory());
+                                                             jo.Converters.Add(new ChangeJsonConverterFactory());
+                                                         });
 
 UITheming.Register(builder.Services);
 ClientCoreConfig.Config(builder.Services, builder.HostEnvironment.BaseAddress);

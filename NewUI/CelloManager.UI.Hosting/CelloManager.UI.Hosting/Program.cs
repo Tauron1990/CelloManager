@@ -13,7 +13,7 @@ WebApplicationBuilder builder = WebApplication.CreateBuilder(args);
 
 builder.Services.ConfigureHttpJsonOptions(jo =>
                                           {
-                                              jo.SerializerOptions.TypeInfoResolver = JsonTypeInfoResolver.Combine(jo.SerializerOptions.TypeInfoResolver, SerializerContext.Instance);
+                                              jo.SerializerOptions.TypeInfoResolver = JsonTypeInfoResolver.Combine(SerializerContext.Instance, jo.SerializerOptions.TypeInfoResolver);
                                               jo.SerializerOptions.Converters.Add(new VogenTypesFactory());
                                               jo.SerializerOptions.Converters.Add(new ChangeJsonConverterFactory());
                                           })
@@ -30,11 +30,6 @@ WebApplication app = builder.Build();
 app.UseForwardedHeaders();
 
 string? pathBase = builder.Configuration["PathBase"]?.TrimEnd('/');
-if (!string.IsNullOrWhiteSpace(pathBase))
-{
-    app.UsePathBase(pathBase);
-}
-
 
 // Configure the HTTP request pipeline.
 if (!app.Environment.IsDevelopment())
@@ -53,6 +48,11 @@ SpoolPriceManagerApi.RegisterEndpoints(app);
 OrderManagerApi.RegisterEndpoints(app);
 
 app.UseHealthChecks("/health");
+
+if (!string.IsNullOrWhiteSpace(pathBase))
+{
+    app.UsePathBase(pathBase);
+}
 
 app.Use(async (context, next) =>
                 {

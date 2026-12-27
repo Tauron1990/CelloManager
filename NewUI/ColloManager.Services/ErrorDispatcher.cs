@@ -1,6 +1,7 @@
 ﻿using System.Reactive.Concurrency;
 using System.Reactive.Linq;
 using System.Reactive.Subjects;
+using ColloManager.Services.Logic.Foil.SpoolManager;
 using Microsoft.Extensions.Logging;
 using ReflectionIT.DisposeGenerator.Attributes;
 
@@ -10,10 +11,9 @@ namespace ColloManager.Services;
 public sealed partial class ErrorDispatcher(ILoggerFactory loggerFactory)
 {
     [Dispose]
-    private readonly Subject<Exception> _errors = new();
-    private readonly TaskCompletionSource<Exception> _fatalError = new(TaskCreationOptions.RunContinuationsAsynchronously);
+    private readonly Subject<ErrorMessage> _errors = new();
 
-    public IObservable<Exception> Errors
+    public IObservable<ErrorMessage> Errors
     {
         get
         {
@@ -22,19 +22,17 @@ public sealed partial class ErrorDispatcher(ILoggerFactory loggerFactory)
         }
     }
 
-    public Task<Exception> FatalError => _fatalError.Task;
-
     public ILogger AquireLogger<TContext>() => loggerFactory.CreateLogger<TContext>();
 
     public void Send(Exception error)
     {
         ThrowIfDisposed();
-        _errors.OnNext(error);
+        _errors.OnNext(new ErrorMessage(error.GetType().Name, error.Message));
     }
-
-    public void TryReportFatal(Exception error)
+    
+    public void Send(ErrorMessage error)
     {
-        ArgumentNullException.ThrowIfNull(error);
-        _fatalError.TrySetResult(error);
+        ThrowIfDisposed();
+        _errors.OnNext(error);
     }
 }

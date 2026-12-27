@@ -8,10 +8,10 @@ namespace CelloManager.UI.Hosting.Client.Core;
 public interface ISpoolManagerApi
 {
     [Post("/validate")]
-    Task<bool> ValidateName(ValidateNameRequest request);
+    Task<bool> ValidateName([Body]ValidateNameRequest request);
     
     [Post("/validateModify")]
-    Task<bool> ValidateModifyName(OldValidateNameRequest request);
+    Task<bool> ValidateModifyName([Body]OldValidateNameRequest request);
     
     [Get("/exist")]
     Task<bool> Exist([Query("name")]SpoolName name, [Query("category")]SpoolCategory category);
