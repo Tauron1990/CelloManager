@@ -21,3 +21,16 @@ body {
     float: right;
     cursor: pointer;
 }
+
+.loading-box {
+    padding: 60px;
+    background: #0f172a;
+    border-radius: 12px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+.stream span{
+    animation:stream 1s infinite;
+}

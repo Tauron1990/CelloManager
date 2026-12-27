@@ -1,14 +1,22 @@
 ﻿@inherits LayoutComponentBase
 
-<FlareLayout>
-    <FlareLayoutAppBar>
-
+<FlareLayout Responsive>
+    <FlareLayoutAppBar DrawerToggle>
+        <FlareAppBar Title="Cello Manager">
+            <Trailing>
+                <FlareStack Gap="FlareSpacing.Small" StretchItems Row>
+                    <FlareText Align="TextAlign.End">By Dr. Pixel</FlareText>
+                </FlareStack>
+            </Trailing>
+        </FlareAppBar>
     </FlareLayoutAppBar>
-    <FlareLayoutDrawer>
+    <FlareLayoutDrawer Open>
         
     </FlareLayoutDrawer>
-    <FlareLayoutContent>
-        @Body
+    <FlareLayoutContent FillHeight>
+        <FlarePaper Elevation="5" Padding="FlareSpacing.Large" FillHeight>
+            @Body
+        </FlarePaper>
     </FlareLayoutContent>
 </FlareLayout>
 

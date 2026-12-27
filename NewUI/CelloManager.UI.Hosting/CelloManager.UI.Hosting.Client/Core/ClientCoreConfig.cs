@@ -1,4 +1,5 @@
 ﻿using System.Text.Json;
+using ColloManager.Services;
 using ColloManager.Services.Logic.Foil.Orders;
 using ColloManager.Services.Logic.Foil.SpoolManager;
 using ColloManager.Services.Logic.Foil.SpoolPriceManager;
@@ -13,7 +14,7 @@ public static class ClientCoreConfig
     public static void Config(IServiceCollection collection, string baseAddress)
     {
         Uri baseUri = new(baseAddress, UriKind.Absolute);
-        collection.AddScoped(_ => new HttpClient { BaseAddress = baseUri });
+        collection.AddScoped(_ => new HttpClient { BaseAddress = baseUri, Timeout = TimeSpan.FromSeconds(10)});
         collection.AddTransient<RestApiSettings>(sp => new RestApiSettings { ContentSerializer = new SystemTextJsonContentSerializer(sp.GetRequiredService<IOptions<JsonSerializerOptions>>().Value)});
         collection.AddTransient<IEventApiConnection>(sp => GetSseService<IEventApiConnection>(sp, baseUri, "api/Events"));
         
@@ -21,6 +22,7 @@ public static class ClientCoreConfig
         collection.AddTransient(GetRestService<ISpoolPriceManagerApi>(baseUri, "api/spool-price-manager"));
         collection.AddTransient(GetRestService<IOrderManagerApi>(baseUri, "api/order-manager"));
 
+        collection.AddSingleton<ErrorDispatcher>();
         collection.AddSingleton<IEventApi, EventApi>();
         collection.AddScoped<ISpoolManager, SpoolManagerApi>();
         collection.AddScoped<ISpoolPriceManager, SpoolPriceManagerApi>();
@@ -33,7 +35,7 @@ public static class ClientCoreConfig
     private static TService GetSseService<TService>(IServiceProvider sp, Uri baseUri, string path)
     {
         Uri url = new(baseUri, path);
-        SseConnection con = new(sp.GetRequiredService<HttpClient>(), url, new SseConnectionOptions{ AutoReconnect = true, ShareConnection = true });
+        SseConnection con = new(sp.GetRequiredService<HttpClient>(), url, new SseConnectionOptions{ AutoReconnect = false, ShareConnection = true });
         return SseService.For<TService>(con);
     }
 }

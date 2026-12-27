@@ -16,7 +16,7 @@ public static class UITheming
             opts =>
             {
                 opts.DefaultTheme = new MaterialDesign3ExpressiveTheme();
-                opts.DefaultPalette = Md3Palettes.Teal;
+                opts.DefaultPalette = Md3Palettes.Blue;
                 opts.DefaultMode = ThemeMode.Auto;
             });
 

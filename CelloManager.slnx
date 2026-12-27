@@ -4,11 +4,6 @@
     <BuildType Name="Release" />
     <BuildType Name="Release Debug" />
   </Configurations>
-  <Folder Name="/Extern/">
-    <Project Path="Reimpl/Extern/ThingLing.Avalonia.Controls.MessageBox/ThingLing.Avalonia.Controls.MessageBox.csproj">
-      <BuildType Solution="Release Debug|*" Project="Debug" />
-    </Project>
-  </Folder>
   <Folder Name="/NewUI/">
     <Project Path="NewUI/CelloManager.Core/CelloManager.Core.csproj">
       <BuildType Solution="Release Debug|*" Project="Debug" />
@@ -27,13 +22,7 @@
     </Project>
   </Folder>
   <Folder Name="/Reimplementation/">
-    <Project Path="Reimpl/CelloManager.Avalonia/CelloManager.Avalonia.csproj">
-      <BuildType Solution="Release Debug|*" Project="Debug" />
-    </Project>
     <Project Path="Reimpl/CelloManager.Data/CelloManager.Data.csproj">
-      <BuildType Solution="Release Debug|*" Project="Debug" />
-    </Project>
-    <Project Path="Reimpl/CelloManager.Windows/CelloManager.Windows.csproj">
       <BuildType Solution="Release Debug|*" Project="Debug" />
     </Project>
   </Folder>
