@@ -64,4 +64,8 @@ A reverse proxy should pass the original `Host` header, including a non-default 
 
 ## Install and offline behavior
 
-Service workers and PWA installation require a secure context: use HTTPS in deployment or `localhost` during development. Install the app using the browser's install option after the site is loaded. The published service worker precaches static app assets and can restore the app shell for offline navigation; it bypasses API and health requests. Data operations and live events still require the backend to be reachable.
+The application is deployed on an intranet over plain HTTP, without an HTTPS certificate. Browsers only allow service workers and PWA installation in a secure context (HTTPS or `localhost`), so neither is available to other machines on the intranet; there the application runs as a regular website and needs a connection to the host.
+
+On `localhost`, install the app using the browser's install option after the site is loaded. The published service worker precaches static app assets and can restore the app shell for offline navigation; it bypasses API and health requests. Data operations and live events still require the backend to be reachable.
+
+If a certificate trusted by the client machines ever becomes available, installation and the offline shell could be used across the intranet as well. This is not planned, and no feature may depend on it.
