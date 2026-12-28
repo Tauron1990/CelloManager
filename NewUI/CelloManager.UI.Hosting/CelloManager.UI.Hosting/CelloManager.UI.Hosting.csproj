@@ -25,4 +25,9 @@
         <PackageReference Include="Microsoft.AspNetCore.Components.WebAssembly.Server" Version="11.0.1"/>
     </ItemGroup>
 
+    <!-- Ships next to the executable, not in wwwroot, so it is not served to clients. -->
+    <ItemGroup>
+        <None Include="..\README.md" Link="README.md" CopyToPublishDirectory="PreserveNewest" />
+    </ItemGroup>
+
 </Project>
