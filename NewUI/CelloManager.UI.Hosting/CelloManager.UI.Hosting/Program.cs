@@ -24,12 +24,14 @@ builder.Services.AddBackEndServices(
     builder.Configuration["DatabaseDirectory"],
     builder.Configuration.GetSection("Import:AllowedDirectories").Get<string[]>());
 builder.Services.AddSingleton<EventsApiHelper>();
+builder.Services.AddSingleton(new TrustedHosts(builder.Configuration.GetSection("TrustedHosts").Get<string[]>()));
 
 Logging.ConfigurateLogger(builder.Logging);
 
 WebApplication app = builder.Build();
 
 app.UseForwardedHeaders();
+app.UseMiddleware<CrossSiteProtectionMiddleware>();
 
 string? pathBase = builder.Configuration["PathBase"]?.TrimEnd('/');
 

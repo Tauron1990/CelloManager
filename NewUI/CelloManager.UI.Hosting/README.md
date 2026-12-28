@@ -44,6 +44,24 @@ Path-based imports (`/api/spoolmanager/import` and `/api/spoolmanager/legacyImpo
 - Inventory imports require `.json`, legacy imports `.db`. Paths that contain symbolic links or junctions below a permitted directory are rejected.
 - Missing and forbidden files return the same error; the reason is only written to the log.
 
+## Protection against foreign websites
+
+The host rejects requests that other websites send through the user's browser. This works over plain HTTP and without authentication:
+
+- Writing requests from another origin are answered with 403. Another port or scheme counts as another origin.
+- Requests are only answered for IP addresses, `localhost`, the machine name and `<machine name>.local`; other host names get 400. This prevents DNS rebinding.
+- Other websites cannot embed the application in a frame.
+
+If the application is opened under another name, for example a router-assigned DNS name or the public name of a reverse proxy, add that name without scheme and port:
+
+```json
+{
+  "TrustedHosts": [ "cello.example.com", "my-pc.fritz.box" ]
+}
+```
+
+A reverse proxy should pass the original `Host` header, including a non-default port. This protection is no access control: everyone who can reach the port directly can still use the API with a non-browser client.
+
 ## Install and offline behavior
 
 Service workers and PWA installation require a secure context: use HTTPS in deployment or `localhost` during development. Install the app using the browser's install option after the site is loaded. The published service worker precaches static app assets and can restore the app shell for offline navigation; it bypasses API and health requests. Data operations and live events still require the backend to be reachable.
