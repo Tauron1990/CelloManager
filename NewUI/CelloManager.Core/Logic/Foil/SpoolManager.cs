@@ -21,12 +21,14 @@ public sealed partial class SpoolManager : ISpoolManager
 {
     private readonly ILogger<SpoolManager> _logger;
     private readonly SpoolRepository _repository;
+    private readonly ImportFileResolver _importFiles;
     [Dispose]
     private readonly SemaphoreSlim _lock = new(1);
 
-    public SpoolManager(SpoolRepository repository, ILogger<SpoolManager> logger)
+    public SpoolManager(SpoolRepository repository, ImportFileResolver importFiles, ILogger<SpoolManager> logger)
     {
         _repository = repository;
+        _importFiles = importFiles;
         _logger = logger;
         #pragma warning disable CS0618 // Type or member is obsolete
         CurrentSpools = repository.Spools
@@ -152,14 +154,10 @@ public sealed partial class SpoolManager : ISpoolManager
         JsonDocument? document = null;
         try
         {
-            if (File.Exists(data))
+            document = await OpenJsonDocument(data).ConfigureAwait(false);
+            if (document is null)
             {
-                Stream dataStream = File.OpenRead(data);
-                document = await JsonDocument.ParseAsync(dataStream).ConfigureAwait(false);
-            }
-            else
-            {
-                document = JsonDocument.Parse(data);
+                return ImportFileUnavailable();
             }
 
             int recordCount = 0;
@@ -189,6 +187,40 @@ public sealed partial class SpoolManager : ISpoolManager
             document?.Dispose();
         }
     }
+
+    private async Task<JsonDocument?> OpenJsonDocument(string data)
+    {
+        // Imports are JSON arrays; everything else that is not a JSON object either is treated as a path.
+        if (data.AsSpan().TrimStart() is ['[' or '{', ..])
+        {
+            return JsonDocument.Parse(data);
+        }
+
+        if (ResolveImportFile(data, ".json") is not { } path)
+        {
+            return null;
+        }
+
+        FileStream dataStream = File.OpenRead(path);
+        await using (dataStream.ConfigureAwait(false))
+        {
+            return await JsonDocument.ParseAsync(dataStream).ConfigureAwait(false);
+        }
+    }
+
+    private string? ResolveImportFile(string data, string extension)
+    {
+        ImportFileResult file = _importFiles.Resolve(data, extension);
+        if (file.FullPath is null)
+        {
+            _logger.LogWarning(new EventId(2014, "ImportFileRejected"), "Inventory import skipped because the file was rejected: {Reason}", file.RejectionReason);
+        }
+
+        return file.FullPath;
+    }
+
+    // Deliberately identical for missing and forbidden files, so that clients cannot probe the file system.
+    private static ErrorMessage ImportFileUnavailable() => new("Datei", "Die Datei existiert nicht oder ist nicht für den Import freigegeben");
 
     private async Task<ImportResult> TryImportOldFormat(JsonDocument document)
     {
@@ -285,38 +317,12 @@ public sealed partial class SpoolManager : ISpoolManager
     {
         try
         {
-            if (!File.Exists(data))
+            if (ResolveImportFile(data, ".db") is not { } path)
             {
-                _logger.LogWarning(new EventId(2014, "LegacyImportFileMissing"), "Legacy inventory import skipped because the selected file is missing");
-                return new ErrorMessage("Datei", "Die Datei existiert nicht");
+                return ImportFileUnavailable();
             }
 
-            int recordCount = 0;
-            CoreDatabase database = new();
-            await using (database.ConfigureAwait(false))
-            {
-                SqliteConnectionStringBuilder builder = new()
-                                                        {
-                                                            DataSource = data,
-                                                        };
-
-                database.Database.SetConnectionString(builder.ConnectionString);
-
-                await foreach (CelloSpoolEntity spool in database.CelloSpools)
-                {
-                    recordCount++;
-                    Optional<SpoolData> old = _repository.LookUp(spool.Name, spool.Type);
-
-                    if (old.HasValue)
-                    {
-                        await UpdateSpool(old.Value, spool.Name, spool.Type, spool.Amount, spool.Neededamount).ConfigureAwait(false);
-                    }
-                    else
-                    {
-                        await CreateSpool(spool.Name, spool.Type, spool.Amount, spool.Neededamount).ConfigureAwait(false);
-                    }
-                }
-            }
+            int recordCount = await ImportLegacyDatabase(path).ConfigureAwait(false);
 
             _logger.LogInformation(new EventId(2015, "LegacyImportCompleted"), "Legacy inventory import processed {SpoolCount} records", recordCount);
             return null;
@@ -326,6 +332,41 @@ public sealed partial class SpoolManager : ISpoolManager
             _logger.LogError(new EventId(2016, "LegacyImportFailed"), e, "Legacy inventory import failed");
             return new ErrorMessage(e.GetType().Name, e.Message);
         }
+    }
+
+    private async Task<int> ImportLegacyDatabase(string path)
+    {
+        int recordCount = 0;
+        CoreDatabase database = new();
+        await using (database.ConfigureAwait(false))
+        {
+            // A pooled connection would keep the file locked after the import.
+            SqliteConnectionStringBuilder builder = new()
+                                                    {
+                                                        DataSource = path,
+                                                        Mode = SqliteOpenMode.ReadOnly,
+                                                        Pooling = false,
+                                                    };
+
+            database.Database.SetConnectionString(builder.ConnectionString);
+
+            await foreach (CelloSpoolEntity spool in database.CelloSpools)
+            {
+                recordCount++;
+                Optional<SpoolData> old = _repository.LookUp(spool.Name, spool.Type);
+
+                if (old.HasValue)
+                {
+                    await UpdateSpool(old.Value, spool.Name, spool.Type, spool.Amount, spool.Neededamount).ConfigureAwait(false);
+                }
+                else
+                {
+                    await CreateSpool(spool.Name, spool.Type, spool.Amount, spool.Neededamount).ConfigureAwait(false);
+                }
+            }
+        }
+
+        return recordCount;
     }
 
     public async Task<bool> Delete(SpoolData model)

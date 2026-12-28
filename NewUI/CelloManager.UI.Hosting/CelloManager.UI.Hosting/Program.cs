@@ -20,7 +20,9 @@ builder.Services.ConfigureHttpJsonOptions(jo =>
        .AddProblemDetails()
        .AddHealthChecks();
 
-builder.Services.AddBackEndServices(builder.Configuration["DatabaseDirectory"]);
+builder.Services.AddBackEndServices(
+    builder.Configuration["DatabaseDirectory"],
+    builder.Configuration.GetSection("Import:AllowedDirectories").Get<string[]>());
 builder.Services.AddSingleton<EventsApiHelper>();
 
 Logging.ConfigurateLogger(builder.Logging);

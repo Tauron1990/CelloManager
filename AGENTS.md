@@ -20,6 +20,7 @@
 ## Data safety
 
 - `DataModule` configures SQLite `spools.db` and EverTask `tasks.db` under `DataOperationManager.DatabaseDic`. The host setting `DatabaseDirectory` (for example `--DatabaseDirectory=C:\Temp\cello`) redirects both. Host tests must use `IsolatedHostFactory`, which sets it to a temporary directory; never start the host from a plain `WebApplicationFactory`. Legacy compatibility code also refers to `%LOCALAPPDATA%\Tauron\CelloManager\App.db`; treat all user databases as production data.
+- Clients may import files by path. Resolve every such path through `ImportFileResolver` (setting `Import:AllowedDirectories`, default `Documents\CelloManager\Import`) before touching the file system.
 - Do not open, replace, delete or migrate a real user database during development/tests unless explicitly required and safely backed up. Use disposable databases for persistence tests and preserve EF migration history, including `NewUI\CelloManager.Core\Migrations`.
 
 ## SDK and useful commands

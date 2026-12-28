@@ -7,10 +7,11 @@ namespace CelloManager.Core.Logic.Foil;
 
 public static class LogicModule
 {
-    public static void Config(IServiceCollection services)
+    public static void Config(IServiceCollection services, IEnumerable<string?>? importDirectories = null)
     {
         services
            .AddHostedService<RepositoryStartUp>()
+           .AddSingleton(new ImportFileResolver(importDirectories))
            .AddSingleton<IOrderManager, OrderManager>()
            .AddSingleton<ISpoolManager, SpoolManager>()
            .AddSingleton<ISpoolPriceManager, SpoolPriceManager>();

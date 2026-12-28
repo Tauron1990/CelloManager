@@ -24,6 +24,26 @@ The hosting app serves the client shell and its API/SSE endpoints from the same 
 
 By default the host stores `spools.db` and `tasks.db` in `%APPDATA%\Tauron\CelloManager`. Set `DatabaseDirectory` (for example, `--DatabaseDirectory=C:\Temp\cello`) to use another directory; it is created if missing.
 
+## Import directories
+
+Path-based imports (`/api/spoolmanager/import` and `/api/spoolmanager/legacyImport`) only open files below permitted directories. By default this is `Documents\CelloManager\Import` of the account running the host; the directory is not created automatically. Configure `Import:AllowedDirectories` to use other directories:
+
+```json
+{
+  "Import": {
+    "AllowedDirectories": [
+      "%USERPROFILE%\\Documents\\CelloManager\\Import",
+      "D:\\CelloImports"
+    ]
+  }
+}
+```
+
+- The configured list replaces the default, so include the default directory if it should stay permitted. Entries must be absolute; environment variables are expanded.
+- An absolute path must be located below one of the directories. A relative path is looked up in each directory in the listed order and the first match is used; subdirectories must be part of the path.
+- Inventory imports require `.json`, legacy imports `.db`. Paths that contain symbolic links or junctions below a permitted directory are rejected.
+- Missing and forbidden files return the same error; the reason is only written to the log.
+
 ## Install and offline behavior
 
 Service workers and PWA installation require a secure context: use HTTPS in deployment or `localhost` during development. Install the app using the browser's install option after the site is loaded. The published service worker precaches static app assets and can restore the app shell for offline navigation; it bypasses API and health requests. Data operations and live events still require the backend to be reachable.

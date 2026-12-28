@@ -1,7 +1,10 @@
 ﻿using System.Reflection;
 using System.Text.Json;
+using CelloManager.Core.Logic.Foil;
 using CelloManager.Data;
 using ColloManager.Services.Logic.Foil.SpoolManager;
+using Microsoft.AspNetCore.Hosting;
+using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
@@ -117,6 +120,21 @@ public sealed class ApiRoutingTests
         }
 
         Assert.False(Directory.Exists(factory.DatabaseDirectory));
+    }
+
+    [Fact]
+    public async Task ImportDirectories_AreReadFromConfiguration()
+    {
+        await using IsolatedHostFactory factory = CreateFactory(DispatchProxy.Create<ISpoolManager, ExportingSpoolManager>());
+        string first = Path.Combine(factory.DatabaseDirectory, "first");
+        string second = Path.Combine(factory.DatabaseDirectory, "second");
+        await using WebApplicationFactory<global::Program> configured = factory.WithWebHostBuilder(builder =>
+        {
+            builder.UseSetting("Import:AllowedDirectories:0", first);
+            builder.UseSetting("Import:AllowedDirectories:1", second);
+        });
+
+        Assert.Equal([first, second], configured.Services.GetRequiredService<ImportFileResolver>().AllowedDirectories);
     }
 
     private static IsolatedHostFactory CreateFactory(ISpoolManager manager, string? pathBase = null) => new(manager, pathBase);
