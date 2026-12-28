@@ -254,12 +254,23 @@ public sealed partial class SpoolRepository(ErrorDispatcher errorDispatcher, Dat
             return;
         }
 
-        if (_priceses.Lookup(definition.Id) is { HasValue: true, Value: var oldDefinition } && oldDefinition.Price == definition.Price && oldDefinition.Lenght == definition.Lenght)
-        {
-            return;
-        }
+        // The id is supplied by clients. A second definition with the same name would break the price calculation.
+        definition = definition with { Id = PriceDefinition.CreateId(definition.Name) };
 
-        await _priceOperator.AddOrUpdate(_priceses.Lookup, definition).ConfigureAwait(false);
-        _priceses.AddOrUpdate(definition);
+        await _mutationGate.WaitAsync().ConfigureAwait(false);
+        try
+        {
+            if (_priceses.Lookup(definition.Id) is { HasValue: true, Value: var oldDefinition } && oldDefinition.Price == definition.Price && oldDefinition.Lenght == definition.Lenght)
+            {
+                return;
+            }
+
+            await _priceOperator.AddOrUpdate(_priceses.Lookup, definition).ConfigureAwait(false);
+            _priceses.AddOrUpdate(definition);
+        }
+        finally
+        {
+            _mutationGate.Release();
+        }
     }
 }

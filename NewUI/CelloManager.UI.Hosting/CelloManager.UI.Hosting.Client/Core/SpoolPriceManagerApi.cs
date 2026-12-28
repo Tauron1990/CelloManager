@@ -1,4 +1,5 @@
-﻿using ColloManager.Services;
+﻿using System.Reactive;
+using ColloManager.Services;
 using ColloManager.Services.Data;
 using ColloManager.Services.Logic.Foil.SpoolPriceManager;
 
@@ -8,8 +9,16 @@ public sealed class SpoolPriceManagerApi(IEventApi events, ISpoolPriceManagerApi
 {
     public IObservable<SpoolPrice> CompledPrice => events.CompledPrice;
 
-    public async Task<Maybe<PriceDefinition>> Find(PriceName name) 
-        => await api.Find(name).ConfigureAwait(false);
+    public async Task<Maybe<PriceDefinition>> Find(PriceName name)
+    {
+        PriceDefinition? definition = await api.Find(name).ConfigureAwait(false);
+        if (definition is null)
+        {
+            return Unit.Default;
+        }
+
+        return definition;
+    }
 
     public Task Update(PriceDefinition definition) 
         => api.Update(definition);

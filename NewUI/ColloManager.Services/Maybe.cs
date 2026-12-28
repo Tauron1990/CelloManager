@@ -1,7 +1,6 @@
 ﻿using System.Reactive;
-using System.Text.Json.Serialization;
 
 namespace ColloManager.Services;
 
-[JsonUnion(TypeClassifier = typeof(JsonUnionTypeStructuralClassifier))]
+/// <summary>An optional value for in-process contracts. It cannot be serialized; APIs transfer a nullable value instead.</summary>
 public union Maybe<TValue>(TValue, Unit);

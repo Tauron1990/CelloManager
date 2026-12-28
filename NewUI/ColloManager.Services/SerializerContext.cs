@@ -21,7 +21,7 @@ namespace ColloManager.Services;
 [JsonSerializable(typeof(ImmutableList<OrderedSpoolList>))]
 [JsonSerializable(typeof(EventTick))]
 [JsonSerializable(typeof(UpdateSpoolRequest))]
-[JsonSerializable(typeof(Maybe<PriceDefinition>))]
+[JsonSerializable(typeof(PriceDefinition))]
 [JsonSerializable(typeof(CompledOrderRequest))]
 [JsonSerializable(typeof(Change<SpoolData, EntityId>[]))]
 [JsonSerializable(typeof(Change<SpoolCategory, SpoolCategory>[]))]

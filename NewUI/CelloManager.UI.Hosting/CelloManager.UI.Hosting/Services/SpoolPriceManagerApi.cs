@@ -1,6 +1,7 @@
 ﻿using ColloManager.Services;
 using ColloManager.Services.Data;
 using ColloManager.Services.Logic.Foil.SpoolPriceManager;
+using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Mvc;
 
 namespace CelloManager.UI.Hosting.Services;
@@ -23,9 +24,21 @@ public static class SpoolPriceManagerApi
             });
     }
 
-    private static Task<Maybe<PriceDefinition>> Find([FromServices] ISpoolPriceManager manager, [FromRoute] PriceName name)
-        => manager.Find(name);
+    private static async Task<PriceDefinition?> Find([FromServices] ISpoolPriceManager manager, [FromRoute] PriceName name)
+    {
+        Maybe<PriceDefinition> result = await manager.Find(name).ConfigureAwait(false);
+        return result is PriceDefinition definition ? definition : null;
+    }
 
-    private static Task Update([FromServices]ISpoolPriceManager manager, [FromBody]PriceDefinition definition)
-        => manager.Update(definition);
+    private static async Task<Results<Ok, ProblemHttpResult>> Update([FromServices]ISpoolPriceManager manager, [FromBody]PriceDefinition definition)
+    {
+        // Properties missing in the JSON leave the value objects uninitialized, which would throw on first access.
+        if (definition.Name is null || !definition.Price.IsInitialized() || !definition.Lenght.IsInitialized())
+        {
+            return TypedResults.Problem("Name, price and lenght are required.", statusCode: StatusCodes.Status400BadRequest);
+        }
+
+        await manager.Update(definition).ConfigureAwait(false);
+        return TypedResults.Ok();
+    }
 }
