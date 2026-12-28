@@ -9,6 +9,19 @@ Use this guide when preparing an implementation plan. Write for an implementer w
 3. Identify affected layers and dependencies, including shared contracts, client proxies, host endpoints and persistence when applicable. Preserve data safety and other rules in `AGENTS.md`.
 4. Choose the smallest change that satisfies the request. Record anything deliberately out of scope and any known blocker or unresolved decision.
 
+## Where plans are stored
+
+Save every implementation plan as a Markdown file in the repository-root folder `plans`:
+
+- `plans/open/` holds plans that are waiting for implementation or in progress.
+- `plans/done/` holds plans whose changes are implemented, verified and committed.
+
+Name the file `YYYY-MM-DD-<short-kebab-case-topic>.md`, using the creation date and an English topic, for example `plans/open/2026-12-29-prevent-duplicate-orders.md`. Use one file per task and update it when the plan changes instead of adding a copy. Move it to `plans/done/` with its name unchanged once the work is complete. Create missing folders as needed.
+
+The `plans` folder is excluded through `.gitignore`: plans are local working documents. Never commit them or force-add them, and do not reference them from committed files or commit messages. If a tool requires its own plan location, copy the final plan to `plans/open/`.
+
+The tracked files in `.junie/plans` predate this rule; leave them in place and do not add new plans there.
+
 ## Plan format
 
 Start with:
