@@ -89,6 +89,18 @@ public sealed class ApiRoutingTests
     }
 
     [Fact]
+    public async Task ConfiguredPathBase_DeepLinkUsesMatchingBaseElement()
+    {
+        await using IsolatedHostFactory factory = CreateFactory(DispatchProxy.Create<ISpoolManager, ExportingSpoolManager>(), "/mounted");
+        using HttpClient client = factory.CreateClient();
+
+        string html = await client.GetStringAsync("/mounted/section/page", TestContext.Current.CancellationToken);
+
+        Assert.Contains("<base href=\"/mounted/\" />", html);
+        Assert.DoesNotContain("<!--<base", html);
+    }
+
+    [Fact]
     public async Task Host_UsesOnlyDisposableDatabases()
     {
         IsolatedHostFactory factory = CreateFactory(DispatchProxy.Create<ISpoolManager, ExportingSpoolManager>());
