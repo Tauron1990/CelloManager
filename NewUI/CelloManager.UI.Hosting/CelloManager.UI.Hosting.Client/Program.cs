@@ -1,6 +1,7 @@
 using System.Text.Encodings.Web;
 using System.Text.Json;
 using System.Text.Json.Serialization.Metadata;
+using CelloManager.UI;
 using CelloManager.UI.Hosting.Client;
 using CelloManager.UI.Hosting.Client.Core;
 using ColloManager_Services;
@@ -16,12 +17,13 @@ builder.Services.Configure<JsonSerializerOptions>(jo =>
                                                          {
                                                              jo.PropertyNamingPolicy = JsonNamingPolicy.CamelCase;
                                                              jo.Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping;
-                                                             jo.TypeInfoResolver = JsonTypeInfoResolver.Combine(SerializerContext.Instance, new DefaultJsonTypeInfoResolver());
+                                                             jo.TypeInfoResolver = JsonTypeInfoResolver.Combine(SerializerContext.Instance);
                                                              jo.Converters.Add(new VogenTypesFactory());
                                                              jo.Converters.Add(new ChangeJsonConverterFactory());
                                                          });
 
 UITheming.Register(builder.Services);
 ClientCoreConfig.Config(builder.Services, builder.HostEnvironment.BaseAddress);
+CelloManagerUI.Register(builder.Services);
 
 await builder.Build().RunAsync().ConfigureAwait(false);

@@ -1,4 +1,5 @@
-﻿using System.Text.Json;
+﻿using System.Diagnostics.CodeAnalysis;
+using System.Text.Json;
 using ColloManager.Services;
 using ColloManager.Services.Logic.Foil.Orders;
 using ColloManager.Services.Logic.Foil.SpoolManager;
@@ -14,7 +15,7 @@ public static class ClientCoreConfig
     public static void Config(IServiceCollection collection, string baseAddress)
     {
         Uri baseUri = new(baseAddress, UriKind.Absolute);
-        collection.AddScoped(_ => new HttpClient { BaseAddress = baseUri, Timeout = TimeSpan.FromSeconds(10)});
+        collection.AddSingleton(_ => new HttpClient { BaseAddress = baseUri, Timeout = TimeSpan.FromSeconds(10)});
         collection.AddTransient<RestApiSettings>(sp => new RestApiSettings { ContentSerializer = new SystemTextJsonContentSerializer(sp.GetRequiredService<IOptions<JsonSerializerOptions>>().Value)});
         collection.AddTransient<IEventApiConnection>(sp => GetSseService<IEventApiConnection>(sp, baseUri, "api/Events"));
         
@@ -29,10 +30,14 @@ public static class ClientCoreConfig
         collection.AddScoped<IOrderManager, OrderManagerApi>();
     }
     
-    private static Func<IServiceProvider, TService> GetRestService<TService>(Uri baseUri, string path)
+    private static Func<IServiceProvider, TService> GetRestService<[DynamicallyAccessedMembers(
+        DynamicallyAccessedMemberTypes.PublicMethods | DynamicallyAccessedMemberTypes.PublicProperties
+    )]TService>(Uri baseUri, string path)
         => sp => RestService.For<TService>(new Uri(baseUri, path).AbsoluteUri, sp.GetRequiredService<RestApiSettings>());
 
-    private static TService GetSseService<TService>(IServiceProvider sp, Uri baseUri, string path)
+    private static TService GetSseService<[DynamicallyAccessedMembers(
+        DynamicallyAccessedMemberTypes.PublicMethods | DynamicallyAccessedMemberTypes.PublicProperties
+    )]TService>(IServiceProvider sp, Uri baseUri, string path)
     {
         Uri url = new(baseUri, path);
         SseConnection con = new(sp.GetRequiredService<HttpClient>(), url, new SseConnectionOptions{ AutoReconnect = false, ShareConnection = true });

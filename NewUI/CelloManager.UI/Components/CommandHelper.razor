@@ -1,0 +1,9 @@
+﻿@inherits ReactiveComponentBase<CommandHelperViewModel<TPram, TResult>>
+
+@typeparam TPram
+@typeparam TResult
+
+@if(ChildContent is not null)
+{
+    @ChildContent((ViewModel?.CanExecute ?? false, ExecuteCommand))
+}

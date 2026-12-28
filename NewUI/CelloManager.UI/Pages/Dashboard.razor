@@ -1,10 +1,25 @@
 ﻿@page "/"
 
+@using Flare.Icons
+@inherits  ReactiveInjectableComponentBase<DashboardViewModel>
+
 <FlareStack>
     <FlareText Align="TextAlign.Center" Typo="TypographyScale.HeadlineLarge">Dashboard</FlareText>
     <FlareStack Gap="FlareSpacing.Large" Justify="FlareJustifyContent.Center" Wrap Row>
         <FlareCard Elevation="1" Variant="CardVariant.Elevated">
-            <FlareCardMedia Src="@FoilIcon"/>
+            <FlareCardMedia Src="@FoilIcon" Alt="Folien"/>
+            <FlareCardContent>
+                <FlareText>Anzahl Folien: @(ViewModel?.SpoolAmount)</FlareText>
+                <FlareText>Wert: @(ViewModel?.SpoolPrice)</FlareText>
+            </FlareCardContent>
+            <FlareCardActions>
+                <CommandHelper Command="@ViewModel?.NavigateToOptionsCommand" Context="cParam">
+                    <FlareIconButton Variant="ButtonVariant.Outlined" Icon="FlareIcons.MoreVert" OnClick="cParam.OnExecute" Disabled="cParam.CanExecute"/>
+                </CommandHelper>
+                <CommandHelper Command="@ViewModel?.NavigateToCelloManagerCommand" Context="cParam">
+                    <FlareButton Variant="ButtonVariant.Tonal" OnClick="cParam.OnExecute" Disabled="cParam.CanExecute">Anzeigen</FlareButton>
+                </CommandHelper>
+            </FlareCardActions>
         </FlareCard>
     </FlareStack>
 </FlareStack>
