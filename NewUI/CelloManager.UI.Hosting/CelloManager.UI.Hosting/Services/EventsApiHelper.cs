@@ -8,14 +8,17 @@ using ColloManager.Services.Logic.Foil.Orders;
 using ColloManager.Services.Logic.Foil.SpoolManager;
 using ColloManager.Services.Logic.Foil.SpoolPriceManager;
 using DynamicData;
+using Microsoft.AspNetCore.Http.Json;
 using Microsoft.Extensions.Options;
 using ReactiveUI.Primitives.Extensions.Reactive;
 
 namespace CelloManager.UI.Hosting.Services;
 
-public sealed class EventsApiHelper(IOptions<JsonSerializerOptions> options, ISpoolManager spoolManager, 
+public sealed class EventsApiHelper(IOptions<JsonOptions> jsonOptions, ISpoolManager spoolManager, 
     ISpoolPriceManager spoolPriceManager, IOrderManager orderManager)
 {
+    private readonly JsonSerializerOptions _options = jsonOptions.Value.SerializerOptions;
+    
     private IResult NewChannel(CancellationToken cancellationToken, params IObservable<SseItem<string>>[] sources)
     {
         var channel = Channel.CreateBounded<SseItem<string>>(new BoundedChannelOptions(10_000)
@@ -45,7 +48,7 @@ public sealed class EventsApiHelper(IOptions<JsonSerializerOptions> options, ISp
             return Observable.Timer(TimeSpan.FromSeconds(10), TimeSpan.FromSeconds(10))
                       .Select(l =>
                               {
-                                  string data = JsonSerializer.Serialize(new EventTick(TimeSpan.FromTicks(l), DateTimeOffset.UtcNow), options.Value);
+                                  string data = JsonSerializer.Serialize(new EventTick(TimeSpan.FromTicks(l), DateTimeOffset.UtcNow), _options);
                                   return new SseItem<string>(data, nameof(EventTick));
                               });
         }
@@ -54,7 +57,7 @@ public sealed class EventsApiHelper(IOptions<JsonSerializerOptions> options, ISp
     private IObservable<SseItem<string>> SerializeC<TItem>(IObservable<TItem> itemSource, string eventName) 
     {
         return from item in itemSource
-               let data = JsonSerializer.Serialize(item, options.Value)
+               let data = JsonSerializer.Serialize(item, _options)
                select new SseItem<string>(data, eventName);
     }
     
@@ -63,14 +66,14 @@ public sealed class EventsApiHelper(IOptions<JsonSerializerOptions> options, ISp
         where TId : notnull
     {
         return from shanges in changeSet
-               let data = JsonSerializer.Serialize(shanges.ToArray(), options.Value)
+               let data = JsonSerializer.Serialize(shanges.ToArray(), _options)
                select new SseItem<string>(data, eventName);
     }
 
     public IResult GetServerEvents(CancellationToken cancellationToken)
     {
         return NewChannel(cancellationToken, 
-            SerializeChangeSet(spoolManager.CurrentSpools, SsEventNames.CurrentSpools),
+            SerializeChangeSet(spoolManager.CurrentSpools.Transform(model => model.Data), SsEventNames.CurrentSpools),
             SerializeChangeSet(spoolManager.KnowenCategorys, SsEventNames.KnownSpools),
             SerializeC(spoolManager.Count, SsEventNames.SpoolAmount),
             SerializeC(spoolPriceManager.CompledPrice, SsEventNames.CompledPrice),

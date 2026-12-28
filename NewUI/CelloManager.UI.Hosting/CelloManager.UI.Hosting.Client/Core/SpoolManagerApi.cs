@@ -6,7 +6,7 @@ namespace CelloManager.UI.Hosting.Client.Core;
 
 public sealed class SpoolManagerApi(IEventApi eventApiConnection, ISpoolManagerApi spoolManagerApi) : ISpoolManager
 {
-    public IObservable<IChangeSet<ReadySpoolModel, EntityId>> CurrentSpools => eventApiConnection.CurrentSpools;
+    public IObservable<IChangeSet<ReadySpoolModel, EntityId>> CurrentSpools => eventApiConnection.CurrentSpools.Transform(data => new ReadySpoolModel(data, this));
 
     public IObservable<SpoolAmount> Count => eventApiConnection.SpoolAmount;
 

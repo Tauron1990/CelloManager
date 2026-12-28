@@ -6,11 +6,6 @@ namespace CelloManager.UI.Layout;
 
 public sealed partial class LayoutData : ReactiveObject
 {
-    public LayoutData()
-    {
-        
-    }
-    
     public IObservable<string> PageTitleChanged => this.WhenAnyValue(x => x.PageTitle).StartWith(PageTitle);
     
     [Reactive]

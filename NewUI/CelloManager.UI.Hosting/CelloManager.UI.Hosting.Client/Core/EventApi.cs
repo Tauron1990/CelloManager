@@ -2,10 +2,13 @@
 using System.Reactive.Disposables;
 using System.Reactive.Linq;
 using System.Runtime.ExceptionServices;
+using System.Text.Json;
+using System.Text.Json.Serialization.Metadata;
 using ColloManager.Services;
 using ColloManager.Services.Data;
 using ColloManager.Services.Logic.Foil.SpoolManager;
 using DynamicData;
+using Microsoft.Extensions.Options;
 using Polly;
 using Polly.Retry;
 using ReflectionIT.DisposeGenerator.Attributes;
@@ -19,20 +22,29 @@ public sealed partial class EventApi : IEventApi
 
     [Dispose]
     private readonly CompositeDisposable _subscriptions = new();
-    private readonly IntermediateCache<ReadySpoolModel, EntityId> _readySpools = new();
+    private readonly IntermediateCache<SpoolData, EntityId> _readySpools = new();
     private readonly IntermediateCache<SpoolCategory, SpoolCategory> _knowenCategorys = new();
     private readonly IntermediateCache<PendingOrder, EntityId> _pendingOrders = new();
     
-    public EventApi(IEventApiConnection connection, ErrorDispatcher dispatcher)
+    public EventApi(IEventApiConnection connection, ErrorDispatcher dispatcher, IOptions<JsonSerializerOptions> options)
     {
         _dispatcher = dispatcher;
-        SpoolAmount = ConnectSimple(nameof(connection.SpoolAmount), connection.SpoolAmount);
-        CompledPrice = ConnectSimple(nameof(connection.CompledPrice), connection.CompledPrice);
-        CanOrder = ConnectSimple(nameof(connection.CanOrder), connection.CanOrder);
+        JsonSerializerOptions json = options.Value;
+
+        SpoolAmount = ConnectSimple(nameof(connection.SpoolAmount), Parse<SpoolAmount>(connection.SpoolAmount, json));
+        CompledPrice = ConnectSimple(nameof(connection.CompledPrice), Parse<SpoolPrice>(connection.CompledPrice, json));
+        CanOrder = ConnectSimple(nameof(connection.CanOrder), Parse<bool>(connection.CanOrder, json));
         
-        ConnectComplex(nameof(connection.CurrentSpools), connection.CurrentSpools, _readySpools);
-        ConnectComplex(nameof(connection.KnownCategorys), connection.KnownCategorys, _knowenCategorys);
-        ConnectComplex(nameof(connection.PendingOrders), connection.PendingOrders, _pendingOrders);
+        ConnectComplex(nameof(connection.CurrentSpools), Parse<Change<SpoolData, EntityId>[]>(connection.CurrentSpools, json), _readySpools);
+        ConnectComplex(nameof(connection.KnownCategorys), Parse<Change<SpoolCategory, SpoolCategory>[]>(connection.KnownCategorys, json), _knowenCategorys);
+        ConnectComplex(nameof(connection.PendingOrders), Parse<Change<PendingOrder, EntityId>[]>(connection.PendingOrders, json), _pendingOrders);
+    }
+
+    private static IObservable<TType> Parse<TType>(IObservable<string> source, JsonSerializerOptions options)
+    {
+        var typeInfo = (JsonTypeInfo<TType>)options.GetTypeInfo(typeof(TType));
+        return source.Select(data => JsonSerializer.Deserialize(data, typeInfo)
+                                  ?? throw new JsonException("The SSE payload was deserialized to null."));
     }
 
     private IObservable<TType> ConnectSimple<TType>(string name, IObservable<TType> observable)
@@ -55,7 +67,7 @@ public sealed partial class EventApi : IEventApi
         return Observable.Create<TData>(o => new ReconnectingSink<TData>(name, observable, o, _dispatcher, reconnect).Init());
     }
     
-    public IObservable<IChangeSet<ReadySpoolModel, EntityId>> CurrentSpools => _readySpools.Connect();
+    public IObservable<IChangeSet<SpoolData, EntityId>> CurrentSpools => _readySpools.Connect();
 
     public IObservable<IChangeSet<SpoolCategory, SpoolCategory>> KnownCategorys => _knowenCategorys.Connect();
 

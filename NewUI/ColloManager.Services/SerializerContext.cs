@@ -6,6 +6,7 @@ using ColloManager.Services.Data;
 using ColloManager.Services.Logic.Foil.Orders;
 using ColloManager.Services.Logic.Foil.SpoolManager;
 using ColloManager.Services.Serialization;
+using DynamicData;
 
 namespace ColloManager.Services;
 
@@ -22,6 +23,13 @@ namespace ColloManager.Services;
 [JsonSerializable(typeof(UpdateSpoolRequest))]
 [JsonSerializable(typeof(Maybe<PriceDefinition>))]
 [JsonSerializable(typeof(CompledOrderRequest))]
+[JsonSerializable(typeof(Change<SpoolData, EntityId>[]))]
+[JsonSerializable(typeof(Change<SpoolCategory, SpoolCategory>[]))]
+[JsonSerializable(typeof(Change<PendingOrder, EntityId>[]))]
+[JsonSerializable(typeof(SpoolAmount))]
+[JsonSerializable(typeof(SpoolPrice))]
+[JsonSerializable(typeof(bool))]
+[JsonSerializable(typeof(double))]
 public sealed partial class SerializerContext : JsonSerializerContext
 {
     public static SerializerContext Instance { get; }

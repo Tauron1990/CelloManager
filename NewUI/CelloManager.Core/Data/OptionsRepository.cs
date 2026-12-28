@@ -1,4 +1,5 @@
-﻿using CelloManager.Core.Data.Converter;
+﻿using System.Text.Json.Serialization.Metadata;
+using CelloManager.Core.Data.Converter;
 using CelloManager.Data;
 using ColloManager.Services;
 using ColloManager.Services.Data;
@@ -28,9 +29,9 @@ public sealed class OptionsRepository(ErrorDispatcher errorDispatcher, DataOpera
         _options.AddOrUpdate(await manager.Query(db => db.Options, q => q.Select(ent => ent.FromDatabase())).ConfigureAwait(false));
     }
     
-    public async Task AddOrUpdate<TOption>(string key, TOption value)
+    public async Task AddOrUpdate<TOption>(string key, TOption value, JsonTypeInfo<TOption> typeInfo)
     {
-        OptionEntry entry = OptionEntry.Serialize(key, value);
+        OptionEntry entry = OptionEntry.Serialize(key, value, typeInfo);
         
         await _operations.AddOrUpdate(_options.Lookup, entry).ConfigureAwait(false);
         _options.AddOrUpdate(entry);

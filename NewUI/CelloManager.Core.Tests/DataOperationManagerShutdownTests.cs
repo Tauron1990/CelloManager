@@ -86,7 +86,7 @@ public sealed class DataOperationManagerShutdownTests
         await database.Manager.Shutdown().WaitAsync(Timeout, TestContext.Current.CancellationToken);
 
         await Assert.ThrowsAsync<InvalidOperationException>(() =>
-            repository.AddOrUpdate("shutdown-test", "value").WaitAsync(Timeout, TestContext.Current.CancellationToken));
+            repository.AddOrUpdate("shutdown-test", "value", SerializerContext.Instance.String).WaitAsync(Timeout, TestContext.Current.CancellationToken));
 
         Assert.Equal(0, Volatile.Read(ref changedItems));
     }

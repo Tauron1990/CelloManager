@@ -3,6 +3,8 @@ using System.Text.Json.Serialization;
 using DynamicData;
 using DynamicData.Kernel;
 
+#pragma warning disable IL2026
+
 namespace ColloManager.Services.Serialization;
 
 public sealed class ChangeJsonConverter<TObject, TKey> : JsonConverter<Change<TObject, TKey>>
