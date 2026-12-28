@@ -1,16 +1,19 @@
 ﻿using System.Reactive.Disposables;
+using Excubo.Generators.Blazor;
 using Flare.Abstractions;
+using Microsoft.AspNetCore.Components;
 using ReflectionIT.DisposeGenerator.Attributes;
 
 namespace CelloManager.UI.Layout;
 
-[Disposable]
+[Disposable, GenerateSetParametersAsync]
 public partial class MainLayout
 {
     [Dispose]
     private IDisposable _subscription = Disposable.Empty;
-    
-    
+
+    [CascadingParameter]
+    public LayoutData? LayoutData { get; set; }
     
     protected override void OnInitialized()
     {

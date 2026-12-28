@@ -19,10 +19,20 @@ jobs:
         with:
           ref: ${{ github.event.pull_request.head.sha }}  # to check out the actual pull request commit, not the merge commit
           fetch-depth: 0  # a full history is required for pull request analysis
+      - name: 'Setup .NET SDK'
+        uses: actions/setup-dotnet@v6
+        with:
+          global-json-file: global.json
+      # Qodana accepts a single target, so build a solution with only the host and its transitive project references.
+      - name: 'Create Qodana solution'
+        run: |
+          dotnet new sln --name Qodana --format slnx
+          dotnet sln Qodana.slnx add --in-root --include-references NewUI/CelloManager.UI.Hosting/CelloManager.UI.Hosting/CelloManager.UI.Hosting.csproj
       - name: 'Qodana Scan'
         uses: JetBrains/qodana-action@v2026.3
         with:
           pr-mode: false
+          args: --solution Qodana.slnx
         env:
           QODANA_TOKEN: ${{ secrets.QODANA_TOKEN_674706040 }}
           QODANA_ENDPOINT: 'https://qodana.cloud'

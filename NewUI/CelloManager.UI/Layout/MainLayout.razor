@@ -9,9 +9,11 @@
     <FlareLayoutAppBar DrawerToggle>
         <FlareAppBar Title="Cello Manager">
             <Trailing>
-                <FlareText></FlareText>
-                <FlareSpacer Width="FlareSpacing.Medium"/>
-                <FlareText Align="TextAlign.End">By Dr. Pixel</FlareText>
+                <ObservableRenderer Observable="@LayoutData?.PageTitleChanged" Context="subTitle">
+                    <FlareText>@subTitle</FlareText>
+                    <FlareSpacer Width="FlareSpacing.Medium"/>
+                    <FlareText Align="TextAlign.End">By Dr. Pixel</FlareText>
+                </ObservableRenderer>
             </Trailing>
         </FlareAppBar>
     </FlareLayoutAppBar>

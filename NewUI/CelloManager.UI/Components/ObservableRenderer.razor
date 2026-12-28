@@ -1,0 +1,23 @@
+﻿@implements IDisposable
+
+@using System.Reactive
+@using ColloManager.Services
+@typeparam TData
+
+@inject ErrorDispatcher ErrorDispatcher
+
+@if(CurrentValue.HasValue)
+{
+    @switch (CurrentValue.Value)
+    {
+        case TData data:
+            if(ChildContent is not null) @ChildContent(data)
+            break;
+        case Exception error:
+            if(Error is not null) @Error(error)
+            break;
+        case Unit:
+            @Compled
+            break;
+    }
+}
