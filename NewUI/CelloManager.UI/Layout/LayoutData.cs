@@ -1,6 +1,10 @@
-﻿namespace CelloManager.UI.Layout;
+﻿using ReactiveUI.Reactive;
+using ReactiveUI.SourceGenerators;
 
-public sealed class LayoutData
+namespace CelloManager.UI.Layout;
+
+public sealed partial class LayoutData : ReactiveObject
 {
-    
+    [Reactive]
+    public partial string PageTitle { get; set; }
 }

@@ -1,26 +1,29 @@
 ﻿@inherits LayoutComponentBase
+@using ColloManager.Services
+@implements IDisposable
 
-<CascadingValue IsFixed="true" Value="_layoutData">
-    <FlareLayout Responsive>
-        <FlareLayoutAppBar DrawerToggle>
-            <FlareAppBar Title="Cello Manager">
-                <Trailing>
-                    <FlareText></FlareText>
-                    <FlareSpacer Width="FlareSpacing.Medium"/>
-                    <FlareText Align="TextAlign.End">By Dr. Pixel</FlareText>
-                </Trailing>
-            </FlareAppBar>
-        </FlareLayoutAppBar>
-        <FlareLayoutDrawer Open>
+@inject ISnackbarService SnackbarService
+@inject ErrorDispatcher  ErrorDispatcher
+
+<FlareLayout Responsive>
+    <FlareLayoutAppBar DrawerToggle>
+        <FlareAppBar Title="Cello Manager">
+            <Trailing>
+                <FlareText></FlareText>
+                <FlareSpacer Width="FlareSpacing.Medium"/>
+                <FlareText Align="TextAlign.End">By Dr. Pixel</FlareText>
+            </Trailing>
+        </FlareAppBar>
+    </FlareLayoutAppBar>
+    <FlareLayoutDrawer Open>
         
-        </FlareLayoutDrawer>
-        <FlareLayoutContent FillHeight>
-            <FlarePaper Elevation="5" Padding="FlareSpacing.Large" FillHeight>
-                @Body
-            </FlarePaper>
-        </FlareLayoutContent>
-    </FlareLayout>
-</CascadingValue>
+    </FlareLayoutDrawer>
+    <FlareLayoutContent FillHeight>
+        <FlarePaper Elevation="5" Padding="FlareSpacing.Large" FillHeight>
+            @Body
+        </FlarePaper>
+    </FlareLayoutContent>
+</FlareLayout>
 
 <FlareDialogProvider/>
 <FlareSnackbarProvider/>

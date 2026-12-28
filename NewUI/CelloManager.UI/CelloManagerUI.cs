@@ -1,4 +1,6 @@
-﻿using CelloManager.UI.ViewModels;
+﻿using CelloManager.UI.Layout;
+using CelloManager.UI.ViewModels;
+using Microsoft.AspNetCore.Components;
 using Microsoft.Extensions.DependencyInjection;
 using ReactiveUI.Reactive.Builder;
 
@@ -10,7 +12,10 @@ public static class CelloManagerUI
     {
         collection.AddSingleton(SetupReactiveUI());
         collection.AddSingleton(sp => sp.GetRequiredService<IReactiveUIInstance>().MainThreadScheduler!);
-
+        collection.AddSingleton<LayoutData>();
+        
+        collection.AddCascadingValue(sp => new CascadingValueSource<LayoutData>(sp.GetRequiredService<LayoutData>(), isFixed: true));
+        
         collection.AddScoped<DashboardViewModel>();
     }
 
