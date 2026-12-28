@@ -16,7 +16,17 @@
 - Repositories use DynamicData caches and queued database operations; preserve persistence/cache ordering, error handling, subscription disposal and thread safety. UI components should follow nearby Blazor/Flare patterns and dispose subscriptions they own.
 - `CrossSiteProtectionMiddleware` runs before everything else and rejects cross-origin writes and unknown host names (setting `TrustedHosts`). It only checks unsafe HTTP methods for their origin, so `GET` endpoints must never change state.
 - Unmatched non-API routes fall back to the client shell; unknown API/health routes return 404. The host rewrites the base element of the client `index.html` to match `PathBase`; keep that element active and its exact text unchanged. In-app navigation must use base-relative targets (`page`, not `/page`); `DashboardViewModel` still uses absolute targets and leaves the subpath.
-- The published PWA caches the static shell, not API/health requests; data and live events require the backend. Installation/service workers require HTTPS or localhost. See `NewUI\CelloManager.UI.Hosting\README.md` for publishing and deployment details.
+- The published PWA caches the static shell, not API/health requests; data and live events require the backend. Installation/service workers require HTTPS or localhost, so they are unavailable in the intranet deployment (see "Deployment constraints"). See `NewUI\CelloManager.UI.Hosting\README.md` for publishing and deployment details.
+
+## Deployment constraints
+
+This application runs exclusively on an intranet and cannot obtain an HTTPS certificate. Clients reach it over plain HTTP, usually by host name or IP address. Treat this as a fixed constraint, not as a gap to close.
+
+- Every feature must work over plain HTTP from another machine. Do not add `UseHttpsRedirection`, HSTS, `Secure`-only cookies or anything else that requires TLS, and do not propose HTTPS as the solution to a problem.
+- Browsers treat such an origin as an insecure context: service workers, PWA installation, `navigator.clipboard`, `crypto.subtle`, `crypto.randomUUID`, web push and camera access are unavailable. Do not depend on them; where one is a useful extra, detect it and provide a working fallback.
+- `localhost` counts as a secure context, so a successful test there does not prove that a browser feature works in deployment. Check such features through a non-`localhost` HTTP address.
+- Browsers omit `Sec-Fetch-*` headers and do not use HTTP/2 over plain HTTP. Security checks must not rely on those headers alone, and each open SSE stream takes one of the few HTTP/1.1 connections per host.
+- Traffic is unencrypted and the intranet is not a substitute for security: keep the cross-site protection, input validation and path restrictions, do not send secrets to or from the client, and do not design features that assume public internet exposure.
 
 ## Data safety
 
