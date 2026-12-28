@@ -7,11 +7,13 @@ using CelloManager.UI.Hosting.Client.Core;
 using ColloManager_Services;
 using ColloManager.Services;
 using ColloManager.Services.Serialization;
+using Microsoft.AspNetCore.Components.Web;
 using Microsoft.AspNetCore.Components.WebAssembly.Hosting;
 
 WebAssemblyHostBuilder builder = WebAssemblyHostBuilder.CreateDefault(args);
 
 builder.RootComponents.Add<Routes>("#app");
+builder.RootComponents.Add<HeadOutlet>("head::after");
 
 builder.Services.Configure<JsonSerializerOptions>(jo =>
                                                          {

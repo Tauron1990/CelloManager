@@ -10,6 +10,8 @@ public partial class MainLayout
     [Dispose]
     private IDisposable _subscription = Disposable.Empty;
     
+    
+    
     protected override void OnInitialized()
     {
         _subscription = ErrorDispatcher

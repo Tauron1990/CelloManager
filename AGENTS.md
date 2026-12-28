@@ -35,7 +35,7 @@ dotnet test .\NewUI\CelloManager.Core.Tests\CelloManager.Core.Tests.csproj
 dotnet test .\NewUI\CelloManager.UI.Hosting\CelloManager.UI.Hosting.Tests\CelloManager.UI.Hosting.Tests.csproj
 ```
 
-The solution and Core project reference `Reimpl\CelloManager.Data\CelloManager.Data.csproj`, which is currently absent from the working tree; Core/host builds and dependent tests may therefore fail. Do not silently restore or rewrite this reference for unrelated work; report the blocker separately.
+The solution and Core project reference `Reimpl\CelloManager.Data\CelloManager.Data.csproj`, which is present and builds; it is an active dependency despite its location. Building the whole `CelloManager.slnx` currently fails because `Test\ConsoleApp1\Program.cs` uses the missing namespace `CelloManager.Core.Printing`; build the individual projects above instead. Do not silently fix this for unrelated work; report the blocker separately.
 
 ## Change guidance
 
