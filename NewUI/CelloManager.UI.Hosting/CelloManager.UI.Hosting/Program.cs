@@ -37,6 +37,14 @@ if (!app.Environment.IsDevelopment())
     app.UseExceptionHandler();
 }
 
+if (!string.IsNullOrWhiteSpace(pathBase))
+{
+    app.UsePathBase(pathBase);
+}
+
+// Without this explicit call, routing runs first in the pipeline and matches paths that still contain the path base.
+app.UseRouting();
+
 StaticWebAssetsLoader.UseStaticWebAssets(app.Environment, app.Configuration);
 app.UseBlazorFrameworkFiles();
 app.UseStaticFiles();
@@ -48,11 +56,6 @@ SpoolPriceManagerApi.RegisterEndpoints(app);
 OrderManagerApi.RegisterEndpoints(app);
 
 app.UseHealthChecks("/health");
-
-if (!string.IsNullOrWhiteSpace(pathBase))
-{
-    app.UsePathBase(pathBase);
-}
 
 app.Use(async (context, next) =>
                 {

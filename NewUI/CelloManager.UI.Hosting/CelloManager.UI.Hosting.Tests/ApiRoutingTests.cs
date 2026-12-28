@@ -75,6 +75,20 @@ public sealed class ApiRoutingTests
     }
 
     [Fact]
+    public async Task ConfiguredPathBase_ServesStaticFilesAndRejectsUnknownApiRoutes()
+    {
+        await using IsolatedHostFactory factory = CreateFactory(DispatchProxy.Create<ISpoolManager, ExportingSpoolManager>(), "/mounted");
+        using HttpClient client = factory.CreateClient();
+
+        using HttpResponseMessage asset = await client.GetAsync("/mounted/manifest.webmanifest", TestContext.Current.CancellationToken);
+        Assert.Equal(System.Net.HttpStatusCode.OK, asset.StatusCode);
+        Assert.NotEqual("text/html", asset.Content.Headers.ContentType?.MediaType);
+
+        using HttpResponseMessage unknownApi = await client.GetAsync("/mounted/api/not-a-route", TestContext.Current.CancellationToken);
+        Assert.Equal(System.Net.HttpStatusCode.NotFound, unknownApi.StatusCode);
+    }
+
+    [Fact]
     public async Task Host_UsesOnlyDisposableDatabases()
     {
         IsolatedHostFactory factory = CreateFactory(DispatchProxy.Create<ISpoolManager, ExportingSpoolManager>());
