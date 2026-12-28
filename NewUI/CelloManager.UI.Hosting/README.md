@@ -20,6 +20,10 @@ dotnet publish .\NewUI\CelloManager.UI.Hosting\CelloManager.UI.Hosting\CelloMana
 
 The hosting app serves the client shell and its API/SSE endpoints from the same origin. For a reverse-proxy subpath, configure `PathBase` (for example, `--PathBase=/cello`) so the host emits the matching base URL and keeps deep links working. If hosting the client separately, route its `/api` and `/health` requests to the backend on the same origin, or configure an equivalent same-origin reverse proxy.
 
+## Database location
+
+By default the host stores `spools.db` and `tasks.db` in `%APPDATA%\Tauron\CelloManager`. Set `DatabaseDirectory` (for example, `--DatabaseDirectory=C:\Temp\cello`) to use another directory; it is created if missing.
+
 ## Install and offline behavior
 
 Service workers and PWA installation require a secure context: use HTTPS in deployment or `localhost` during development. Install the app using the browser's install option after the site is loaded. The published service worker precaches static app assets and can restore the app shell for offline navigation; it bypasses API and health requests. Data operations and live events still require the backend to be reachable.

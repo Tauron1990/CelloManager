@@ -9,9 +9,11 @@ namespace CelloManager.Core;
 
 public static class BackEndExtensions
 {
-    public static void AddBackEndServices(this IServiceCollection services)
+    /// <param name="services">The service collection to extend.</param>
+    /// <param name="databaseDirectory">Directory for all databases; the user's production directory is used when null or blank.</param>
+    public static void AddBackEndServices(this IServiceCollection services, string? databaseDirectory = null)
     {
-        DataModule.Config(services);
+        DataModule.Config(services, databaseDirectory);
         LogicModule.Config(services);
         CompModule.Config(services);
         

@@ -19,7 +19,7 @@
 
 ## Data safety
 
-- `DataModule` configures SQLite `spools.db` and EverTask `tasks.db` under `DataOperationManager.DatabaseDic`. Legacy compatibility code also refers to `%LOCALAPPDATA%\Tauron\CelloManager\App.db`; treat all user databases as production data.
+- `DataModule` configures SQLite `spools.db` and EverTask `tasks.db` under `DataOperationManager.DatabaseDic`. The host setting `DatabaseDirectory` (for example `--DatabaseDirectory=C:\Temp\cello`) redirects both. Host tests must use `IsolatedHostFactory`, which sets it to a temporary directory; never start the host from a plain `WebApplicationFactory`. Legacy compatibility code also refers to `%LOCALAPPDATA%\Tauron\CelloManager\App.db`; treat all user databases as production data.
 - Do not open, replace, delete or migrate a real user database during development/tests unless explicitly required and safely backed up. Use disposable databases for persistence tests and preserve EF migration history, including `NewUI\CelloManager.Core\Migrations`.
 
 ## SDK and useful commands
@@ -43,6 +43,12 @@ The solution and Core project reference `Reimpl\CelloManager.Data\CelloManager.D
 - Follow surrounding C#/Razor conventions; nullable reference types are enabled, and C# generally uses file-scoped namespaces, four-space indentation and braces.
 - Keep changes focused; inspect callers and tests before changing startup, service lifetimes, database behavior or UI workflows. Do not overwrite unrelated user changes.
 - Before finishing, inspect the diff and run the narrowest meaningful build or tests; report existing configuration blockers separately. Documentation-only changes do not require a build.
+
+## Commits
+
+- Commit completed and verified changes directly, without waiting for a separate request. Include only files that belong to the task; leave unrelated user changes, including already staged ones, out of the commit.
+- The commit message must describe the changes and note which AI made them, including the model, for example as a trailer: `Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>`.
+- Do not push unless the user asks.
 
 ## Language
 - All code identifiers, commit messages, and comments in English.

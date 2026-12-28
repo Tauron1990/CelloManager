@@ -10,7 +10,8 @@ namespace CelloManager.Core.Data;
 
 public static class DataModule
 {
-    public static void Config(IServiceCollection services) => Config(services, configuration: null);
+    public static void Config(IServiceCollection services, string? databaseDirectory = null)
+        => Config(services, CreateConfiguration(databaseDirectory));
 
     internal static void Config(IServiceCollection services, DataModuleConfiguration? configuration)
     {
@@ -33,6 +34,17 @@ public static class DataModule
         services.AddSingleton<SpoolRepository>();
         services.AddSingleton<OptionsRepository>();
         services.AddSingleton<ErrorDispatcher>();
+    }
+
+    private static DataModuleConfiguration? CreateConfiguration(string? databaseDirectory)
+    {
+        if (string.IsNullOrWhiteSpace(databaseDirectory))
+        {
+            return null;
+        }
+
+        string directory = Directory.CreateDirectory(databaseDirectory).FullName;
+        return new DataModuleConfiguration(Path.Combine(directory, "spools.db"), Path.Combine(directory, "tasks.db"));
     }
 
     private static string AssembleConnectionString(string databasePath)
