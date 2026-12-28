@@ -1,9 +1,8 @@
 ﻿using System.Text.Json;
 using System.Text.Json.Serialization;
+using System.Text.Json.Serialization.Metadata;
 using DynamicData;
 using DynamicData.Kernel;
-
-#pragma warning disable IL2026
 
 namespace ColloManager.Services.Serialization;
 
@@ -62,7 +61,7 @@ public sealed class ChangeJsonConverter<TObject, TKey> : JsonConverter<Change<TO
             if (IsProperty(propertyName, reasonName, options))
             {
                 EnsurePropertyNotRepeated(hasReason, propertyName);
-                reason = JsonSerializer.Deserialize<ChangeReason>(ref reader, options);
+                reason = JsonSerializer.Deserialize(ref reader, GetTypeInfo<ChangeReason>(options));
                 hasReason = true;
             }
             else if (IsProperty(propertyName, keyName, options))
@@ -90,13 +89,13 @@ public sealed class ChangeJsonConverter<TObject, TKey> : JsonConverter<Change<TO
             else if (IsProperty(propertyName, currentIndexName, options))
             {
                 EnsurePropertyNotRepeated(hasCurrentIndex, propertyName);
-                currentIndex = JsonSerializer.Deserialize<int>(ref reader, options);
+                currentIndex = JsonSerializer.Deserialize(ref reader, GetTypeInfo<int>(options));
                 hasCurrentIndex = true;
             }
             else if (IsProperty(propertyName, previousIndexName, options))
             {
                 EnsurePropertyNotRepeated(hasPreviousIndex, propertyName);
-                previousIndex = JsonSerializer.Deserialize<int>(ref reader, options);
+                previousIndex = JsonSerializer.Deserialize(ref reader, GetTypeInfo<int>(options));
                 hasPreviousIndex = true;
             }
             else
@@ -139,15 +138,15 @@ public sealed class ChangeJsonConverter<TObject, TKey> : JsonConverter<Change<TO
     {
         writer.WriteStartObject();
         writer.WritePropertyName(GetPropertyName(options, "reason"));
-        JsonSerializer.Serialize(writer, value.Reason, options);
+        JsonSerializer.Serialize(writer, value.Reason, GetTypeInfo<ChangeReason>(options));
         writer.WritePropertyName(GetPropertyName(options, "key"));
-        JsonSerializer.Serialize(writer, value.Key, options);
+        JsonSerializer.Serialize(writer, value.Key, GetTypeInfo<TKey>(options));
         writer.WritePropertyName(GetPropertyName(options, "current"));
-        JsonSerializer.Serialize(writer, value.Current, options);
+        JsonSerializer.Serialize(writer, value.Current, GetTypeInfo<TObject>(options));
         writer.WritePropertyName(GetPropertyName(options, "previous"));
         if (value.Previous.HasValue)
         {
-            JsonSerializer.Serialize(writer, value.Previous.Value, options);
+            JsonSerializer.Serialize(writer, value.Previous.Value, GetTypeInfo<TObject>(options));
         }
         else
         {
@@ -158,6 +157,9 @@ public sealed class ChangeJsonConverter<TObject, TKey> : JsonConverter<Change<TO
         writer.WriteNumber(GetPropertyName(options, "previousIndex"), value.PreviousIndex);
         writer.WriteEndObject();
     }
+
+    private static JsonTypeInfo<T> GetTypeInfo<T>(JsonSerializerOptions options)
+        => (JsonTypeInfo<T>)options.GetTypeInfo(typeof(T));
 
     private static string GetPropertyName(JsonSerializerOptions options, string propertyName)
         => options.PropertyNamingPolicy?.ConvertName(propertyName) ?? propertyName;
@@ -176,7 +178,7 @@ public sealed class ChangeJsonConverter<TObject, TKey> : JsonConverter<Change<TO
     private static T DeserializeRequired<T>(ref Utf8JsonReader reader, JsonSerializerOptions options, string propertyName)
         where T : notnull
     {
-        T? value = JsonSerializer.Deserialize<T>(ref reader, options);
+        T? value = JsonSerializer.Deserialize(ref reader, GetTypeInfo<T>(options));
         return value ?? throw new JsonException($"The '{propertyName}' property cannot be null.");
     }
 }

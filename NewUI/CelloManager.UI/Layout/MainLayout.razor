@@ -10,7 +10,7 @@
         <FlareAppBar Title="Cello Manager">
             <Trailing>
                 <ObservableRenderer Observable="@LayoutData?.PageTitleChanged" Context="subTitle">
-                    <FlareText>@subTitle</FlareText>
+                    <FlareText Align="TextAlign.Start" Typo="TypographyScale.HeadlineSmall">@subTitle</FlareText>
                     <FlareSpacer Width="FlareSpacing.Medium"/>
                     <FlareText Align="TextAlign.End">By Dr. Pixel</FlareText>
                 </ObservableRenderer>
@@ -30,9 +30,3 @@
 <FlareDialogProvider/>
 <FlareSnackbarProvider/>
 <FlareMessageBoxProvider/>
-
-@*<div id="blazor-error-ui" data-nosnippet>
-    An unhandled error has occurred.
-    <a href="." class="reload">Reload</a>
-    <span class="dismiss">🗙</span>
-</div>*@

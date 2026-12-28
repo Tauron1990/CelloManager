@@ -20,8 +20,6 @@
     <Project Path="NewUI/ColloManager.Services/ColloManager.Services.csproj">
       <BuildType Solution="Release Debug|*" Project="Debug" />
     </Project>
-  </Folder>
-  <Folder Name="/Reimplementation/">
     <Project Path="Reimpl/CelloManager.Data/CelloManager.Data.csproj">
       <BuildType Solution="Release Debug|*" Project="Debug" />
     </Project>

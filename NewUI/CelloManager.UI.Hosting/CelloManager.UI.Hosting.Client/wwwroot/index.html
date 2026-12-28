@@ -13,7 +13,7 @@
 
     <!-- One line: theme classes + anti-FOUC splash before the first frame -->
     <script src="_content/Flare.Components/js/flare-bootstrap.js"
-            data-default-theme="md3-expressive" data-default-palette="md3-teal"></script>
+            data-default-theme="md3-expressive" data-default-palette="md3-teal" data-ready-timeout="120000"></script>
     <!-- All component styles -->
     <link rel="stylesheet" href="_content/Flare.Components/css/flare-components.css" />
     <!-- Material Symbols icons (optional, but recommended) -->
@@ -24,18 +24,17 @@
 <body>
     <div id="app"></div>
     <div class="loading-box" data-flare-splash>
-        <div class="stream">
-            <span></span>
-            <span></span>
-            <span></span>
-            <span></span>
-            <span></span>
+        <div class="loading-progress" role="progressbar" aria-label="Anwendung wird geladen">
+            <div class="loading-progress-bar"></div>
         </div>
+        <div class="loading-progress-text" aria-hidden="true"></div>
     </div>
     <div id="blazor-error-ui" role="alert">
-        Ein unerwarteter Fehler ist aufgetreten.
-        <a href="" class="reload">Neu laden</a>
-        <a class="dismiss">🗙</a>
+        <div class="error-content">
+            <span class="error-message">Ein unerwarteter Fehler ist aufgetreten.</span>
+            <a href="" class="reload">Neu laden</a>
+            <button type="button" class="dismiss" aria-label="Meldung schließen">✕</button>
+        </div>
     </div>
     <script src="_framework/blazor.webassembly.js"></script>
     <script>

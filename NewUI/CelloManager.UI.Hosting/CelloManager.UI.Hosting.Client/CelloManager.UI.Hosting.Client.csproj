@@ -20,6 +20,7 @@
         <PackageReference Include="Observables.RestAPI.Reactive" Version="1.0.0" />
         <PackageReference Include="Observables.Sse.Reactive" Version="1.0.0" />
         <PackageReference Include="Polly.Core" Version="8.9.1" />
+        <PackageReference Include="Serilog.Sinks.BrowserConsole" Version="11.0.0" />
     </ItemGroup>
 
     <ItemGroup>
