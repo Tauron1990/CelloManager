@@ -19,7 +19,6 @@ public sealed partial class OrderManager : IOrderManager, IDisposable
     private readonly CompositeDisposable _disposer = new();
     
     private readonly ILogger<OrderManager> _logger;
-    private readonly IObservableCache<PendingOrder, EntityId> _orders;
     private readonly SpoolRepository _repository;
     private readonly IObservableCache<SpoolData, EntityId> _spools;
     
@@ -28,7 +27,6 @@ public sealed partial class OrderManager : IOrderManager, IDisposable
         _repository = repository;
         _logger = logger;
 
-        _orders = repository.Orders.AsObservableCache().DisposeWith(_disposer);
         _spools = repository.Spools.AsObservableCache().DisposeWith(_disposer);
         Orders = repository.Orders;
 
@@ -68,32 +66,36 @@ public sealed partial class OrderManager : IOrderManager, IDisposable
 
     public async Task<bool> PlaceOrder()
     {
-        ImmutableList<SpoolData> toOrder =
-        [
-            .. _spools.Items
-                      .OrderBy(sd => sd.Id)
-                      .Select(
-                           sd => sd with
-                                 {
-                                     Amount = sd.Amount + _orders.Items
-                                                                 .SelectMany(o => o.Spools)
-                                                                 .SelectMany(l => l.Spools)
-                                                                 .Where(os => os.SpoolId == sd.Id)
-                                                                 .Sum(os => os.Amount),
-                                 })
-                      .Where(CanSpoolOrderd),
-        ];
-
-        if (toOrder.Count == 0)
+        PendingOrder? order = await _repository.TryAddOrder(CreateOrder).ConfigureAwait(false);
+        if (order is null)
         {
             _logger.LogDebug(new EventId(3001, "OrderNotPlaced"), "No order was placed because no inventory items require ordering");
             return false;
         }
 
-        await _repository.AddOrder(PendingOrder.New(toOrder, sd => sd.NeedAmount - sd.Amount)).ConfigureAwait(false);
-        _logger.LogInformation(new EventId(3000, "OrderPlaced"), "Order added to the order cache for {SpoolCount} spools", toOrder.Count);
-
+        _logger.LogInformation(new EventId(3000, "OrderPlaced"), "Order added to the order cache for {SpoolCount} spools", order.Spools.Sum(list => list.Spools.Count));
         return true;
+    }
+
+    private static PendingOrder? CreateOrder(IEnumerable<SpoolData> spools, IEnumerable<PendingOrder> orders)
+    {
+        ImmutableList<SpoolData> toOrder =
+        [
+            .. spools
+              .OrderBy(sd => sd.Id)
+              .Select(
+                   sd => sd with
+                         {
+                             Amount = sd.Amount + orders
+                                                 .SelectMany(o => o.Spools)
+                                                 .SelectMany(l => l.Spools)
+                                                 .Where(os => os.SpoolId == sd.Id)
+                                                 .Sum(os => os.Amount),
+                         })
+              .Where(CanSpoolOrderd),
+        ];
+
+        return toOrder.Count == 0 ? null : PendingOrder.New(toOrder, sd => sd.NeedAmount - sd.Amount);
     }
 
     private static bool CanSpoolOrderd(SpoolData spoolData)

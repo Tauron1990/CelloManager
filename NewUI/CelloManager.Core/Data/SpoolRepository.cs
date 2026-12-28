@@ -125,6 +125,29 @@ public sealed partial class SpoolRepository(ErrorDispatcher errorDispatcher, Dat
         }
     }
 
+    /// <summary>Creates and stores an order based on the current spools and orders as one atomic operation.</summary>
+    /// <remarks>The callback runs inside the mutation gate and must not call mutating repository methods, which would deadlock.</remarks>
+    public async Task<PendingOrder?> TryAddOrder(Func<IEnumerable<SpoolData>, IEnumerable<PendingOrder>, PendingOrder?> createOrder)
+    {
+        await _mutationGate.WaitAsync().ConfigureAwait(false);
+        try
+        {
+            PendingOrder? order = createOrder(_spools.Items, _orders.Items);
+            if (order is null)
+            {
+                return null;
+            }
+
+            await _orderOperator.AddOrUpdate(_orders.Lookup, order).ConfigureAwait(false);
+            _orders.AddOrUpdate(order);
+            return order;
+        }
+        finally
+        {
+            _mutationGate.Release();
+        }
+    }
+
     public async Task<bool> Delete(SpoolData data)
     {
         await _mutationGate.WaitAsync().ConfigureAwait(false);

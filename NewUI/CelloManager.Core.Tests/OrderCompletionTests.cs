@@ -1,5 +1,6 @@
 using System.Collections.Concurrent;
 using CelloManager.Core.Data;
+using CelloManager.Core.Data.Converter;
 using CelloManager.Core.Logic.Foil;
 using CelloManager.Data;
 using ColloManager.Services;
@@ -233,6 +234,78 @@ public sealed class OrderCompletionTests
         Assert.Equal(9, reloadedAmounts[competingSpool.Id.ToString()]);
     }
 
+    [Fact]
+    public async Task ConcurrentPlaceOrderCreatesOnlyOneOrder()
+    {
+        await using TestDatabase database = await TestDatabase.Create();
+        using SpoolRepository repository = CreateRepository(database);
+        using OrderManager orderManager = new(repository, NullLogger<OrderManager>.Instance);
+        await InitWithSpool(repository, orderManager, CreateSpool("9-parallel", amount: 0, needAmount: 10));
+
+        TaskCompletionSource start = new(TaskCreationOptions.RunContinuationsAsynchronously);
+        Task<bool>[] calls = [.. Enumerable.Range(0, 8).Select(_ => Task.Run(async () =>
+        {
+            await start.Task;
+            return await orderManager.PlaceOrder();
+        }))];
+        start.TrySetResult();
+        bool[] results = await Task.WhenAll(calls).WaitAsync(Timeout, TestContext.Current.CancellationToken);
+
+        Assert.Single(results, result => result);
+        Assert.Equal(new[] { 10 }, await ReadOrderedAmounts(database));
+    }
+
+    [Fact]
+    public async Task RepeatedPlaceOrderDoesNotDuplicateOrder()
+    {
+        await using TestDatabase database = await TestDatabase.Create();
+        using SpoolRepository repository = CreateRepository(database);
+        using OrderManager orderManager = new(repository, NullLogger<OrderManager>.Instance);
+        await InitWithSpool(repository, orderManager, CreateSpool("10-repeated", amount: 0, needAmount: 10));
+
+        bool first = await orderManager.PlaceOrder().WaitAsync(Timeout, TestContext.Current.CancellationToken);
+        bool second = await orderManager.PlaceOrder().WaitAsync(Timeout, TestContext.Current.CancellationToken);
+
+        Assert.True(first);
+        Assert.False(second);
+        Assert.Equal(new[] { 10 }, await ReadOrderedAmounts(database));
+    }
+
+    [Fact]
+    public async Task PlaceOrderOrdersOnlyAdditionalNeed()
+    {
+        await using TestDatabase database = await TestDatabase.Create();
+        using SpoolRepository repository = CreateRepository(database);
+        using OrderManager orderManager = new(repository, NullLogger<OrderManager>.Instance);
+        SpoolData spool = CreateSpool("11-additional", amount: 0, needAmount: 10);
+        await InitWithSpool(repository, orderManager, spool);
+
+        Assert.True(await orderManager.PlaceOrder().WaitAsync(Timeout, TestContext.Current.CancellationToken));
+        await repository.UpdateSpool(spool with { NeedAmount = (SpoolAmount)25 })
+                        .WaitAsync(Timeout, TestContext.Current.CancellationToken);
+        Assert.True(await orderManager.PlaceOrder().WaitAsync(Timeout, TestContext.Current.CancellationToken));
+
+        Assert.Equal(new[] { 10, 15 }, await ReadOrderedAmounts(database));
+    }
+
+    [Fact]
+    public async Task FailedPlaceOrderCanBeRetried()
+    {
+        await using TestDatabase database = await TestDatabase.Create();
+        using SpoolRepository repository = CreateRepository(database);
+        using OrderManager orderManager = new(repository, NullLogger<OrderManager>.Instance);
+        await InitWithSpool(repository, orderManager, CreateSpool("12-retry", amount: 0, needAmount: 10));
+        await ExecuteSql(database, "CREATE TRIGGER FailOrderInsert BEFORE INSERT ON Orders BEGIN SELECT RAISE(ABORT, 'Injected failure'); END;");
+
+        await Assert.ThrowsAsync<DbUpdateException>(
+            () => orderManager.PlaceOrder().WaitAsync(Timeout, TestContext.Current.CancellationToken));
+        Assert.Empty(await ReadOrderedAmounts(database));
+
+        await ExecuteSql(database, "DROP TRIGGER FailOrderInsert;");
+        Assert.True(await orderManager.PlaceOrder().WaitAsync(Timeout, TestContext.Current.CancellationToken));
+        Assert.Equal(new[] { 10 }, await ReadOrderedAmounts(database));
+    }
+
     private static SpoolData CreateSpool(string name, int amount, int needAmount)
         => SpoolData.New(name, "PLA", (SpoolAmount)amount, (SpoolAmount)needAmount);
 
@@ -258,6 +331,38 @@ public sealed class OrderCompletionTests
 
             await Task.Delay(TimeSpan.FromMilliseconds(10), TestContext.Current.CancellationToken);
         }
+    }
+
+    private static SpoolRepository CreateRepository(TestDatabase database)
+        => new(new ErrorDispatcher(NullLoggerFactory.Instance), database.Manager, NullLogger<SpoolRepository>.Instance);
+
+    private static async Task InitWithSpool(SpoolRepository repository, OrderManager orderManager, SpoolData spool)
+    {
+        await repository.Init().WaitAsync(Timeout, TestContext.Current.CancellationToken);
+        using IObservableCache<SpoolData, EntityId> observedSpools = repository.Spools.AsObservableCache();
+        await repository.UpdateSpool(spool).WaitAsync(Timeout, TestContext.Current.CancellationToken);
+        await WaitUntil(() => observedSpools.Lookup(spool.Id).HasValue);
+
+        // The manager has its own asynchronous copy of the spools.
+        DateTime deadline = DateTime.UtcNow + Timeout;
+        while ((await orderManager.GetAll()).Spools.IsEmpty)
+        {
+            Assert.True(DateTime.UtcNow < deadline, "The order manager did not observe the spool");
+            await Task.Delay(TimeSpan.FromMilliseconds(10), TestContext.Current.CancellationToken);
+        }
+    }
+
+    private static async Task<int[]> ReadOrderedAmounts(TestDatabase database)
+    {
+        await using SpoolDataBase context = database.CreateContext();
+        List<PendingOrderDb> orders = await context.Orders.AsNoTracking().ToListAsync(TestContext.Current.CancellationToken);
+        return [.. orders.Select(order => order.FromDatabase().Spools.SelectMany(list => list.Spools).Sum(spool => (int)spool.Amount)).Order()];
+    }
+
+    private static async Task ExecuteSql(TestDatabase database, string sql)
+    {
+        await using SpoolDataBase context = database.CreateContext();
+        await context.Database.ExecuteSqlRawAsync(sql, TestContext.Current.CancellationToken);
     }
 
     private sealed class TestDatabase : IAsyncDisposable
