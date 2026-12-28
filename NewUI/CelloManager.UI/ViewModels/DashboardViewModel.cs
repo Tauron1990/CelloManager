@@ -25,6 +25,7 @@ public sealed partial class DashboardViewModel : ViewModelBase
 
         _spoolPriceHelper = spoolPriceManager
                            .CompledPrice
+                           .StartWith(SpoolPrice.NotSet)
                            .DistinctUntilChanged()
                            .ToProperty(this, t => t.SpoolPrice)
                            .DisposeWith(CompositeDisposable);
@@ -39,8 +40,8 @@ public sealed partial class DashboardViewModel : ViewModelBase
     public partial SpoolAmount SpoolAmount { get; }
 
     [ReactiveCommand]
-    private void NavigateToOptions() => _navigationManager.NavigateTo("/options/cellomanager");
+    private void NavigateToOptions() => _navigationManager.NavigateTo("options/cellomanager");
     
     [ReactiveCommand]
-    private void NavigateToCelloManager() => _navigationManager.NavigateTo("/cellomanager");
+    private void NavigateToCelloManager() => _navigationManager.NavigateTo("cellomanager");
 }
