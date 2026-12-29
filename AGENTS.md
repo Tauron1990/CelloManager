@@ -15,7 +15,7 @@
 - The host exposes `/api/spoolmanager`, `/api/spool-price-manager`, `/api/order-manager`, `/api/Events` (SSE) and `/health`. Keep shared contracts, client proxies, server endpoints, JSON converters and event streams consistent when changing an API.
 - Repositories use DynamicData caches and queued database operations; preserve persistence/cache ordering, error handling, subscription disposal and thread safety. UI components should follow nearby Blazor/Flare patterns and dispose subscriptions they own.
 - `CrossSiteProtectionMiddleware` runs before everything else and rejects cross-origin writes and unknown host names (setting `TrustedHosts`). It only checks unsafe HTTP methods for their origin, so `GET` endpoints must never change state.
-- Unmatched non-API routes fall back to the client shell for GET and HEAD and return 405 for other methods; unknown API/health routes return 404. The host rewrites the base element of the client `index.html` to match `PathBase`; keep that element active and its exact text unchanged. In-app navigation must use base-relative targets (`page`, not `/page`); `DashboardViewModel` still uses absolute targets and leaves the subpath.
+- Unmatched non-API routes fall back to the client shell for GET and HEAD and return 405 for other methods; unknown API/health routes return 404. The host rewrites the base element of the client `index.html` to match `PathBase`; keep that element active and its exact text unchanged. In-app navigation must use base-relative targets (`page`, not `/page`).
 - The published PWA caches the static shell, not API/health requests; data and live events require the backend. Installation/service workers require HTTPS or localhost, so they are unavailable in the intranet deployment (see "Deployment constraints"). See `NewUI\CelloManager.UI.Hosting\README.md` for publishing and deployment details.
 
 ## UI development
@@ -23,7 +23,7 @@
 - Build the interface primarily from Flare.Blazor components (`FlareStack`, `FlareText`, `FlareCard`, `FlareButton` and so on). Use plain HTML, custom CSS or custom components only where Flare offers nothing suitable.
 - Follow MVVM: validation and client-side data preparation (filtering, sorting, grouping, formatting, derived values) belong in the view model, not in `.razor` files or their code-behind. Views only render state, bind input and trigger commands. Client-side validation does not replace validation on the server.
 - ReactiveUI connects view and view model. Views inherit from `ReactiveInjectableComponentBase<TViewModel>`; view models derive from `ViewModelBase`, expose state as reactive properties (`[Reactive]`, `[ObservableAsProperty]`) and actions as `[ReactiveCommand]`, and dispose their subscriptions through `CompositeDisposable`. Register new view models in `CelloManagerUI.Register`.
-- Bind commands through the `CommandHelper` component. Its `CanExecute` context value is inverted (`true` means the command cannot run), so pass it to `Disabled` without negating it.
+- Bind commands through the `CommandHelper` component. Pass its `IsDisabled` context value to `Disabled` and `OnExecute` to `OnClick`.
 - Use the dashboard as the reference implementation: `Pages\Dashboard.razor` and `ViewModels\DashboardViewModel.cs` in `NewUI\CelloManager.UI`.
 
 ## Deployment constraints

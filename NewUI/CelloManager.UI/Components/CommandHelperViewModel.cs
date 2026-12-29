@@ -11,19 +11,19 @@ public sealed partial class CommandHelperViewModel<TParam, TResult> : ReactiveOb
 
     public CommandHelperViewModel()
     {
-        _canExecuteHelper =
+        _isDisabledHelper =
             Observable.Switch(_commandSubject
                              .WhereNotNull()
                              .Select(c => c.CanExecute.Select(ce => !ce)))
                       .StartWith(false)
-                      .ToProperty(this, ch => ch.CanExecute);
+                      .ToProperty(this, ch => ch.IsDisabled);
         
     }
     
     public Action<IReactiveCommand<TParam, TResult>?> SetCommand => _commandSubject.OnNext;
     
     [ObservableAsProperty]
-    public partial bool CanExecute { get; }
+    public partial bool IsDisabled { get; }
 
     public async Task Execute(TParam param)
     {
@@ -37,6 +37,6 @@ public sealed partial class CommandHelperViewModel<TParam, TResult> : ReactiveOb
     public void Dispose()
     {
         _commandSubject.Dispose();
-        _canExecuteHelper?.Dispose();
+        _isDisabledHelper?.Dispose();
     }
 }

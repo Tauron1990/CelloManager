@@ -51,7 +51,7 @@ public partial class CommandHelper<TPram, TResult>
     }
 
     [Parameter]
-    public RenderFragment<(bool CanExecute, Func<Task> OnExecute)>? ChildContent { get; set; }
+    public RenderFragment<(bool IsDisabled, Func<Task> OnExecute)>? ChildContent { get; set; }
 
     [Parameter] 
     public TPram CommandParameter { get; set; } = default!;
