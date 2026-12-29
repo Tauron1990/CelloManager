@@ -51,6 +51,7 @@ The solution and Core project reference `Reimpl\CelloManager.Data\CelloManager.D
 
 ## Change guidance
 
+- If JetBrains Rider MCP tools are available, read [.agents/skills/jetbrains-rider/SKILL.md](.agents/skills/jetbrains-rider/SKILL.md) before using them. Rider does not see the test projects, so its usage search and refactorings miss them.
 - When preparing an implementation plan, follow [Plan.md](Plan.md) for granular steps, acceptance criteria and verification.
 - Follow surrounding C#/Razor conventions; nullable reference types are enabled, and C# generally uses file-scoped namespaces, four-space indentation and braces.
 - Keep changes focused; inspect callers and tests before changing startup, service lifetimes, database behavior or UI workflows. Do not overwrite unrelated user changes.
