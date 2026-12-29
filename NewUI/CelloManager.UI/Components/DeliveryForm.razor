@@ -1,0 +1,20 @@
+@inherits ReactiveComponentBase<DeliveryViewModel>
+
+@if(ViewModel is not null)
+{
+    <FlareStack>
+        <FlareText>Bitte die Mengen mit dem Lieferschein vergleichen und Abweichungen korrigieren.</FlareText>
+        @foreach (DeliveryPositionViewModel position in ViewModel.Positions)
+        {
+            <DeliveryPositionField @key="position" ViewModel="position"/>
+        }
+        @if(ViewModel.DeviationHint is not null)
+        {
+            <FlareAlert Severity="AlertSeverity.Warning">@ViewModel.DeviationHint</FlareAlert>
+        }
+        @if(ViewModel.Message is not null)
+        {
+            <FlareAlert Severity="AlertSeverity.Error">@ViewModel.Message</FlareAlert>
+        }
+    </FlareStack>
+}

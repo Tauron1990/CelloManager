@@ -1,4 +1,5 @@
-﻿using ColloManager.Services.Data;
+﻿using System.Collections.Immutable;
+using ColloManager.Services.Data;
 using ColloManager.Services.Logic.Foil.Orders;
 using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Mvc;
@@ -38,7 +39,24 @@ public static class OrderManagerApi
             return TypedResults.Problem("An order with id and spools is required.", statusCode: 400);
         }
 
-        bool completed = await orderManager.CompledOrder(order, request.SkipApplying).ConfigureAwait(false);
+        if(request.Delivered is not null && !MatchesOrder(order, request.Delivered))
+        {
+            return TypedResults.Problem("The delivery must contain a valid amount for every ordered spool exactly once.", statusCode: 400);
+        }
+
+        bool completed = await orderManager.CompledOrder(order, request.SkipApplying, request.Delivered).ConfigureAwait(false);
         return completed ? TypedResults.Ok() : TypedResults.NotFound();
+    }
+
+    private static bool MatchesOrder(PendingOrder order, ImmutableList<DeliveredSpool> delivered)
+    {
+        // Missing JSON properties leave the values uninitialized, and -1 (NotSet) passes the deserialization.
+        if(delivered.Any(spool => spool is null || !spool.SpoolId.IsInitialized() || !spool.Amount.IsInitialized() || spool.Amount.Value < 0))
+        {
+            return false;
+        }
+
+        HashSet<EntityId> ordered = [.. order.Spools.SelectMany(list => list.Spools).Select(spool => spool.SpoolId)];
+        return delivered.Count == ordered.Count && ordered.SetEquals(delivered.Select(spool => spool.SpoolId));
     }
 }

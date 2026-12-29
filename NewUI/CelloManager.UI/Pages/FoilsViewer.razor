@@ -6,17 +6,26 @@
 @if(ViewModel is { Categories.Count: > 0 })
 {
     <FlareTabs Lazy @bind-ActiveKey="ViewModel.SelectedCategory">
-        @foreach (FoilCategoryModel category in ViewModel.Categories)
-        {
-            <FlareTab @key="category.Name" Key="@category.Name" Label="@category.Name">
-                <FlareStack Gap="FlareSpacing.Large" Justify="FlareJustifyContent.Center" Wrap Row>
-                    @foreach (FoilViewModel foil in category.Foils)
-                    {
-                        <FoilCard @key="foil" ViewModel="foil"/>
-                    }
-                </FlareStack>
-            </FlareTab>
-        }
+        <HeaderEnd>
+            <CommandHelper Command="@ViewModel.PlaceOrderCommand" Context="cParam">
+                <FlareButton Variant="ButtonVariant.Filled" OnClick="cParam.OnExecute" Disabled="cParam.IsDisabled">
+                    Bestellen
+                </FlareButton>
+            </CommandHelper>
+        </HeaderEnd>
+        <ChildContent>
+            @foreach (FoilCategoryModel category in ViewModel.Categories)
+            {
+                <FlareTab @key="category.Name" Key="@category.Name" Label="@category.Name">
+                    <FlareStack Gap="FlareSpacing.Large" Justify="FlareJustifyContent.Center" Wrap Row>
+                        @foreach (FoilViewModel foil in category.Foils)
+                        {
+                            <FoilCard @key="foil" ViewModel="foil"/>
+                        }
+                    </FlareStack>
+                </FlareTab>
+            }
+        </ChildContent>
     </FlareTabs>
 }
 else

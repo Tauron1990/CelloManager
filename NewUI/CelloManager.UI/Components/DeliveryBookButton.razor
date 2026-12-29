@@ -1,0 +1,10 @@
+@inherits ReactiveComponentBase<DeliveryViewModel>
+
+@if(ViewModel is not null)
+{
+    <CommandHelper Command="@ViewModel.BookCommand" Context="cParam">
+        <FlareButton Variant="ButtonVariant.Filled" OnClick="cParam.OnExecute" Disabled="cParam.IsDisabled">
+            @(ViewModel.DeviationHint is null ? "Lieferung buchen" : "Mit Abweichungen buchen")
+        </FlareButton>
+    </CommandHelper>
+}

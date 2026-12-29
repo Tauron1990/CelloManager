@@ -19,14 +19,9 @@ public sealed class OrderManagerApi(IEventApi events, IOrderManagerApi orders) :
 
     public async Task<bool> CompledOrder(PendingOrder order, bool skipApplying, ImmutableList<DeliveredSpool>? delivered = null)
     {
-        if(delivered is not null)
-        {
-            throw new NotImplementedException();
-        }
-
         try
         {
-            await orders.CompledOrder(new CompledOrderRequest(order, skipApplying)).ConfigureAwait(false);
+            await orders.CompledOrder(new CompledOrderRequest(order, skipApplying, delivered)).ConfigureAwait(false);
             return true;
         }
         catch (ApiException e) when (e.StatusCode == HttpStatusCode.NotFound)

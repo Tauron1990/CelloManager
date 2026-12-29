@@ -1,6 +1,6 @@
 # Orders page with delivery note check
 
-- **Status:** ready
+- **Status:** implemented, verified and merged. The manual UI checks are open.
 - **Recommended implementer:** Sonnet, because the changes span several layers along existing patterns and the one critical part, the transactional booking in step 1, is given as code that the planner compiled and tested.
 
 ## Goal
@@ -89,7 +89,7 @@ Below, "Core tests", "UI tests" and "Hosting tests" mean the matching command ab
 
 ## Steps
 
-### [ ] Step 1: Book delivered amounts in the repository
+### [x] Step 1: Book delivered amounts in the repository
 
 - **File:** `NewUI/CelloManager.Core/Data/SpoolRepository.cs` (modify)
 - **Read first:** `CompleteOrder`, `ApplyCompletion`
@@ -134,7 +134,7 @@ Below, "Core tests", "UI tests" and "Hosting tests" mean the matching command ab
 - **Expected:** 69 passed, the same 9 failed.
 - **If it fails:** follow the stop rules.
 
-### [ ] Step 2: Pass the delivery through the order manager
+### [x] Step 2: Pass the delivery through the order manager
 
 - **File:** `NewUI/CelloManager.Core/Logic/Foil/OrderManager.cs` (modify)
 - **Location:** method `CompledOrder`
@@ -143,7 +143,7 @@ Below, "Core tests", "UI tests" and "Hosting tests" mean the matching command ab
 - **Expected:** 78 passed, 0 failed.
 - **If it fails:** follow the stop rules.
 
-### [ ] Step 3: Send the delivery from the client
+### [x] Step 3: Send the delivery from the client
 
 - **File:** `NewUI/CelloManager.UI.Hosting/CelloManager.UI.Hosting.Client/Core/OrderManagerApi.cs` (modify)
 - **Location:** method `CompledOrder`
@@ -152,7 +152,7 @@ Below, "Core tests", "UI tests" and "Hosting tests" mean the matching command ab
 - **Expected:** 85 passed, the same 9 failed, because the endpoint still ignores the delivery.
 - **If it fails:** follow the stop rules.
 
-### [ ] Step 4: Validate and apply the delivery in the endpoint
+### [x] Step 4: Validate and apply the delivery in the endpoint
 
 - **File:** `NewUI/CelloManager.UI.Hosting/CelloManager.UI.Hosting/Services/OrderManagerApi.cs` (modify)
 - **Location:** method `CompledOrder`, at the anchor `bool completed =` (insert the check before it); new private method `MatchesOrder` after `CompledOrder`
@@ -175,7 +175,7 @@ Below, "Core tests", "UI tests" and "Hosting tests" mean the matching command ab
 - **Expected:** 94 passed, 0 failed.
 - **If it fails:** follow the stop rules.
 
-### [ ] Step 5: Link the orders page
+### [x] Step 5: Link the orders page
 
 - **File:** `NewUI/CelloManager.UI/Layout/MainLayout.razor` (modify)
 - **Location:** at the anchor `<FlareNavLink Href="editor">Editor</FlareNavLink>` (insert after, inside the same group)
@@ -185,7 +185,7 @@ Below, "Core tests", "UI tests" and "Hosting tests" mean the matching command ab
 - **Expected:** 84 passed, 22 failed; `NavigationContainsTheOrdersPage` passes.
 - **If it fails:** follow the stop rules.
 
-### [ ] Step 6: Add the order command to the foil viewer's view model
+### [x] Step 6: Add the order command to the foil viewer's view model
 
 - **File:** `NewUI/CelloManager.UI/ViewModels/FoilsViewerViewModel.cs` (modify)
 - **Read first:** the whole file; `FoilViewModel.Book` in the same folder
@@ -202,7 +202,7 @@ Below, "Core tests", "UI tests" and "Hosting tests" mean the matching command ab
 - **Expected:** 0 errors. The UI tests keep their result from step 5.
 - **If it fails:** follow the stop rules.
 
-### [ ] Step 7: Show the order button
+### [x] Step 7: Show the order button
 
 - **File:** `NewUI/CelloManager.UI/Pages/FoilsViewer.razor` (modify)
 - **Location:** element `FlareTabs`
@@ -212,7 +212,7 @@ Below, "Core tests", "UI tests" and "Hosting tests" mean the matching command ab
 - **Expected:** 88 passed, 18 failed; all `PlaceOrderTests` and `FoilsViewerTests` pass, all `OrdersPageTests` fail.
 - **If it fails:** follow the stop rules.
 
-### [ ] Step 8: Create the category model
+### [x] Step 8: Create the category model
 
 - **File:** `NewUI/CelloManager.UI/ViewModels/OrderCategoryModel.cs` (create)
 - **Change:** `public sealed record OrderCategoryModel(string Name, IReadOnlyList<string> Positions);`
@@ -221,7 +221,7 @@ Below, "Core tests", "UI tests" and "Hosting tests" mean the matching command ab
 - **Expected:** 0 errors.
 - **If it fails:** follow the stop rules.
 
-### [ ] Step 9: Create the card model
+### [x] Step 9: Create the card model
 
 - **File:** `NewUI/CelloManager.UI/ViewModels/OrderModel.cs` (create)
 - **Read first:** `PendingOrder`, `OrderedSpoolList` and `OrderedSpool` in `NewUI/ColloManager.Services/Data/`, `ReadySpoolSorter` in `NewUI/ColloManager.Services/`
@@ -233,7 +233,7 @@ Below, "Core tests", "UI tests" and "Hosting tests" mean the matching command ab
 - **Expected:** 0 errors.
 - **If it fails:** follow the stop rules.
 
-### [ ] Step 10: Create the view model of one delivered spool
+### [x] Step 10: Create the view model of one delivered spool
 
 - **File:** `NewUI/CelloManager.UI/ViewModels/DeliveryPositionViewModel.cs` (create)
 - **Read first:** `FoilEditorViewModel` in the same folder (`_amountErrorHelper`, `GetAmountError`)
@@ -248,7 +248,7 @@ Below, "Core tests", "UI tests" and "Hosting tests" mean the matching command ab
 - **Expected:** 0 errors.
 - **If it fails:** follow the stop rules.
 
-### [ ] Step 11: Create the view model of the delivery
+### [x] Step 11: Create the view model of the delivery
 
 - **File:** `NewUI/CelloManager.UI/ViewModels/DeliveryViewModel.cs` (create)
 - **Change:** `public sealed partial class DeliveryViewModel : ViewModelBase`, constructor `(PendingOrder order, ErrorDispatcher errorDispatcher, Func<DeliveryViewModel, Task> book)`. Store `book` in a readonly field.
@@ -271,7 +271,7 @@ Below, "Core tests", "UI tests" and "Hosting tests" mean the matching command ab
 - **Expected:** 0 errors.
 - **If it fails:** follow the stop rules.
 
-### [ ] Step 12: Create the view model of the page
+### [x] Step 12: Create the view model of the page
 
 - **File:** `NewUI/CelloManager.UI/ViewModels/OrdersViewModel.cs` (create)
 - **Read first:** `FoilsViewerViewModel` in the same folder
@@ -296,7 +296,7 @@ Below, "Core tests", "UI tests" and "Hosting tests" mean the matching command ab
 - **Expected:** 0 errors.
 - **If it fails:** follow the stop rules.
 
-### [ ] Step 13: Register the view model
+### [x] Step 13: Register the view model
 
 - **File:** `NewUI/CelloManager.UI/CelloManagerUI.cs` (modify)
 - **Location:** at the anchor `collection.AddScoped<PriceEditorViewModel>();` (insert after)
@@ -305,7 +305,7 @@ Below, "Core tests", "UI tests" and "Hosting tests" mean the matching command ab
 - **Expected:** 0 errors.
 - **If it fails:** follow the stop rules.
 
-### [ ] Step 14: Create the field of one spool
+### [x] Step 14: Create the field of one spool
 
 - **File:** `NewUI/CelloManager.UI/Components/DeliveryPositionField.razor` (create)
 - **Follow the pattern in:** `NewUI/CelloManager.UI/Components/FoilCard.razor` (base class, null check), `FoilEditorPanel.razor` (field `Anzahl`)
@@ -315,7 +315,7 @@ Below, "Core tests", "UI tests" and "Hosting tests" mean the matching command ab
 - **Expected:** 0 errors, no warning `RZ10012`.
 - **If it fails:** follow the stop rules.
 
-### [ ] Step 15: Create the content of the dialog
+### [x] Step 15: Create the content of the dialog
 
 - **File:** `NewUI/CelloManager.UI/Components/DeliveryForm.razor` (create)
 - **Change:** inherits `ReactiveComponentBase<DeliveryViewModel>`. A `FlareStack` contains, in this order:
@@ -327,7 +327,7 @@ Below, "Core tests", "UI tests" and "Hosting tests" mean the matching command ab
 - **Expected:** 0 errors, no warning `RZ10012`.
 - **If it fails:** follow the stop rules.
 
-### [ ] Step 16: Create the booking button
+### [x] Step 16: Create the booking button
 
 - **File:** `NewUI/CelloManager.UI/Components/DeliveryBookButton.razor` (create)
 - **Change:** inherits `ReactiveComponentBase<DeliveryViewModel>`. A `CommandHelper` for `BookCommand` contains a `FlareButton` with `Variant="ButtonVariant.Filled"`. Its text is `Lieferung buchen` when `DeviationHint` is null, otherwise `Mit Abweichungen buchen`.
@@ -336,7 +336,7 @@ Below, "Core tests", "UI tests" and "Hosting tests" mean the matching command ab
 - **Expected:** 0 errors, no warning `RZ10012`.
 - **If it fails:** follow the stop rules.
 
-### [ ] Step 17: Free the base class of the page
+### [x] Step 17: Free the base class of the page
 
 - **File:** `NewUI/CelloManager.UI/Pages/Orders.razor.cs` (modify)
 - **Change:** remove `: ComponentBase` and the unused `using`. The class stays `public partial class Orders`.
@@ -345,7 +345,7 @@ Below, "Core tests", "UI tests" and "Hosting tests" mean the matching command ab
 - **Expected:** 0 errors.
 - **If it fails:** follow the stop rules.
 
-### [ ] Step 18: Build the page
+### [x] Step 18: Build the page
 
 - **File:** `NewUI/CelloManager.UI/Pages/Orders.razor` (modify, replace the whole content)
 - **Read first:** `FoilsViewer.razor`, `Components/FoilCard.razor` and the dialog in `Components/FoilEditorPanel.razor`
@@ -383,9 +383,9 @@ The planner tested a complete trial implementation in a temporary worktree: Serv
 
 ## Completion checklist
 
-- [ ] Criteria 1 to 4: `PlaceOrderTests`
-- [ ] Criteria 5 to 11: `OrdersPageTests`
-- [ ] Criterion 12: `DeliveryBookingTests`, `ClientProxy_BooksTheDeliveredAmountsOnce`
-- [ ] Criteria 13 and 14: `DeliveryRequestTests`, `DeliveryBookingTests`
-- [ ] Existing tests keep their result; protected files are unchanged
-- [ ] Manual UI checks are reported as open
+- [x] Criteria 1 to 4: `PlaceOrderTests`
+- [x] Criteria 5 to 11: `OrdersPageTests`
+- [x] Criterion 12: `DeliveryBookingTests`, `ClientProxy_BooksTheDeliveredAmountsOnce`
+- [x] Criteria 13 and 14: `DeliveryRequestTests`, `DeliveryBookingTests`
+- [x] Existing tests keep their result; protected files are unchanged
+- [x] Manual UI checks are reported as open

@@ -1,7 +1,5 @@
-﻿using Microsoft.AspNetCore.Components;
+﻿namespace CelloManager.UI.Pages;
 
-namespace CelloManager.UI.Pages;
-
-public partial class Orders : ComponentBase
+public partial class Orders
 {
 }

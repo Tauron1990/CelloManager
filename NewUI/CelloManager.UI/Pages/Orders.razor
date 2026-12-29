@@ -1,1 +1,61 @@
 ﻿@page "/Orders"
+@inherits ReactiveInjectableComponentBase<OrdersViewModel>
+
+<InAppPageTitle Title="Bestellungen"/>
+
+@if(ViewModel is { Orders.Count: > 0 })
+{
+    <FlareStack Gap="FlareSpacing.Large" Justify="FlareJustifyContent.Center" Align="FlareAlignItems.Start" Wrap Row>
+        @foreach (OrderModel order in ViewModel.Orders)
+        {
+            <FlareCard @key="order.Order.Id" Elevation="1" Variant="CardVariant.Elevated">
+                <FlareCardHeader Title="@order.Title" Subtitle="@order.Total"/>
+                <FlareCardContent>
+                    @foreach (OrderCategoryModel category in order.Categories)
+                    {
+                        <FlareText Typo="TypographyScale.TitleSmall">@category.Name</FlareText>
+                        @foreach (string position in category.Positions)
+                        {
+                            <FlareText>@position</FlareText>
+                        }
+                    }
+                </FlareCardContent>
+                <FlareCardActions>
+                    <CommandHelper Command="@ViewModel.CheckDeliveryCommand" CommandParameter="order" Context="cParam">
+                        <FlareButton Variant="ButtonVariant.Tonal" AriaLabel="@($"{order.Title} abschließen")"
+                                     OnClick="cParam.OnExecute" Disabled="cParam.IsDisabled">Abschließen
+                        </FlareButton>
+                    </CommandHelper>
+                </FlareCardActions>
+            </FlareCard>
+        }
+    </FlareStack>
+}
+else
+{
+    <FlareEmptyState Title="Keine offenen Bestellungen"
+                     Description="Neue Bestellungen werden auf der Seite „Folien“ mit „Bestellen“ angelegt."/>
+}
+
+@if(ViewModel is not null)
+{
+    <FlareDialog Title="Lieferschein prüfen" CloseOnScrimClick="false" @bind-Visible="ViewModel.IsDeliveryDialogOpen">
+        <ChildContent>
+            @if(ViewModel.Delivery is not null)
+            {
+                <DeliveryForm @key="ViewModel.Delivery" ViewModel="ViewModel.Delivery"/>
+            }
+        </ChildContent>
+        <ActionsContent>
+            <CommandHelper Command="@ViewModel.CancelDeliveryCommand" Context="cParam">
+                <FlareButton Variant="ButtonVariant.Text" OnClick="cParam.OnExecute" Disabled="cParam.IsDisabled">
+                    Abbrechen
+                </FlareButton>
+            </CommandHelper>
+            @if(ViewModel.Delivery is not null)
+            {
+                <DeliveryBookButton @key="ViewModel.Delivery" ViewModel="ViewModel.Delivery"/>
+            }
+        </ActionsContent>
+    </FlareDialog>
+}

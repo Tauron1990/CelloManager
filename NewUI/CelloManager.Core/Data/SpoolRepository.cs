@@ -1,4 +1,5 @@
-﻿using System.Diagnostics.CodeAnalysis;
+﻿using System.Collections.Immutable;
+using System.Diagnostics.CodeAnalysis;
 using System.Globalization;
 using System.Reactive;
 using System.Reactive.Concurrency;
@@ -212,7 +213,7 @@ public sealed partial class SpoolRepository(ErrorDispatcher errorDispatcher, Dat
         }
     }
 
-    public async Task<bool> CompleteOrder(PendingOrder order, bool skipApplying)
+    public async Task<bool> CompleteOrder(PendingOrder order, bool skipApplying, ImmutableList<DeliveredSpool>? delivered = null)
     {
         await _mutationGate.WaitAsync().ConfigureAwait(false);
         try
@@ -220,7 +221,7 @@ public sealed partial class SpoolRepository(ErrorDispatcher errorDispatcher, Dat
             var orderExists = false;
             List<SpoolData> changedSpools = [];
             DatabaseWorkitem workItem = new(
-                async db => orderExists = await ApplyCompletion(db, order.Id, skipApplying, changedSpools).ConfigureAwait(false),
+                async db => orderExists = await ApplyCompletion(db, order.Id, skipApplying, delivered, changedSpools).ConfigureAwait(false),
                 errorDispatcher.Send);
 
             await manager.RunItem(workItem).ConfigureAwait(false);
@@ -239,7 +240,7 @@ public sealed partial class SpoolRepository(ErrorDispatcher errorDispatcher, Dat
         }
     }
 
-    private static async Task<bool> ApplyCompletion(SpoolDataBase db, EntityId orderId, bool skipApplying, List<SpoolData> changedSpools)
+    private static async Task<bool> ApplyCompletion(SpoolDataBase db, EntityId orderId, bool skipApplying, ImmutableList<DeliveredSpool>? delivered, List<SpoolData> changedSpools)
     {
         PendingOrderDb? storedOrder = await db.Orders
                                               .SingleOrDefaultAsync(candidate => candidate.Id == IdToString(orderId))
@@ -268,6 +269,11 @@ public sealed partial class SpoolRepository(ErrorDispatcher errorDispatcher, Dat
             }
         }
 
+        if(delivered is not null)
+        {
+            ReplaceWithDelivered(spoolAmounts, delivered);
+        }
+
         string[] spoolIds = [.. spoolAmounts.Keys.Select(IdToString)];
         List<SpoolDataDb> storedSpools = await db.Spools
                                                  .Where(candidate => spoolIds.Contains(candidate.Id))
@@ -292,6 +298,28 @@ public sealed partial class SpoolRepository(ErrorDispatcher errorDispatcher, Dat
         }
 
         return true;
+    }
+
+    // Throwing inside the work item keeps the order, because nothing has been saved yet.
+    private static void ReplaceWithDelivered(Dictionary<EntityId, (OrderedSpool Spool, SpoolAmount Amount)> spoolAmounts, ImmutableList<DeliveredSpool> delivered)
+    {
+        if(delivered.Count != spoolAmounts.Count || !spoolAmounts.Keys.ToHashSet().SetEquals(delivered.Select(spool => spool.SpoolId)))
+        {
+            throw new ArgumentException("The delivery must contain every ordered spool exactly once.", nameof(delivered));
+        }
+
+        foreach (DeliveredSpool spool in delivered)
+        {
+            if(spool.Amount > 0)
+            {
+                spoolAmounts[spool.SpoolId] = (spoolAmounts[spool.SpoolId].Spool, spool.Amount);
+            }
+            else
+            {
+                // Booking 0 would create a deleted spool again.
+                spoolAmounts.Remove(spool.SpoolId);
+            }
+        }
     }
 
     private static string IdToString(EntityId id) => id.Value.ToString("D", CultureInfo.InvariantCulture);
