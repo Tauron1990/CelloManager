@@ -35,11 +35,11 @@ Recommend the least expensive model that can implement the whole plan reliably. 
 Save every implementation plan as a Markdown file in the repository-root folder `plans`:
 
 - `plans/open/` holds plans that are waiting for implementation or in progress.
-- `plans/done/` holds plans whose changes are implemented, verified and committed.
+- `plans/done/` holds plans whose changes are implemented and verified; the move is part of the implementation commit.
 
 Name the file `YYYY-MM-DD-<short-kebab-case-topic>.md`, using the creation date and an English topic, for example `plans/open/2026-12-29-prevent-duplicate-orders.md`. Use one file per task and update it when the plan changes instead of adding a copy. Move it to `plans/done/` with its name unchanged once the work is complete. Create missing folders as needed.
 
-The `plans` folder is excluded through `.gitignore`: plans are local working documents. Never commit them or force-add them, and do not reference them from committed files or commit messages. If a tool requires its own plan location, copy the final plan to `plans/open/`.
+Plans are tracked in Git. The planner commits a `ready` plan in a commit of its own: on the task branch after the acceptance tests, because the plan records their commit hash, or on the current branch if there is no task branch. The commit that completes the work also contains the plan with its ticked steps and its move to `plans/done/`. Do not put secrets or personal data into a plan. If a tool requires its own plan location, copy the final plan to `plans/open/`.
 
 The tracked files in `.junie/plans` predate this rule; leave them in place and do not add new plans there.
 
@@ -136,7 +136,7 @@ When relevant, specify the route or entry point, component hierarchy, layout and
 - Give the exact commands and expected results for the acceptance tests and the existing tests. For a bug, an acceptance test must reproduce it before the fix when practical.
 - The user performs the UI review. List manual UI checks for the user when applicable, separate from the implementer's steps: navigation, interactions, relevant states, keyboard use and representative viewport sizes. State the expected result for each check. The implementer reports them as open; they do not block the commit or moving the plan to `plans/done/`. If the review leads to changes, the user starts a new plan.
 - List prerequisites and known build or environment blockers. Do not present guesses as facts: verify every command, dependency and design detail before marking the plan `ready`.
-- End a plan for Qwen or Sonnet with a handover instead of a commit: leave the changes uncommitted, report the changed files and check results, and stop. The reviewer commits, merges the task branch into the base branch and moves the plan to `plans/done/`. For Opus, give the exact commit command with explicit paths, the full message and a trailer naming the implementing model.
+- End a plan for Qwen or Sonnet with a handover instead of a commit: leave the changes uncommitted, report the changed files and check results, and stop. The reviewer moves the plan to `plans/done/`, commits it together with the changes and merges the task branch into the base branch. For Opus, give the command that moves the plan and the exact commit command with explicit paths, including the old and new path of the plan, the full message and a trailer naming the implementing model.
 - Finish with a completion checklist mapping the acceptance criteria to checks. Report anything that could not be verified and why; documentation-only changes do not need a build.
 
 ## Check before handoff
@@ -146,7 +146,7 @@ The planner checks the finished plan before setting it to `ready`. A full trial 
 1. Confirm by search that every path and symbol exists and that every anchor text occurs exactly once. For anchors created or changed by an earlier step, check them against that step's description.
 2. Walk through the step order: no step may depend on something that a later step introduces, and the affected projects must compile after each step unless the plan states an exception.
 3. Run the check commands against the unchanged code where they already apply, and confirm the baseline results stated in the plan.
-4. Confirm that the acceptance tests and stubs are committed, that the affected projects compile and that each test fails for the expected reason.
+4. Confirm that the acceptance tests and stubs are committed (the plan follows in its own commit once it is `ready`), that the affected projects compile and that each test fails for the expected reason.
 5. Only if the plan contains critical code, such as locking, transactions or migrations: compile that part and run its acceptance tests against it in a separate temporary Git worktree, then remove the worktree.
 6. Confirm that every acceptance criterion maps to an acceptance test, another automated check or a manual UI check for the user and that no step requires a decision or further investigation.
 7. Confirm that the recommended implementer still fits the finished steps and that its reason is stated.
