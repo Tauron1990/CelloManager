@@ -11,6 +11,7 @@
 ## Website architecture
 
 - The active host serves the WebAssembly client and API from the same origin. Server startup is in `CelloManager.UI.Hosting\Program.cs`; client startup and routing are in `CelloManager.UI.Hosting.Client\Program.cs` and `Routes.razor`. The latter discovers pages from `CelloManager.UI` and applies `MainLayout`.
+- Tabs are always displayed centered. The global rule in the client's `wwwroot\client.css` does this for every horizontal `FlareTabs`; do not add per-page styles or left-aligned tabs.
 - Client `ClientCoreConfig` wires scoped manager proxies and `HttpClient`, plus the singleton event API and error dispatcher. Server `AddBackEndServices` composes data, logic and compatibility modules; manager implementations and repositories are singletons, and `RepositoryStartUp` initializes repositories and drains database work on shutdown. Check lifetimes before changing registrations.
 - The host exposes `/api/spoolmanager`, `/api/spool-price-manager`, `/api/order-manager`, `/api/Events` (SSE) and `/health`. Keep shared contracts, client proxies, server endpoints, JSON converters and event streams consistent when changing an API.
 - Repositories use DynamicData caches and queued database operations; preserve persistence/cache ordering, error handling, subscription disposal and thread safety. UI components should follow nearby Blazor/Flare patterns and dispose subscriptions they own.

@@ -1,4 +1,0 @@
-/* "safe" keeps the first tab reachable when the bar has to scroll. */
-.foils-tabs ::deep .flare-tabs__bar {
-    justify-content: safe center;
-}

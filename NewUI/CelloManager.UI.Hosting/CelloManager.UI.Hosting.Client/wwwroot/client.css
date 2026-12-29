@@ -110,3 +110,8 @@ body {
 .loading-progress-text::after {
     content: var(--blazor-load-percentage-text, "0%");
 }
+
+/* All tabs are centered; "safe" keeps the first tab reachable when the bar has to scroll. */
+.flare-tabs:not(.flare-tabs--vertical) .flare-tabs__bar {
+    justify-content: safe center;
+}

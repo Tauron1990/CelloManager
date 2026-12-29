@@ -4,7 +4,8 @@
 @if(ViewModel is not null)
 {
     <FlareStack Gap="FlareSpacing.Large" Justify="FlareJustifyContent.Center" Align="FlareAlignItems.Start" Wrap Row>
-        <FlareStack>
+        @* Both columns have a fixed width, so that neither the editor nor an expanded category moves the list. *@
+        <FlareStack Width="18rem" MaxWidth="100%">
             <CommandHelper Command="@ViewModel.NewCommand" Context="cParam">
                 <FlareButton Variant="ButtonVariant.Filled" OnClick="cParam.OnExecute" Disabled="cParam.IsDisabled">Neue Folie
                 </FlareButton>
@@ -14,23 +15,29 @@
                 <FlareEmptyState Title="Keine Folien vorhanden"
                                  Description="Mit „Neue Folie“ wird die erste Folie angelegt."/>
             }
-            @foreach (FoilEditorGroup group in ViewModel.Groups)
-            {
-                <FlareText @key="group.Name" Typo="TypographyScale.TitleMedium">@group.Name</FlareText>
-                @foreach (ReadySpoolModel foil in group.Foils)
+            <FlareAccordion AllowMultiple>
+                @foreach (FoilEditorGroup group in ViewModel.Groups)
                 {
-                    <CommandHelper @key="foil.Data.Id" Command="@ViewModel.SelectCommand" CommandParameter="foil"
-                                   Context="cParam">
-                        <FlareButton Variant="ButtonVariant.Text" Selected="@(ViewModel.SelectedId == foil.Data.Id)"
-                                     OnClick="cParam.OnExecute"
-                                     Disabled="cParam.IsDisabled">@foil.Name.Value</FlareButton>
-                    </CommandHelper>
+                    <FlareAccordionPanel @key="group.Name" Header="@group.Name">
+                        <FlareStack Gap="FlareSpacing.Small" PaddingInlineStart="FlareSpacing.Large">
+                            @foreach (ReadySpoolModel foil in group.Foils)
+                            {
+                                <CommandHelper @key="foil.Data.Id" Command="@ViewModel.SelectCommand"
+                                               CommandParameter="foil" Context="cParam">
+                                    <FlareButton Variant="ButtonVariant.Text"
+                                                 Selected="@(ViewModel.SelectedId == foil.Data.Id)"
+                                                 OnClick="cParam.OnExecute"
+                                                 Disabled="cParam.IsDisabled">@foil.Name.Value</FlareButton>
+                                </CommandHelper>
+                            }
+                        </FlareStack>
+                    </FlareAccordionPanel>
                 }
-            }
+            </FlareAccordion>
         </FlareStack>
-        @if(ViewModel.IsEditing)
-        {
-            <FlareStack>
+        <FlareStack Width="24rem" MaxWidth="100%">
+            @if(ViewModel.IsEditing)
+            {
                 <FlareText
                     Typo="TypographyScale.TitleMedium">@(ViewModel.IsNew ? "Neue Folie anlegen" : "Folie bearbeiten")</FlareText>
                 <FlareTextField Label="Name" Required Immediate @bind-Value="ViewModel.Name"
@@ -65,8 +72,8 @@
                         </CommandHelper>
                     }
                 </FlareStack>
-            </FlareStack>
-        }
+            }
+        </FlareStack>
     </FlareStack>
 
     <FlareDialog Title="Folie löschen?" CloseOnEsc @bind-Visible="ViewModel.IsDeleteDialogOpen">
