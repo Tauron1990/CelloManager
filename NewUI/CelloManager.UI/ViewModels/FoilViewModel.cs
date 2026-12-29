@@ -1,9 +1,9 @@
 using System.Globalization;
+using System.Reactive;
 using System.Reactive.Linq;
 using ColloManager.Services;
 using ColloManager.Services.Data;
 using ColloManager.Services.Logic.Foil.SpoolManager;
-using ReactiveUI.Reactive;
 using ReactiveUI.SourceGenerators;
 
 namespace CelloManager.UI.ViewModels;
@@ -51,7 +51,7 @@ public sealed partial class FoilViewModel : ViewModelBase
     private IObservable<bool> CanDecrement() => this.WhenAnyValue(m => m.Amount).Select(amount => amount.CanDecrement);
 
     // CommandHelper awaits the command, so an escaping exception would end in Blazor's unhandled error UI.
-    private async Task Book(Func<IObservable<System.Reactive.Unit>> booking)
+    private async Task Book(Func<IObservable<Unit>> booking)
     {
         try
         {

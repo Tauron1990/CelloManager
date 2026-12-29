@@ -9,6 +9,8 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging.Abstractions;
 using Xunit;
 
+// ReSharper disable AccessToDisposedClosure
+
 namespace CelloManager.Core.Tests;
 
 public sealed class SpoolStockLimitTests

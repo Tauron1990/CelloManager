@@ -10,6 +10,7 @@ using Flare.Extensions;
 using Flare.Theme.MaterialDesign3Expressive;
 using Microsoft.Extensions.DependencyInjection;
 using Xunit;
+using TestContext = Xunit.TestContext;
 
 namespace CelloManager.UI.Tests;
 
@@ -140,7 +141,7 @@ public sealed class FoilsViewerTests : BunitContext
     [Fact]
     public async Task FailedBookingIsReportedAndCanBeRepeated()
     {
-        AddFoils(Foil("50", "Matt", 3));
+        AddFoils(Foil("50", "Matt"));
         TaskCompletionSource<ErrorMessage> reported = new(TaskCreationOptions.RunContinuationsAsynchronously);
         using IDisposable subscription = Services.GetRequiredService<ErrorDispatcher>().Errors.Subscribe(error => reported.TrySetResult(error));
         IRenderedComponent<FoilsViewer> page = Render<FoilsViewer>();
@@ -148,7 +149,7 @@ public sealed class FoilsViewerTests : BunitContext
 
         await page.Find(AddButton).ClickAsync();
 
-        ErrorMessage message = await reported.Task.WaitAsync(TimeSpan.FromSeconds(5), Xunit.TestContext.Current.CancellationToken);
+        ErrorMessage message = await reported.Task.WaitAsync(TimeSpan.FromSeconds(5), TestContext.Current.CancellationToken);
         Assert.Equal("Server nicht erreichbar", message.Message);
 
         _manager.BookingError = null;
@@ -160,7 +161,7 @@ public sealed class FoilsViewerTests : BunitContext
     [Fact]
     public void ChangesFromOtherClientsAreShown()
     {
-        AddFoils(Foil("50", "Matt", 3));
+        AddFoils(Foil("50", "Matt"));
         IRenderedComponent<FoilsViewer> page = Render<FoilsViewer>();
 
         AddFoils(Foil("50", "Matt", 1000, 8), Foil("60", "Glanz"));
