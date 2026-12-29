@@ -1,5 +1,6 @@
 ﻿using ColloManager.Services.Data;
 using ColloManager.Services.Logic.Foil.SpoolManager;
+using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Mvc;
 using Observables.RestAPI;
 
@@ -78,31 +79,42 @@ public static class SpoolManagerApi
         return await manager.ExportToJson().ConfigureAwait(false);
     }
 
-    private static async Task<ErrorMessage?> ImportFromJson([FromServices] ISpoolManager manager, HttpRequest request, CancellationToken cancellationToken)
+    private static async Task<Results<Ok, UnprocessableEntity<ErrorMessage>>> ImportFromJson(
+        [FromServices] ISpoolManager manager,
+        HttpRequest request,
+        CancellationToken cancellationToken)
     {
         using StreamReader reader = new(request.Body);
         string data = await reader.ReadToEndAsync(cancellationToken).ConfigureAwait(false);
-        
-        if(string.IsNullOrWhiteSpace(data))
+
+        if (string.IsNullOrWhiteSpace(data))
         {
-            return new ErrorMessage("Api", "Data is null or whitespace");
+            return ToResult(new ErrorMessage("Api", "Data is null or whitespace"));
         }
-        
-        return await manager.ImportFromJson(data).ConfigureAwait(false);
+
+        ErrorMessage? error = await manager.ImportFromJson(data).ConfigureAwait(false);
+        return ToResult(error);
     }
 
-    private static async Task<ErrorMessage?> ImportFromLegacy([FromServices] ISpoolManager manager, HttpRequest request, CancellationToken cancellationToken)
+    private static async Task<Results<Ok, UnprocessableEntity<ErrorMessage>>> ImportFromLegacy(
+        [FromServices] ISpoolManager manager,
+        HttpRequest request,
+        CancellationToken cancellationToken)
     {
         using StreamReader reader = new(request.Body);
         string data = await reader.ReadToEndAsync(cancellationToken).ConfigureAwait(false);
-        
-        if(string.IsNullOrWhiteSpace(data))
+
+        if (string.IsNullOrWhiteSpace(data))
         {
-            return new ErrorMessage("Api", "Data is null or whitespace");
+            return ToResult(new ErrorMessage("Api", "Data is null or whitespace"));
         }
-        
-        return await manager.ImportFromLegacy(data).ConfigureAwait(false);
+
+        ErrorMessage? error = await manager.ImportFromLegacy(data).ConfigureAwait(false);
+        return ToResult(error);
     }
+
+    private static Results<Ok, UnprocessableEntity<ErrorMessage>> ToResult(ErrorMessage? error)
+        => error is null ? TypedResults.Ok() : TypedResults.UnprocessableEntity(error);
 
     private static async Task<bool> Delete([FromServices] ISpoolManager manager, [FromBody] SpoolData model)
     {

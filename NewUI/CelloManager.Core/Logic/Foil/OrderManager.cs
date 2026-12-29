@@ -110,13 +110,14 @@ public sealed partial class OrderManager : IOrderManager, IDisposable
         };
     }
 
-    public async Task CompledOrder(PendingOrder order, bool skipApplying)
+    public async Task<bool> CompledOrder(PendingOrder order, bool skipApplying)
     {
         if (!await _repository.CompleteOrder(order, skipApplying).ConfigureAwait(false))
         {
-            return;
+            return false;
         }
 
         _logger.LogInformation(new EventId(3002, "OrderCompleted"), "Order completed in inventory cache for {SpoolCount} spools", order.Spools.SelectMany(l => l.Spools).Count());
+        return true;
     }
 }
