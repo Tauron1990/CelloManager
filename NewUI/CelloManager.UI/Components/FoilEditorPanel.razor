@@ -1,0 +1,69 @@
+@using ColloManager.Services.Logic.Foil.SpoolManager
+@inherits ReactiveInjectableComponentBase<FoilEditorViewModel>
+
+@if (ViewModel is not null)
+{
+    <FlareStack Gap="FlareSpacing.Large" Align="FlareAlignItems.Start" Wrap Row>
+        <FlareStack>
+            <CommandHelper Command="@ViewModel.NewCommand" Context="cParam">
+                <FlareButton Variant="ButtonVariant.Filled" OnClick="cParam.OnExecute" Disabled="cParam.IsDisabled">Neue Folie</FlareButton>
+            </CommandHelper>
+            @if (ViewModel.Groups.Count == 0)
+            {
+                <FlareEmptyState Title="Keine Folien vorhanden" Description="Mit „Neue Folie“ wird die erste Folie angelegt."/>
+            }
+            @foreach (FoilEditorGroup group in ViewModel.Groups)
+            {
+                <FlareText @key="group.Name" Typo="TypographyScale.TitleMedium">@group.Name</FlareText>
+                @foreach (ReadySpoolModel foil in group.Foils)
+                {
+                    <CommandHelper @key="foil.Data.Id" Command="@ViewModel.SelectCommand" CommandParameter="foil" Context="cParam">
+                        <FlareButton Variant="ButtonVariant.Text" Selected="@(ViewModel.SelectedId == foil.Data.Id)" OnClick="cParam.OnExecute" Disabled="cParam.IsDisabled">@foil.Name.Value</FlareButton>
+                    </CommandHelper>
+                }
+            }
+        </FlareStack>
+        @if (ViewModel.IsEditing)
+        {
+            <FlareStack>
+                <FlareText Typo="TypographyScale.TitleMedium">@(ViewModel.IsNew ? "Neue Folie anlegen" : "Folie bearbeiten")</FlareText>
+                <FlareTextField Label="Name" Required Immediate @bind-Value="ViewModel.Name" ErrorText="@ViewModel.NameError"/>
+                <FlareTextField Label="Kategorie" Required Immediate @bind-Value="ViewModel.Category" ErrorText="@ViewModel.CategoryError" HelperText="Nur Buchstaben und Ziffern"/>
+                <FlareNumericField TValue="int?" Label="Anzahl" Required Immediate @bind-Value="ViewModel.Amount" ErrorText="@ViewModel.AmountError"/>
+                <FlareNumericField TValue="int?" Label="Benötigt" Immediate @bind-Value="ViewModel.NeedAmount" ErrorText="@ViewModel.NeedAmountError"/>
+                @if (ViewModel.Message is not null)
+                {
+                    <FlareAlert Severity="AlertSeverity.Warning">@ViewModel.Message</FlareAlert>
+                }
+                <FlareStack Wrap Row>
+                    <CommandHelper Command="@ViewModel.SaveCommand" Context="cParam">
+                        <FlareButton Variant="ButtonVariant.Filled" OnClick="cParam.OnExecute" Disabled="cParam.IsDisabled">Speichern</FlareButton>
+                    </CommandHelper>
+                    <CommandHelper Command="@ViewModel.CancelCommand" Context="cParam">
+                        <FlareButton Variant="ButtonVariant.Text" OnClick="cParam.OnExecute" Disabled="cParam.IsDisabled">Abbrechen</FlareButton>
+                    </CommandHelper>
+                    @if (!ViewModel.IsNew)
+                    {
+                        <CommandHelper Command="@ViewModel.RequestDeleteCommand" Context="cParam">
+                            <FlareButton Variant="ButtonVariant.Outlined" OnClick="cParam.OnExecute" Disabled="cParam.IsDisabled">Löschen</FlareButton>
+                        </CommandHelper>
+                    }
+                </FlareStack>
+            </FlareStack>
+        }
+    </FlareStack>
+
+    <FlareDialog Title="Folie löschen?" CloseOnEsc @bind-Visible="ViewModel.IsDeleteDialogOpen">
+        <ChildContent>
+            <FlareText>@ViewModel.DeleteQuestion</FlareText>
+        </ChildContent>
+        <ActionsContent>
+            <CommandHelper Command="@ViewModel.CancelDeleteCommand" Context="cParam">
+                <FlareButton Variant="ButtonVariant.Text" OnClick="cParam.OnExecute" Disabled="cParam.IsDisabled">Abbrechen</FlareButton>
+            </CommandHelper>
+            <CommandHelper Command="@ViewModel.ConfirmDeleteCommand" Context="cParam">
+                <FlareButton Variant="ButtonVariant.Filled" OnClick="cParam.OnExecute" Disabled="cParam.IsDisabled">Löschen</FlareButton>
+            </CommandHelper>
+        </ActionsContent>
+    </FlareDialog>
+}

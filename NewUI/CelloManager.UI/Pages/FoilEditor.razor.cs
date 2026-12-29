@@ -2,6 +2,6 @@
 
 namespace CelloManager.UI.Pages;
 
-public partial class editor : ComponentBase
+public partial class FoilEditor : ComponentBase
 {
 }
