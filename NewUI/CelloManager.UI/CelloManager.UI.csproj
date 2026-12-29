@@ -44,6 +44,9 @@
       <Compile Update="Layout\MainLayout.cs">
         <DependentUpon>MainLayout.razor</DependentUpon>
       </Compile>
+      <Compile Update="Pages\FoilsViewer.cs">
+        <DependentUpon>FoilsViewer.razor</DependentUpon>
+      </Compile>
     </ItemGroup>
 
 </Project>
