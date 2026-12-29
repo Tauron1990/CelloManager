@@ -108,6 +108,7 @@ public sealed partial class SpoolManager : ISpoolManager
 
         EntityId id = SpoolData.CreateId(name ?? old.Name, category ?? old.Category);
 
+        // An update is a delivery to the warehouse: a spool that no longer exists is created again on purpose.
         if (id == old.Id)
         {
             await _repository.UpdateSpool(old with { Amount = amount, NeedAmount = needAmount }).ConfigureAwait(false);

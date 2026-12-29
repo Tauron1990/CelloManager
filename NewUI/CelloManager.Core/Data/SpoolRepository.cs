@@ -81,7 +81,15 @@ public sealed partial class SpoolRepository(ErrorDispatcher errorDispatcher, Dat
         await _mutationGate.WaitAsync().ConfigureAwait(false);
         try
         {
-            await _spoolOperator.Replace(old, newData).ConfigureAwait(false);
+            if (_spools.Lookup(old.Id).HasValue)
+            {
+                await _spoolOperator.Replace(old, newData).ConfigureAwait(false);
+            }
+            else
+            {
+                // The old spool was deleted in the meantime, so there is no row to remove.
+                await _spoolOperator.AddOrUpdate(_spools.Lookup, newData).ConfigureAwait(false);
+            }
 
             _spools.Edit(update =>
                          {
