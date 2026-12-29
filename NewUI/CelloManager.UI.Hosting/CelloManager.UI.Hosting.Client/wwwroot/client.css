@@ -115,3 +115,21 @@ body {
 .flare-tabs:not(.flare-tabs--vertical) .flare-tabs__bar {
     justify-content: safe center;
 }
+
+/* Header content such as a button must not push the tabs aside: equal outer columns keep them in the middle.
+ * Narrow windows keep the default layout, as the columns would overlap there. */
+@media (min-width: 720px) {
+    .flare-tabs:not(.flare-tabs--vertical) .flare-tabs__bar-wrap:has(> .flare-tabs__header-end) {
+        display: grid;
+        grid-template-columns: 1fr minmax(0, auto) 1fr;
+    }
+
+    .flare-tabs__bar-wrap:has(> .flare-tabs__header-end) > .flare-tabs__strip {
+        grid-column: 2;
+    }
+
+    .flare-tabs__bar-wrap:has(> .flare-tabs__header-end) > .flare-tabs__header-end {
+        grid-column: 3;
+        justify-self: end;
+    }
+}
