@@ -2,7 +2,6 @@
 using ColloManager.Services.Logic.Foil.SpoolManager;
 using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Mvc;
-using Observables.RestAPI;
 
 namespace CelloManager.UI.Hosting.Services;
 
@@ -42,11 +41,14 @@ public static class SpoolManagerApi
         return await manager.ValidateName(request).ConfigureAwait(false);
     }
     
-    private static async Task<bool> ValidateModifyName([FromServices]ISpoolManager manager, [FromBody]OldValidateNameRequest request)
+    private static async Task<Results<Ok<bool>, ProblemHttpResult>> ValidateModifyName([FromServices]ISpoolManager manager, [FromBody]OldValidateNameRequest request)
     {
-        ArgumentNullException.ThrowIfNull(request);
+        if (!IsComplete(request.Old))
+        {
+            return TypedResults.Problem("A complete old spool is required.", statusCode: StatusCodes.Status400BadRequest);
+        }
         
-        return await manager.ValidateModifyName(request).ConfigureAwait(false);
+        return TypedResults.Ok(await manager.ValidateModifyName(request).ConfigureAwait(false));
     }
     
     private static async Task<bool> Exist([FromServices]ISpoolManager manager, [FromQuery]SpoolName name, [FromQuery]SpoolCategory category)
@@ -67,13 +69,24 @@ public static class SpoolManagerApi
         return await manager.CreateSpool(data.Name, data.Category, data.Amount, data.NeedAmount).ConfigureAwait(false);
     }
 
-    private static async Task<bool> UpdateSpool([FromServices] ISpoolManager manager, [FromBody] UpdateSpoolRequest request)
+    private static async Task<Results<Ok<bool>, ProblemHttpResult>> UpdateSpool([FromServices] ISpoolManager manager, [FromBody] UpdateSpoolRequest request)
     {
-        ArgumentNullException.ThrowIfNull(request);
+        if (!IsComplete(request.OldData) || !request.Amount.IsInitialized() || !request.NeedAmount.IsInitialized())
+        {
+            return TypedResults.Problem("A complete old spool, amount and needAmount are required.", statusCode: StatusCodes.Status400BadRequest);
+        }
         
-        return await manager.UpdateSpool(request.OldData, request.Name, request.Category, request.Amount, request.NeedAmount).ConfigureAwait(false);
+        bool updated = await manager.UpdateSpool(request.OldData, request.Name, request.Category, request.Amount, request.NeedAmount).ConfigureAwait(false);
+        return TypedResults.Ok(updated);
     }
-    
+
+    // Properties missing in the JSON leave the value objects uninitialized, which would throw on first access.
+    private static bool IsComplete(SpoolData? spool)
+        => spool is { Name: not null, Category: not null }
+        && spool.Id.IsInitialized()
+        && spool.Amount.IsInitialized()
+        && spool.NeedAmount.IsInitialized();
+
     private static async Task<ExportResult> ExportToJson([FromServices] ISpoolManager manager)
     {
         return await manager.ExportToJson().ConfigureAwait(false);
@@ -130,7 +143,7 @@ public static class SpoolManagerApi
         await manager.RunDecrement(model).ConfigureAwait(false);
     }
 
-    private static async Task RunIncrement([FromServices] ISpoolManager manager, [Body] SpoolData model)
+    private static async Task RunIncrement([FromServices] ISpoolManager manager, [FromBody] SpoolData model)
     {
         ArgumentNullException.ThrowIfNull(model);
 

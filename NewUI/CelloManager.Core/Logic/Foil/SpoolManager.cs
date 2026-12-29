@@ -306,7 +306,11 @@ public sealed class SpoolManager : ISpoolManager
     public async Task<bool> Delete(SpoolData model)
     {
         bool result = await _repository.Delete(model).ConfigureAwait(false);
-        _logger.LogInformation(new EventId(2005, "SpoolDeleted"), "Spool removed from the inventory cache");
+
+        if (result)
+        {
+            _logger.LogInformation(new EventId(2005, "SpoolDeleted"), "Spool removed from the inventory cache");
+        }
 
         return result;
     }
