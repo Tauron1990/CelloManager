@@ -3,7 +3,6 @@ using System.Reactive.Linq;
 using ColloManager.Services;
 using ColloManager.Services.Data;
 using ColloManager.Services.Logic.Foil.SpoolPriceManager;
-using ReactiveUI.SourceGenerators;
 
 namespace CelloManager.UI.ViewModels;
 

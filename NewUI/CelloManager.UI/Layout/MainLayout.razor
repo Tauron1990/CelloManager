@@ -23,7 +23,11 @@
         </FlareAppBar>
     </FlareLayoutAppBar>
     <FlareLayoutDrawer Open>
-        
+        <FlareNavLink Href="" Match="NavMatchMode.Exact">Dashboard</FlareNavLink>
+        <FlareNavGroup Label="Cello Manager">
+            <FlareNavLink Href="cellomanager">Folien</FlareNavLink>
+            <FlareNavLink Href="editor">Editor</FlareNavLink>
+        </FlareNavGroup>
     </FlareLayoutDrawer>
     <FlareLayoutContent FillHeight>
         <FlarePaper Elevation="5" Padding="FlareSpacing.Large" FillHeight>
