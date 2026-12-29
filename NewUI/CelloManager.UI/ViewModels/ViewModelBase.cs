@@ -6,7 +6,7 @@ using ReflectionIT.DisposeGenerator.Attributes;
 namespace CelloManager.UI.ViewModels;
 
 [Disposable]
-public partial class ViewModelBase : ReactiveObject
+public partial class ViewModelBase : ReactiveObject, IDisposable
 {
     protected ErrorDispatcher ErrorDispatcher { get; }
 
