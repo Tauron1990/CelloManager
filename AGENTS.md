@@ -56,6 +56,27 @@ The solution and Core project reference `Reimpl\CelloManager.Data\CelloManager.D
 - Keep changes focused; inspect callers and tests before changing startup, service lifetimes, database behavior or UI workflows. Do not overwrite unrelated user changes.
 - Before finishing, inspect the diff and run the narrowest meaningful build or tests; report existing configuration blockers separately. Documentation-only changes do not require a build.
 
+## Final review
+
+Whoever reviews and commits a completed change (the user, a stronger model, or the implementing model itself if it commits directly) works through these steps in order. Small models that hand over their changes skip this section.
+
+1. Check the Windows integrity level of the repository folder. Sandboxed tools can leave it at `Low`; programs started from `bin` then run with restricted rights, `dotnet test` aborts with `Win32Exception (5)` and tests cannot write to `%TEMP%`. Run from the repository root in PowerShell:
+
+   ```powershell
+   icacls . | Select-String 'Low Mandatory Level|Niedrige Verbindlichkeitsstufe'
+   ```
+
+   No output means that nothing needs to be done. Otherwise reset the level to medium, run the check again and mention the reset in the report:
+
+   ```powershell
+   icacls . /setintegritylevel '(OI)(CI)M'
+   ```
+
+   Change only the repository folder. If the reset fails or the level is still low, stop and report it.
+2. Inspect the complete diff against the task or plan, including whether new tests fail without the fix.
+3. Run the relevant tests in the repository. Name any problem to the user before continuing.
+4. Commit according to "Commits" and move a completed plan to `plans/done/`.
+
 ## Commits
 
 - Exception for small models (such as Qwen3.5-9B or other small local models): do not commit. Leave the completed changes uncommitted in the working tree, report the changed files and the check results, and stop. The user or a stronger model reviews the diff and commits it.
