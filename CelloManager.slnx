@@ -8,13 +8,22 @@
     <Project Path="NewUI/CelloManager.Core/CelloManager.Core.csproj">
       <BuildType Solution="Release Debug|*" Project="Debug" />
     </Project>
+    <Project Path="NewUI/CelloManager.Core.Tests/CelloManager.Core.Tests.csproj">
+      <BuildType Solution="Release Debug|*" Project="Debug" />
+    </Project>
     <Project Path="NewUI/CelloManager.UI.Hosting/CelloManager.UI.Hosting.Client/CelloManager.UI.Hosting.Client.csproj">
+      <BuildType Solution="Release Debug|*" Project="Debug" />
+    </Project>
+    <Project Path="NewUI/CelloManager.UI.Hosting/CelloManager.UI.Hosting.Tests/CelloManager.UI.Hosting.Tests.csproj">
       <BuildType Solution="Release Debug|*" Project="Debug" />
     </Project>
     <Project Path="NewUI/CelloManager.UI.Hosting/CelloManager.UI.Hosting/CelloManager.UI.Hosting.csproj">
       <BuildType Solution="Release Debug|*" Project="Debug" />
     </Project>
     <Project Path="NewUI/CelloManager.UI/CelloManager.UI.csproj">
+      <BuildType Solution="Release Debug|*" Project="Debug" />
+    </Project>
+    <Project Path="NewUI/ColloManager.Services.Tests/ColloManager.Services.Tests.csproj">
       <BuildType Solution="Release Debug|*" Project="Debug" />
     </Project>
     <Project Path="NewUI/ColloManager.Services/ColloManager.Services.csproj">

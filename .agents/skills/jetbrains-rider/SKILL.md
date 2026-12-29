@@ -1,6 +1,6 @@
 ---
 name: jetbrains-rider
-description: Use JetBrains Rider through its MCP server to work on the CelloManager solution - find symbols, usages and implementations, check files for errors, rename or safely delete symbols, change signatures, build, and debug. Use when Rider MCP tools (execute_tool, search_symbol, find_usages, rename_refactoring, ...) are available and the task reads or changes C# or Razor code. Covers the command syntax and the project-specific traps, such as test projects that Rider does not see.
+description: Use JetBrains Rider through its MCP server to work on the CelloManager solution - find symbols, usages and implementations, check files for errors, rename or safely delete symbols, change signatures, build, and debug. Use when Rider MCP tools (execute_tool, search_symbol, find_usages, rename_refactoring, ...) are available and the task reads or changes C# or Razor code. Covers the command syntax and the project-specific traps, such as run configurations that open production data.
 ---
 
 # JetBrains Rider
@@ -16,10 +16,7 @@ If no Rider tool is available or a call cannot reach the IDE, use text search, n
 
 ## Know these traps first
 
-1. **Rider does not see the test projects.** `CelloManager.Core.Tests`, `ColloManager.Services.Tests` and `CelloManager.UI.Hosting.Tests` are not in the solution.
-   - `find_usages`, `rename_refactoring`, `safe_delete` and `change_api_signature` ignore usages in tests. "No usages" does not mean unused.
-   - Before you delete, and after you rename or change a signature, search the old name as text in the test folders. Fix the tests by hand.
-   - Run tests with `dotnet test`, not with `test_run_start`.
+1. **Rider only sees projects in `CelloManager.slnx`.** The three `NewUI` test projects are included; other projects in the repository may not be. If `get_solution_projects` does not list a project, usage search and refactorings ignore it, so search it as text before you rename or delete.
 2. **Starting the host opens production data.** The run configuration `CelloManager.UI.Hosting: http` sets no `DatabaseDirectory`, so running or debugging it opens the real databases. Do not start it with `execute_run_configuration` or `xdebug_start_debugger_session` unless the user has agreed.
 3. **Do not use Rider's database tools** (`execute_sql_query`, `preview_table_data`, `create_database_connection`, ...) on the user's databases.
 4. **A whole-solution build fails** because of `Test\ConsoleApp1`. Build single projects with `dotnet build` as listed in `AGENTS.md`.
@@ -55,7 +52,7 @@ Tool names and flags differ between Rider versions. If a call is refused, trust 
 | Where is this text? | `search_text --q <text> --paths '["<glob>"]'` |
 | Where is this file? | `search_file --q <glob>` |
 
-Get the declaring file from `search_symbol` first. `"more": true` means the list was cut: raise `--limit` or narrow `--paths`. Text search does cover the test folders:
+Get the declaring file from `search_symbol` first. `"more": true` means the list was cut: raise `--limit` or narrow `--paths`. To search only the tests:
 
 ```text
 search_text --q ImportFileResolver --paths '["NewUI/CelloManager.Core.Tests/**","NewUI/ColloManager.Services.Tests/**","NewUI/CelloManager.UI.Hosting/CelloManager.UI.Hosting.Tests/**"]' --limit 50
@@ -70,18 +67,17 @@ search_text --q ImportFileResolver --paths '["NewUI/CelloManager.Core.Tests/**",
 | Change parameters | `change_api_signature` (read its schema first) |
 
 1. Run with `--preview true` and read the affected files and `conflicts`.
-2. Search the test folders for the name (trap 1).
-3. Run again without `--preview`. Only `"applied": true` means that files changed.
-4. After a timeout, check whether the change was made before you repeat it.
-5. Fix the tests, then review `git diff`.
+2. Run again without `--preview`. Only `"applied": true` means that files changed.
+3. After a timeout, check whether the change was made before you repeat it.
+4. Review `git diff`.
 
 Renaming can change behavior here: JSON property names, API routes and EF Core column names may come from C# names. Check these before renaming a contract or entity member, and never rename inside existing migrations. Keep the `ColloManager` spelling.
 
 ## Check your change
 
-1. `get_file_problems --filePath <file> --errorsOnly true` for each edited file. Use `--errorsOnly false` to include warnings. Test files are outside the solution, so rely on `dotnet build` for them.
+1. `get_file_problems --filePath <file> --errorsOnly true` for each edited file. Use `--errorsOnly false` to include warnings.
 2. `dotnet build` for the affected project.
-3. `dotnet test` for the affected test project.
+3. `dotnet test` for the affected test project, or in Rider `test_run_start --projectNames '["CelloManager.Core.Tests"]'` and then `test_run_state`. Only `"allPassed": true` counts as success.
 
 `reformat_file` rewrites the whole file. Skip it if that would mix unrelated formatting into your diff.
 
