@@ -4,7 +4,7 @@ Use this guide when preparing an implementation plan. Write for an implementer w
 
 Write plans in English: it matches the code and the repository rules, and small models usually follow English instructions more reliably.
 
-Unless the user names another implementer, assume a small local model such as Qwen3.5-9B (Q4_K_M): it follows exact instructions, but must not have to investigate, design or choose between options. The planner does that work. A smaller task may have fewer steps, but never less precise ones.
+Recommend one implementer for the whole plan as described in "Recommended implementer", unless the user names one. Whichever model it is, the planner does the investigation, design and decisions. For Qwen, a small local model such as Qwen3.5-9B (Q4_K_M), the instructions must be exact, because it must not have to investigate, design or choose between options. A smaller task may have fewer steps, but never less precise ones.
 
 ## Before writing the plan
 
@@ -13,7 +13,22 @@ Unless the user names another implementer, assume a small local model such as Qw
 3. Identify affected layers and dependencies, including shared contracts, client proxies, host endpoints and persistence when applicable. Preserve data safety and other rules in `AGENTS.md`.
 4. Choose the smallest change that satisfies the request. Record anything deliberately out of scope and any known blocker.
 5. Resolve every open question yourself or ask the user. A plan with an unresolved decision is a draft: mark it `Status: draft` and do not hand it over.
-6. Decide whether the task suits a small model. Concurrency, EF migrations, service lifetimes and open-ended UI design are suitable only if the plan contains the critical code and the planner has compiled and tested it. Otherwise state `Implementer: stronger model required` at the top of the plan.
+6. Choose the recommended implementer; see "Recommended implementer".
+
+## Recommended implementer
+
+Recommend the least expensive model that can implement the whole plan reliably. The most demanding step decides; do not assign models to individual steps.
+
+| Model | Suitable for |
+| --- | --- |
+| Qwen | Few, mechanical changes that follow an existing pattern in the repository. Every step is fully specified, and automated checks detect mistakes. |
+| Sonnet | Changes across several files, new view models and components, or API changes along existing patterns. The design is decided and acceptance tests cover the behavior. |
+| Opus | Concurrency, EF migrations, service lifetimes, data safety, security, bugs with an unknown cause, open-ended UI design, or behavior that tests cover only partly. |
+
+- When in doubt between two models, recommend the stronger one.
+- An Opus topic may go to Sonnet or Qwen only if the plan contains the critical code and the planner has compiled and tested it.
+- Give the reason in one sentence that names the deciding step or risk. If a cheaper model would become suitable through a small change to the plan, make that change instead of only mentioning it.
+- The recommendation is advice: the user decides. If the user chooses a weaker model, add the missing detail before handing over the plan.
 
 ## Where plans are stored
 
@@ -46,7 +61,8 @@ The change counts as implemented when all acceptance tests pass unchanged, the e
 
 Start with:
 
-- **Status and implementer:** `draft` or `ready`, and the intended implementer.
+- **Status:** `draft` or `ready`.
+- **Recommended implementer:** `Opus`, `Sonnet` or `Qwen` for the whole plan, followed by the reason in one sentence. If the user named the implementer, say so instead of giving a reason. Repeat the recommendation when presenting the plan to the user.
 - **Goal:** one or two sentences describing the user-visible result.
 - **Acceptance criteria:** observable outcomes, including relevant failure and boundary cases.
 - **Scope:** exact files or components to change, integration points, and what must remain unchanged. Mark new files explicitly.
@@ -120,7 +136,7 @@ When relevant, specify the route or entry point, component hierarchy, layout and
 - Give the exact commands and expected results for the acceptance tests and the existing tests. For a bug, an acceptance test must reproduce it before the fix when practical.
 - The user performs the UI review. List manual UI checks for the user when applicable, separate from the implementer's steps: navigation, interactions, relevant states, keyboard use and representative viewport sizes. State the expected result for each check. The implementer reports them as open; they do not block the commit or moving the plan to `plans/done/`. If the review leads to changes, the user starts a new plan.
 - List prerequisites and known build or environment blockers. Do not present guesses as facts: verify every command, dependency and design detail before marking the plan `ready`.
-- End a plan for a small model with a handover instead of a commit: leave the changes uncommitted, report the changed files and check results, and stop. The reviewer commits, merges the task branch into the base branch and moves the plan to `plans/done/`. For other implementers, give the exact commit command with explicit paths, the full message and a trailer naming the implementing model.
+- End a plan for Qwen or Sonnet with a handover instead of a commit: leave the changes uncommitted, report the changed files and check results, and stop. The reviewer commits, merges the task branch into the base branch and moves the plan to `plans/done/`. For Opus, give the exact commit command with explicit paths, the full message and a trailer naming the implementing model.
 - Finish with a completion checklist mapping the acceptance criteria to checks. Report anything that could not be verified and why; documentation-only changes do not need a build.
 
 ## Check before handoff
@@ -133,5 +149,6 @@ The planner checks the finished plan before setting it to `ready`. A full trial 
 4. Confirm that the acceptance tests and stubs are committed, that the affected projects compile and that each test fails for the expected reason.
 5. Only if the plan contains critical code, such as locking, transactions or migrations: compile that part and run its acceptance tests against it in a separate temporary Git worktree, then remove the worktree.
 6. Confirm that every acceptance criterion maps to an acceptance test, another automated check or a manual UI check for the user and that no step requires a decision or further investigation.
+7. Confirm that the recommended implementer still fits the finished steps and that its reason is stated.
 
 If a required check is not possible, for example in plan mode, keep the plan at `draft`, state what is unchecked and complete the check before handing it over.
