@@ -23,6 +23,9 @@
     <Project Path="NewUI/CelloManager.UI/CelloManager.UI.csproj">
       <BuildType Solution="Release Debug|*" Project="Debug" />
     </Project>
+    <Project Path="NewUI/CelloManager.UI.Tests/CelloManager.UI.Tests.csproj">
+      <BuildType Solution="Release Debug|*" Project="Debug" />
+    </Project>
     <Project Path="NewUI/ColloManager.Services.Tests/ColloManager.Services.Tests.csproj">
       <BuildType Solution="Release Debug|*" Project="Debug" />
     </Project>
