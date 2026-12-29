@@ -9,5 +9,8 @@ public interface IOrderManager
     IObservable<IChangeSet<PendingOrder, EntityId>> Orders { get; }
     Task<PendingOrder> GetAll();
     Task<bool> PlaceOrder();
-    Task CompledOrder(PendingOrder order, bool skipApplying);
+    /// <summary>
+    /// Completes an order and returns false if the order does not exist, for example because it was already completed.
+    /// </summary>
+    Task<bool> CompledOrder(PendingOrder order, bool skipApplying);
 }

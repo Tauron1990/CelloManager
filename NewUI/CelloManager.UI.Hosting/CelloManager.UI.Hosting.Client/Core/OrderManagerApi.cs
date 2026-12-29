@@ -1,6 +1,8 @@
 ﻿using ColloManager.Services.Data;
 using ColloManager.Services.Logic.Foil.Orders;
 using DynamicData;
+using Observables.RestAPI;
+using System.Net;
 
 namespace CelloManager.UI.Hosting.Client.Core;
 
@@ -14,5 +16,16 @@ public sealed class OrderManagerApi(IEventApi events, IOrderManagerApi orders) :
 
     public Task<bool> PlaceOrder() => orders.PlaceOrder();
 
-    public Task CompledOrder(PendingOrder order, bool skipApplying) => orders.CompledOrder(new CompledOrderRequest(order, skipApplying));
+    public async Task<bool> CompledOrder(PendingOrder order, bool skipApplying)
+    {
+        try
+        {
+            await orders.CompledOrder(new CompledOrderRequest(order, skipApplying)).ConfigureAwait(false);
+            return true;
+        }
+        catch (ApiException e) when (e.StatusCode == HttpStatusCode.NotFound)
+        {
+            return false;
+        }
+    }
 }

@@ -44,6 +44,7 @@ Path-based imports (`/api/spoolmanager/import` and `/api/spoolmanager/legacyImpo
 - Inventory imports require `.json`, legacy imports `.db`. Paths that contain symbolic links or junctions below a permitted directory are rejected.
 - Missing and forbidden files return the same error; the reason is only written to the log.
 - A JSON import must be a non-empty list whose records all contain `Name`, `Category`, `Amount` and `NeedAmount`; field names ignore case. Amounts are whole numbers from -1 (not set) to 32766. One invalid record rejects the whole import.
+- A failed import returns status 422 with `name` and `message` as JSON; a successful import returns 200.
 
 ## Protection against foreign websites
 

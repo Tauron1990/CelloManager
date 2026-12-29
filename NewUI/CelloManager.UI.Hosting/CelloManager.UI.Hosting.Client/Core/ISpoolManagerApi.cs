@@ -29,10 +29,10 @@ public interface ISpoolManagerApi
     Task<ExportResult> ExportToJson();
     
     [Post("/import")]
-    Task<ErrorMessage?> ImportFromJson([Body]string data);
+    Task ImportFromJson([Body]string data);
 
     [Post("/legacyImport")]
-    Task<ErrorMessage?> ImportFromLegacy([Body]string data);
+    Task ImportFromLegacy([Body]string data);
     
     [Post("/delete")]
     Task<bool> Delete([Body]SpoolData model);

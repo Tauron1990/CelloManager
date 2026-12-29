@@ -6,7 +6,7 @@
 - `NewUI\CelloManager.UI.Hosting\CelloManager.UI.Hosting.Client` is the Blazor WebAssembly client; `CelloManager.UI.Hosting` in the same directory is the ASP.NET Core web/API host.
 - `NewUI\ColloManager.Services` defines shared domain models, service contracts and serialization; preserve the `ColloManager` spelling in paths and namespaces.
 - `NewUI\CelloManager.Core` implements backend logic, repositories, database setup and background tasks. `Reimpl\CelloManager.legacy.zip` contains legacy application material.
-- `CelloManager.slnx` is the current solution; the `NewUI` Core, Services and Hosting xUnit test projects are invoked directly and are not included in it.
+- `CelloManager.slnx` is the current solution; it includes the `NewUI` Core, Services and Hosting xUnit test projects.
 
 ## Website architecture
 
@@ -51,6 +51,7 @@ The solution and Core project reference `Reimpl\CelloManager.Data\CelloManager.D
 
 ## Change guidance
 
+- If JetBrains Rider MCP tools are available, read [.agents/skills/jetbrains-rider/SKILL.md](.agents/skills/jetbrains-rider/SKILL.md) before using them.
 - When preparing an implementation plan, follow [Plan.md](Plan.md) for granular steps, acceptance criteria and verification.
 - Follow surrounding C#/Razor conventions; nullable reference types are enabled, and C# generally uses file-scoped namespaces, four-space indentation and braces.
 - Keep changes focused; inspect callers and tests before changing startup, service lifetimes, database behavior or UI workflows. Do not overwrite unrelated user changes.
@@ -81,7 +82,7 @@ Whoever reviews and commits a completed change (the user, a stronger model, or t
 
 3. Inspect the complete diff against the task or plan. Check that no `NotImplementedException` stub from the plan remains, that the code does not merely special-case the test data, and that any other new tests fail without the fix.
 4. Run the acceptance tests and the other relevant tests in the repository. Name any problem to the user before continuing.
-5. Commit according to "Commits". If the plan used a task branch, merge it into the base branch named in the plan. Then move a completed plan to `plans/done/`.
+5. Commit according to "Commits". If the plan used a task branch, merge it into the base branch named in the plan. Then move a completed plan to `plans/done/`. If a copy of the plan exists outside `plans/`, for example in the repository root, check that it contains nothing that is missing from the moved plan, then delete it and remove it from the Git index. Never commit it.
 6. List the plan's manual UI checks in the report. The user performs them and starts a new plan if changes are needed; they do not block the previous steps.
 
 ## Commits
