@@ -15,7 +15,7 @@ using ReactiveUI.Primitives.Extensions.Reactive;
 namespace CelloManager.UI.Hosting.Services;
 
 public sealed class EventsApiHelper(IOptions<JsonOptions> jsonOptions, ISpoolManager spoolManager, 
-    ISpoolPriceManager spoolPriceManager, IOrderManager orderManager)
+    ISpoolPriceManager spoolPriceManager, IOrderManager orderManager, IHostApplicationLifetime lifetime)
 {
     private readonly JsonSerializerOptions _options = jsonOptions.Value.SerializerOptions;
     
@@ -40,6 +40,14 @@ public sealed class EventsApiHelper(IOptions<JsonOptions> jsonOptions, ISpoolMan
         
         cancellationToken.Register(sub => ((IDisposable)sub!).Dispose(), subscription);
         cancellationToken.Register(chan => ((Channel<SseItem<string>>)chan!).Writer.TryComplete(), channel);
+        
+        // Kestrel waits for open requests during the shutdown, so the stream has to end by itself.
+        CancellationTokenRegistration stopping = lifetime.ApplicationStopping.Register(() =>
+        {
+            subscription.Dispose();
+            channel.Writer.TryComplete();
+        });
+        cancellationToken.Register(() => stopping.Dispose());
         
         return Results.ServerSentEvents(channel.Reader.ReadAllAsync(cancellationToken));
 

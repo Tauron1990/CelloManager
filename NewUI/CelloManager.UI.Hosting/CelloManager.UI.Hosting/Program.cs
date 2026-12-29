@@ -76,6 +76,13 @@ app.Use(async (context, next) =>
                         return;
                     }
 
+                    if (!HttpMethods.IsGet(context.Request.Method) && !HttpMethods.IsHead(context.Request.Method))
+                    {
+                        context.Response.StatusCode = StatusCodes.Status405MethodNotAllowed;
+                        context.Response.Headers.Append("Allow", "GET, HEAD");
+                        return;
+                    }
+
                     IFileInfo indexFile = app.Environment.WebRootFileProvider.GetFileInfo("index.html");
                     if (!indexFile.Exists)
                     {
