@@ -26,6 +26,20 @@ The `plans` folder is excluded through `.gitignore`: plans are local working doc
 
 The tracked files in `.junie/plans` predate this rule; leave them in place and do not add new plans there.
 
+## Acceptance tests
+
+For every change in behavior, the planner writes the acceptance tests before handing over the plan. The implementer makes them pass and never edits them. Documentation, purely visual changes and refactorings without a change in behavior need none; state the reason in the plan and name the existing tests that must stay green.
+
+1. Create the local branch `task/<topic>` from the current branch and record both names in the plan.
+2. Write the tests in the existing test projects, in files of their own. Cover every automatable acceptance criterion, including failure and boundary cases, so that code written only to satisfy one example does not pass. Test observable behavior, not implementation details the plan does not prescribe.
+3. If the tests need types or members that do not exist yet, add stubs with the final signatures whose bodies throw `NotImplementedException`. Update all implementers of a changed interface so that the affected projects compile. Do not add any other production code.
+4. Run the tests. Each must fail at the expected assertion or stub, not because of its setup. Mark a test that already passes as a regression guard in the plan. All tests that existed before must give their baseline result.
+5. Commit only the tests and stubs locally and record the full commit hash and the protected test files in the plan. Do not push or merge this commit before the implementation is complete.
+
+If a test turns out to be wrong, only the planner or reviewer corrects it, in a new commit, and updates the hash in the plan.
+
+The change counts as implemented when all acceptance tests pass unchanged, the existing tests still give their baseline result, and the diff review succeeds. Passing tests alone are not enough. Manual UI checks are separate; see "Verification and handoff".
+
 ## Plan format
 
 Start with:
@@ -36,9 +50,10 @@ Start with:
 - **Scope:** exact files or components to change, integration points, and what must remain unchanged. Mark new files explicitly.
 - **Assumptions and blockers:** distinguish confirmed facts from assumptions. A `ready` plan has no blocking unknowns.
 - **Rules for this task:** copy the relevant rules from `AGENTS.md` into the plan, such as data safety, known build failures and commit rules. A reference alone is not enough.
-- **Preflight:** exact commands and expected results for the branch, `git status --short` and the baseline build or tests. List existing user changes that must stay untouched.
+- **Acceptance tests:** task and base branch, commit hash, protected test files, test names with the criterion each one covers, the expected failure before the implementation, and the command that runs them; or the reason why there are none.
+- **Preflight:** exact commands and expected results for the task branch, `git status --short` and the baseline build or tests, including the acceptance tests that must still fail. List existing user changes that must stay untouched.
 
-Then give numbered steps in dependency order, each with a checkbox that the implementer ticks once its check passes. A step changes one file with one cohesive outcome. The affected projects must compile after every step; state any exception, such as a test that is expected to fail, explicitly.
+Then give numbered steps in dependency order, each with a checkbox that the implementer ticks once its check passes. A step changes one file with one cohesive outcome. The affected projects must compile after every step; state any exception, such as a test that is expected to fail, explicitly. For each step, name the acceptance tests that must pass after it and those that still fail.
 
 ### How much code to include
 
@@ -50,7 +65,7 @@ Include code only where words would leave room for a wrong result:
 - short logic whose order or details are critical, such as locking, transactions, disposal or EF migrations;
 - calls to an API that is unfamiliar or easily misused and has no example in the repository.
 
-Keep each snippet to the critical lines. Do not include routine code, code the implementer can copy from a named pattern, or whole methods and files when only a part is critical. For tests, give the name, setup, action and assertions in words. If a description is ambiguous, sharpen the wording first and add code only if that is not enough.
+Keep each snippet to the critical lines. Do not include routine code, code the implementer can copy from a named pattern, or whole methods and files when only a part is critical. Acceptance tests already exist as code; refer to them by name instead of repeating them. Describe any additional test in words: name, setup, action and assertions. If a description is ambiguous, sharpen the wording first and add code only if that is not enough.
 
 ### Step template
 
@@ -90,7 +105,7 @@ Copy these rules into every plan:
 1. Work through the steps in order. Do not start a step before the previous check has passed.
 2. If the anchor text is missing or occurs more than once, stop and report. Do not guess another location.
 3. If a check fails, make at most two corrections, only within the code of the current step. Then stop and report the command and its complete error output.
-4. Never change, skip or delete a test to make it pass unless the step says so.
+4. Never change, skip or delete an acceptance test. Change another test only if the step says so. If an acceptance test seems wrong or cannot be satisfied, stop and report why.
 5. Do not change files outside the scope, add packages or fix unrelated problems. Report them instead.
 6. When stopping, leave the working tree as it is. Do not reset, restore or delete anything.
 
@@ -100,10 +115,10 @@ When relevant, specify the route or entry point, component hierarchy, layout and
 
 ## Verification and handoff
 
-- List focused automated tests to add or update, their key assertions and exact commands with expected results. For a bug, include a reproduction that fails before the fix when practical.
-- Give manual UI checks when applicable: navigation, interactions, relevant states, keyboard use and representative viewport sizes. State the expected result for each check.
+- Give the exact commands and expected results for the acceptance tests and the existing tests. For a bug, an acceptance test must reproduce it before the fix when practical.
+- The user performs the UI review. List manual UI checks for the user when applicable, separate from the implementer's steps: navigation, interactions, relevant states, keyboard use and representative viewport sizes. State the expected result for each check. The implementer reports them as open; they do not block the commit or moving the plan to `plans/done/`. If the review leads to changes, the user starts a new plan.
 - List prerequisites and known build or environment blockers. Do not present guesses as facts: verify every command, dependency and design detail before marking the plan `ready`.
-- End a plan for a small model with a handover instead of a commit: leave the changes uncommitted, report the changed files and check results, and stop. The reviewer commits and moves the plan to `plans/done/`. For other implementers, give the exact commit command with explicit paths, the full message and a trailer naming the implementing model.
+- End a plan for a small model with a handover instead of a commit: leave the changes uncommitted, report the changed files and check results, and stop. The reviewer commits, merges the task branch into the base branch and moves the plan to `plans/done/`. For other implementers, give the exact commit command with explicit paths, the full message and a trailer naming the implementing model.
 - Finish with a completion checklist mapping the acceptance criteria to checks. Report anything that could not be verified and why; documentation-only changes do not need a build.
 
 ## Check before handoff
@@ -113,7 +128,8 @@ The planner checks the finished plan before setting it to `ready`. A full trial 
 1. Confirm by search that every path and symbol exists and that every anchor text occurs exactly once. For anchors created or changed by an earlier step, check them against that step's description.
 2. Walk through the step order: no step may depend on something that a later step introduces, and the affected projects must compile after each step unless the plan states an exception.
 3. Run the check commands against the unchanged code where they already apply, and confirm the baseline results stated in the plan.
-4. Only if the plan contains critical code, such as locking, transactions or migrations: compile and test that part in a separate temporary Git worktree, then remove the worktree.
-5. Confirm that every acceptance criterion maps to a check and that no step requires a decision or further investigation.
+4. Confirm that the acceptance tests and stubs are committed, that the affected projects compile and that each test fails for the expected reason.
+5. Only if the plan contains critical code, such as locking, transactions or migrations: compile that part and run its acceptance tests against it in a separate temporary Git worktree, then remove the worktree.
+6. Confirm that every acceptance criterion maps to an acceptance test, another automated check or a manual UI check for the user and that no step requires a decision or further investigation.
 
 If a required check is not possible, for example in plan mode, keep the plan at `draft`, state what is unchecked and complete the check before handing it over.

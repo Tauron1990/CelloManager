@@ -73,14 +73,22 @@ Whoever reviews and commits a completed change (the user, a stronger model, or t
    ```
 
    Change only the repository folder. If the reset fails or the level is still low, stop and report it.
-2. Inspect the complete diff against the task or plan, including whether new tests fail without the fix.
-3. Run the relevant tests in the repository. Name any problem to the user before continuing.
-4. Commit according to "Commits" and move a completed plan to `plans/done/`.
+2. If the plan has acceptance tests, check that they are unchanged since the commit recorded in the plan. The command must print nothing; otherwise stop and report the difference:
+
+   ```powershell
+   git diff <acceptance-test-commit> -- <protected test files>
+   ```
+
+3. Inspect the complete diff against the task or plan. Check that no `NotImplementedException` stub from the plan remains, that the code does not merely special-case the test data, and that any other new tests fail without the fix.
+4. Run the acceptance tests and the other relevant tests in the repository. Name any problem to the user before continuing.
+5. Commit according to "Commits". If the plan used a task branch, merge it into the base branch named in the plan. Then move a completed plan to `plans/done/`.
+6. List the plan's manual UI checks in the report. The user performs them and starts a new plan if changes are needed; they do not block the previous steps.
 
 ## Commits
 
 - Exception for small models (such as Qwen3.5-9B or other small local models): do not commit. Leave the completed changes uncommitted in the working tree, report the changed files and the check results, and stop. The user or a stronger model reviews the diff and commits it.
 - All other models commit completed and verified changes directly, without waiting for a separate request. Include only files that belong to the task; leave unrelated user changes, including already staged ones, out of the commit.
+- Exception for planners: commit acceptance tests that still fail, together with their stubs, only on the local task branch described in [Plan.md](Plan.md). Say in the commit message that the implementation is pending.
 - The commit message must describe the changes and note which AI made them, including the model, for example as a trailer: `Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>`.
 - Do not push unless the user asks.
 
