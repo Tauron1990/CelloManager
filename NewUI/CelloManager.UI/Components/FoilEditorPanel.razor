@@ -6,8 +6,7 @@
     <FlareStack Gap="FlareSpacing.Large" Align="FlareAlignItems.Start" Wrap Row>
         <FlareStack>
             <CommandHelper Command="@ViewModel.NewCommand" Context="cParam">
-                <FlareButton Variant="ButtonVariant.Filled" OnClick="cParam.OnExecute" Disabled="cParam.IsDisabled">Neue
-                    Folie
+                <FlareButton Variant="ButtonVariant.Filled" OnClick="cParam.OnExecute" Disabled="cParam.IsDisabled">Neue Folie
                 </FlareButton>
             </CommandHelper>
             @if(ViewModel.Groups.Count == 0)
