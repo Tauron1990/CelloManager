@@ -131,10 +131,10 @@ public sealed class ApiRoutingTests
         string first = Path.Combine(factory.DatabaseDirectory, "first");
         string second = Path.Combine(factory.DatabaseDirectory, "second");
         await using WebApplicationFactory<Program> configured = factory.WithWebHostBuilder(builder =>
-        {
-            builder.UseSetting("Import:AllowedDirectories:0", first);
-            builder.UseSetting("Import:AllowedDirectories:1", second);
-        });
+                                                                                           {
+                                                                                               builder.UseSetting("Import:AllowedDirectories:0", first);
+                                                                                               builder.UseSetting("Import:AllowedDirectories:1", second);
+                                                                                           });
 
         Assert.Equal([first, second], configured.Services.GetRequiredService<ImportFileResolver>().AllowedDirectories);
     }
@@ -147,7 +147,7 @@ public sealed class ApiRoutingTests
 
         protected override object Invoke(MethodInfo? targetMethod, object?[]? args)
         {
-            if (targetMethod?.Name != nameof(ISpoolManager.ExportToJson))
+            if(targetMethod?.Name != nameof(ISpoolManager.ExportToJson))
             {
                 throw new NotSupportedException($"Unexpected spool-manager call: {targetMethod?.Name}");
             }

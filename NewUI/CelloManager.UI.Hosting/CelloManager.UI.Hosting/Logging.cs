@@ -19,7 +19,7 @@ public static class Logging
                                  outputTemplate: "{Timestamp:yyyy-MM-dd HH:mm:ss.fff zzz} [{Level:u3}] {SourceContext} {Message:lj}{NewLine}{Exception}"));
 
         config.WriteTo.Async(c => c.Console());
-        
+
         Log.Logger = config.CreateLogger();
 
         builder.ClearProviders();

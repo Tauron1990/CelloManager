@@ -15,12 +15,13 @@ public static class DatabaseExtensions
         Func<TData, TDatabase> converter)
         where TData : IHasId
         where TDatabase : class
-    {
-        return new OperatorProvider<TData, TDatabase>(manager, errorDispatcher, setSelector, converter);
-    }
+        => new OperatorProvider<TData, TDatabase>(manager, errorDispatcher, setSelector, converter);
 
-    private sealed class OperatorProvider<TData, TDatabase>(DataOperationManager manager, ErrorDispatcher errorDispatcher, 
-        Func<SpoolDataBase, DbSet<TDatabase>> setSelector, Func<TData, TDatabase> converter) : IOperatorProvider<TData>
+    private sealed class OperatorProvider<TData, TDatabase>(
+        DataOperationManager manager,
+        ErrorDispatcher errorDispatcher,
+        Func<SpoolDataBase, DbSet<TDatabase>> setSelector,
+        Func<TData, TDatabase> converter) : IOperatorProvider<TData>
         where TData : IHasId
         where TDatabase : class
     {
@@ -36,8 +37,8 @@ public static class DatabaseExtensions
         public async Task AddOrUpdate(Func<EntityId, Optional<TData>> valueSelector, TData data)
         {
             Optional<TData> value = valueSelector(data.Id);
-            
-            if (value.HasValue)
+
+            if(value.HasValue)
             {
                 await EnqueueWorkItme(errorDispatcher, manager, setSelector, set => set.Update(converter(data))).ConfigureAwait(false);
             }
@@ -52,8 +53,9 @@ public static class DatabaseExtensions
             return await EnqueueWorkItme(errorDispatcher, manager, setSelector, set => set.Remove(converter(data))).ConfigureAwait(false) > 0;
         }
 
-        private static async Task<int> EnqueueWorkItme(ErrorDispatcher errorDispatcher, DataOperationManager manager,
-            Func<SpoolDataBase, DbSet<TDatabase>> setSelector, Action<DbSet<TDatabase>> op) 
+        private static async Task<int> EnqueueWorkItme(
+            ErrorDispatcher errorDispatcher, DataOperationManager manager,
+            Func<SpoolDataBase, DbSet<TDatabase>> setSelector, Action<DbSet<TDatabase>> op)
         {
             DatabaseWorkitem item = new(
                 db =>
@@ -69,7 +71,7 @@ public static class DatabaseExtensions
 }
 
 #pragma warning disable MA0048
-public interface IOperatorProvider<TData> 
+public interface IOperatorProvider<TData>
     where TData : IHasId
 #pragma warning restore MA0048
 {

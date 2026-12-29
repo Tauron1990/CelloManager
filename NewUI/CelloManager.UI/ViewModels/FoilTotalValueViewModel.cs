@@ -14,7 +14,7 @@ public sealed partial class FoilTotalValueViewModel : ViewModelBase
         _totalTextHelper = spoolPriceManager
                           .CompledPrice
                           .Select(FormatTotal)
-                          .ToProperty(this, t => t.TotalText, initialValue: string.Empty)
+                          .ToProperty(this, t => t.TotalText, string.Empty)
                           .DisposeWith(CompositeDisposable);
     }
 

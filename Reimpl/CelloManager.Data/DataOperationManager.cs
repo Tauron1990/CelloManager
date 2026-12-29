@@ -13,8 +13,7 @@ public sealed partial class DataOperationManager
     private readonly IServiceScopeFactory _scopeFactory;
     private readonly Task _workerThread;
 
-    [Dispose]
-    private readonly BlockingCollection<InternalWorkItem> _workitems = new();
+    [Dispose] private readonly BlockingCollection<InternalWorkItem> _workitems = new();
 
     private bool _needMigration = true;
 
@@ -32,7 +31,7 @@ public sealed partial class DataOperationManager
             string databaseDic = Path.Combine(
                 Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),
                 "Tauron", "CelloManager");
-            if (!Directory.Exists(databaseDic))
+            if(!Directory.Exists(databaseDic))
             {
                 Directory.CreateDirectory(databaseDic);
             }
@@ -50,7 +49,7 @@ public sealed partial class DataOperationManager
     public async Task<int> RunItem(DatabaseWorkitem item)
     {
         ThrowIfDisposed();
-        
+
         InternalWorkItem internalItem = new(item);
 
         try
@@ -64,7 +63,7 @@ public sealed partial class DataOperationManager
         }
 
         _logger.LogDebug(new EventId(1002, "WorkItemQueued"), "Database work item queued; {PendingWorkItemCount} items pending", _workitems.Count);
-        
+
         return await internalItem.TaskSource.Task.ConfigureAwait(false);
     }
 
@@ -99,14 +98,13 @@ public sealed partial class DataOperationManager
 
         foreach (InternalWorkItem workitem in _workitems.GetConsumingEnumerable())
         {
-            int changes = 0;
-            
+            var changes = 0;
+
             try
             {
                 await CreateDatabase(
                     async dataBase =>
                     {
-
                         await workitem.Item.Worker(dataBase).ConfigureAwait(false);
 
                         changes = await dataBase.SaveChangesAsync().ConfigureAwait(false);
@@ -140,12 +138,12 @@ public sealed partial class DataOperationManager
 
         SpoolDataBase dataBase = scope.ServiceProvider.GetRequiredService<SpoolDataBase>();
 
-        if (_needMigration)
+        if(_needMigration)
         {
             _logger.LogInformation(new EventId(1010, "MigrationStarted"), "Database migration started");
 
             IEnumerable<string> migrations = await dataBase.Database.GetPendingMigrationsAsync().ConfigureAwait(false);
-            if (migrations.Any())
+            if(migrations.Any())
             {
                 await dataBase.Database.MigrateAsync().ConfigureAwait(false);
             }
@@ -158,13 +156,12 @@ public sealed partial class DataOperationManager
 
         await runner(dataBase).ConfigureAwait(false);
     }
-    
+
     private readonly record struct InternalWorkItem(DatabaseWorkitem Item, TaskCompletionSource<int> TaskSource)
     {
         public InternalWorkItem(DatabaseWorkitem item)
             : this(item, new TaskCompletionSource<int>())
         {
-            
         }
     }
 }

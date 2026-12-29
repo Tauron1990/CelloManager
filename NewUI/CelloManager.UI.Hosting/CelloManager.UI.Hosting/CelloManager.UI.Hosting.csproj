@@ -11,23 +11,23 @@
 
     <ItemGroup>
         <PackageReference Include="Meziantou.Analyzer" Version="3.0.364">
-          <PrivateAssets>all</PrivateAssets>
-          <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+            <PrivateAssets>all</PrivateAssets>
+            <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
         </PackageReference>
-        <PackageReference Include="Serilog.Exceptions" Version="8.4.0" />
-        <PackageReference Include="Serilog.Extensions.Logging" Version="11.0.1" />
-        <PackageReference Include="Serilog.Sinks.Async" Version="2.2.0" />
-        <PackageReference Include="Serilog.Sinks.Console" Version="6.1.2" />
-        <PackageReference Include="Serilog.Sinks.File" Version="8.0.0" />
-        <PackageReference Include="System.Linq.Async" Version="7.0.1" />
-        <ProjectReference Include="..\..\CelloManager.Core\CelloManager.Core.csproj" />
+        <PackageReference Include="Serilog.Exceptions" Version="8.4.0"/>
+        <PackageReference Include="Serilog.Extensions.Logging" Version="11.0.1"/>
+        <PackageReference Include="Serilog.Sinks.Async" Version="2.2.0"/>
+        <PackageReference Include="Serilog.Sinks.Console" Version="6.1.2"/>
+        <PackageReference Include="Serilog.Sinks.File" Version="8.0.0"/>
+        <PackageReference Include="System.Linq.Async" Version="7.0.1"/>
+        <ProjectReference Include="..\..\CelloManager.Core\CelloManager.Core.csproj"/>
         <ProjectReference Include="..\CelloManager.UI.Hosting.Client\CelloManager.UI.Hosting.Client.csproj"/>
         <PackageReference Include="Microsoft.AspNetCore.Components.WebAssembly.Server" Version="11.0.1"/>
     </ItemGroup>
 
     <!-- Ships next to the executable, not in wwwroot, so it is not served to clients. -->
     <ItemGroup>
-        <None Include="..\README.md" Link="README.md" CopyToPublishDirectory="PreserveNewest" />
+        <None Include="..\README.md" Link="README.md" CopyToPublishDirectory="PreserveNewest"/>
     </ItemGroup>
 
 </Project>

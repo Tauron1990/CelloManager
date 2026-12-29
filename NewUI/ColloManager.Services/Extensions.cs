@@ -9,13 +9,13 @@ namespace ColloManager.Services;
 public static class Extensions
 {
     public static TValue DisposeWith<TValue>(this TValue disposable, ICollection<IDisposable> compositeDisposable)
-    where TValue : IDisposable
+        where TValue : IDisposable
     {
         compositeDisposable.Add(disposable);
         return disposable;
     }
 
-    public static IDisposable DurableSubscribe<TValue>(this IObservable<TValue> observable, ErrorDispatcher errorDispatcher, Action<TValue>? onNext = null) 
+    public static IDisposable DurableSubscribe<TValue>(this IObservable<TValue> observable, ErrorDispatcher errorDispatcher, Action<TValue>? onNext = null)
     {
         ILogger logger = errorDispatcher.AquireLogger<IObservable<TValue>>();
         IObservable<TValue> retry = observable
@@ -27,13 +27,13 @@ public static class Extensions
                     logger.LogError(ex, "Error in Observable occured");
                     errorDispatcher.Send(ex);
                 }, 5);
-        
+
         return onNext is null
             ? retry.Subscribe(_ => { }, errorDispatcher.Send)
             : retry.Subscribe(onNext, errorDispatcher.Send);
     }
-    
-    public static IDisposable DurableSubscribe<TValue>(this IObservable<TValue> observable, ErrorDispatcher errorDispatcher, IObserver<TValue> observer) 
+
+    public static IDisposable DurableSubscribe<TValue>(this IObservable<TValue> observable, ErrorDispatcher errorDispatcher, IObserver<TValue> observer)
     {
         ILogger logger = errorDispatcher.AquireLogger<IObservable<TValue>>();
         IObservable<TValue> retry = observable
@@ -45,7 +45,7 @@ public static class Extensions
                     logger.LogError(ex, "Error in Observable occured");
                     errorDispatcher.Send(ex);
                 }, 5);
-        
+
         return retry.Subscribe(
             observer.OnNext,
             ex =>
@@ -55,18 +55,18 @@ public static class Extensions
             },
             observer.OnCompleted);
     }
-    
-    public static IObservable<TValue> NotNull<TValue>(this IObservable<TValue?> observable) 
+
+    public static IObservable<TValue> NotNull<TValue>(this IObservable<TValue?> observable)
         where TValue : notnull
         => observable.Where(x => x is not null).Select(x => x!);
 
     public static string FilterChar(this in ReadOnlySpan<char> input, Func<char, bool> filter)
     {
         StringBuilder builder = new(input.Length);
-        
+
         foreach (char c in input)
         {
-            if (filter(c))
+            if(filter(c))
             {
                 builder.Append(c);
             }
@@ -78,37 +78,37 @@ public static class Extensions
     public static IObservable<TSource> Synchronize<TSource>(this IObservable<TSource> source, Lock gate)
     {
         return Observable.Create<TSource>(o =>
-                                 {
-                                     return source.Subscribe(
-                                         v =>
-                                         {
-                                             using Lock.Scope _ = gate.EnterScope();
-                                             o.OnNext(v);
-                                         },
-                                         e =>
-                                         {
-                                             using Lock.Scope _ = gate.EnterScope();
-                                             o.OnError(e);
-                                         },
-                                         () =>
-                                         {
-                                             using Lock.Scope _ = gate.EnterScope();
-                                             o.OnCompleted();
-                                         });
-                                 });
+                                          {
+                                              return source.Subscribe(
+                                                  v =>
+                                                  {
+                                                      using Lock.Scope _ = gate.EnterScope();
+                                                      o.OnNext(v);
+                                                  },
+                                                  e =>
+                                                  {
+                                                      using Lock.Scope _ = gate.EnterScope();
+                                                      o.OnError(e);
+                                                  },
+                                                  () =>
+                                                  {
+                                                      using Lock.Scope _ = gate.EnterScope();
+                                                      o.OnCompleted();
+                                                  });
+                                          });
     }
 
     public static IDisposable EnterReadLockScope(this ReaderWriterLockSlim locker)
     {
         locker.EnterReadLock();
-        
+
         return Disposable.Create(locker, l => l.ExitReadLock());
     }
-    
+
     public static IDisposable EnterWriteLockScope(this ReaderWriterLockSlim locker)
     {
         locker.EnterWriteLock();
-        
+
         return Disposable.Create(locker, l => l.ExitWriteLock());
     }
 }

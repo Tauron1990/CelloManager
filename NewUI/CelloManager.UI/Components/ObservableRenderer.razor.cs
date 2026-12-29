@@ -20,7 +20,7 @@ public partial class ObservableRenderer<TData>
             _ = InvokeAsync(StateHasChanged);
         }
     }
-    
+
     [Parameter]
     public IObservable<TData>? Observable { get; set; }
 
@@ -32,6 +32,8 @@ public partial class ObservableRenderer<TData>
 
     [Parameter]
     public RenderFragment<Exception>? Error { get; set; }
+
+    public void Dispose() => _serialDisposable.Dispose();
 
     protected override void OnParametersSet()
     {
@@ -45,18 +47,17 @@ public partial class ObservableRenderer<TData>
                 Observable
                    .DistinctUntilChanged()
                    .Subscribe(
-                    value => CurrentValue = value,
-                    error =>
-                    {
-                        ErrorDispatcher.Send(error);
-                        CurrentValue = error;
-                    },
-                    () => CurrentValue = Unit.Default);
+                        value => CurrentValue = value,
+                        error =>
+                        {
+                            ErrorDispatcher.Send(error);
+                            CurrentValue = error;
+                        },
+                        () => CurrentValue = Unit.Default);
         }
+
         base.OnParametersSet();
     }
-
-    public void Dispose() => _serialDisposable.Dispose();
 }
 
 #pragma warning disable MA0048

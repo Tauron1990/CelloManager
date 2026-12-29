@@ -128,11 +128,11 @@ public sealed class ChangeJsonConverterTests
     private static Change<string, int> CreateChange(ChangeReason reason)
         => reason switch
         {
-            ChangeReason.Add => new(reason, 10, "current", Optional.None<string>()),
-            ChangeReason.Update => new(reason, 10, "current", Optional.Some("previous"), 3, 2),
-            ChangeReason.Remove => new(reason, 10, "current", Optional.None<string>(), -8, 9),
-            ChangeReason.Refresh => new(reason, 10, "current", Optional.None<string>(), -4, -2),
-            ChangeReason.Moved => new(reason, 10, "current", Optional.None<string>(), 3, 2),
+            ChangeReason.Add => new Change<string, int>(reason, 10, "current", Optional.None<string>()),
+            ChangeReason.Update => new Change<string, int>(reason, 10, "current", Optional.Some("previous"), 3, 2),
+            ChangeReason.Remove => new Change<string, int>(reason, 10, "current", Optional.None<string>(), -8, 9),
+            ChangeReason.Refresh => new Change<string, int>(reason, 10, "current", Optional.None<string>(), -4, -2),
+            ChangeReason.Moved => new Change<string, int>(reason, 10, "current", Optional.None<string>(), 3, 2),
             _ => throw new ArgumentOutOfRangeException(nameof(reason)),
         };
 

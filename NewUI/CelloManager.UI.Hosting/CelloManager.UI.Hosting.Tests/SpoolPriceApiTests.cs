@@ -33,7 +33,7 @@ public sealed class SpoolPriceApiTests
     {
         await using IsolatedHostFactory factory = CreateFactory();
         string address = new Uri(factory.Server.BaseAddress, BasePath).AbsoluteUri;
-        SpoolPriceManagerApi client = new(events: null!, RestService.For<ISpoolPriceManagerApi>(address, CreateClientSettings(factory.Server.CreateHandler)));
+        SpoolPriceManagerApi client = new(null!, RestService.For<ISpoolPriceManagerApi>(address, CreateClientSettings(factory.Server.CreateHandler)));
 
         Assert.True(await client.Find("Matt") is Unit);
 

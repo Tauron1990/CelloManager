@@ -32,10 +32,10 @@ public static class SpoolPriceManagerApi
         return result is PriceDefinition definition ? definition : null;
     }
 
-    private static async Task<Results<Ok, ProblemHttpResult>> Update([FromServices]ISpoolPriceManager manager, [FromBody]PriceDefinition definition)
+    private static async Task<Results<Ok, ProblemHttpResult>> Update([FromServices] ISpoolPriceManager manager, [FromBody] PriceDefinition definition)
     {
         // Properties missing in the JSON leave the value objects uninitialized, which would throw on first access.
-        if (definition.Name is null || !definition.Price.IsInitialized() || !definition.Lenght.IsInitialized())
+        if(definition.Name is null || !definition.Price.IsInitialized() || !definition.Lenght.IsInitialized())
         {
             return TypedResults.Problem("Name, price and lenght are required.", statusCode: StatusCodes.Status400BadRequest);
         }

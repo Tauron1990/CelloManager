@@ -8,6 +8,5 @@ public partial class NotFound
     [DynamicDependency(DynamicallyAccessedMemberTypes.All, typeof(NotFound))]
     public NotFound()
     {
-        
     }
 }

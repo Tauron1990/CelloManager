@@ -1,6 +1,6 @@
 ﻿@page "/"
 @using Flare.Icons
-@inherits  ReactiveInjectableComponentBase<DashboardViewModel>
+@inherits ReactiveInjectableComponentBase<DashboardViewModel>
 
 <InAppPageTitle Title="Dashboard"/>
 
@@ -15,10 +15,13 @@
             </FlareCardContent>
             <FlareCardActions>
                 <CommandHelper Command="@ViewModel?.NavigateToOptionsCommand" Context="cParam">
-                    <FlareIconButton Variant="ButtonVariant.Outlined" Icon="FlareIcons.MoreVert" OnClick="cParam.OnExecute" Disabled="cParam.IsDisabled"/>
+                    <FlareIconButton Variant="ButtonVariant.Outlined" Icon="FlareIcons.MoreVert"
+                                     OnClick="cParam.OnExecute" Disabled="cParam.IsDisabled"/>
                 </CommandHelper>
                 <CommandHelper Command="@ViewModel?.NavigateToCelloManagerCommand" Context="cParam">
-                    <FlareButton Variant="ButtonVariant.Tonal" OnClick="cParam.OnExecute" Disabled="cParam.IsDisabled">Anzeigen</FlareButton>
+                    <FlareButton Variant="ButtonVariant.Tonal" OnClick="cParam.OnExecute" Disabled="cParam.IsDisabled">
+                        Anzeigen
+                    </FlareButton>
                 </CommandHelper>
             </FlareCardActions>
         </FlareCard>

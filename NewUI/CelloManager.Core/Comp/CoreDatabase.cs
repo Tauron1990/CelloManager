@@ -13,7 +13,7 @@ public sealed class CoreDatabase : DbContext
 
     public DbSet<CelloSpoolEntity> CelloSpools { get; set; } = null!;
 
-    [UsedImplicitly] 
+    [UsedImplicitly]
     public DbSet<OptionEntity> OptionEntries { get; set; } = null!;
 
     public static string DefaultPath()

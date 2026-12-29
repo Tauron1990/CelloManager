@@ -8,14 +8,13 @@ namespace CelloManager.UI.ViewModels;
 [Disposable]
 public partial class ViewModelBase : ReactiveObject, IDisposable
 {
-    protected ErrorDispatcher ErrorDispatcher { get; }
-
-    [Dispose]
-    protected readonly CompositeDisposable CompositeDisposable = new();
+    [Dispose] protected readonly CompositeDisposable CompositeDisposable = new();
 
     public ViewModelBase(ErrorDispatcher errorDispatcher)
     {
         ErrorDispatcher = errorDispatcher;
         ThrownExceptions.Subscribe(errorDispatcher.Send).DisposeWith(CompositeDisposable);
     }
+
+    protected ErrorDispatcher ErrorDispatcher { get; }
 }

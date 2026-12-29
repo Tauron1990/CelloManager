@@ -18,7 +18,7 @@ public sealed partial class FoilsViewerViewModel : ViewModelBase
                            .DisposeMany()
                            .ToCollection()
                            .Select(GroupByCategory)
-                           .ToProperty(this, t => t.Categories, initialValue: [])
+                           .ToProperty(this, t => t.Categories, [])
                            .DisposeWith(CompositeDisposable);
     }
 

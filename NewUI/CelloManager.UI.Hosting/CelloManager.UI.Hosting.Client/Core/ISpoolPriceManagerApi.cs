@@ -8,7 +8,7 @@ public interface ISpoolPriceManagerApi
 {
     [Get("/price/{name}")]
     Task<PriceDefinition?> Find(PriceName name);
-    
+
     [Post("/update")]
-    Task Update([Body]PriceDefinition definition);
+    Task Update([Body] PriceDefinition definition);
 }

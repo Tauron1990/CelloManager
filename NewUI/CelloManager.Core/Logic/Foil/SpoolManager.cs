@@ -17,9 +17,9 @@ namespace CelloManager.Core.Logic.Foil;
 
 public sealed class SpoolManager : ISpoolManager
 {
+    private readonly ImportFileResolver _importFiles;
     private readonly ILogger<SpoolManager> _logger;
     private readonly SpoolRepository _repository;
-    private readonly ImportFileResolver _importFiles;
 
     public SpoolManager(SpoolRepository repository, ImportFileResolver importFiles, ILogger<SpoolManager> logger)
     {
@@ -30,7 +30,7 @@ public sealed class SpoolManager : ISpoolManager
         CurrentSpools = repository.Spools
                                   .Select(set => new ReadySpoolModel(set, this))
                                   .Sort(ReadySpoolSorter.CategoryModelSorter);
-                                   #pragma warning restore CS0618 // Type or member is obsolete
+        #pragma warning restore CS0618 // Type or member is obsolete
 
         KnowenCategorys = CurrentSpools.Group(m => m.Category).Select(g => g.Key);
     }
@@ -43,8 +43,8 @@ public sealed class SpoolManager : ISpoolManager
 
     public Task<bool> ValidateName(ValidateNameRequest request)
     {
-        if (SpoolName.TryParse(request.Name, CultureInfo.InvariantCulture, out SpoolName? name)
-         && SpoolCategory.TryParse(request.Category, CultureInfo.InvariantCulture, out SpoolCategory? category))
+        if(SpoolName.TryParse(request.Name, CultureInfo.InvariantCulture, out SpoolName? name)
+        && SpoolCategory.TryParse(request.Category, CultureInfo.InvariantCulture, out SpoolCategory? category))
         {
             return Task.FromResult(_repository.ValidateName(name, category));
         }
@@ -67,12 +67,12 @@ public sealed class SpoolManager : ISpoolManager
 
     public async Task<bool> CreateSpool(SpoolName? name, SpoolCategory? category, SpoolAmount amount, SpoolAmount needAmount)
     {
-        if (amount < 0)
+        if(amount < 0)
         {
             amount = 0;
         }
 
-        if (!_repository.ValidateName(name, category))
+        if(!_repository.ValidateName(name, category))
         {
             _logger.LogDebug(new EventId(2001, "SpoolCreationRejected"), "Spool creation was ignored because the name was not accepted");
             return false;
@@ -82,7 +82,7 @@ public sealed class SpoolManager : ISpoolManager
 
         bool created = await TryAdd(data).ConfigureAwait(false);
 
-        if (created)
+        if(created)
         {
             _logger.LogInformation(new EventId(2000, "SpoolCreated"), "Spool added to the inventory cache");
             return true;
@@ -94,7 +94,7 @@ public sealed class SpoolManager : ISpoolManager
 
     public async Task<bool> UpdateSpool(SpoolData old, SpoolName? name, SpoolCategory? category, SpoolAmount amount, SpoolAmount needAmount)
     {
-        if (needAmount <= 0)
+        if(needAmount <= 0)
         {
             needAmount = -1;
         }
@@ -103,39 +103,18 @@ public sealed class SpoolManager : ISpoolManager
 
         // An update is a delivery to the warehouse: a spool that no longer exists is created again on purpose.
         bool updated = await _repository.ChangeSpool(old.Id, current =>
-        {
-            SpoolAmount newAmount = current.HasValue ? ApplyDifference(current.Value.Amount, old.Amount, amount) : amount;
-            if (!isRename)
-            {
-                return old with { Amount = newAmount, NeedAmount = needAmount };
-            }
+                                                             {
+                                                                 SpoolAmount newAmount = current.HasValue ? ApplyDifference(current.Value.Amount, old.Amount, amount) : amount;
+                                                                 if(!isRename)
+                                                                 {
+                                                                     return old with { Amount = newAmount, NeedAmount = needAmount };
+                                                                 }
 
-            return _repository.ValidateName(name, category) ? SpoolData.New(name, category, newAmount, needAmount) : null;
-        }).ConfigureAwait(false);
+                                                                 return _repository.ValidateName(name, category) ? SpoolData.New(name, category, newAmount, needAmount) : null;
+                                                             }).ConfigureAwait(false);
 
         LogUpdate(updated, isRename);
         return updated;
-    }
-
-    // The client may have edited an outdated amount. Booking only its difference keeps the changes made in the meantime.
-    private static SpoolAmount ApplyDifference(SpoolAmount current, SpoolAmount old, SpoolAmount requested)
-        => Math.Clamp(current.Value + requested.Value - old.Value, 0, short.MaxValue - 1);
-
-    private void LogUpdate(bool updated, bool isRename)
-    {
-        if (!updated)
-        {
-            _logger.LogDebug(new EventId(2004, "SpoolUpdateRejected"), "Spool update was ignored because the new name was not accepted");
-            return;
-        }
-
-        if (isRename)
-        {
-            _logger.LogInformation(new EventId(2003, "SpoolRenamed"), "Spool renamed in the inventory cache");
-            return;
-        }
-
-        _logger.LogInformation(new EventId(2002, "SpoolUpdated"), "Spool updated in the inventory cache");
     }
 
     public Task<ExportResult> ExportToJson()
@@ -163,12 +142,12 @@ public sealed class SpoolManager : ISpoolManager
         try
         {
             document = await OpenJsonDocument(data).ConfigureAwait(false);
-            if (document is null)
+            if(document is null)
             {
                 return ImportFileUnavailable();
             }
 
-            if (!JsonImportReader.TryRead(document.RootElement, out SpoolData[] spools, out ErrorMessage? error))
+            if(!JsonImportReader.TryRead(document.RootElement, out SpoolData[] spools, out ErrorMessage? error))
             {
                 _logger.LogWarning(new EventId(2017, "JsonImportRejected"), "JSON inventory import rejected because the content is invalid");
                 return error;
@@ -187,15 +166,79 @@ public sealed class SpoolManager : ISpoolManager
         }
     }
 
+    public async Task<ErrorMessage?> ImportFromLegacy(string data)
+    {
+        try
+        {
+            if(ResolveImportFile(data, ".db") is not { } path)
+            {
+                return ImportFileUnavailable();
+            }
+
+            int recordCount = await ImportLegacyDatabase(path).ConfigureAwait(false);
+
+            _logger.LogInformation(new EventId(2015, "LegacyImportCompleted"), "Legacy inventory import processed {SpoolCount} records", recordCount);
+            return null;
+        }
+        catch (Exception e)
+        {
+            _logger.LogError(new EventId(2016, "LegacyImportFailed"), e, "Legacy inventory import failed");
+            return new ErrorMessage(e.GetType().Name, e.Message);
+        }
+    }
+
+    public async Task<bool> Delete(SpoolData model)
+    {
+        bool result = await _repository.Delete(model).ConfigureAwait(false);
+
+        if(result)
+        {
+            _logger.LogInformation(new EventId(2005, "SpoolDeleted"), "Spool removed from the inventory cache");
+        }
+
+        return result;
+    }
+
+    public Task RunDecrement(SpoolData model)
+        => _repository.ChangeSpool(
+            model.Id,
+            current => current.HasValue && current.Value.Amount.CanDecrement ? current.Value with { Amount = current.Value.Amount - 1 } : null);
+
+    public Task RunIncrement(SpoolData model)
+        => _repository.ChangeSpool(
+            model.Id,
+            current => current.HasValue && current.Value.Amount.CanIncrement ? current.Value with { Amount = current.Value.Amount + 1 } : null);
+
+    // The client may have edited an outdated amount. Booking only its difference keeps the changes made in the meantime.
+    private static SpoolAmount ApplyDifference(SpoolAmount current, SpoolAmount old, SpoolAmount requested)
+        => Math.Clamp(current.Value + requested.Value - old.Value, 0, short.MaxValue - 1);
+
+    private void LogUpdate(bool updated, bool isRename)
+    {
+        if(!updated)
+        {
+            _logger.LogDebug(new EventId(2004, "SpoolUpdateRejected"), "Spool update was ignored because the new name was not accepted");
+            return;
+        }
+
+        if(isRename)
+        {
+            _logger.LogInformation(new EventId(2003, "SpoolRenamed"), "Spool renamed in the inventory cache");
+            return;
+        }
+
+        _logger.LogInformation(new EventId(2002, "SpoolUpdated"), "Spool updated in the inventory cache");
+    }
+
     private async Task<JsonDocument?> OpenJsonDocument(string data)
     {
         // Imports are JSON arrays; everything else that is not a JSON object either is treated as a path.
-        if (data.AsSpan().TrimStart() is ['[' or '{', ..])
+        if(data.AsSpan().TrimStart() is ['[' or '{', ..])
         {
             return JsonDocument.Parse(data);
         }
 
-        if (ResolveImportFile(data, ".json") is not { } path)
+        if(ResolveImportFile(data, ".json") is not { } path)
         {
             return null;
         }
@@ -210,7 +253,7 @@ public sealed class SpoolManager : ISpoolManager
     private string? ResolveImportFile(string data, string extension)
     {
         ImportFileResult file = _importFiles.Resolve(data, extension);
-        if (file.FullPath is null)
+        if(file.FullPath is null)
         {
             _logger.LogWarning(new EventId(2014, "ImportFileRejected"), "Inventory import skipped because the file was rejected: {Reason}", file.RejectionReason);
         }
@@ -223,10 +266,10 @@ public sealed class SpoolManager : ISpoolManager
 
     private async Task<ErrorMessage?> ImportSpools(SpoolData[] spools)
     {
-        int imported = 0;
+        var imported = 0;
         foreach (SpoolData spool in spools)
         {
-            if (await ImportUpdateData(spool).ConfigureAwait(false))
+            if(await ImportUpdateData(spool).ConfigureAwait(false))
             {
                 imported++;
             }
@@ -247,30 +290,9 @@ public sealed class SpoolManager : ISpoolManager
             : CreateSpool(spool.Name, spool.Category, spool.Amount, spool.NeedAmount);
     }
 
-    public async Task<ErrorMessage?> ImportFromLegacy(string data)
-    {
-        try
-        {
-            if (ResolveImportFile(data, ".db") is not { } path)
-            {
-                return ImportFileUnavailable();
-            }
-
-            int recordCount = await ImportLegacyDatabase(path).ConfigureAwait(false);
-
-            _logger.LogInformation(new EventId(2015, "LegacyImportCompleted"), "Legacy inventory import processed {SpoolCount} records", recordCount);
-            return null;
-        }
-        catch (Exception e)
-        {
-            _logger.LogError(new EventId(2016, "LegacyImportFailed"), e, "Legacy inventory import failed");
-            return new ErrorMessage(e.GetType().Name, e.Message);
-        }
-    }
-
     private async Task<int> ImportLegacyDatabase(string path)
     {
-        int recordCount = 0;
+        var recordCount = 0;
         CoreDatabase database = new();
         await using (database.ConfigureAwait(false))
         {
@@ -289,7 +311,7 @@ public sealed class SpoolManager : ISpoolManager
                 recordCount++;
                 Optional<SpoolData> old = _repository.LookUp(spool.Name, spool.Type);
 
-                if (old.HasValue)
+                if(old.HasValue)
                 {
                     await UpdateSpool(old.Value, spool.Name, spool.Type, spool.Amount, spool.Neededamount).ConfigureAwait(false);
                 }
@@ -302,28 +324,6 @@ public sealed class SpoolManager : ISpoolManager
 
         return recordCount;
     }
-
-    public async Task<bool> Delete(SpoolData model)
-    {
-        bool result = await _repository.Delete(model).ConfigureAwait(false);
-
-        if (result)
-        {
-            _logger.LogInformation(new EventId(2005, "SpoolDeleted"), "Spool removed from the inventory cache");
-        }
-
-        return result;
-    }
-
-    public Task RunDecrement(SpoolData model)
-        => _repository.ChangeSpool(
-            model.Id,
-            current => current.HasValue && current.Value.Amount.CanDecrement ? current.Value with { Amount = current.Value.Amount - 1 } : null);
-
-    public Task RunIncrement(SpoolData model)
-        => _repository.ChangeSpool(
-            model.Id,
-            current => current.HasValue && current.Value.Amount.CanIncrement ? current.Value with { Amount = current.Value.Amount + 1 } : null);
 
     private Task<bool> TryAdd(SpoolData data)
         => _repository.ChangeSpool(data.Id, current => current.HasValue ? null : data);

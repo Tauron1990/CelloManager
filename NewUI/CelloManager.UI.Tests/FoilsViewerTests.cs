@@ -61,9 +61,9 @@ public sealed class FoilsViewerTests : BunitContext
         Tab(page, "Matt").Click();
 
         page.WaitForAssertion(() => Assert.Collection(
-            Cards(page),
-            card => Assert.Contains("70", card, StringComparison.Ordinal),
-            card => Assert.Contains("50", card, StringComparison.Ordinal)));
+                                  Cards(page),
+                                  card => Assert.Contains("70", card, StringComparison.Ordinal),
+                                  card => Assert.Contains("50", card, StringComparison.Ordinal)));
     }
 
     [Fact]
@@ -117,10 +117,10 @@ public sealed class FoilsViewerTests : BunitContext
         page.Find(AddButton).Click();
 
         page.WaitForAssertion(() =>
-        {
-            Assert.Contains("Anzahl: 1000", Assert.Single(Cards(page)), StringComparison.Ordinal);
-            AssertButtons(page, canAdd: false, canRemove: true);
-        });
+                              {
+                                  Assert.Contains("Anzahl: 1000", Assert.Single(Cards(page)), StringComparison.Ordinal);
+                                  AssertButtons(page, false, true);
+                              });
     }
 
     [Fact]
@@ -132,10 +132,10 @@ public sealed class FoilsViewerTests : BunitContext
         page.Find(RemoveButton).Click();
 
         page.WaitForAssertion(() =>
-        {
-            Assert.Contains("Anzahl: 0", Assert.Single(Cards(page)), StringComparison.Ordinal);
-            AssertButtons(page, canAdd: true, canRemove: false);
-        });
+                              {
+                                  Assert.Contains("Anzahl: 0", Assert.Single(Cards(page)), StringComparison.Ordinal);
+                                  AssertButtons(page, true, false);
+                              });
     }
 
     [Fact]
@@ -153,7 +153,7 @@ public sealed class FoilsViewerTests : BunitContext
         Assert.Equal("Server nicht erreichbar", message.Message);
 
         _manager.BookingError = null;
-        page.WaitForAssertion(() => AssertButtons(page, canAdd: true, canRemove: true));
+        page.WaitForAssertion(() => AssertButtons(page, true, true));
         await page.Find(AddButton).ClickAsync();
         page.WaitForAssertion(() => Assert.Contains("Anzahl: 4", Assert.Single(Cards(page)), StringComparison.Ordinal));
     }
@@ -167,13 +167,13 @@ public sealed class FoilsViewerTests : BunitContext
         AddFoils(Foil("50", "Matt", 1000, 8), Foil("60", "Glanz"));
 
         page.WaitForAssertion(() =>
-        {
-            Assert.Equal(2, page.FindAll("[role=tab]").Count);
-            string card = Assert.Single(Cards(page));
-            Assert.Contains("Anzahl: 1000", card, StringComparison.Ordinal);
-            Assert.Contains("Benötigt: 8", card, StringComparison.Ordinal);
-            AssertButtons(page, canAdd: false, canRemove: true);
-        });
+                              {
+                                  Assert.Equal(2, page.FindAll("[role=tab]").Count);
+                                  string card = Assert.Single(Cards(page));
+                                  Assert.Contains("Anzahl: 1000", card, StringComparison.Ordinal);
+                                  Assert.Contains("Benötigt: 8", card, StringComparison.Ordinal);
+                                  AssertButtons(page, false, true);
+                              });
     }
 
     [Fact]

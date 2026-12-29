@@ -15,13 +15,12 @@ namespace CelloManager.Core.Logic.Foil;
 [Disposable]
 public sealed partial class OrderManager : IOrderManager, IDisposable
 {
-    [Dispose]
-    private readonly CompositeDisposable _disposer = new();
-    
+    [Dispose] private readonly CompositeDisposable _disposer = new();
+
     private readonly ILogger<OrderManager> _logger;
     private readonly SpoolRepository _repository;
     private readonly IObservableCache<SpoolData, EntityId> _spools;
-    
+
     public OrderManager(SpoolRepository repository, ILogger<OrderManager> logger)
     {
         _repository = repository;
@@ -42,6 +41,35 @@ public sealed partial class OrderManager : IOrderManager, IDisposable
 
     public IObservable<IChangeSet<PendingOrder, EntityId>> Orders { get; }
 
+    public Task<PendingOrder> GetAll()
+    {
+        return Task.FromResult(PendingOrder.New(_spools.Items, data => data.Amount));
+    }
+
+    public async Task<bool> PlaceOrder()
+    {
+        PendingOrder? order = await _repository.TryAddOrder(CreateOrder).ConfigureAwait(false);
+        if(order is null)
+        {
+            _logger.LogDebug(new EventId(3001, "OrderNotPlaced"), "No order was placed because no inventory items require ordering");
+            return false;
+        }
+
+        _logger.LogInformation(new EventId(3000, "OrderPlaced"), "Order added to the order cache for {SpoolCount} spools", order.Spools.Sum(list => list.Spools.Count));
+        return true;
+    }
+
+    public async Task<bool> CompledOrder(PendingOrder order, bool skipApplying)
+    {
+        if(!await _repository.CompleteOrder(order, skipApplying).ConfigureAwait(false))
+        {
+            return false;
+        }
+
+        _logger.LogInformation(new EventId(3002, "OrderCompleted"), "Order completed in inventory cache for {SpoolCount} spools", order.Spools.SelectMany(l => l.Spools).Count());
+        return true;
+    }
+
     private bool ValidateCanOrder((IEnumerable<SpoolData>, ImmutableList<PendingOrder>) arg)
     {
         (IEnumerable<SpoolData> data, ImmutableList<PendingOrder> orders) = arg;
@@ -57,24 +85,6 @@ public sealed partial class OrderManager : IOrderManager, IDisposable
                      .Aggregate(
                           spoolData,
                           (spool, order) => spool with { Amount = spool.Amount + order.Amount });
-    }
-
-    public Task<PendingOrder> GetAll()
-    {
-        return Task.FromResult(PendingOrder.New(_spools.Items, data => data.Amount));
-    }
-
-    public async Task<bool> PlaceOrder()
-    {
-        PendingOrder? order = await _repository.TryAddOrder(CreateOrder).ConfigureAwait(false);
-        if (order is null)
-        {
-            _logger.LogDebug(new EventId(3001, "OrderNotPlaced"), "No order was placed because no inventory items require ordering");
-            return false;
-        }
-
-        _logger.LogInformation(new EventId(3000, "OrderPlaced"), "Order added to the order cache for {SpoolCount} spools", order.Spools.Sum(list => list.Spools.Count));
-        return true;
     }
 
     private static PendingOrder? CreateOrder(IEnumerable<SpoolData> spools, IEnumerable<PendingOrder> orders)
@@ -108,16 +118,5 @@ public sealed partial class OrderManager : IOrderManager, IDisposable
             >= 3 => spoolData.NeedAmount - 1 > spoolData.Amount,
             _ => spoolData.Amount < spoolData.NeedAmount,
         };
-    }
-
-    public async Task<bool> CompledOrder(PendingOrder order, bool skipApplying)
-    {
-        if (!await _repository.CompleteOrder(order, skipApplying).ConfigureAwait(false))
-        {
-            return false;
-        }
-
-        _logger.LogInformation(new EventId(3002, "OrderCompleted"), "Order completed in inventory cache for {SpoolCount} spools", order.Spools.SelectMany(l => l.Spools).Count());
-        return true;
     }
 }

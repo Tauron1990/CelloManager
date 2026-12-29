@@ -13,9 +13,9 @@ public static class CelloManagerUI
         collection.AddSingleton(SetupReactiveUI());
         collection.AddSingleton(sp => sp.GetRequiredService<IReactiveUIInstance>().MainThreadScheduler!);
         collection.AddSingleton<LayoutData>();
-        
-        collection.AddCascadingValue(sp => new CascadingValueSource<LayoutData>(sp.GetRequiredService<LayoutData>(), isFixed: true));
-        
+
+        collection.AddCascadingValue(sp => new CascadingValueSource<LayoutData>(sp.GetRequiredService<LayoutData>(), true));
+
         collection.AddScoped<DashboardViewModel>();
         collection.AddScoped<FoilsViewerViewModel>();
         collection.AddScoped<FoilTotalValueViewModel>();

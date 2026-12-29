@@ -18,8 +18,8 @@ public sealed class MainLayoutTests : BunitContext
     private const string TrailingArea = ".flare-appbar__trailing";
 
     private readonly CultureInfo _previousCulture = CultureInfo.CurrentCulture;
-    private readonly FakeSpoolManager _spools = new();
     private readonly FakeSpoolPriceManager _prices = new();
+    private readonly FakeSpoolManager _spools = new();
 
     public MainLayoutTests()
     {
@@ -89,10 +89,10 @@ public sealed class MainLayoutTests : BunitContext
         Services.GetRequiredService<LayoutData>().PageTitle = "Dashboard";
 
         layout.WaitForAssertion(() =>
-        {
-            Assert.Contains("Dashboard", TitleText(layout), StringComparison.Ordinal);
-            Assert.DoesNotContain("Cello Folien", TitleText(layout), StringComparison.Ordinal);
-        });
+                                {
+                                    Assert.Contains("Dashboard", TitleText(layout), StringComparison.Ordinal);
+                                    Assert.DoesNotContain("Cello Folien", TitleText(layout), StringComparison.Ordinal);
+                                });
     }
 
     protected override void Dispose(bool disposing)

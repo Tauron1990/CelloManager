@@ -6,15 +6,15 @@ using ReflectionIT.DisposeGenerator.Attributes;
 
 namespace CelloManager.UI.Layout;
 
-[Disposable, GenerateSetParametersAsync]
+[Disposable]
+[GenerateSetParametersAsync]
 public partial class MainLayout
 {
-    [Dispose]
-    private IDisposable _subscription = Disposable.Empty;
+    [Dispose] private IDisposable _subscription = Disposable.Empty;
 
     [CascadingParameter]
     public LayoutData? LayoutData { get; set; }
-    
+
     protected override void OnInitialized()
     {
         _subscription = ErrorDispatcher

@@ -34,7 +34,7 @@ public sealed class SpoolPriceManager : ISpoolPriceManager
     {
         Maybe<PriceDefinition> result;
         Optional<PriceDefinition> lookUp = _repository.TryFindPrice(name);
-        if (lookUp.HasValue)
+        if(lookUp.HasValue)
         {
             result = lookUp.Value;
         }
@@ -42,7 +42,7 @@ public sealed class SpoolPriceManager : ISpoolPriceManager
         {
             result = Unit.Default;
         }
-        
+
         return Task.FromResult(result);
     }
 

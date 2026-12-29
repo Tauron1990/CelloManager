@@ -6,25 +6,14 @@ namespace ColloManager.Services.Data;
 [Instance("Empty", "")]
 public sealed partial class SpoolCategory
 {
-    public static bool operator <(SpoolCategory left, SpoolCategory right)
-    {
-        return ReferenceEquals(left, null) ? !ReferenceEquals(right, null) : left.CompareTo(right) < 0;
-    }
+    public static bool operator <(SpoolCategory left, SpoolCategory right) => ReferenceEquals(left, null) ? !ReferenceEquals(right, null) : left.CompareTo(right) < 0;
 
-    public static bool operator <=(SpoolCategory left, SpoolCategory right)
-    {
-        return ReferenceEquals(left, null) || left.CompareTo(right) <= 0;
-    }
+    public static bool operator <=(SpoolCategory left, SpoolCategory right) => ReferenceEquals(left, null) || left.CompareTo(right) <= 0;
 
-    public static bool operator >(SpoolCategory left, SpoolCategory right)
-    {
-        return !ReferenceEquals(left, null) && left.CompareTo(right) > 0;
-    }
+    public static bool operator >(SpoolCategory left, SpoolCategory right) => !ReferenceEquals(left, null) && left.CompareTo(right) > 0;
 
-    public static bool operator >=(SpoolCategory left, SpoolCategory right)
-    {
-        return ReferenceEquals(left, null) ? ReferenceEquals(right, null) : left.CompareTo(right) >= 0;
-    }
+    public static bool operator >=(SpoolCategory left, SpoolCategory right) => ReferenceEquals(left, null) ? ReferenceEquals(right, null) : left.CompareTo(right) >= 0;
+
     private static string NormalizeInput(string input)
     {
         ReadOnlySpan<char> data = input;

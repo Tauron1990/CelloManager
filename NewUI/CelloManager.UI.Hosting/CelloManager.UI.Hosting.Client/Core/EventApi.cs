@@ -19,13 +19,12 @@ namespace CelloManager.UI.Hosting.Client.Core;
 public sealed partial class EventApi : IEventApi
 {
     private readonly ErrorDispatcher _dispatcher;
-
-    [Dispose]
-    private readonly CompositeDisposable _subscriptions = new();
-    private readonly IntermediateCache<SpoolData, EntityId> _readySpools = new();
     private readonly IntermediateCache<SpoolCategory, SpoolCategory> _knowenCategorys = new();
     private readonly IntermediateCache<PendingOrder, EntityId> _pendingOrders = new();
-    
+    private readonly IntermediateCache<SpoolData, EntityId> _readySpools = new();
+
+    [Dispose] private readonly CompositeDisposable _subscriptions = new();
+
     public EventApi(IEventApiConnection connection, ErrorDispatcher dispatcher, IOptions<JsonSerializerOptions> options)
     {
         _dispatcher = dispatcher;
@@ -34,11 +33,23 @@ public sealed partial class EventApi : IEventApi
         SpoolAmount = ConnectSimple(nameof(connection.SpoolAmount), Parse<SpoolAmount>(connection.SpoolAmount, json));
         CompledPrice = ConnectSimple(nameof(connection.CompledPrice), Parse<SpoolPrice>(connection.CompledPrice, json));
         CanOrder = ConnectSimple(nameof(connection.CanOrder), Parse<bool>(connection.CanOrder, json));
-        
+
         ConnectComplex(nameof(connection.CurrentSpools), Parse<Change<SpoolData, EntityId>[]>(connection.CurrentSpools, json), _readySpools);
         ConnectComplex(nameof(connection.KnownCategorys), Parse<Change<SpoolCategory, SpoolCategory>[]>(connection.KnownCategorys, json), _knowenCategorys);
         ConnectComplex(nameof(connection.PendingOrders), Parse<Change<PendingOrder, EntityId>[]>(connection.PendingOrders, json), _pendingOrders);
     }
+
+    public IObservable<IChangeSet<SpoolData, EntityId>> CurrentSpools => _readySpools.Connect();
+
+    public IObservable<IChangeSet<SpoolCategory, SpoolCategory>> KnownCategorys => _knowenCategorys.Connect();
+
+    public IObservable<SpoolAmount> SpoolAmount { get; }
+
+    public IObservable<SpoolPrice> CompledPrice { get; }
+
+    public IObservable<bool> CanOrder { get; }
+
+    public IObservable<IChangeSet<PendingOrder, EntityId>> PendingOrders => _pendingOrders.Connect();
 
     private static IObservable<TType> Parse<TType>(IObservable<string> source, JsonSerializerOptions options)
     {
@@ -51,8 +62,8 @@ public sealed partial class EventApi : IEventApi
         => Protect(observable, name)
           .Replay(1).AutoConnect(0, d => _subscriptions.Add(d));
 
-    private void ConnectComplex<TData, TId>(string name, IObservable<Change<TData, TId>[]> observable, IntermediateCache<TData, TId> cache) 
-        where TId : notnull 
+    private void ConnectComplex<TData, TId>(string name, IObservable<Change<TData, TId>[]> observable, IntermediateCache<TData, TId> cache)
+        where TId : notnull
         where TData : notnull
     {
         Protect(observable.Select(changes => new ChangeSet<TData, TId>(changes)), name, cache.Clear)
@@ -66,22 +77,9 @@ public sealed partial class EventApi : IEventApi
 
         return Observable.Create<TData>(o => new ReconnectingSink<TData>(name, observable, o, _dispatcher, reconnect).Init());
     }
-    
-    public IObservable<IChangeSet<SpoolData, EntityId>> CurrentSpools => _readySpools.Connect();
 
-    public IObservable<IChangeSet<SpoolCategory, SpoolCategory>> KnownCategorys => _knowenCategorys.Connect();
-
-    public IObservable<SpoolAmount> SpoolAmount { get; }
-
-    public IObservable<SpoolPrice> CompledPrice { get; }
-
-    public IObservable<bool> CanOrder { get; }
-
-    public IObservable<IChangeSet<PendingOrder, EntityId>> PendingOrders => _pendingOrders.Connect();
-    
     private sealed class ReconnectingSink<TData>(string name, IObservable<TData> observable, IObserver<TData> observer, ErrorDispatcher dispatcher, Action reconnect) : IDisposable
     {
-        private readonly SerialDisposable _serialDisposable = new();
         private readonly ResiliencePipeline _pipeline = new ResiliencePipelineBuilder()
                                                        .AddRetry(new RetryStrategyOptions
                                                                  {
@@ -93,15 +91,19 @@ public sealed partial class EventApi : IEventApi
                                                                  })
                                                        .Build();
 
+        private readonly SerialDisposable _serialDisposable = new();
+
         private Simulator? _simulator;
-        
+
+        public void Dispose() => _serialDisposable.Dispose();
+
         [MemberNotNull(nameof(_simulator))]
         public IDisposable Init()
         {
             _simulator = new Simulator(
-                name, 
-                _pipeline, 
-                dispatcher, 
+                name,
+                _pipeline,
+                dispatcher,
                 observer,
                 () =>
                 {
@@ -117,7 +119,7 @@ public sealed partial class EventApi : IEventApi
         {
             _serialDisposable.Disposable = observable.Subscribe(_simulator!);
         }
-        
+
         private sealed class Simulator(string name, ResiliencePipeline pipeline, ErrorDispatcher dispatcher, IObserver<TData> observer, Action reconnect, Action criticalError) : IObserver<TData>
         {
             public void OnCompleted()
@@ -144,7 +146,7 @@ public sealed partial class EventApi : IEventApi
                     observer.OnError(error);
                 }
             }
-            
+
             private void TryReconnect(Exception error)
             {
                 try
@@ -160,7 +162,5 @@ public sealed partial class EventApi : IEventApi
                 }
             }
         }
-
-        public void Dispose() => _serialDisposable.Dispose();
     }
 }

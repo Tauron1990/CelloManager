@@ -3,8 +3,8 @@
 namespace CelloManager.UI.Hosting.Services;
 
 /// <summary>
-/// Keeps foreign websites from using the application through the user's browser. It needs neither HTTPS nor
-/// authentication and does not restrict clients other than browsers.
+///     Keeps foreign websites from using the application through the user's browser. It needs neither HTTPS nor
+///     authentication and does not restrict clients other than browsers.
 /// </summary>
 public sealed class CrossSiteProtectionMiddleware(
     RequestDelegate next,
@@ -18,7 +18,7 @@ public sealed class CrossSiteProtectionMiddleware(
         context.Response.Headers.ContentSecurityPolicy = "frame-ancestors 'self'";
         context.Response.Headers.XFrameOptions = "SAMEORIGIN";
 
-        if (!trustedHosts.IsTrusted(context.Request.Host))
+        if(!trustedHosts.IsTrusted(context.Request.Host))
         {
             logger.LogWarning(new EventId(4000, "UntrustedHostRejected"), "Request rejected because the host {Host} is not trusted; add it to TrustedHosts if it belongs to this server", context.Request.Host.Value);
             await Reject(context, StatusCodes.Status400BadRequest, "This host name is not listed in the TrustedHosts setting.").ConfigureAwait(false);
@@ -27,7 +27,7 @@ public sealed class CrossSiteProtectionMiddleware(
 
         // The framework's own middleware only covers endpoints with antiforgery metadata, which the API does not have.
         CsrfProtectionResult result = await csrfProtection.ValidateAsync(context).ConfigureAwait(false);
-        if (!result.IsAllowed)
+        if(!result.IsAllowed)
         {
             logger.LogWarning(new EventId(4001, "CrossOriginRequestRejected"), "Cross-origin {Method} request from {Origin} rejected", context.Request.Method, context.Request.Headers.Origin.ToString());
             await Reject(context, StatusCodes.Status403Forbidden, "Cross-origin requests are not allowed.").ConfigureAwait(false);

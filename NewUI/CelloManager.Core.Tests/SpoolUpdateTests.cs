@@ -15,125 +15,119 @@ namespace CelloManager.Core.Tests;
 
 public sealed class SpoolUpdateTests
 {
-    private static readonly SpoolData Spool = CreateSpool("50", amount: 2, needAmount: 5);
+    private static readonly SpoolData Spool = CreateSpool("50", 2, 5);
 
     [Fact]
     public Task UpdateOfDeletedSpoolCreatesItAgain() => WithManager(async (manager, repository) =>
-    {
-        await StoreAndDelete(manager, repository);
+                                                                    {
+                                                                        await StoreAndDelete(manager, repository);
 
-        Assert.True(await manager.UpdateSpool(Spool, Spool.Name, Spool.Category, 7, 5));
+                                                                        Assert.True(await manager.UpdateSpool(Spool, Spool.Name, Spool.Category, 7, 5));
 
-        return [CreateSpool("50", amount: 7, needAmount: 5)];
-    });
+                                                                        return [CreateSpool("50", 7, 5)];
+                                                                    });
 
     [Fact]
     public Task RenameOfDeletedSpoolCreatesItUnderTheNewName() => WithManager(async (manager, repository) =>
-    {
-        await StoreAndDelete(manager, repository);
+                                                                              {
+                                                                                  await StoreAndDelete(manager, repository);
 
-        Assert.True(await manager.UpdateSpool(Spool, "60", Spool.Category, 7, 5));
+                                                                                  Assert.True(await manager.UpdateSpool(Spool, "60", Spool.Category, 7, 5));
 
-        return [CreateSpool("60", amount: 7, needAmount: 5)];
-    });
+                                                                                  return [CreateSpool("60", 7, 5)];
+                                                                              });
 
     [Fact]
     public Task RenameOfDeletedSpoolToExistingNameIsRejected() => WithManager(async (manager, repository) =>
-    {
-        SpoolData existing = CreateSpool("60", amount: 1, needAmount: 3);
-        await repository.UpdateSpool(existing);
-        await StoreAndDelete(manager, repository);
+                                                                              {
+                                                                                  SpoolData existing = CreateSpool("60", 1, 3);
+                                                                                  await repository.UpdateSpool(existing);
+                                                                                  await StoreAndDelete(manager, repository);
 
-        Assert.False(await manager.UpdateSpool(Spool, "60", Spool.Category, 7, 5));
+                                                                                  Assert.False(await manager.UpdateSpool(Spool, "60", Spool.Category, 7, 5));
 
-        return [existing];
-    });
+                                                                                  return [existing];
+                                                                              });
 
     [Fact]
     public Task RenameOfExistingSpoolReplacesIt() => WithManager(async (manager, repository) =>
-    {
-        await repository.UpdateSpool(Spool);
+                                                                 {
+                                                                     await repository.UpdateSpool(Spool);
 
-        Assert.True(await manager.UpdateSpool(Spool, "60", Spool.Category, 7, 5));
+                                                                     Assert.True(await manager.UpdateSpool(Spool, "60", Spool.Category, 7, 5));
 
-        return [CreateSpool("60", amount: 7, needAmount: 5)];
-    });
+                                                                     return [CreateSpool("60", 7, 5)];
+                                                                 });
 
     [Fact]
     public Task UpdateWithoutNeedAmountStoresNotSet() => WithManager(async (manager, repository) =>
-    {
-        await repository.UpdateSpool(Spool);
+                                                                     {
+                                                                         await repository.UpdateSpool(Spool);
 
-        Assert.True(await manager.UpdateSpool(Spool, Spool.Name, Spool.Category, 7, 0));
+                                                                         Assert.True(await manager.UpdateSpool(Spool, Spool.Name, Spool.Category, 7, 0));
 
-        return [Spool with { Amount = 7, NeedAmount = SpoolAmount.NotSet }];
-    });
+                                                                         return [Spool with { Amount = 7, NeedAmount = SpoolAmount.NotSet }];
+                                                                     });
 
     [Fact]
     public Task StaleUpdateKeepsInterimBookings() => WithManager(async (manager, repository) =>
-    {
-        await repository.UpdateSpool(Spool);
+                                                                 {
+                                                                     await repository.UpdateSpool(Spool);
 
-        await manager.RunIncrement(Spool);
+                                                                     await manager.RunIncrement(Spool);
 
-        Assert.True(await manager.UpdateSpool(Spool, Spool.Name, Spool.Category, 7, 5));
+                                                                     Assert.True(await manager.UpdateSpool(Spool, Spool.Name, Spool.Category, 7, 5));
 
-        return [CreateSpool("50", amount: 8, needAmount: 5)];
-    });
+                                                                     return [CreateSpool("50", 8, 5)];
+                                                                 });
 
     [Fact]
     public Task StaleRenameKeepsInterimBookings() => WithManager(async (manager, repository) =>
-    {
-        await repository.UpdateSpool(Spool);
+                                                                 {
+                                                                     await repository.UpdateSpool(Spool);
 
-        await manager.RunIncrement(Spool);
+                                                                     await manager.RunIncrement(Spool);
 
-        Assert.True(await manager.UpdateSpool(Spool, "60", Spool.Category, 7, 5));
+                                                                     Assert.True(await manager.UpdateSpool(Spool, "60", Spool.Category, 7, 5));
 
-        return [CreateSpool("60", amount: 8, needAmount: 5)];
-    });
+                                                                     return [CreateSpool("60", 8, 5)];
+                                                                 });
 
     [Fact]
     public Task StaleUpdateDoesNotStoreNegativeAmount() => WithManager(async (manager, repository) =>
-    {
-        await repository.UpdateSpool(Spool);
+                                                                       {
+                                                                           await repository.UpdateSpool(Spool);
 
-        await manager.RunDecrement(Spool);
+                                                                           await manager.RunDecrement(Spool);
 
-        Assert.True(await manager.UpdateSpool(Spool, Spool.Name, Spool.Category, 0, 5));
+                                                                           Assert.True(await manager.UpdateSpool(Spool, Spool.Name, Spool.Category, 0, 5));
 
-        return [CreateSpool("50", amount: 0, needAmount: 5)];
-    });
+                                                                           return [CreateSpool("50", 0, 5)];
+                                                                       });
 
     [Fact]
     public Task IncrementUsesAmountOfQueuedWrite() => WithManager(async (manager, repository) =>
-    {
-        await repository.UpdateSpool(Spool);
+                                                                  {
+                                                                      await repository.UpdateSpool(Spool);
 
-        await RunBehindGate(repository, async () =>
-        {
-            await manager.UpdateSpool(Spool, Spool.Name, Spool.Category, 5, 5).ConfigureAwait(false);
-        }, async () =>
-        {
-            await manager.RunIncrement(Spool).ConfigureAwait(false);
-        });
+                                                                      await RunBehindGate(repository, async () => { await manager.UpdateSpool(Spool, Spool.Name, Spool.Category, 5, 5).ConfigureAwait(false); }, async () => { await manager.RunIncrement(Spool).ConfigureAwait(false); });
 
-        return [CreateSpool("50", amount: 6, needAmount: 5)];
-    });
+                                                                      return [CreateSpool("50", 6, 5)];
+                                                                  });
 
     [Fact]
     public Task CreateDoesNotOverwriteQueuedSpool() => WithManager(async (manager, repository) =>
-    {
-        Task<bool>? creation = null;
+                                                                   {
+                                                                       Task<bool>? creation = null;
 
-        await RunBehindGate(
-            repository,
-            () => repository.UpdateSpool(Spool),
-            () => creation = manager.CreateSpool(Spool.Name, Spool.Category, 9, 5));
+                                                                       await RunBehindGate(
+                                                                           repository,
+                                                                           () => repository.UpdateSpool(Spool),
+                                                                           () => creation = manager.CreateSpool(Spool.Name, Spool.Category, 9, 5));
 
-        Assert.False(await creation!);
-        return [Spool];
-    });
+                                                                       Assert.False(await creation!);
+                                                                       return [Spool];
+                                                                   });
 
     // Starts both operations in order while the mutation gate is held, so that the second one is queued behind the first.
     private static async Task RunBehindGate(SpoolRepository repository, Func<Task> first, Func<Task> second)
@@ -141,11 +135,11 @@ public sealed class SpoolUpdateTests
         using ManualResetEventSlim release = new();
         TaskCompletionSource entered = new(TaskCreationOptions.RunContinuationsAsynchronously);
         Task holder = Task.Run(() => repository.TryAddOrder((_, _) =>
-        {
-            entered.SetResult();
-            release.Wait(TimeSpan.FromSeconds(10));
-            return null;
-        }));
+                                                            {
+                                                                entered.SetResult();
+                                                                release.Wait(TimeSpan.FromSeconds(10));
+                                                                return null;
+                                                            }));
         await entered.Task;
 
         Task firstTask = first();
@@ -170,8 +164,8 @@ public sealed class SpoolUpdateTests
         await using SqliteConnection connection = new("Data Source=:memory:");
         await connection.OpenAsync(TestContext.Current.CancellationToken);
         await using ServiceProvider services = new ServiceCollection()
-            .AddDbContext<SpoolDataBase>(options => options.UseSqlite(connection))
-            .BuildServiceProvider();
+                                              .AddDbContext<SpoolDataBase>(options => options.UseSqlite(connection))
+                                              .BuildServiceProvider();
         DataOperationManager operations = new(NullLogger<DataOperationManager>.Instance, services.GetRequiredService<IServiceScopeFactory>());
         try
         {

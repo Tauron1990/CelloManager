@@ -11,8 +11,6 @@ internal sealed class FakeSpoolPriceManager : ISpoolPriceManager, IDisposable
 {
     public ReplaySubject<SpoolPrice> Total { get; } = new(1);
 
-    public IObservable<SpoolPrice> CompledPrice => Total;
-
     public Dictionary<string, PriceDefinition> Prices { get; } = new(StringComparer.Ordinal);
 
     /// <summary>Requests for these categories stay open until the test completes them.</summary>
@@ -24,20 +22,24 @@ internal sealed class FakeSpoolPriceManager : ISpoolPriceManager, IDisposable
 
     public Exception? UpdateError { get; set; }
 
+    public void Dispose() => Total.Dispose();
+
+    public IObservable<SpoolPrice> CompledPrice => Total;
+
     public Task<Maybe<PriceDefinition>> Find(PriceName name)
     {
-        if (FindError is not null)
+        if(FindError is not null)
         {
             return Task.FromException<Maybe<PriceDefinition>>(FindError);
         }
 
-        if (PendingFinds.TryGetValue(name.Value, out TaskCompletionSource<Maybe<PriceDefinition>>? pending))
+        if(PendingFinds.TryGetValue(name.Value, out TaskCompletionSource<Maybe<PriceDefinition>>? pending))
         {
             return pending.Task;
         }
 
         Maybe<PriceDefinition> result = Unit.Default;
-        if (Prices.TryGetValue(name.Value, out PriceDefinition? definition))
+        if(Prices.TryGetValue(name.Value, out PriceDefinition? definition))
         {
             result = definition;
         }
@@ -47,7 +49,7 @@ internal sealed class FakeSpoolPriceManager : ISpoolPriceManager, IDisposable
 
     public Task Update(PriceDefinition definition)
     {
-        if (UpdateError is not null)
+        if(UpdateError is not null)
         {
             return Task.FromException(UpdateError);
         }
@@ -56,6 +58,4 @@ internal sealed class FakeSpoolPriceManager : ISpoolPriceManager, IDisposable
         Prices[definition.Name.Value] = definition;
         return Task.CompletedTask;
     }
-
-    public void Dispose() => Total.Dispose();
 }

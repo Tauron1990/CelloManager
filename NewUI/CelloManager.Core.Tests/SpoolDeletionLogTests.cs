@@ -24,8 +24,8 @@ public sealed class SpoolDeletionLogTests
         await using SqliteConnection connection = new("Data Source=:memory:");
         await connection.OpenAsync(TestContext.Current.CancellationToken);
         await using ServiceProvider services = new ServiceCollection()
-            .AddDbContext<SpoolDataBase>(options => options.UseSqlite(connection))
-            .BuildServiceProvider();
+                                              .AddDbContext<SpoolDataBase>(options => options.UseSqlite(connection))
+                                              .BuildServiceProvider();
         DataOperationManager operations = new(NullLogger<DataOperationManager>.Instance, services.GetRequiredService<IServiceScopeFactory>());
         try
         {

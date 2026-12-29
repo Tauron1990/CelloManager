@@ -3,15 +3,18 @@
 namespace CelloManager.UI.Hosting.Services;
 
 /// <summary>
-/// Decides which Host header values are answered. With DNS rebinding a foreign website lets its own name point to this
-/// server and becomes same-origin that way, so arbitrary names must not be accepted. IP addresses are safe because
-/// rebinding always needs a name.
+///     Decides which Host header values are answered. With DNS rebinding a foreign website lets its own name point to this
+///     server and becomes same-origin that way, so arbitrary names must not be accepted. IP addresses are safe because
+///     rebinding always needs a name.
 /// </summary>
 public sealed class TrustedHosts
 {
     private readonly HashSet<string> _names;
 
-    /// <param name="additionalNames">Host names without scheme and port that are accepted besides localhost and the machine name.</param>
+    /// <param name="additionalNames">
+    ///     Host names without scheme and port that are accepted besides localhost and the machine
+    ///     name.
+    /// </param>
     public TrustedHosts(IEnumerable<string?>? additionalNames = null)
     {
         string machineName = Dns.GetHostName();
@@ -26,7 +29,7 @@ public sealed class TrustedHosts
 
         foreach (string? name in additionalNames ?? [])
         {
-            if (!string.IsNullOrWhiteSpace(name))
+            if(!string.IsNullOrWhiteSpace(name))
             {
                 _names.Add(Validate(name.Trim()));
             }

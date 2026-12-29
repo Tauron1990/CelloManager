@@ -36,6 +36,6 @@ public sealed partial class SerializerContext : JsonSerializerContext
         = new(new JsonSerializerOptions
               {
                   WriteIndented = true,
-                  Converters = { new VogenTypesFactory(), new ChangeJsonConverterFactory(), },
+                  Converters = { new VogenTypesFactory(), new ChangeJsonConverterFactory() },
               });
 }

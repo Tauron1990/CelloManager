@@ -47,8 +47,7 @@ public sealed class EventStreamShutdownTests
         {
             line = await reader.ReadLineAsync(TestContext.Current.CancellationToken).AsTask().WaitAsync(Limit, TestContext.Current.CancellationToken);
             Assert.NotNull(line);
-        }
-        while (!line.Contains(SsEventNames.SpoolAmount, StringComparison.Ordinal));
+        } while (!line.Contains(SsEventNames.SpoolAmount, StringComparison.Ordinal));
     }
 
     private class EventSpoolManager : DispatchProxy

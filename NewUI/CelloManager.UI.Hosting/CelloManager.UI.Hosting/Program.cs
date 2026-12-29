@@ -36,12 +36,12 @@ app.UseMiddleware<CrossSiteProtectionMiddleware>();
 string? pathBase = builder.Configuration["PathBase"]?.TrimEnd('/');
 
 // Configure the HTTP request pipeline.
-if (!app.Environment.IsDevelopment())
+if(!app.Environment.IsDevelopment())
 {
     app.UseExceptionHandler();
 }
 
-if (!string.IsNullOrWhiteSpace(pathBase))
+if(!string.IsNullOrWhiteSpace(pathBase))
 {
     app.UsePathBase(pathBase);
 }
@@ -53,7 +53,7 @@ StaticWebAssetsLoader.UseStaticWebAssets(app.Environment, app.Configuration);
 app.UseBlazorFrameworkFiles();
 app.UseStaticFiles();
 
-app.MapGet("/api/Events", ([FromServices]EventsApiHelper eventsApiHelper, CancellationToken ct) => eventsApiHelper.GetServerEvents(ct));
+app.MapGet("/api/Events", ([FromServices] EventsApiHelper eventsApiHelper, CancellationToken ct) => eventsApiHelper.GetServerEvents(ct));
 
 SpoolManagerApi.RegisterEndpoints(app);
 SpoolPriceManagerApi.RegisterEndpoints(app);
@@ -62,45 +62,45 @@ OrderManagerApi.RegisterEndpoints(app);
 app.UseHealthChecks("/health");
 
 app.Use(async (context, next) =>
-                {
-                    if (context.GetEndpoint() is not null)
-                    {
-                        await next(context).ConfigureAwait(false);
-                        return;
-                    }
+        {
+            if(context.GetEndpoint() is not null)
+            {
+                await next(context).ConfigureAwait(false);
+                return;
+            }
 
-                    if (context.Request.Path.StartsWithSegments("/api", StringComparison.OrdinalIgnoreCase)
-                     || context.Request.Path.StartsWithSegments("/health", StringComparison.OrdinalIgnoreCase))
-                    {
-                        context.Response.StatusCode = StatusCodes.Status404NotFound;
-                        return;
-                    }
+            if(context.Request.Path.StartsWithSegments("/api", StringComparison.OrdinalIgnoreCase)
+            || context.Request.Path.StartsWithSegments("/health", StringComparison.OrdinalIgnoreCase))
+            {
+                context.Response.StatusCode = StatusCodes.Status404NotFound;
+                return;
+            }
 
-                    if (!HttpMethods.IsGet(context.Request.Method) && !HttpMethods.IsHead(context.Request.Method))
-                    {
-                        context.Response.StatusCode = StatusCodes.Status405MethodNotAllowed;
-                        context.Response.Headers.Append("Allow", "GET, HEAD");
-                        return;
-                    }
+            if(!HttpMethods.IsGet(context.Request.Method) && !HttpMethods.IsHead(context.Request.Method))
+            {
+                context.Response.StatusCode = StatusCodes.Status405MethodNotAllowed;
+                context.Response.Headers.Append("Allow", "GET, HEAD");
+                return;
+            }
 
-                    IFileInfo indexFile = app.Environment.WebRootFileProvider.GetFileInfo("index.html");
-                    if (!indexFile.Exists)
-                    {
-                        context.Response.StatusCode = StatusCodes.Status404NotFound;
-                        return;
-                    }
+            IFileInfo indexFile = app.Environment.WebRootFileProvider.GetFileInfo("index.html");
+            if(!indexFile.Exists)
+            {
+                context.Response.StatusCode = StatusCodes.Status404NotFound;
+                return;
+            }
 
-                    Stream stream = indexFile.CreateReadStream();
-                    await using (stream.ConfigureAwait(false))
-                    {
-                        using StreamReader reader = new(stream);
-                        string html = await reader.ReadToEndAsync(context.RequestAborted).ConfigureAwait(false);
-                        string baseHref = context.Request.PathBase.HasValue ? $"{context.Request.PathBase.Value!.TrimEnd('/')}/" : "/";
-                        html = html.Replace("<base href=\"/\" />", $"<base href=\"{baseHref}\" />", StringComparison.Ordinal);
+            Stream stream = indexFile.CreateReadStream();
+            await using (stream.ConfigureAwait(false))
+            {
+                using StreamReader reader = new(stream);
+                string html = await reader.ReadToEndAsync(context.RequestAborted).ConfigureAwait(false);
+                string baseHref = context.Request.PathBase.HasValue ? $"{context.Request.PathBase.Value!.TrimEnd('/')}/" : "/";
+                html = html.Replace("<base href=\"/\" />", $"<base href=\"{baseHref}\" />", StringComparison.Ordinal);
 
-                        context.Response.ContentType = "text/html; charset=utf-8";
-                        await context.Response.WriteAsync(html, context.RequestAborted).ConfigureAwait(false);
-                    }
-                });
+                context.Response.ContentType = "text/html; charset=utf-8";
+                await context.Response.WriteAsync(html, context.RequestAborted).ConfigureAwait(false);
+            }
+        });
 
 await app.RunAsync().ConfigureAwait(false);

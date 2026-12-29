@@ -6,7 +6,8 @@ namespace CelloManager.Core.Comp.OldData;
 [UsedImplicitly]
 public sealed class CommittedSpoolEntity
 {
-    [Key] public int Id { get; set; }
+    [Key]
+    public int Id { get; set; }
 
     public string Name { get; set; } = string.Empty;
 

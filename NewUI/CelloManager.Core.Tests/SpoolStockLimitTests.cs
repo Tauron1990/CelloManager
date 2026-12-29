@@ -22,26 +22,26 @@ public sealed class SpoolStockLimitTests
     [InlineData(1200, 1200)]
     [InlineData(32766, 32766)]
     public Task IncrementStopsAtTheLimit(int amount, int expected) => WithManager(async (manager, repository) =>
-    {
-        await repository.UpdateSpool(CreateSpool(amount));
+                                                                                  {
+                                                                                      await repository.UpdateSpool(CreateSpool(amount));
 
-        await manager.RunIncrement(CreateSpool(amount));
+                                                                                      await manager.RunIncrement(CreateSpool(amount));
 
-        return [CreateSpool(expected)];
-    });
+                                                                                      return [CreateSpool(expected)];
+                                                                                  });
 
     [Theory]
     [InlineData(1200, 1199)]
     [InlineData(1, 0)]
     [InlineData(0, 0)]
     public Task DecrementStopsAtZero(int amount, int expected) => WithManager(async (manager, repository) =>
-    {
-        await repository.UpdateSpool(CreateSpool(amount));
+                                                                              {
+                                                                                  await repository.UpdateSpool(CreateSpool(amount));
 
-        await manager.RunDecrement(CreateSpool(amount));
+                                                                                  await manager.RunDecrement(CreateSpool(amount));
 
-        return [CreateSpool(expected)];
-    });
+                                                                                  return [CreateSpool(expected)];
+                                                                              });
 
     private static SpoolData CreateSpool(int amount) => SpoolData.New("50", "Matt", amount, 5);
 
@@ -51,8 +51,8 @@ public sealed class SpoolStockLimitTests
         await using SqliteConnection connection = new("Data Source=:memory:");
         await connection.OpenAsync(TestContext.Current.CancellationToken);
         await using ServiceProvider services = new ServiceCollection()
-            .AddDbContext<SpoolDataBase>(options => options.UseSqlite(connection))
-            .BuildServiceProvider();
+                                              .AddDbContext<SpoolDataBase>(options => options.UseSqlite(connection))
+                                              .BuildServiceProvider();
         DataOperationManager operations = new(NullLogger<DataOperationManager>.Instance, services.GetRequiredService<IServiceScopeFactory>());
         try
         {

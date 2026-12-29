@@ -1,4 +1,6 @@
+using System.Collections.Immutable;
 using System.Text.Json;
+using System.Text.Json.Serialization.Metadata;
 using ColloManager.Services.Data;
 using Xunit;
 
@@ -10,7 +12,7 @@ public sealed class SerializerContextTests
     public void RoundTripsInventoryWithSpoolAmounts()
     {
         SpoolData[] inventory = [SpoolData.New("123", "Foil", 2, 5)];
-        var typeInfo = SerializerContext.Instance.SpoolDataArray;
+        JsonTypeInfo<SpoolData[]> typeInfo = SerializerContext.Instance.SpoolDataArray;
 
         string json = JsonSerializer.Serialize(inventory, typeInfo);
 
@@ -22,10 +24,10 @@ public sealed class SerializerContextTests
     {
         SpoolData spool = SpoolData.New("123", "Foil", 2, 5);
         PendingOrder order = PendingOrder.New([spool], item => item.NeedAmount);
-        var typeInfo = SerializerContext.Instance.ImmutableListOrderedSpoolList;
+        JsonTypeInfo<ImmutableList<OrderedSpoolList>> typeInfo = SerializerContext.Instance.ImmutableListOrderedSpoolList;
 
         string json = JsonSerializer.Serialize(order.Spools, typeInfo);
-        var groups = JsonSerializer.Deserialize(json, typeInfo);
+        ImmutableList<OrderedSpoolList>? groups = JsonSerializer.Deserialize(json, typeInfo);
 
         Assert.NotNull(groups);
         Assert.Equal(spool.NeedAmount, Assert.Single(Assert.Single(groups).Spools).Amount);

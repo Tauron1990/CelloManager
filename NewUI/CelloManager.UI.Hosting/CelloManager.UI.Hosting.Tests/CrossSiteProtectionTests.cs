@@ -41,16 +41,16 @@ public sealed class CrossSiteProtectionTests
     public async Task ReboundHostName_IsRejectedAlthoughOriginMatches()
     {
         Assert.Equal(HttpStatusCode.BadRequest, await Send(HttpMethod.Post, PlaceOrder, "evil.example:5227", "http://evil.example:5227", "same-origin"));
-        Assert.Equal(HttpStatusCode.BadRequest, await Send(HttpMethod.Get, "/api/order-manager/", "evil.example:5227", origin: null, fetchSite: null));
+        Assert.Equal(HttpStatusCode.BadRequest, await Send(HttpMethod.Get, "/api/order-manager/", "evil.example:5227", null, null));
     }
 
     [Fact]
     public async Task ConfiguredHostName_IsAccepted()
-        => Assert.Equal(HttpStatusCode.OK, await Send(HttpMethod.Post, PlaceOrder, "cello.example", "http://cello.example", fetchSite: null, trustedHost: "cello.example"));
+        => Assert.Equal(HttpStatusCode.OK, await Send(HttpMethod.Post, PlaceOrder, "cello.example", "http://cello.example", null, "cello.example"));
 
     [Fact]
     public async Task ForeignLinkToTheApplication_StillWorks()
-        => Assert.Equal(HttpStatusCode.OK, await Send(HttpMethod.Get, "/client-route", "localhost:5227", origin: null, "cross-site"));
+        => Assert.Equal(HttpStatusCode.OK, await Send(HttpMethod.Get, "/client-route", "localhost:5227", null, "cross-site"));
 
     [Fact]
     public async Task Responses_ForbidForeignFrames()
@@ -80,15 +80,15 @@ public sealed class CrossSiteProtectionTests
     {
         await using IsolatedHostFactory factory = CreateFactory();
         await using WebApplicationFactory<Program> configured = factory.WithWebHostBuilder(builder =>
-        {
-            if (trustedHost is not null)
-            {
-                builder.UseSetting("TrustedHosts:0", trustedHost);
-            }
-        });
+                                                                                           {
+                                                                                               if(trustedHost is not null)
+                                                                                               {
+                                                                                                   builder.UseSetting("TrustedHosts:0", trustedHost);
+                                                                                               }
+                                                                                           });
         using HttpClient client = configured.CreateClient();
         using HttpRequestMessage request = new(method, path);
-        if (method == HttpMethod.Post)
+        if(method == HttpMethod.Post)
         {
             request.Content = new StringContent(string.Empty, Encoding.UTF8, "text/plain");
         }
@@ -103,7 +103,7 @@ public sealed class CrossSiteProtectionTests
 
     private static void AddHeader(HttpRequestMessage request, string name, string? value)
     {
-        if (value is not null)
+        if(value is not null)
         {
             request.Headers.Add(name, value);
         }

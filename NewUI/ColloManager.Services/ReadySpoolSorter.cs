@@ -19,24 +19,24 @@ public static class ReadySpoolSorter
 
     private static int CatComparison(ReadySpoolModel x, ReadySpoolModel y)
         => CategorySorter.Compare(x.Category, y.Category);
-    
+
     private sealed class NameComparer : IComparer<SpoolName>, IComparer<string>
     {
         public int Compare(SpoolName? x, SpoolName? y) => Compare(x?.ToString(CultureInfo.InvariantCulture), y?.ToString(CultureInfo.InvariantCulture));
-        
+
         public int Compare(string? x, string? y)
         {
-            if (ReferenceEquals(x, y))
+            if(ReferenceEquals(x, y))
             {
                 return 0;
             }
 
-            if (x is null)
+            if(x is null)
             {
                 return -1;
             }
 
-            if (y is null)
+            if(y is null)
             {
                 return 1;
             }
@@ -46,7 +46,7 @@ public static class ReadySpoolSorter
 
             // ReSharper disable CompareOfFloatsByEqualityOperator
             #pragma warning disable S1244
-            if (digit1 != -1 && digit2 != -1)
+            if(digit1 != -1 && digit2 != -1)
                 #pragma warning restore S1244
                 // ReSharper restore CompareOfFloatsByEqualityOperator
             {
@@ -60,12 +60,12 @@ public static class ReadySpoolSorter
         private static double ExtractDigit(string name)
         {
             int count = name.Count(c => char.IsDigit(c) || c == ',');
-            if (count == 0)
+            if(count == 0)
             {
                 return -1;
             }
 
-            if (double.TryParse(name.AsSpan()[..count], NumberStyles.Any, CultureInfo.CurrentUICulture, out double result))
+            if(double.TryParse(name.AsSpan()[..count], NumberStyles.Any, CultureInfo.CurrentUICulture, out double result))
             {
                 return result;
             }

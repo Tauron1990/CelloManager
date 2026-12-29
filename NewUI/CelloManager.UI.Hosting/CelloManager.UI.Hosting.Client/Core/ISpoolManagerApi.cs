@@ -8,38 +8,38 @@ namespace CelloManager.UI.Hosting.Client.Core;
 public interface ISpoolManagerApi
 {
     [Post("/validate")]
-    Task<bool> ValidateName([Body]ValidateNameRequest request);
-    
+    Task<bool> ValidateName([Body] ValidateNameRequest request);
+
     [Post("/validateModify")]
-    Task<bool> ValidateModifyName([Body]OldValidateNameRequest request);
-    
+    Task<bool> ValidateModifyName([Body] OldValidateNameRequest request);
+
     [Get("/exist")]
-    Task<bool> Exist([Query("name")]SpoolName name, [Query("category")]SpoolCategory category);
-    
+    Task<bool> Exist([Query("name")] SpoolName name, [Query("category")] SpoolCategory category);
+
     [Get("/canDelete/{spool}")]
     Task<bool> CanDelete(EntityId spool);
-    
+
     [Post("/create")]
-    Task<bool> CreateSpool([Body]SpoolData data);
-    
+    Task<bool> CreateSpool([Body] SpoolData data);
+
     [Post("/update")]
-    Task<bool> UpdateSpool([Body]UpdateSpoolRequest request);
-    
+    Task<bool> UpdateSpool([Body] UpdateSpoolRequest request);
+
     [Get("/export")]
     Task<ExportResult> ExportToJson();
-    
+
     [Post("/import")]
-    Task ImportFromJson([Body]string data);
+    Task ImportFromJson([Body] string data);
 
     [Post("/legacyImport")]
-    Task ImportFromLegacy([Body]string data);
-    
+    Task ImportFromLegacy([Body] string data);
+
     [Post("/delete")]
-    Task<bool> Delete([Body]SpoolData model);
+    Task<bool> Delete([Body] SpoolData model);
 
     [Post("/decrement")]
-    Task RunDecrement([Body]SpoolData model);
+    Task RunDecrement([Body] SpoolData model);
 
     [Post("/increment")]
-    Task RunIncrement([Body]SpoolData model);
+    Task RunIncrement([Body] SpoolData model);
 }

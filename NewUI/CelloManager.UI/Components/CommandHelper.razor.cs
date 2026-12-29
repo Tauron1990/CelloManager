@@ -12,24 +12,24 @@ namespace CelloManager.UI.Components;
 public partial class CommandHelper<TPram, TResult>
 {
     private readonly IDisposable _subscription;
-    
+
     public CommandHelper()
     {
         _subscription = this.WhenActivated(ViewActivated);
-        
+
         ViewModel = new CommandHelperViewModel<TPram, TResult>();
         return;
 
         IEnumerable<IDisposable> ViewActivated()
         {
             IObservable<PropertyChangedEventArgs> propertyChanged = this.Events().PropertyChanged;
-            IObservable<CommandHelperViewModel<TPram, TResult>> viewModel = 
-                from property in propertyChanged 
-                where property.PropertyName is nameof(ViewModel) && ViewModel is not null 
+            IObservable<CommandHelperViewModel<TPram, TResult>> viewModel =
+                from property in propertyChanged
+                where property.PropertyName is nameof(ViewModel) && ViewModel is not null
                 select ViewModel;
-            IObservable<IReactiveCommand<TPram, TResult>> command = 
-                from property in propertyChanged 
-                where property.PropertyName is nameof(Command) && Command is not null 
+            IObservable<IReactiveCommand<TPram, TResult>> command =
+                from property in propertyChanged
+                where property.PropertyName is nameof(Command) && Command is not null
                 select Command;
 
             yield return viewModel.StartWith(ViewModel)
@@ -53,7 +53,7 @@ public partial class CommandHelper<TPram, TResult>
     [Parameter]
     public RenderFragment<(bool IsDisabled, Func<Task> OnExecute)>? ChildContent { get; set; }
 
-    [Parameter] 
+    [Parameter]
     public TPram CommandParameter { get; set; } = default!;
 
     private Task ExecuteCommand() => ViewModel?.Execute(CommandParameter) ?? Task.CompletedTask;

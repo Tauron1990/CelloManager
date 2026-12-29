@@ -30,8 +30,8 @@ public sealed class OrderCompletionTests
         using SpoolRepository repository = new(errorDispatcher, database.Manager, NullLogger<SpoolRepository>.Instance);
         await repository.Init().WaitAsync(Timeout, TestContext.Current.CancellationToken);
 
-        SpoolData existingSpool = CreateSpool("1-existing", amount: 2, needAmount: 20);
-        SpoolData missingSpool = CreateSpool("2-missing", amount: 0, needAmount: 8);
+        SpoolData existingSpool = CreateSpool("1-existing", 2, 20);
+        SpoolData missingSpool = CreateSpool("2-missing", 0, 8);
         await repository.UpdateSpool(existingSpool).WaitAsync(Timeout, TestContext.Current.CancellationToken);
         PendingOrder order = CreateOrder(
             CreateOrderedSpool(existingSpool, 3),
@@ -40,8 +40,8 @@ public sealed class OrderCompletionTests
             CreateOrderedSpool(missingSpool, 6));
         await repository.AddOrder(order).WaitAsync(Timeout, TestContext.Current.CancellationToken);
 
-        bool completed = await repository.CompleteOrder(order, skipApplying: false)
-                                          .WaitAsync(Timeout, TestContext.Current.CancellationToken);
+        bool completed = await repository.CompleteOrder(order, false)
+                                         .WaitAsync(Timeout, TestContext.Current.CancellationToken);
 
         Assert.True(completed);
         Assert.Equal((SpoolAmount)9, repository.LookUp(existingSpool.Id).Value.Amount);
@@ -61,13 +61,13 @@ public sealed class OrderCompletionTests
         using SpoolRepository repository = new(errorDispatcher, database.Manager, NullLogger<SpoolRepository>.Instance);
         await repository.Init().WaitAsync(Timeout, TestContext.Current.CancellationToken);
 
-        SpoolData spool = CreateSpool("3-unchanged", amount: 2, needAmount: 12);
+        SpoolData spool = CreateSpool("3-unchanged", 2, 12);
         await repository.UpdateSpool(spool).WaitAsync(Timeout, TestContext.Current.CancellationToken);
         PendingOrder order = CreateOrder(CreateOrderedSpool(spool, 7));
         await repository.AddOrder(order).WaitAsync(Timeout, TestContext.Current.CancellationToken);
 
-        bool completed = await repository.CompleteOrder(order, skipApplying: true)
-                                          .WaitAsync(Timeout, TestContext.Current.CancellationToken);
+        bool completed = await repository.CompleteOrder(order, true)
+                                         .WaitAsync(Timeout, TestContext.Current.CancellationToken);
 
         Assert.True(completed);
         Assert.Equal(spool, repository.LookUp(spool.Id).Value);
@@ -85,11 +85,11 @@ public sealed class OrderCompletionTests
         using SpoolRepository repository = new(errorDispatcher, database.Manager, NullLogger<SpoolRepository>.Instance);
         await repository.Init().WaitAsync(Timeout, TestContext.Current.CancellationToken);
 
-        SpoolData missingSpool = CreateSpool("4-not-created", amount: 0, needAmount: 5);
+        SpoolData missingSpool = CreateSpool("4-not-created", 0, 5);
         PendingOrder order = CreateOrder(CreateOrderedSpool(missingSpool, 4));
 
-        bool completed = await repository.CompleteOrder(order, skipApplying: false)
-                                          .WaitAsync(Timeout, TestContext.Current.CancellationToken);
+        bool completed = await repository.CompleteOrder(order, false)
+                                         .WaitAsync(Timeout, TestContext.Current.CancellationToken);
 
         Assert.False(completed);
         Assert.False(repository.LookUp(missingSpool.Id).HasValue);
@@ -106,14 +106,14 @@ public sealed class OrderCompletionTests
         using SpoolRepository repository = new(errorDispatcher, database.Manager, NullLogger<SpoolRepository>.Instance);
         await repository.Init().WaitAsync(Timeout, TestContext.Current.CancellationToken);
 
-        SpoolData spool = CreateSpool("5-once", amount: 0, needAmount: 10);
+        SpoolData spool = CreateSpool("5-once", 0, 10);
         PendingOrder order = CreateOrder(CreateOrderedSpool(spool, 3));
         await repository.AddOrder(order).WaitAsync(Timeout, TestContext.Current.CancellationToken);
 
         bool[] results = await Task.WhenAll(
-                repository.CompleteOrder(order, skipApplying: false),
-                repository.CompleteOrder(order, skipApplying: false))
-            .WaitAsync(Timeout, TestContext.Current.CancellationToken);
+                                        repository.CompleteOrder(order, false),
+                                        repository.CompleteOrder(order, false))
+                                   .WaitAsync(Timeout, TestContext.Current.CancellationToken);
 
         Assert.Single(results, result => result);
         Assert.Single(results, result => !result);
@@ -133,9 +133,9 @@ public sealed class OrderCompletionTests
         using IObservableCache<PendingOrder, EntityId> observedOrders = repository.Orders.AsObservableCache();
         await repository.Init().WaitAsync(Timeout, TestContext.Current.CancellationToken);
 
-        SpoolData firstSpool = CreateSpool("6-first", amount: 2, needAmount: 20);
-        SpoolData secondSpool = CreateSpool("7-second", amount: 5, needAmount: 20);
-        SpoolData competingSpool = CreateSpool("8-competing", amount: 1, needAmount: 12);
+        SpoolData firstSpool = CreateSpool("6-first", 2, 20);
+        SpoolData secondSpool = CreateSpool("7-second", 5, 20);
+        SpoolData competingSpool = CreateSpool("8-competing", 1, 12);
         await repository.UpdateSpool(firstSpool).WaitAsync(Timeout, TestContext.Current.CancellationToken);
         await repository.UpdateSpool(secondSpool).WaitAsync(Timeout, TestContext.Current.CancellationToken);
         await repository.UpdateSpool(competingSpool).WaitAsync(Timeout, TestContext.Current.CancellationToken);
@@ -143,8 +143,8 @@ public sealed class OrderCompletionTests
         await repository.AddOrder(order).WaitAsync(Timeout, TestContext.Current.CancellationToken);
         await WaitUntil(() => observedOrders.Lookup(order.Id).HasValue);
 
-        int updateAttempts = 0;
-        int failSecondUpdate = 1;
+        var updateAttempts = 0;
+        var failSecondUpdate = 1;
         ConcurrentQueue<string> updatedIds = new();
         TaskCompletionSource firstUpdateStarted = new(TaskCreationOptions.RunContinuationsAsynchronously);
         TaskCompletionSource releaseFirstUpdate = new(TaskCreationOptions.RunContinuationsAsynchronously);
@@ -154,13 +154,13 @@ public sealed class OrderCompletionTests
             {
                 updatedIds.Enqueue(id);
                 int attempt = Interlocked.Increment(ref updateAttempts);
-                if (attempt == 1)
+                if(attempt == 1)
                 {
                     firstUpdateStarted.TrySetResult();
                     releaseFirstUpdate.Task.GetAwaiter().GetResult();
                 }
 
-                if (attempt == 2 && Volatile.Read(ref failSecondUpdate) != 0)
+                if(attempt == 2 && Volatile.Read(ref failSecondUpdate) != 0)
                 {
                     throw new InvalidOperationException("Injected failure on the second spool update");
                 }
@@ -170,23 +170,23 @@ public sealed class OrderCompletionTests
         await using (SpoolDataBase context = database.CreateContext())
         {
             await context.Database.ExecuteSqlRawAsync(
-                    "CREATE TRIGGER FailSecondSpoolUpdate BEFORE UPDATE ON Spools BEGIN SELECT track_spool_update(NEW.Id); END;",
-                    TestContext.Current.CancellationToken);
+                "CREATE TRIGGER FailSecondSpoolUpdate BEFORE UPDATE ON Spools BEGIN SELECT track_spool_update(NEW.Id); END;",
+                TestContext.Current.CancellationToken);
         }
 
-        Task completion = orderManager.CompledOrder(order, skipApplying: false)
-                                            .WaitAsync(Timeout, TestContext.Current.CancellationToken);
+        Task completion = orderManager.CompledOrder(order, false)
+                                      .WaitAsync(Timeout, TestContext.Current.CancellationToken);
         Task? competingWrite;
         try
         {
             await firstUpdateStarted.Task.WaitAsync(Timeout, TestContext.Current.CancellationToken);
             TaskCompletionSource<Task> competingWriteSubmitted = new(TaskCreationOptions.RunContinuationsAsynchronously);
             competingWrite = Task.Run(async () =>
-            {
-                Task update = repository.UpdateSpool(competingSpool with { Amount = 9 });
-                competingWriteSubmitted.TrySetResult(update);
-                await update.WaitAsync(Timeout, TestContext.Current.CancellationToken);
-            }, TestContext.Current.CancellationToken);
+                                      {
+                                          Task update = repository.UpdateSpool(competingSpool with { Amount = 9 });
+                                          competingWriteSubmitted.TrySetResult(update);
+                                          await update.WaitAsync(Timeout, TestContext.Current.CancellationToken);
+                                      }, TestContext.Current.CancellationToken);
             Task queuedUpdate = await competingWriteSubmitted.Task.WaitAsync(Timeout, TestContext.Current.CancellationToken);
             Assert.False(queuedUpdate.IsCompleted);
             releaseFirstUpdate.TrySetResult();
@@ -212,7 +212,7 @@ public sealed class OrderCompletionTests
         {
             PendingOrderDb persistedOrder = await context.Orders.AsNoTracking().SingleAsync(TestContext.Current.CancellationToken);
             Dictionary<string, int> persistedAmounts = await context.Spools.AsNoTracking()
-                .ToDictionaryAsync(spool => spool.Id, spool => spool.Amount, TestContext.Current.CancellationToken);
+                                                                    .ToDictionaryAsync(spool => spool.Id, spool => spool.Amount, TestContext.Current.CancellationToken);
             Assert.Equal(order.Id.ToString(), persistedOrder.Id);
             Assert.Equal((int)firstSpool.Amount, persistedAmounts[firstSpool.Id.ToString()]);
             Assert.Equal((int)secondSpool.Amount, persistedAmounts[secondSpool.Id.ToString()]);
@@ -220,19 +220,19 @@ public sealed class OrderCompletionTests
         }
 
         Volatile.Write(ref failSecondUpdate, 0);
-        await orderManager.CompledOrder(order, skipApplying: false)
+        await orderManager.CompledOrder(order, false)
                           .WaitAsync(Timeout, TestContext.Current.CancellationToken);
         await WaitUntil(() => !observedOrders.Lookup(order.Id).HasValue);
 
         Assert.Equal((SpoolAmount)6, repository.LookUp(firstSpool.Id).Value.Amount);
         Assert.Equal((SpoolAmount)8, repository.LookUp(secondSpool.Id).Value.Amount);
         Assert.Equal(5, Volatile.Read(ref updateAttempts));
-        Assert.False(await repository.CompleteOrder(order, skipApplying: false)
-                                      .WaitAsync(Timeout, TestContext.Current.CancellationToken));
+        Assert.False(await repository.CompleteOrder(order, false)
+                                     .WaitAsync(Timeout, TestContext.Current.CancellationToken));
         await using SpoolDataBase reloadedContext = database.CreateContext();
         Assert.Empty(await reloadedContext.Orders.AsNoTracking().ToListAsync(TestContext.Current.CancellationToken));
         Dictionary<string, int> reloadedAmounts = await reloadedContext.Spools.AsNoTracking()
-            .ToDictionaryAsync(spool => spool.Id, spool => spool.Amount, TestContext.Current.CancellationToken);
+                                                                       .ToDictionaryAsync(spool => spool.Id, spool => spool.Amount, TestContext.Current.CancellationToken);
         Assert.Equal(6, reloadedAmounts[firstSpool.Id.ToString()]);
         Assert.Equal(8, reloadedAmounts[secondSpool.Id.ToString()]);
         Assert.Equal(9, reloadedAmounts[competingSpool.Id.ToString()]);
@@ -244,14 +244,17 @@ public sealed class OrderCompletionTests
         await using TestDatabase database = await TestDatabase.Create();
         using SpoolRepository repository = CreateRepository(database);
         using OrderManager orderManager = new(repository, NullLogger<OrderManager>.Instance);
-        await InitWithSpool(repository, orderManager, CreateSpool("9-parallel", amount: 0, needAmount: 10));
+        await InitWithSpool(repository, orderManager, CreateSpool("9-parallel", 0, 10));
 
         TaskCompletionSource start = new(TaskCreationOptions.RunContinuationsAsynchronously);
-        Task<bool>[] calls = [.. Enumerable.Range(0, 8).Select(_ => Task.Run(async () =>
-        {
-            await start.Task;
-            return await orderManager.PlaceOrder();
-        }))];
+        Task<bool>[] calls =
+        [
+            .. Enumerable.Range(0, 8).Select(_ => Task.Run(async () =>
+                                                           {
+                                                               await start.Task;
+                                                               return await orderManager.PlaceOrder();
+                                                           })),
+        ];
         start.TrySetResult();
         bool[] results = await Task.WhenAll(calls).WaitAsync(Timeout, TestContext.Current.CancellationToken);
 
@@ -265,7 +268,7 @@ public sealed class OrderCompletionTests
         await using TestDatabase database = await TestDatabase.Create();
         using SpoolRepository repository = CreateRepository(database);
         using OrderManager orderManager = new(repository, NullLogger<OrderManager>.Instance);
-        await InitWithSpool(repository, orderManager, CreateSpool("10-repeated", amount: 0, needAmount: 10));
+        await InitWithSpool(repository, orderManager, CreateSpool("10-repeated", 0, 10));
 
         bool first = await orderManager.PlaceOrder().WaitAsync(Timeout, TestContext.Current.CancellationToken);
         bool second = await orderManager.PlaceOrder().WaitAsync(Timeout, TestContext.Current.CancellationToken);
@@ -281,7 +284,7 @@ public sealed class OrderCompletionTests
         await using TestDatabase database = await TestDatabase.Create();
         using SpoolRepository repository = CreateRepository(database);
         using OrderManager orderManager = new(repository, NullLogger<OrderManager>.Instance);
-        SpoolData spool = CreateSpool("11-additional", amount: 0, needAmount: 10);
+        SpoolData spool = CreateSpool("11-additional", 0, 10);
         await InitWithSpool(repository, orderManager, spool);
 
         Assert.True(await orderManager.PlaceOrder().WaitAsync(Timeout, TestContext.Current.CancellationToken));
@@ -298,7 +301,7 @@ public sealed class OrderCompletionTests
         await using TestDatabase database = await TestDatabase.Create();
         using SpoolRepository repository = CreateRepository(database);
         using OrderManager orderManager = new(repository, NullLogger<OrderManager>.Instance);
-        await InitWithSpool(repository, orderManager, CreateSpool("12-retry", amount: 0, needAmount: 10));
+        await InitWithSpool(repository, orderManager, CreateSpool("12-retry", 0, 10));
         await ExecuteSql(database, "CREATE TRIGGER FailOrderInsert BEFORE INSERT ON Orders BEGIN SELECT RAISE(ABORT, 'Injected failure'); END;");
 
         await Assert.ThrowsAsync<DbUpdateException>(
@@ -328,7 +331,7 @@ public sealed class OrderCompletionTests
         while (!condition())
         {
             TestContext.Current.CancellationToken.ThrowIfCancellationRequested();
-            if (DateTime.UtcNow >= deadline)
+            if(DateTime.UtcNow >= deadline)
             {
                 throw new TimeoutException("The observable order cache did not reach the expected state");
             }
@@ -371,12 +374,11 @@ public sealed class OrderCompletionTests
 
     private sealed class TestDatabase : IAsyncDisposable
     {
-        private readonly SqliteConnection _connection;
         private readonly ServiceProvider _services;
 
         private TestDatabase(SqliteConnection connection, ServiceProvider services)
         {
-            _connection = connection;
+            Connection = connection;
             _services = services;
             Manager = new DataOperationManager(
                 NullLogger<DataOperationManager>.Instance,
@@ -385,13 +387,20 @@ public sealed class OrderCompletionTests
 
         public DataOperationManager Manager { get; }
 
-        public SqliteConnection Connection => _connection;
+        public SqliteConnection Connection { get; }
+
+        public async ValueTask DisposeAsync()
+        {
+            await Manager.Shutdown().WaitAsync(Timeout, TestContext.Current.CancellationToken);
+            await _services.DisposeAsync();
+            await Connection.DisposeAsync();
+        }
 
         public SpoolDataBase CreateContext()
         {
             DbContextOptions<SpoolDataBase> options = new DbContextOptionsBuilder<SpoolDataBase>()
-                .UseSqlite(_connection)
-                .Options;
+                                                     .UseSqlite(Connection)
+                                                     .Options;
             return new SpoolDataBase(options);
         }
 
@@ -400,9 +409,9 @@ public sealed class OrderCompletionTests
             SqliteConnection connection = new("Data Source=:memory:");
             await connection.OpenAsync();
             ServiceProvider services = new ServiceCollection()
-                .AddLogging()
-                .AddDbContext<SpoolDataBase>(options => options.UseSqlite(connection))
-                .BuildServiceProvider();
+                                      .AddLogging()
+                                      .AddDbContext<SpoolDataBase>(options => options.UseSqlite(connection))
+                                      .BuildServiceProvider();
 
             try
             {
@@ -414,13 +423,6 @@ public sealed class OrderCompletionTests
                 await connection.DisposeAsync();
                 throw;
             }
-        }
-
-        public async ValueTask DisposeAsync()
-        {
-            await Manager.Shutdown().WaitAsync(Timeout, TestContext.Current.CancellationToken);
-            await _services.DisposeAsync();
-            await _connection.DisposeAsync();
         }
     }
 }

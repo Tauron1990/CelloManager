@@ -14,17 +14,21 @@ using ReactiveUI.Primitives.Extensions.Reactive;
 
 namespace CelloManager.UI.Hosting.Services;
 
-public sealed class EventsApiHelper(IOptions<JsonOptions> jsonOptions, ISpoolManager spoolManager, 
-    ISpoolPriceManager spoolPriceManager, IOrderManager orderManager, IHostApplicationLifetime lifetime)
+public sealed class EventsApiHelper(
+    IOptions<JsonOptions> jsonOptions,
+    ISpoolManager spoolManager,
+    ISpoolPriceManager spoolPriceManager,
+    IOrderManager orderManager,
+    IHostApplicationLifetime lifetime)
 {
     private readonly JsonSerializerOptions _options = jsonOptions.Value.SerializerOptions;
-    
+
     private IResult NewChannel(CancellationToken cancellationToken, params IObservable<SseItem<string>>[] sources)
     {
         var channel = Channel.CreateBounded<SseItem<string>>(new BoundedChannelOptions(10_000)
-                                                   {
-                                                       FullMode = BoundedChannelFullMode.Wait,
-                                                   });
+                                                             {
+                                                                 FullMode = BoundedChannelFullMode.Wait,
+                                                             });
         IDisposable subscription =
             Observable.Merge(sources)
                       .Merge(CreateTimer())
@@ -37,50 +41,45 @@ public sealed class EventsApiHelper(IOptions<JsonOptions> jsonOptions, ISpoolMan
                       .CatchAndReturn<Unit, TaskCanceledException>(_ => Unit.Default)
                       .CatchAndReturn<Unit, ObjectDisposedException>(_ => Unit.Default)
                       .Subscribe(_ => { }, ex => channel.Writer.TryComplete(ex));
-        
+
         cancellationToken.Register(sub => ((IDisposable)sub!).Dispose(), subscription);
         cancellationToken.Register(chan => ((Channel<SseItem<string>>)chan!).Writer.TryComplete(), channel);
-        
+
         // Kestrel waits for open requests during the shutdown, so the stream has to end by itself.
         CancellationTokenRegistration stopping = lifetime.ApplicationStopping.Register(() =>
-        {
-            subscription.Dispose();
-            channel.Writer.TryComplete();
-        });
+                                                                                       {
+                                                                                           subscription.Dispose();
+                                                                                           channel.Writer.TryComplete();
+                                                                                       });
         cancellationToken.Register(() => stopping.Dispose());
-        
+
         return Results.ServerSentEvents(channel.Reader.ReadAllAsync(cancellationToken));
 
         IObservable<SseItem<string>> CreateTimer()
         {
             return Observable.Timer(TimeSpan.FromSeconds(10), TimeSpan.FromSeconds(10))
-                      .Select(l =>
-                              {
-                                  string data = JsonSerializer.Serialize(new EventTick(TimeSpan.FromTicks(l), DateTimeOffset.UtcNow), _options);
-                                  return new SseItem<string>(data, nameof(EventTick));
-                              });
+                             .Select(l =>
+                                     {
+                                         string data = JsonSerializer.Serialize(new EventTick(TimeSpan.FromTicks(l), DateTimeOffset.UtcNow), _options);
+                                         return new SseItem<string>(data, nameof(EventTick));
+                                     });
         }
     }
-    
-    private IObservable<SseItem<string>> SerializeC<TItem>(IObservable<TItem> itemSource, string eventName) 
-    {
-        return from item in itemSource
-               let data = JsonSerializer.Serialize(item, _options)
-               select new SseItem<string>(data, eventName);
-    }
-    
-    private IObservable<SseItem<string>> SerializeChangeSet<TItem, TId>(IObservable<IChangeSet<TItem, TId>> changeSet, string eventName) 
-        where TItem : notnull 
+
+    private IObservable<SseItem<string>> SerializeC<TItem>(IObservable<TItem> itemSource, string eventName) => from item in itemSource
+                                                                                                               let data = JsonSerializer.Serialize(item, _options)
+                                                                                                               select new SseItem<string>(data, eventName);
+
+    private IObservable<SseItem<string>> SerializeChangeSet<TItem, TId>(IObservable<IChangeSet<TItem, TId>> changeSet, string eventName)
+        where TItem : notnull
         where TId : notnull
-    {
-        return from shanges in changeSet
-               let data = JsonSerializer.Serialize(shanges.ToArray(), _options)
-               select new SseItem<string>(data, eventName);
-    }
+        => from shanges in changeSet
+           let data = JsonSerializer.Serialize(shanges.ToArray(), _options)
+           select new SseItem<string>(data, eventName);
 
     public IResult GetServerEvents(CancellationToken cancellationToken)
     {
-        return NewChannel(cancellationToken, 
+        return NewChannel(cancellationToken,
             SerializeChangeSet(spoolManager.CurrentSpools.Transform(model => model.Data), SsEventNames.CurrentSpools),
             SerializeChangeSet(spoolManager.KnowenCategorys, SsEventNames.KnownSpools),
             SerializeC(spoolManager.Count, SsEventNames.SpoolAmount),

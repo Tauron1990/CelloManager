@@ -15,12 +15,12 @@ namespace CelloManager.Core.Tests;
 public sealed class ImportFileTests : IDisposable
 {
     private const string Json = """[{"Name":"50","Category":"Matt","Amount":2,"NeedAmount":3}]""";
-
-    private readonly string _root = Directory.CreateTempSubdirectory("CelloManager.Import-").FullName;
     private readonly string _first;
-    private readonly string _second;
     private readonly string _outside;
     private readonly ImportFileResolver _resolver;
+
+    private readonly string _root = Directory.CreateTempSubdirectory("CelloManager.Import-").FullName;
+    private readonly string _second;
 
     public ImportFileTests()
     {
@@ -31,7 +31,7 @@ public sealed class ImportFileTests : IDisposable
         _resolver = new ImportFileResolver([_first, _second]);
     }
 
-    public void Dispose() => Directory.Delete(_root, recursive: true);
+    public void Dispose() => Directory.Delete(_root, true);
 
     [Fact]
     public void DefaultListContainsTheImportDirectoryBelowDocuments()
@@ -107,47 +107,47 @@ public sealed class ImportFileTests : IDisposable
 
     [Fact]
     public Task JsonImportReadsPermittedFileAndReleasesIt() => WithManager(async manager =>
-    {
-        string file = Write(_second, "f.json");
+                                                                           {
+                                                                               string file = Write(_second, "f.json");
 
-        Assert.Null(await manager.ImportFromJson("f.json"));
-        Assert.True(await manager.Exist("50", "Matt"));
-        File.Delete(file);
-    });
+                                                                               Assert.Null(await manager.ImportFromJson("f.json"));
+                                                                               Assert.True(await manager.Exist("50", "Matt"));
+                                                                               File.Delete(file);
+                                                                           });
 
     [Fact]
     public Task JsonImportStillAcceptsInlineContent() => WithManager(async manager =>
-    {
-        Assert.Null(await manager.ImportFromJson(" " + Json));
-        Assert.True(await manager.Exist("50", "Matt"));
-    });
+                                                                     {
+                                                                         Assert.Null(await manager.ImportFromJson(" " + Json));
+                                                                         Assert.True(await manager.Exist("50", "Matt"));
+                                                                     });
 
     [Fact]
     public Task MissingAndForbiddenFilesAreIndistinguishable() => WithManager(async manager =>
-    {
-        string forbiddenJson = Write(_outside, "g.json");
-        string forbiddenDb = Write(_outside, "g.db");
+                                                                              {
+                                                                                  string forbiddenJson = Write(_outside, "g.json");
+                                                                                  string forbiddenDb = Write(_outside, "g.db");
 
-        ErrorMessage? missing = await manager.ImportFromJson("missing.json");
-        Assert.NotNull(missing);
-        Assert.Equal(missing, await manager.ImportFromJson(forbiddenJson));
-        Assert.Equal(missing, await manager.ImportFromLegacy(forbiddenDb));
-        Assert.Equal(missing, await manager.ImportFromLegacy("missing.db"));
-        Assert.False(await manager.Exist("50", "Matt"));
-    });
+                                                                                  ErrorMessage? missing = await manager.ImportFromJson("missing.json");
+                                                                                  Assert.NotNull(missing);
+                                                                                  Assert.Equal(missing, await manager.ImportFromJson(forbiddenJson));
+                                                                                  Assert.Equal(missing, await manager.ImportFromLegacy(forbiddenDb));
+                                                                                  Assert.Equal(missing, await manager.ImportFromLegacy("missing.db"));
+                                                                                  Assert.False(await manager.Exist("50", "Matt"));
+                                                                              });
 
     [Fact]
     public Task LegacyImportReadsWriteProtectedDatabaseAndReleasesIt() => WithManager(async manager =>
-    {
-        string file = Path.Combine(_first, "App.db");
-        await CreateLegacyDatabase(file);
-        File.SetAttributes(file, FileAttributes.ReadOnly);
+                                                                                      {
+                                                                                          string file = Path.Combine(_first, "App.db");
+                                                                                          await CreateLegacyDatabase(file);
+                                                                                          File.SetAttributes(file, FileAttributes.ReadOnly);
 
-        Assert.Null(await manager.ImportFromLegacy(file));
-        Assert.True(await manager.Exist("60", "Glanz"));
-        File.SetAttributes(file, FileAttributes.Normal);
-        File.Delete(file);
-    });
+                                                                                          Assert.Null(await manager.ImportFromLegacy(file));
+                                                                                          Assert.True(await manager.Exist("60", "Glanz"));
+                                                                                          File.SetAttributes(file, FileAttributes.Normal);
+                                                                                          File.Delete(file);
+                                                                                      });
 
     private static string Write(string directory, string name)
     {
@@ -162,9 +162,9 @@ public sealed class ImportFileTests : IDisposable
         await connection.OpenAsync(TestContext.Current.CancellationToken);
         await using SqliteCommand command = connection.CreateCommand();
         command.CommandText = """
-            CREATE TABLE CelloSpools (Id INTEGER PRIMARY KEY, Timestamp TEXT NOT NULL, Name TEXT NOT NULL, Type TEXT NOT NULL, Amount INTEGER NOT NULL, Neededamount INTEGER NOT NULL);
-            INSERT INTO CelloSpools VALUES (1, '2020-01-01 00:00:00', '60', 'Glanz', 4, 6);
-            """;
+                              CREATE TABLE CelloSpools (Id INTEGER PRIMARY KEY, Timestamp TEXT NOT NULL, Name TEXT NOT NULL, Type TEXT NOT NULL, Amount INTEGER NOT NULL, Neededamount INTEGER NOT NULL);
+                              INSERT INTO CelloSpools VALUES (1, '2020-01-01 00:00:00', '60', 'Glanz', 4, 6);
+                              """;
         await command.ExecuteNonQueryAsync(TestContext.Current.CancellationToken);
     }
 
@@ -175,7 +175,7 @@ public sealed class ImportFileTests : IDisposable
         await using ServiceProvider services = new ServiceCollection()
                                                // ReSharper disable once AccessToDisposedClosure
                                               .AddDbContext<SpoolDataBase>(options => options.UseSqlite(connection))
-            .BuildServiceProvider();
+                                              .BuildServiceProvider();
         DataOperationManager operations = new(NullLogger<DataOperationManager>.Instance, services.GetRequiredService<IServiceScopeFactory>());
         try
         {

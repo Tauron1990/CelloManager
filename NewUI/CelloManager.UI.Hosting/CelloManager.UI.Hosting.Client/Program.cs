@@ -16,13 +16,13 @@ builder.RootComponents.Add<Routes>("#app");
 builder.RootComponents.Add<HeadOutlet>("head::after");
 
 builder.Services.Configure<JsonSerializerOptions>(jo =>
-                                                         {
-                                                             jo.PropertyNamingPolicy = JsonNamingPolicy.CamelCase;
-                                                             jo.Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping;
-                                                             jo.TypeInfoResolver = JsonTypeInfoResolver.Combine(SerializerContext.Instance);
-                                                             jo.Converters.Add(new VogenTypesFactory());
-                                                             jo.Converters.Add(new ChangeJsonConverterFactory());
-                                                         });
+                                                  {
+                                                      jo.PropertyNamingPolicy = JsonNamingPolicy.CamelCase;
+                                                      jo.Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping;
+                                                      jo.TypeInfoResolver = JsonTypeInfoResolver.Combine(SerializerContext.Instance);
+                                                      jo.Converters.Add(new VogenTypesFactory());
+                                                      jo.Converters.Add(new ChangeJsonConverterFactory());
+                                                  });
 
 UITheming.Register(builder.Services);
 ClientCoreConfig.Config(builder.Services, builder.HostEnvironment.BaseAddress);

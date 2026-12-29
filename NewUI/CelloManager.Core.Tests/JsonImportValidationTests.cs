@@ -21,12 +21,12 @@ public sealed class JsonImportValidationTests
     [InlineData("""{"NAME":"50","CATEGORY":"Matt","AMOUNT":2,"NEEDAMOUNT":3}""")]
     [InlineData("""{"name":"50","category":"Matt","Amount":2,"NeedAmount":3}""")]
     public Task FieldNamesIgnoreCase(string record) => WithManager(async (manager, repository) =>
-    {
-        Assert.Null(await manager.ImportFromJson($"[{record}]"));
+                                                                   {
+                                                                       Assert.Null(await manager.ImportFromJson($"[{record}]"));
 
-        SpoolData spool = Assert.Single(repository.SpoolItems);
-        Assert.Equal(SpoolData.New("50", "Matt", 2, 3), spool);
-    });
+                                                                       SpoolData spool = Assert.Single(repository.SpoolItems);
+                                                                       Assert.Equal(SpoolData.New("50", "Matt", 2, 3), spool);
+                                                                   });
 
     [Theory]
     [InlineData("""{"Name":"51","Category":"Matt","Amount":2,"NeedAmount":-5}""", "NeedAmount")]
@@ -41,13 +41,13 @@ public sealed class JsonImportValidationTests
     [InlineData("""{"Category":"Matt","Amount":2,"NeedAmount":3}""", "Name")]
     [InlineData("""{"Name":"51","Category":null,"Amount":2,"NeedAmount":3}""", "Category")]
     public Task InvalidRecordIsReportedAndNothingIsImported(string record, string field) => WithManager(async (manager, repository) =>
-    {
-        ErrorMessage? error = await manager.ImportFromJson($"[{Valid},{record}]");
+                                                                                                        {
+                                                                                                            ErrorMessage? error = await manager.ImportFromJson($"[{Valid},{record}]");
 
-        Assert.NotNull(error);
-        Assert.Contains($"Datensatz 2: {field} ", error.Message, StringComparison.Ordinal);
-        Assert.Empty(repository.SpoolItems);
-    });
+                                                                                                            Assert.NotNull(error);
+                                                                                                            Assert.Contains($"Datensatz 2: {field} ", error.Message, StringComparison.Ordinal);
+                                                                                                            Assert.Empty(repository.SpoolItems);
+                                                                                                        });
 
     [Theory]
     [InlineData("[]")]
@@ -56,40 +56,40 @@ public sealed class JsonImportValidationTests
     [InlineData("[null]")]
     [InlineData("[1]")]
     public Task DocumentWithoutRecordsIsReported(string json) => WithManager(async (manager, repository) =>
-    {
-        ErrorMessage? error = await manager.ImportFromJson(json);
+                                                                             {
+                                                                                 ErrorMessage? error = await manager.ImportFromJson(json);
 
-        Assert.Equal("Import", error?.Name);
-        Assert.Empty(repository.SpoolItems);
-    });
+                                                                                 Assert.Equal("Import", error?.Name);
+                                                                                 Assert.Empty(repository.SpoolItems);
+                                                                             });
 
     [Theory]
     [InlineData(-1)]
     [InlineData(0)]
     [InlineData(32766)]
     public Task BoundaryNeedAmountsAreAccepted(int needAmount) => WithManager(async (manager, repository) =>
-    {
-        Assert.Null(await manager.ImportFromJson($$"""[{"Name":"50","Category":"Matt","Amount":2,"NeedAmount":{{needAmount}}}]"""));
+                                                                              {
+                                                                                  Assert.Null(await manager.ImportFromJson($$"""[{"Name":"50","Category":"Matt","Amount":2,"NeedAmount":{{needAmount}}}]"""));
 
-        Assert.Equal(needAmount, Assert.Single(repository.SpoolItems).NeedAmount.Value);
-    });
+                                                                                  Assert.Equal(needAmount, Assert.Single(repository.SpoolItems).NeedAmount.Value);
+                                                                              });
 
     [Fact]
     public Task ExportCanBeImportedAgain() => WithManager(async (manager, repository) =>
-    {
-        SpoolData[] expected = [SpoolData.New("50", "Matt", 2, SpoolAmount.NotSet), SpoolData.New("60", "Glanz", 0, 4)];
-        foreach (SpoolData spool in expected)
-        {
-            await repository.UpdateSpool(spool);
-        }
+                                                          {
+                                                              SpoolData[] expected = [SpoolData.New("50", "Matt", 2, SpoolAmount.NotSet), SpoolData.New("60", "Glanz", 0, 4)];
+                                                              foreach (SpoolData spool in expected)
+                                                              {
+                                                                  await repository.UpdateSpool(spool);
+                                                              }
 
-        string json = await manager.ExportToJson() is string text ? text : string.Empty;
-        await repository.UpdateSpool(expected[0] with { Amount = 9 });
-        await manager.Delete(expected[1]);
+                                                              string json = await manager.ExportToJson() is string text ? text : string.Empty;
+                                                              await repository.UpdateSpool(expected[0] with { Amount = 9 });
+                                                              await manager.Delete(expected[1]);
 
-        Assert.Null(await manager.ImportFromJson(json));
-        Assert.Equal(expected, repository.SpoolItems.OrderBy(spool => spool.Name.Value, StringComparer.Ordinal));
-    });
+                                                              Assert.Null(await manager.ImportFromJson(json));
+                                                              Assert.Equal(expected, repository.SpoolItems.OrderBy(spool => spool.Name.Value, StringComparer.Ordinal));
+                                                          });
 
     private static async Task WithManager(Func<SpoolManager, SpoolRepository, Task> test)
     {
@@ -98,7 +98,7 @@ public sealed class JsonImportValidationTests
         await using ServiceProvider services = new ServiceCollection()
                                                // ReSharper disable once AccessToDisposedClosure
                                               .AddDbContext<SpoolDataBase>(options => options.UseSqlite(connection))
-            .BuildServiceProvider();
+                                              .BuildServiceProvider();
         DataOperationManager operations = new(NullLogger<DataOperationManager>.Instance, services.GetRequiredService<IServiceScopeFactory>());
         try
         {

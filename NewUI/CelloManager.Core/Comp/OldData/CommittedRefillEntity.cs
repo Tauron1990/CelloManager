@@ -6,7 +6,8 @@ namespace CelloManager.Core.Comp.OldData;
 [PublicAPI]
 public sealed class CommittedRefillEntity
 {
-    [Key] public int Id { get; set; }
+    [Key]
+    public int Id { get; set; }
 
     #pragma warning disable MA0016
     public List<CommittedSpoolEntity> CommitedSpools { get; } = new();

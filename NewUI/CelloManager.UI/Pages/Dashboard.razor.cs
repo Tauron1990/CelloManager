@@ -46,5 +46,4 @@ public partial class Dashboard
                                     "%3E%3Ccircle%20cx%3D%22345%22%20cy%3D%22360%22%20r%3D%2238%22%20fill%3D%22%23fff%22%2F%3E%3Ccircle%20cx%3D%22345%22%20cy%3D%22360%22%20r%3D%2232%22%20fill%3D%22url%28%2" +
                                     "3i%29%22%2F%3E%3Cpath%20d%3D%22m330%20360%2010%2010%2022-22%22%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-width%3D%226.5%22%20stroke-linecap%3D%22round%22%20s" +
                                     "troke-linejoin%3D%22round%22%2F%3E%3C%2Fg%3E%3C%2Fg%3E%3C%2Fsvg%3E";
-    
 }

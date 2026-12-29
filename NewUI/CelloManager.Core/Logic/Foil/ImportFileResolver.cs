@@ -3,7 +3,7 @@
 /// <summary>Restricts import paths supplied by clients to a list of permitted directories.</summary>
 public sealed class ImportFileResolver
 {
-    /// <param name="allowedDirectories">Permitted directories; <see cref="DefaultDirectory"/> is used when none is given.</param>
+    /// <param name="allowedDirectories">Permitted directories; <see cref="DefaultDirectory" /> is used when none is given.</param>
     public ImportFileResolver(IEnumerable<string?>? allowedDirectories = null)
     {
         string[] configured = [.. (allowedDirectories ?? []).Where(d => !string.IsNullOrWhiteSpace(d)).Select(d => Normalize(d!))];
@@ -23,14 +23,14 @@ public sealed class ImportFileResolver
     }
 
     /// <summary>
-    /// Resolves an absolute path, or searches a relative path in all permitted directories in their configured order.
+    ///     Resolves an absolute path, or searches a relative path in all permitted directories in their configured order.
     /// </summary>
     public ImportFileResult Resolve(string input, string extension)
     {
         try
         {
             string path = input.Trim();
-            if (!string.Equals(Path.GetExtension(path), extension, StringComparison.OrdinalIgnoreCase))
+            if(!string.Equals(Path.GetExtension(path), extension, StringComparison.OrdinalIgnoreCase))
             {
                 return Reject("unexpected file extension");
             }
@@ -45,27 +45,27 @@ public sealed class ImportFileResolver
 
     private ImportFileResult Search(string path)
     {
-        string reason = "outside of the permitted directories";
+        var reason = "outside of the permitted directories";
 
         foreach (string directory in AllowedDirectories)
         {
             // Purely lexical: the file system must not be touched before the path is known to be permitted,
             // because probing a UNC path already connects to the remote host.
             string fullPath = Path.GetFullPath(path, directory);
-            if (!IsBelow(fullPath, directory))
+            if(!IsBelow(fullPath, directory))
             {
                 continue;
             }
 
-            if (ContainsLink(fullPath, directory))
+            if(ContainsLink(fullPath, directory))
             {
                 reason = "path contains a link";
                 continue;
             }
 
-            if (File.Exists(fullPath))
+            if(File.Exists(fullPath))
             {
-                return new ImportFileResult(fullPath, RejectionReason: null);
+                return new ImportFileResult(fullPath, null);
             }
 
             reason = "file is missing";
@@ -89,7 +89,7 @@ public sealed class ImportFileResolver
         foreach (string segment in Path.GetRelativePath(directory, fullPath).Split(Path.DirectorySeparatorChar))
         {
             current = Path.Combine(current, segment);
-            if (new FileInfo(current).LinkTarget is not null)
+            if(new FileInfo(current).LinkTarget is not null)
             {
                 return true;
             }
@@ -108,5 +108,5 @@ public sealed class ImportFileResolver
 
     private static string[] GetDefaultDirectories() => DefaultDirectory is { } directory ? [Path.GetFullPath(directory)] : [];
 
-    private static ImportFileResult Reject(string reason) => new(FullPath: null, reason);
+    private static ImportFileResult Reject(string reason) => new(null, reason);
 }

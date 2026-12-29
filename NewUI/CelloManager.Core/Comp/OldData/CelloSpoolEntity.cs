@@ -8,7 +8,7 @@ namespace CelloManager.Core.Comp.OldData;
 [RequiresUnreferencedCode("EF Core requires unreferenced code to perform reflection operations.")]
 public sealed class CelloSpoolEntity
 {
-    [Key] 
+    [Key]
     public int Id { get; set; }
 
     public DateTime Timestamp { get; set; }

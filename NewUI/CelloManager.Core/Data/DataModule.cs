@@ -21,7 +21,7 @@ public static class DataModule
         services.AddDbContext<SpoolDataBase>(options =>
                                              {
                                                  options.UseSqlite(AssembleConnectionString(spoolDatabasePath));
-                                                 if (configuration?.DatabaseInterceptor is { } interceptor)
+                                                 if(configuration?.DatabaseInterceptor is { } interceptor)
                                                  {
                                                      options.AddInterceptors(interceptor);
                                                  }
@@ -38,7 +38,7 @@ public static class DataModule
 
     private static DataModuleConfiguration? CreateConfiguration(string? databaseDirectory)
     {
-        if (string.IsNullOrWhiteSpace(databaseDirectory))
+        if(string.IsNullOrWhiteSpace(databaseDirectory))
         {
             return null;
         }
@@ -47,12 +47,9 @@ public static class DataModule
         return new DataModuleConfiguration(Path.Combine(directory, "spools.db"), Path.Combine(directory, "tasks.db"));
     }
 
-    private static string AssembleConnectionString(string databasePath)
-    {
-        return new SqliteConnectionStringBuilder
-               {
-                   Pooling = true,
-                   DataSource = databasePath,
-               }.ConnectionString;
-    }
+    private static string AssembleConnectionString(string databasePath) => new SqliteConnectionStringBuilder
+                                                                           {
+                                                                               Pooling = true,
+                                                                               DataSource = databasePath,
+                                                                           }.ConnectionString;
 }

@@ -106,7 +106,7 @@ public sealed class FoilEditorTests : EditorTestContext
         Assert.False(editor.IsNew);
         Assert.Equal(Foil("50 A", "Matt").Id, editor.SelectedId);
         Assert.Equal(("50 A", "Matt", 3, expected), (editor.Name, editor.Category, editor.Amount, editor.NeedAmount));
-        await AssertCanExecute(editor.SaveCommand.CanExecute, expected: true);
+        await AssertCanExecute(editor.SaveCommand.CanExecute, true);
     }
 
     [Theory]
@@ -151,14 +151,14 @@ public sealed class FoilEditorTests : EditorTestContext
     public async Task SavingIsDisabledWithoutAnOpenForm()
     {
         using FoilEditorViewModel editor = CreateEditor();
-        await AssertCanExecute(editor.SaveCommand.CanExecute, expected: false);
+        await AssertCanExecute(editor.SaveCommand.CanExecute, false);
 
         await Select(editor, Foil("50", "Matt"));
         await editor.CancelCommand.Execute();
 
         Assert.False(editor.IsEditing);
         Assert.Null(editor.SelectedId);
-        await AssertCanExecute(editor.SaveCommand.CanExecute, expected: false);
+        await AssertCanExecute(editor.SaveCommand.CanExecute, false);
     }
 
     [Theory]
@@ -295,7 +295,7 @@ public sealed class FoilEditorTests : EditorTestContext
         Assert.Equal(8, editor.Amount);
 
         Spools.RequestError = null;
-        await AssertCanExecute(editor.SaveCommand.CanExecute, expected: true);
+        await AssertCanExecute(editor.SaveCommand.CanExecute, true);
         await editor.SaveCommand.Execute();
         Assert.Equal(8, Assert.Single(Spools.Spools.Items).Amount.Value);
     }
@@ -304,13 +304,13 @@ public sealed class FoilEditorTests : EditorTestContext
     public async Task OnlyExistingFoilsCanBeDeleted()
     {
         using FoilEditorViewModel editor = CreateEditor();
-        await AssertCanExecute(editor.RequestDeleteCommand.CanExecute, expected: false);
+        await AssertCanExecute(editor.RequestDeleteCommand.CanExecute, false);
 
         await editor.NewCommand.Execute();
-        await AssertCanExecute(editor.RequestDeleteCommand.CanExecute, expected: false);
+        await AssertCanExecute(editor.RequestDeleteCommand.CanExecute, false);
 
         await Select(editor, Foil("50", "Matt"));
-        await AssertCanExecute(editor.RequestDeleteCommand.CanExecute, expected: true);
+        await AssertCanExecute(editor.RequestDeleteCommand.CanExecute, true);
     }
 
     [Fact]

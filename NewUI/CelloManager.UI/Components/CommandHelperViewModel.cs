@@ -7,7 +7,7 @@ namespace CelloManager.UI.Components;
 
 public sealed partial class CommandHelperViewModel<TParam, TResult> : ReactiveObject, IDisposable
 {
-    private readonly BehaviorSubject<IReactiveCommand<TParam, TResult>?> _commandSubject = new(value: null);
+    private readonly BehaviorSubject<IReactiveCommand<TParam, TResult>?> _commandSubject = new(null);
 
     public CommandHelperViewModel()
     {
@@ -17,13 +17,18 @@ public sealed partial class CommandHelperViewModel<TParam, TResult> : ReactiveOb
                              .Select(c => c.CanExecute.Select(ce => !ce)))
                       .StartWith(false)
                       .ToProperty(this, ch => ch.IsDisabled);
-        
     }
-    
+
     public Action<IReactiveCommand<TParam, TResult>?> SetCommand => _commandSubject.OnNext;
-    
+
     [ObservableAsProperty]
     public partial bool IsDisabled { get; }
+
+    public void Dispose()
+    {
+        _commandSubject.Dispose();
+        _isDisabledHelper?.Dispose();
+    }
 
     public async Task Execute(TParam param)
     {
@@ -32,11 +37,5 @@ public sealed partial class CommandHelperViewModel<TParam, TResult> : ReactiveOb
             where command is not null
             select command.Execute(param);
         await Observable.Switch(executor);
-    }
-
-    public void Dispose()
-    {
-        _commandSubject.Dispose();
-        _isDisabledHelper?.Dispose();
     }
 }

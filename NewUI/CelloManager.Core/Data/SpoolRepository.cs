@@ -19,14 +19,14 @@ namespace CelloManager.Core.Data;
 [Disposable]
 public sealed partial class SpoolRepository(ErrorDispatcher errorDispatcher, DataOperationManager manager, ILogger<SpoolRepository> logger) : IDisposable
 {
-    [Dispose] private readonly SourceCache<PendingOrder, EntityId> _orders = new(po => po.Id);
-    [Dispose] private readonly SourceCache<PriceDefinition, EntityId> _priceses = new(pd => pd.Id);
-    [Dispose] private readonly SourceCache<SpoolData, EntityId> _spools = new(sd => sd.Id);
     [Dispose] private readonly SemaphoreSlim _mutationGate = new(1, 1);
+    private readonly IOperatorProvider<PendingOrder> _orderOperator = manager.CreateOperations<PendingOrder, PendingOrderDb>(errorDispatcher, sdb => sdb.Orders, order => order.ToDatabase());
+    [Dispose] private readonly SourceCache<PendingOrder, EntityId> _orders = new(po => po.Id);
+    private readonly IOperatorProvider<PriceDefinition> _priceOperator = manager.CreateOperations<PriceDefinition, PriceDefinitionDb>(errorDispatcher, sdb => sdb.Prices, definition => definition.ToDatabase());
+    [Dispose] private readonly SourceCache<PriceDefinition, EntityId> _priceses = new(pd => pd.Id);
 
     private readonly IOperatorProvider<SpoolData> _spoolOperator = manager.CreateOperations<SpoolData, SpoolDataDb>(errorDispatcher, sdb => sdb.Spools, data => data.ToDatabase());
-    private readonly IOperatorProvider<PendingOrder> _orderOperator = manager.CreateOperations<PendingOrder, PendingOrderDb>(errorDispatcher, sdb => sdb.Orders, order => order.ToDatabase());
-    private readonly IOperatorProvider<PriceDefinition> _priceOperator = manager.CreateOperations<PriceDefinition, PriceDefinitionDb>(errorDispatcher, sdb => sdb.Prices, definition => definition.ToDatabase());
+    [Dispose] private readonly SourceCache<SpoolData, EntityId> _spools = new(sd => sd.Id);
 
     public IObservable<SpoolAmount> SpoolCount => _spools.CountChanged.ObserveOn(Scheduler.Default).Select(SpoolAmount.From);
 
@@ -66,7 +66,7 @@ public sealed partial class SpoolRepository(ErrorDispatcher errorDispatcher, Dat
 
     public bool ValidateName([NotNullWhen(true)] SpoolName? name, [NotNullWhen(true)] SpoolCategory? category)
     {
-        if (string.IsNullOrWhiteSpace(name?.Value) || string.IsNullOrWhiteSpace(category?.Value))
+        if(string.IsNullOrWhiteSpace(name?.Value) || string.IsNullOrWhiteSpace(category?.Value))
         {
             return false;
         }
@@ -78,8 +78,8 @@ public sealed partial class SpoolRepository(ErrorDispatcher errorDispatcher, Dat
 
     /// <summary>Changes, creates or renames one spool based on its current state as one atomic operation.</summary>
     /// <remarks>
-    /// The callback runs inside the mutation gate and must not call mutating repository methods, which would deadlock.
-    /// It receives the stored spool, if any, and returns the new state, or null to change nothing.
+    ///     The callback runs inside the mutation gate and must not call mutating repository methods, which would deadlock.
+    ///     It receives the stored spool, if any, and returns the new state, or null to change nothing.
     /// </remarks>
     public async Task<bool> ChangeSpool(EntityId id, Func<Optional<SpoolData>, SpoolData?> change)
     {
@@ -87,12 +87,12 @@ public sealed partial class SpoolRepository(ErrorDispatcher errorDispatcher, Dat
         try
         {
             Optional<SpoolData> current = _spools.Lookup(id);
-            if (change(current) is not { } changed)
+            if(change(current) is not { } changed)
             {
                 return false;
             }
 
-            if (current.HasValue && changed.Id != id)
+            if(current.HasValue && changed.Id != id)
             {
                 await _spoolOperator.Replace(current.Value, changed).ConfigureAwait(false);
             }
@@ -103,7 +103,7 @@ public sealed partial class SpoolRepository(ErrorDispatcher errorDispatcher, Dat
 
             _spools.Edit(update =>
                          {
-                             if (changed.Id != id)
+                             if(changed.Id != id)
                              {
                                  update.RemoveKey(id);
                              }
@@ -149,14 +149,17 @@ public sealed partial class SpoolRepository(ErrorDispatcher errorDispatcher, Dat
     }
 
     /// <summary>Creates and stores an order based on the current spools and orders as one atomic operation.</summary>
-    /// <remarks>The callback runs inside the mutation gate and must not call mutating repository methods, which would deadlock.</remarks>
+    /// <remarks>
+    ///     The callback runs inside the mutation gate and must not call mutating repository methods, which would
+    ///     deadlock.
+    /// </remarks>
     public async Task<PendingOrder?> TryAddOrder(Func<IEnumerable<SpoolData>, IEnumerable<PendingOrder>, PendingOrder?> createOrder)
     {
         await _mutationGate.WaitAsync().ConfigureAwait(false);
         try
         {
             PendingOrder? order = createOrder(_spools.Items, _orders.Items);
-            if (order is null)
+            if(order is null)
             {
                 return null;
             }
@@ -176,7 +179,7 @@ public sealed partial class SpoolRepository(ErrorDispatcher errorDispatcher, Dat
         await _mutationGate.WaitAsync().ConfigureAwait(false);
         try
         {
-            if (_spools.Keys.Contains(data.Id) && await _spoolOperator.Remove(data).ConfigureAwait(false))
+            if(_spools.Keys.Contains(data.Id) && await _spoolOperator.Remove(data).ConfigureAwait(false))
             {
                 _spools.Remove(data);
                 return true;
@@ -195,7 +198,7 @@ public sealed partial class SpoolRepository(ErrorDispatcher errorDispatcher, Dat
         await _mutationGate.WaitAsync().ConfigureAwait(false);
         try
         {
-            if (_orders.Keys.Contains(order.Id) && await _orderOperator.Remove(order).ConfigureAwait(false))
+            if(_orders.Keys.Contains(order.Id) && await _orderOperator.Remove(order).ConfigureAwait(false))
             {
                 _orders.Remove(order);
                 return true;
@@ -214,14 +217,14 @@ public sealed partial class SpoolRepository(ErrorDispatcher errorDispatcher, Dat
         await _mutationGate.WaitAsync().ConfigureAwait(false);
         try
         {
-            bool orderExists = false;
+            var orderExists = false;
             List<SpoolData> changedSpools = [];
             DatabaseWorkitem workItem = new(
                 async db => orderExists = await ApplyCompletion(db, order.Id, skipApplying, changedSpools).ConfigureAwait(false),
                 errorDispatcher.Send);
 
             await manager.RunItem(workItem).ConfigureAwait(false);
-            if (!orderExists)
+            if(!orderExists)
             {
                 return false;
             }
@@ -241,13 +244,13 @@ public sealed partial class SpoolRepository(ErrorDispatcher errorDispatcher, Dat
         PendingOrderDb? storedOrder = await db.Orders
                                               .SingleOrDefaultAsync(candidate => candidate.Id == IdToString(orderId))
                                               .ConfigureAwait(false);
-        if (storedOrder is null)
+        if(storedOrder is null)
         {
             return false;
         }
 
         db.Orders.Remove(storedOrder);
-        if (skipApplying)
+        if(skipApplying)
         {
             return true;
         }
@@ -255,7 +258,7 @@ public sealed partial class SpoolRepository(ErrorDispatcher errorDispatcher, Dat
         Dictionary<EntityId, (OrderedSpool Spool, SpoolAmount Amount)> spoolAmounts = [];
         foreach (OrderedSpool orderedSpool in storedOrder.FromDatabase().Spools.SelectMany(list => list.Spools))
         {
-            if (spoolAmounts.TryGetValue(orderedSpool.SpoolId, out (OrderedSpool Spool, SpoolAmount Amount) current))
+            if(spoolAmounts.TryGetValue(orderedSpool.SpoolId, out (OrderedSpool Spool, SpoolAmount Amount) current))
             {
                 spoolAmounts[orderedSpool.SpoolId] = (current.Spool, current.Amount + orderedSpool.Amount);
             }
@@ -267,14 +270,14 @@ public sealed partial class SpoolRepository(ErrorDispatcher errorDispatcher, Dat
 
         string[] spoolIds = [.. spoolAmounts.Keys.Select(IdToString)];
         List<SpoolDataDb> storedSpools = await db.Spools
-                                                   .Where(candidate => spoolIds.Contains(candidate.Id))
-                                                   .ToListAsync()
-                                                   .ConfigureAwait(false);
+                                                 .Where(candidate => spoolIds.Contains(candidate.Id))
+                                                 .ToListAsync()
+                                                 .ConfigureAwait(false);
         Dictionary<string, SpoolDataDb> existingSpools = storedSpools.ToDictionary(candidate => candidate.Id, StringComparer.Ordinal);
 
         foreach ((EntityId spoolId, (OrderedSpool orderedSpool, SpoolAmount amount)) in spoolAmounts)
         {
-            if (existingSpools.TryGetValue(IdToString(spoolId), out SpoolDataDb? storedSpool))
+            if(existingSpools.TryGetValue(IdToString(spoolId), out SpoolDataDb? storedSpool))
             {
                 SpoolData updatedSpool = storedSpool.FromDatabase() with { Amount = storedSpool.Amount + amount };
                 db.Entry(storedSpool).CurrentValues.SetValues(updatedSpool.ToDatabase());
@@ -295,7 +298,7 @@ public sealed partial class SpoolRepository(ErrorDispatcher errorDispatcher, Dat
 
     public async Task UpdatePrice(PriceDefinition? definition)
     {
-        if (definition is null)
+        if(definition is null)
         {
             return;
         }
@@ -306,7 +309,7 @@ public sealed partial class SpoolRepository(ErrorDispatcher errorDispatcher, Dat
         await _mutationGate.WaitAsync().ConfigureAwait(false);
         try
         {
-            if (_priceses.Lookup(definition.Id) is { HasValue: true, Value: var oldDefinition } && oldDefinition.Price == definition.Price && oldDefinition.Lenght == definition.Lenght)
+            if(_priceses.Lookup(definition.Id) is { HasValue: true, Value: var oldDefinition } && oldDefinition.Price == definition.Price && oldDefinition.Lenght == definition.Lenght)
             {
                 return;
             }

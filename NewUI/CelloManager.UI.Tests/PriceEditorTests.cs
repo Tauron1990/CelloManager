@@ -35,12 +35,12 @@ public sealed class PriceEditorTests : EditorTestContext
     public async Task SelectingACategoryLoadsItsPrice()
     {
         using PriceEditorViewModel editor = CreateEditor();
-        await AssertCanExecute(editor.SaveCommand.CanExecute, expected: false);
+        await AssertCanExecute(editor.SaveCommand.CanExecute, false);
 
         await Select(editor, "Matt");
 
         await WaitUntil(() => (editor.Price, editor.Lenght) is (3.5, 10d));
-        await AssertCanExecute(editor.SaveCommand.CanExecute, expected: true);
+        await AssertCanExecute(editor.SaveCommand.CanExecute, true);
     }
 
     [Fact]
@@ -53,7 +53,7 @@ public sealed class PriceEditorTests : EditorTestContext
         await Select(editor, "Glanz");
 
         await WaitUntil(() => editor.Price is null && editor.Lenght is null);
-        await AssertCanExecute(editor.SaveCommand.CanExecute, expected: false);
+        await AssertCanExecute(editor.SaveCommand.CanExecute, false);
     }
 
     [Theory]
@@ -93,7 +93,7 @@ public sealed class PriceEditorTests : EditorTestContext
         await WaitUntil(() => editor.Price is 3.5);
         late.SetResult(PriceDefinition.New("Glanz", 99, 99));
 
-        await AssertCanExecute(editor.SaveCommand.CanExecute, expected: true);
+        await AssertCanExecute(editor.SaveCommand.CanExecute, true);
         Assert.Equal((3.5, 10d), (editor.Price, editor.Lenght));
     }
 
@@ -108,11 +108,11 @@ public sealed class PriceEditorTests : EditorTestContext
 
         editor.Price = 1;
         editor.Lenght = 1;
-        await AssertCanExecute(editor.SaveCommand.CanExecute, expected: false);
+        await AssertCanExecute(editor.SaveCommand.CanExecute, false);
 
         pending.SetResult(PriceDefinition.New("Glanz", 7, 8));
         await WaitUntil(() => (editor.IsLoading, editor.Price, editor.Lenght) is (false, 7d, 8d));
-        await AssertCanExecute(editor.SaveCommand.CanExecute, expected: true);
+        await AssertCanExecute(editor.SaveCommand.CanExecute, true);
     }
 
     [Fact]
@@ -176,7 +176,7 @@ public sealed class PriceEditorTests : EditorTestContext
         Assert.Equal(4, editor.Price);
 
         Prices.UpdateError = null;
-        await AssertCanExecute(editor.SaveCommand.CanExecute, expected: true);
+        await AssertCanExecute(editor.SaveCommand.CanExecute, true);
         await editor.SaveCommand.Execute();
         Assert.Equal(4, Assert.Single(Prices.Updated).Price.Value);
     }
@@ -193,10 +193,10 @@ public sealed class PriceEditorTests : EditorTestContext
         Tab(page, "Preise").Click();
         page.InvokeAsync(() => prices.SelectedCategory = "Matt");
         page.WaitForAssertion(() =>
-        {
-            Assert.Equal(3.5, prices.Price);
-            Assert.False(Field(page, "Preise", "Preis").HasAttribute("disabled"));
-        });
+                              {
+                                  Assert.Equal(3.5, prices.Price);
+                                  Assert.False(Field(page, "Preise", "Preis").HasAttribute("disabled"));
+                              });
         Field(page, "Preise", "Preis").Change("4");
         Field(page, "Preise", "Länge").Change("20");
         page.WaitForAssertion(() => Assert.False(Button(page, "Preise", "Speichern").HasAttribute("disabled")));

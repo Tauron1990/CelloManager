@@ -9,7 +9,7 @@ namespace CelloManager.Core.Tasks;
 
 [UsedImplicitly(ImplicitUseKindFlags.InstantiatedNoFixedConstructorSignature, Reason = "Registrated via Reflection")]
 public class CleanUpDatabaseTaskhandler(
-    SpoolDataBase dataBase, 
+    SpoolDataBase dataBase,
     SqliteTaskStoreContext taskstore,
     ErrorDispatcher errorDispatcher) : EverTaskHandler<CleanUpDatabaseTask>
 {
@@ -17,14 +17,14 @@ public class CleanUpDatabaseTaskhandler(
     {
         try
         {
-            await dataBase.Database.ExecuteSqlAsync($"VACUUM;", cancellationToken: cancellationToken).ConfigureAwait(false);
-            await taskstore.Database.ExecuteSqlAsync($"VACUUM;", cancellationToken: cancellationToken).ConfigureAwait(false);
+            await dataBase.Database.ExecuteSqlAsync($"VACUUM;", cancellationToken).ConfigureAwait(false);
+            await taskstore.Database.ExecuteSqlAsync($"VACUUM;", cancellationToken).ConfigureAwait(false);
             Logger.LogInformation("Database VACUUM completed successfully");
         }
         catch (Exception e)
         {
             Logger.LogError(e, "Database VACUUM failed");
-            errorDispatcher.Send(e);   
+            errorDispatcher.Send(e);
         }
     }
 }

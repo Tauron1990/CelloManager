@@ -12,8 +12,8 @@ using Microsoft.Extensions.Hosting;
 namespace CelloManager.UI.Hosting.Tests;
 
 /// <summary>
-/// Starts the host with databases in a disposable directory. Host tests must use this factory instead of a plain
-/// <see cref="WebApplicationFactory{TEntryPoint}"/>, which would open the user's production databases.
+///     Starts the host with databases in a disposable directory. Host tests must use this factory instead of a plain
+///     <see cref="WebApplicationFactory{TEntryPoint}" />, which would open the user's production databases.
 /// </summary>
 internal sealed class IsolatedHostFactory(ISpoolManager manager, string? pathBase = null) : WebApplicationFactory<Program>
 {
@@ -23,7 +23,7 @@ internal sealed class IsolatedHostFactory(ISpoolManager manager, string? pathBas
     {
         // EverTask receives its storage path during service registration, so ConfigureTestServices would be too late.
         builder.UseSetting("DatabaseDirectory", DatabaseDirectory);
-        if (pathBase is not null)
+        if(pathBase is not null)
         {
             builder.UseSetting("PathBase", pathBase);
         }
@@ -37,9 +37,9 @@ internal sealed class IsolatedHostFactory(ISpoolManager manager, string? pathBas
 
         // Pooled connections keep the database files locked on Windows.
         SqliteConnection.ClearAllPools();
-        if (Directory.Exists(DatabaseDirectory))
+        if(Directory.Exists(DatabaseDirectory))
         {
-            Directory.Delete(DatabaseDirectory, recursive: true);
+            Directory.Delete(DatabaseDirectory, true);
         }
     }
 
@@ -50,9 +50,9 @@ internal sealed class IsolatedHostFactory(ISpoolManager manager, string? pathBas
         services.RemoveAll<EventsApiHelper>();
         services.AddScoped<EventsApiHelper>();
         ServiceDescriptor? repositoryStartup = services.FirstOrDefault(service =>
-            service.ServiceType == typeof(IHostedService)
-         && service.ImplementationType == typeof(RepositoryStartUp));
-        if (repositoryStartup is not null)
+                                                                           service.ServiceType == typeof(IHostedService)
+                                                                        && service.ImplementationType == typeof(RepositoryStartUp));
+        if(repositoryStartup is not null)
         {
             services.Remove(repositoryStartup);
         }

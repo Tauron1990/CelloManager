@@ -10,14 +10,13 @@ namespace ColloManager.Services;
 [Disposable]
 public sealed partial class ErrorDispatcher(ILoggerFactory loggerFactory)
 {
-    [Dispose]
-    private readonly Subject<ErrorMessage> _errors = new();
+    [Dispose] private readonly Subject<ErrorMessage> _errors = new();
 
     public IObservable<ErrorMessage> Errors
     {
         get
         {
-            ThrowIfDisposed(); 
+            ThrowIfDisposed();
             return _errors.ObserveOn(Scheduler.Default).AsObservable();
         }
     }
@@ -29,7 +28,7 @@ public sealed partial class ErrorDispatcher(ILoggerFactory loggerFactory)
         ThrowIfDisposed();
         _errors.OnNext(new ErrorMessage(error.GetType().Name, error.Message));
     }
-    
+
     public void Send(ErrorMessage error)
     {
         ThrowIfDisposed();

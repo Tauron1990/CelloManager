@@ -21,7 +21,7 @@ public sealed partial class PriceEditorViewModel : ViewModelBase
                            .KnowenCategorys
                            .ToCollection()
                            .Select(SortCategories)
-                           .ToProperty(this, t => t.Categories, initialValue: [])
+                           .ToProperty(this, t => t.Categories, [])
                            .DisposeWith(CompositeDisposable);
         _priceErrorHelper = this.WhenAnyValue(m => m.Price)
                                 .Select(GetPriceError)
@@ -66,7 +66,7 @@ public sealed partial class PriceEditorViewModel : ViewModelBase
     [ReactiveCommand(CanExecute = nameof(CanSave))]
     private async Task Save()
     {
-        if (SelectedCategory is not { } category || Price is not { } price || Lenght is not { } lenght)
+        if(SelectedCategory is not { } category || Price is not { } price || Lenght is not { } lenght)
         {
             return;
         }
@@ -75,7 +75,7 @@ public sealed partial class PriceEditorViewModel : ViewModelBase
         try
         {
             await _spoolPriceManager.Update(PriceDefinition.New(PriceName.From(category), price, lenght)).ConfigureAwait(true);
-            if (string.Equals(category, SelectedCategory, StringComparison.Ordinal))
+            if(string.Equals(category, SelectedCategory, StringComparison.Ordinal))
             {
                 Message = "Der Preis wurde gespeichert.";
             }
@@ -87,9 +87,7 @@ public sealed partial class PriceEditorViewModel : ViewModelBase
     }
 
     private IObservable<bool> CanSave()
-        => Observable.CombineLatest(
-            this.WhenAnyValue(m => m.SelectedCategory),
-            this.WhenAnyValue(m => m.IsLoading),
+        => this.WhenAnyValue(m => m.SelectedCategory).CombineLatest(this.WhenAnyValue(m => m.IsLoading),
             this.WhenAnyValue(m => m.Price),
             this.WhenAnyValue(m => m.Lenght),
             (category, isLoading, price, lenght) => category is not null
@@ -105,7 +103,7 @@ public sealed partial class PriceEditorViewModel : ViewModelBase
         Lenght = null;
         Message = null;
         IsLoading = category is not null;
-        if (category is null)
+        if(category is null)
         {
             return Observable.Empty<PriceDefinition?>();
         }
@@ -114,10 +112,10 @@ public sealed partial class PriceEditorViewModel : ViewModelBase
         return Observable.FromAsync(() => _spoolPriceManager.Find(PriceName.From(category)))
                          .Select(result => result is PriceDefinition definition ? definition : null)
                          .Catch((Exception error) =>
-                         {
-                             ErrorDispatcher.Send(error);
-                             return Observable.Return<PriceDefinition?>(null);
-                         });
+                                {
+                                    ErrorDispatcher.Send(error);
+                                    return Observable.Return<PriceDefinition?>(null);
+                                });
     }
 
     private void ShowPrice(PriceDefinition? definition)
@@ -128,10 +126,10 @@ public sealed partial class PriceEditorViewModel : ViewModelBase
     }
 
     private static string? GetPriceError(double? price)
-        => price is null or (>= 0 and < int.MaxValue) ? null : "Der Preis darf nicht negativ oder zu groß sein.";
+        => price is null or >= 0 and < int.MaxValue ? null : "Der Preis darf nicht negativ oder zu groß sein.";
 
     private static string? GetLenghtError(double? lenght)
-        => lenght is null or (> 0 and < short.MaxValue) ? null : $"Die Länge muss größer als 0 und kleiner als {short.MaxValue} sein.";
+        => lenght is null or > 0 and < short.MaxValue ? null : $"Die Länge muss größer als 0 und kleiner als {short.MaxValue} sein.";
 
     private static IReadOnlyList<string> SortCategories(IReadOnlyCollection<SpoolCategory> categories)
         => [.. categories.OrderBy(category => category, ReadySpoolSorter.CategorySorter).Select(category => category.Value)];

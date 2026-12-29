@@ -34,48 +34,48 @@ public static class SpoolManagerApi
             });
     }
 
-    private static async Task<bool> ValidateName([FromServices]ISpoolManager manager, [FromBody]ValidateNameRequest request)
+    private static async Task<bool> ValidateName([FromServices] ISpoolManager manager, [FromBody] ValidateNameRequest request)
     {
         ArgumentNullException.ThrowIfNull(request);
-        
+
         return await manager.ValidateName(request).ConfigureAwait(false);
     }
-    
-    private static async Task<Results<Ok<bool>, ProblemHttpResult>> ValidateModifyName([FromServices]ISpoolManager manager, [FromBody]OldValidateNameRequest request)
+
+    private static async Task<Results<Ok<bool>, ProblemHttpResult>> ValidateModifyName([FromServices] ISpoolManager manager, [FromBody] OldValidateNameRequest request)
     {
-        if (!IsComplete(request.Old))
+        if(!IsComplete(request.Old))
         {
             return TypedResults.Problem("A complete old spool is required.", statusCode: StatusCodes.Status400BadRequest);
         }
-        
+
         return TypedResults.Ok(await manager.ValidateModifyName(request).ConfigureAwait(false));
     }
-    
-    private static async Task<bool> Exist([FromServices]ISpoolManager manager, [FromQuery]SpoolName name, [FromQuery]SpoolCategory category)
+
+    private static async Task<bool> Exist([FromServices] ISpoolManager manager, [FromQuery] SpoolName name, [FromQuery] SpoolCategory category)
     {
         ArgumentNullException.ThrowIfNull(name);
         ArgumentNullException.ThrowIfNull(category);
-        
+
         return await manager.Exist(name, category).ConfigureAwait(false);
     }
-    
-    private static async Task<bool> CanDelete([FromServices]ISpoolManager manager, [FromRoute]EntityId spool) 
+
+    private static async Task<bool> CanDelete([FromServices] ISpoolManager manager, [FromRoute] EntityId spool)
         => await manager.CanDelete(spool).ConfigureAwait(false);
-    
-    private static async Task<bool> CreateSpool([FromServices]ISpoolManager manager, [FromBody]SpoolData data)
+
+    private static async Task<bool> CreateSpool([FromServices] ISpoolManager manager, [FromBody] SpoolData data)
     {
         ArgumentNullException.ThrowIfNull(data);
-        
+
         return await manager.CreateSpool(data.Name, data.Category, data.Amount, data.NeedAmount).ConfigureAwait(false);
     }
 
     private static async Task<Results<Ok<bool>, ProblemHttpResult>> UpdateSpool([FromServices] ISpoolManager manager, [FromBody] UpdateSpoolRequest request)
     {
-        if (!IsComplete(request.OldData) || !request.Amount.IsInitialized() || !request.NeedAmount.IsInitialized())
+        if(!IsComplete(request.OldData) || !request.Amount.IsInitialized() || !request.NeedAmount.IsInitialized())
         {
             return TypedResults.Problem("A complete old spool, amount and needAmount are required.", statusCode: StatusCodes.Status400BadRequest);
         }
-        
+
         bool updated = await manager.UpdateSpool(request.OldData, request.Name, request.Category, request.Amount, request.NeedAmount).ConfigureAwait(false);
         return TypedResults.Ok(updated);
     }
@@ -87,10 +87,7 @@ public static class SpoolManagerApi
         && spool.Amount.IsInitialized()
         && spool.NeedAmount.IsInitialized();
 
-    private static async Task<ExportResult> ExportToJson([FromServices] ISpoolManager manager)
-    {
-        return await manager.ExportToJson().ConfigureAwait(false);
-    }
+    private static async Task<ExportResult> ExportToJson([FromServices] ISpoolManager manager) => await manager.ExportToJson().ConfigureAwait(false);
 
     private static async Task<Results<Ok, UnprocessableEntity<ErrorMessage>>> ImportFromJson(
         [FromServices] ISpoolManager manager,
@@ -100,7 +97,7 @@ public static class SpoolManagerApi
         using StreamReader reader = new(request.Body);
         string data = await reader.ReadToEndAsync(cancellationToken).ConfigureAwait(false);
 
-        if (string.IsNullOrWhiteSpace(data))
+        if(string.IsNullOrWhiteSpace(data))
         {
             return ToResult(new ErrorMessage("Api", "Data is null or whitespace"));
         }
@@ -117,7 +114,7 @@ public static class SpoolManagerApi
         using StreamReader reader = new(request.Body);
         string data = await reader.ReadToEndAsync(cancellationToken).ConfigureAwait(false);
 
-        if (string.IsNullOrWhiteSpace(data))
+        if(string.IsNullOrWhiteSpace(data))
         {
             return ToResult(new ErrorMessage("Api", "Data is null or whitespace"));
         }
@@ -132,14 +129,14 @@ public static class SpoolManagerApi
     private static async Task<bool> Delete([FromServices] ISpoolManager manager, [FromBody] SpoolData model)
     {
         ArgumentNullException.ThrowIfNull(model);
-        
+
         return await manager.Delete(model).ConfigureAwait(false);
     }
 
     private static async Task RunDecrement([FromServices] ISpoolManager manager, [FromBody] SpoolData model)
     {
         ArgumentNullException.ThrowIfNull(model);
-        
+
         await manager.RunDecrement(model).ConfigureAwait(false);
     }
 

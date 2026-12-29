@@ -9,8 +9,10 @@ public interface IOrderManagerApi
 {
     [Get("/")]
     Task<PendingOrder> GetAll();
+
     [Post("/place-order")]
     Task<bool> PlaceOrder();
+
     [Post("/compled")]
-    Task CompledOrder([Body]CompledOrderRequest request);
+    Task CompledOrder([Body] CompledOrderRequest request);
 }

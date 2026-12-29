@@ -16,11 +16,11 @@ public sealed partial class FoilEditorViewModel : ViewModelBase
 
     private readonly ISpoolManager _spoolManager;
 
-    // The foil as it was when it was selected. The server books the difference to it, so live changes must not replace it.
-    private SpoolData? _original;
-
     // Changes whenever a form is opened or closed, so that a late answer does not affect another form.
     private int _formVersion;
+
+    // The foil as it was when it was selected. The server books the difference to it, so live changes must not replace it.
+    private SpoolData? _original;
 
     public FoilEditorViewModel(ErrorDispatcher errorDispatcher, ISpoolManager spoolManager)
         : base(errorDispatcher)
@@ -31,7 +31,7 @@ public sealed partial class FoilEditorViewModel : ViewModelBase
                        .CurrentSpools
                        .ToCollection()
                        .Select(GroupByCategory)
-                       .ToProperty(this, t => t.Groups, initialValue: [])
+                       .ToProperty(this, t => t.Groups, [])
                        .DisposeWith(CompositeDisposable);
         _nameErrorHelper = this.WhenAnyValue(m => m.Name)
                                .Select(GetNameError)
@@ -109,7 +109,7 @@ public sealed partial class FoilEditorViewModel : ViewModelBase
     [ReactiveCommand]
     private void New()
     {
-        OpenForm(original: null);
+        OpenForm(null);
         Name = null;
         Category = null;
         Amount = 0;
@@ -122,9 +122,9 @@ public sealed partial class FoilEditorViewModel : ViewModelBase
     [ReactiveCommand(CanExecute = nameof(CanSave))]
     private Task Save()
     {
-        if (!SpoolName.TryFrom(Name ?? string.Empty, out SpoolName? name)
-         || !SpoolCategory.TryFrom(Category ?? string.Empty, out SpoolCategory? category)
-         || Amount is not { } amount)
+        if(!SpoolName.TryFrom(Name ?? string.Empty, out SpoolName? name)
+        || !SpoolCategory.TryFrom(Category ?? string.Empty, out SpoolCategory? category)
+        || Amount is not { } amount)
         {
             return Task.CompletedTask;
         }
@@ -151,9 +151,7 @@ public sealed partial class FoilEditorViewModel : ViewModelBase
     }
 
     private IObservable<bool> CanSave()
-        => Observable.CombineLatest(
-            this.WhenAnyValue(m => m.IsEditing),
-            this.WhenAnyValue(m => m.Name).Select(name => !string.IsNullOrEmpty(name) && GetNameError(name) is null),
+        => this.WhenAnyValue(m => m.IsEditing).CombineLatest(this.WhenAnyValue(m => m.Name).Select(name => !string.IsNullOrEmpty(name) && GetNameError(name) is null),
             this.WhenAnyValue(m => m.Category).Select(category => !string.IsNullOrEmpty(category) && GetCategoryError(category) is null),
             this.WhenAnyValue(m => m.Amount).Select(amount => amount is not null && GetAmountError(amount) is null),
             this.WhenAnyValue(m => m.NeedAmount).Select(needAmount => GetAmountError(needAmount) is null),
@@ -169,12 +167,12 @@ public sealed partial class FoilEditorViewModel : ViewModelBase
         try
         {
             string? problem = await request().ConfigureAwait(true);
-            if (version != _formVersion)
+            if(version != _formVersion)
             {
                 return;
             }
 
-            if (problem is null)
+            if(problem is null)
             {
                 CloseForm();
             }
@@ -191,7 +189,7 @@ public sealed partial class FoilEditorViewModel : ViewModelBase
 
     private async Task<string?> Create(SpoolData input)
     {
-        if (!await _spoolManager.ValidateName(new ValidateNameRequest(input.Name.Value, input.Category.Value)).ConfigureAwait(true))
+        if(!await _spoolManager.ValidateName(new ValidateNameRequest(input.Name.Value, input.Category.Value)).ConfigureAwait(true))
         {
             return DuplicateMessage;
         }
@@ -203,12 +201,12 @@ public sealed partial class FoilEditorViewModel : ViewModelBase
     private async Task<string?> Update(SpoolData original, SpoolData input)
     {
         // The server would create a deleted foil again.
-        if (!await _spoolManager.Exist(original.Name, original.Category).ConfigureAwait(true))
+        if(!await _spoolManager.Exist(original.Name, original.Category).ConfigureAwait(true))
         {
             return DeletedMessage;
         }
 
-        if (!await _spoolManager.ValidateModifyName(new OldValidateNameRequest(original, input.Name, input.Category)).ConfigureAwait(true))
+        if(!await _spoolManager.ValidateModifyName(new OldValidateNameRequest(original, input.Name, input.Category)).ConfigureAwait(true))
         {
             return DuplicateMessage;
         }
@@ -226,7 +224,7 @@ public sealed partial class FoilEditorViewModel : ViewModelBase
 
     private void CloseForm()
     {
-        ResetForm(original: null);
+        ResetForm(null);
         IsNew = false;
         IsEditing = false;
     }
@@ -247,7 +245,7 @@ public sealed partial class FoilEditorViewModel : ViewModelBase
         => string.IsNullOrEmpty(category) || SpoolCategory.TryFrom(category, out _) ? null : "Die Kategorie muss Buchstaben oder Ziffern enthalten.";
 
     private static string? GetAmountError(int? amount)
-        => amount is null or (>= 0 and < AmountLimit) ? null : $"Der Wert muss zwischen 0 und {AmountLimit - 1} liegen.";
+        => amount is null or >= 0 and < AmountLimit ? null : $"Der Wert muss zwischen 0 und {AmountLimit - 1} liegen.";
 
     private static IReadOnlyList<FoilEditorGroup> GroupByCategory(IReadOnlyCollection<ReadySpoolModel> foils)
         =>

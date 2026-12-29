@@ -71,7 +71,7 @@ public sealed class FailureStatusCodeTests
     public async Task ClientProxy_ReturnsTheImportErrorInsteadOfThrowing()
     {
         await using IsolatedHostFactory factory = CreateFactory(Failure);
-        SpoolManagerApi client = new(eventApiConnection: null!, CreateProxy<ISpoolManagerApi>(factory, Spools));
+        SpoolManagerApi client = new(null!, CreateProxy<ISpoolManagerApi>(factory, Spools));
 
         Assert.Equal(Failure, await client.ImportFromJson("file"));
         Assert.Equal(Failure, await client.ImportFromLegacy("file"));
@@ -81,7 +81,7 @@ public sealed class FailureStatusCodeTests
     public async Task ClientProxy_ReturnsNullForASuccessfulImport()
     {
         await using IsolatedHostFactory factory = CreateFactory();
-        SpoolManagerApi client = new(eventApiConnection: null!, CreateProxy<ISpoolManagerApi>(factory, Spools));
+        SpoolManagerApi client = new(null!, CreateProxy<ISpoolManagerApi>(factory, Spools));
 
         Assert.Null(await client.ImportFromJson("file"));
         Assert.Null(await client.ImportFromLegacy("file"));
@@ -93,7 +93,7 @@ public sealed class FailureStatusCodeTests
         await using IsolatedHostFactory factory = CreateFactory();
         using HttpClient client = factory.CreateClient();
         PendingOrder order = await StoreOrder(factory);
-        string json = JsonSerializer.Serialize(new CompledOrderRequest(order, SkipApplying: true), CreateClientOptions());
+        string json = JsonSerializer.Serialize(new CompledOrderRequest(order, true), CreateClientOptions());
 
         using HttpResponseMessage first = await Post(client, $"{Orders}/compled", json);
         using HttpResponseMessage second = await Post(client, $"{Orders}/compled", json);
@@ -121,13 +121,13 @@ public sealed class FailureStatusCodeTests
     public async Task OrderManagerAndClientProxy_ReportWhetherTheOrderWasCompleted()
     {
         await using IsolatedHostFactory factory = CreateFactory();
-        OrderManagerApi client = new(events: null!, CreateProxy<IOrderManagerApi>(factory, Orders));
+        OrderManagerApi client = new(null!, CreateProxy<IOrderManagerApi>(factory, Orders));
 
         foreach (IOrderManager manager in new[] { client, factory.Services.GetRequiredService<IOrderManager>() })
         {
             PendingOrder order = await StoreOrder(factory);
-            Assert.True(await GetResult(manager.CompledOrder(order, skipApplying: true)));
-            Assert.False(await GetResult(manager.CompledOrder(order, skipApplying: true)));
+            Assert.True(await GetResult(manager.CompledOrder(order, true)));
+            Assert.False(await GetResult(manager.CompledOrder(order, true)));
         }
     }
 

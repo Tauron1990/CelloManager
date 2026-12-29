@@ -33,7 +33,7 @@ public static class OrderManagerApi
         [FromBody] CompledOrderRequest request)
     {
         // Properties missing in the JSON leave the id uninitialized, which would throw on first access.
-        if (request.Order is not { Spools: not null } order || !order.Id.IsInitialized())
+        if(request.Order is not { Spools: not null } order || !order.Id.IsInitialized())
         {
             return TypedResults.Problem("An order with id and spools is required.", statusCode: 400);
         }

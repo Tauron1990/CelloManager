@@ -20,7 +20,7 @@ public sealed class DataOperationManagerShutdownTests
     {
         await using TestDatabase database = await TestDatabase.Create();
         await database.Manager.Shutdown().WaitAsync(Timeout, TestContext.Current.CancellationToken);
-        int executionCount = 0;
+        var executionCount = 0;
 
         Task<int> write = database.Manager.RunItem(new DatabaseWorkitem(
             _ =>
@@ -66,9 +66,9 @@ public sealed class DataOperationManagerShutdownTests
         InvalidOperationException expected = new("Query conversion failed");
 
         InvalidOperationException actual = await Assert.ThrowsAsync<InvalidOperationException>(async () =>
-            await database.Manager.Query<OptionEntryDb, string>(
-                db => db.Options,
-                _ => throw expected).WaitAsync(Timeout, TestContext.Current.CancellationToken));
+                                                                                                   await database.Manager.Query<OptionEntryDb, string>(
+                                                                                                       db => db.Options,
+                                                                                                       _ => throw expected).WaitAsync(Timeout, TestContext.Current.CancellationToken));
 
         Assert.Same(expected, actual);
     }
@@ -80,13 +80,13 @@ public sealed class DataOperationManagerShutdownTests
         ErrorDispatcher errorDispatcher = new(NullLoggerFactory.Instance);
         OptionsRepository repository = new(errorDispatcher, database.Manager);
         await repository.Init().WaitAsync(Timeout, TestContext.Current.CancellationToken);
-        int changedItems = 0;
+        var changedItems = 0;
         using IDisposable subscription = repository.OptionChanges.Subscribe(changes =>
-            Interlocked.Add(ref changedItems, changes.Count));
+                                                                                Interlocked.Add(ref changedItems, changes.Count));
         await database.Manager.Shutdown().WaitAsync(Timeout, TestContext.Current.CancellationToken);
 
         await Assert.ThrowsAsync<InvalidOperationException>(() =>
-            repository.AddOrUpdate("shutdown-test", "value", SerializerContext.Instance.String).WaitAsync(Timeout, TestContext.Current.CancellationToken));
+                                                                repository.AddOrUpdate("shutdown-test", "value", SerializerContext.Instance.String).WaitAsync(Timeout, TestContext.Current.CancellationToken));
 
         Assert.Equal(0, Volatile.Read(ref changedItems));
     }
@@ -97,7 +97,7 @@ public sealed class DataOperationManagerShutdownTests
         await using TestDatabase database = await TestDatabase.Create();
         TaskCompletionSource workerStarted = new(TaskCreationOptions.RunContinuationsAsynchronously);
         TaskCompletionSource releaseWorker = new(TaskCreationOptions.RunContinuationsAsynchronously);
-        int executedItems = 0;
+        var executedItems = 0;
         Task<int> blockingWrite = database.Manager.RunItem(new DatabaseWorkitem(
             async _ =>
             {
@@ -110,27 +110,27 @@ public sealed class DataOperationManagerShutdownTests
 
         TaskCompletionSource beginSubmissions = new(TaskCreationOptions.RunContinuationsAsynchronously);
         Task<bool>[] racingWrites = Enumerable.Range(0, 32)
-            .Select(_ => Task.Run(async () =>
-            {
-                await beginSubmissions.Task;
-                try
-                {
-                    // ReSharper disable once AccessToDisposedClosure
-                    await database.Manager.RunItem(new DatabaseWorkitem(
-                        _ =>
-                        {
-                            Interlocked.Increment(ref executedItems);
-                            return Task.CompletedTask;
-                        },
-                        _ => { })).WaitAsync(Timeout, TestContext.Current.CancellationToken);
-                    return true;
-                }
-                catch (InvalidOperationException)
-                {
-                    return false;
-                }
-            }))
-            .ToArray();
+                                              .Select(_ => Task.Run(async () =>
+                                                                    {
+                                                                        await beginSubmissions.Task;
+                                                                        try
+                                                                        {
+                                                                            // ReSharper disable once AccessToDisposedClosure
+                                                                            await database.Manager.RunItem(new DatabaseWorkitem(
+                                                                                _ =>
+                                                                                {
+                                                                                    Interlocked.Increment(ref executedItems);
+                                                                                    return Task.CompletedTask;
+                                                                                },
+                                                                                _ => { })).WaitAsync(Timeout, TestContext.Current.CancellationToken);
+                                                                            return true;
+                                                                        }
+                                                                        catch (InvalidOperationException)
+                                                                        {
+                                                                            return false;
+                                                                        }
+                                                                    }))
+                                              .ToArray();
         Task shutdown = Task.Run(database.Manager.Shutdown, TestContext.Current.CancellationToken);
         beginSubmissions.TrySetResult();
 
@@ -158,14 +158,21 @@ public sealed class DataOperationManagerShutdownTests
 
         public DataOperationManager Manager { get; }
 
+        public async ValueTask DisposeAsync()
+        {
+            await Manager.Shutdown().WaitAsync(Timeout, TestContext.Current.CancellationToken);
+            await _services.DisposeAsync();
+            await _connection.DisposeAsync();
+        }
+
         public static async Task<TestDatabase> Create()
         {
             SqliteConnection connection = new("Data Source=:memory:");
             await connection.OpenAsync();
             ServiceProvider services = new ServiceCollection()
-                .AddLogging()
-                .AddDbContext<SpoolDataBase>(options => options.UseSqlite(connection))
-                .BuildServiceProvider();
+                                      .AddLogging()
+                                      .AddDbContext<SpoolDataBase>(options => options.UseSqlite(connection))
+                                      .BuildServiceProvider();
 
             try
             {
@@ -177,13 +184,6 @@ public sealed class DataOperationManagerShutdownTests
                 await connection.DisposeAsync();
                 throw;
             }
-        }
-
-        public async ValueTask DisposeAsync()
-        {
-            await Manager.Shutdown().WaitAsync(Timeout, TestContext.Current.CancellationToken);
-            await _services.DisposeAsync();
-            await _connection.DisposeAsync();
         }
     }
 }

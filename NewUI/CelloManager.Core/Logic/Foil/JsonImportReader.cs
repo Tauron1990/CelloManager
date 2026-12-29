@@ -12,7 +12,7 @@ internal static class JsonImportReader
     {
         spools = [];
         error = null;
-        if (root.ValueKind != JsonValueKind.Array || root.GetArrayLength() == 0)
+        if(root.ValueKind != JsonValueKind.Array || root.GetArrayLength() == 0)
         {
             error = CreateError("Die Datei enthält keine Liste mit Datensätzen");
             return false;
@@ -21,7 +21,7 @@ internal static class JsonImportReader
         List<SpoolData> records = [];
         foreach (JsonElement entry in root.EnumerateArray())
         {
-            if (!TryReadRecord(entry, out SpoolData? spool, out string? problem))
+            if(!TryReadRecord(entry, out SpoolData? spool, out string? problem))
             {
                 error = CreateError($"Datensatz {records.Count + 1}: {problem}");
                 return false;
@@ -37,16 +37,16 @@ internal static class JsonImportReader
     private static bool TryReadRecord(JsonElement entry, [NotNullWhen(true)] out SpoolData? spool, [NotNullWhen(false)] out string? problem)
     {
         spool = null;
-        if (entry.ValueKind != JsonValueKind.Object)
+        if(entry.ValueKind != JsonValueKind.Object)
         {
             problem = "Der Eintrag ist kein Objekt";
             return false;
         }
 
-        if (!TryReadText(entry, "Name", out string? name, out problem)
-         || !TryReadText(entry, "Category", out string? category, out problem)
-         || !TryReadAmount(entry, "Amount", out SpoolAmount amount, out problem)
-         || !TryReadAmount(entry, "NeedAmount", out SpoolAmount needAmount, out problem))
+        if(!TryReadText(entry, "Name", out string? name, out problem)
+        || !TryReadText(entry, "Category", out string? category, out problem)
+        || !TryReadAmount(entry, "Amount", out SpoolAmount amount, out problem)
+        || !TryReadAmount(entry, "NeedAmount", out SpoolAmount needAmount, out problem))
         {
             return false;
         }
@@ -69,8 +69,8 @@ internal static class JsonImportReader
         problem = null;
         amount = SpoolAmount.NotSet;
         JsonElement value = FindField(entry, field);
-        if (value.ValueKind == JsonValueKind.Number && value.TryGetInt32(out int number)
-         && (number == SpoolAmount.NotSet.Value || SpoolAmount.TryFrom(number, out amount)))
+        if(value.ValueKind == JsonValueKind.Number && value.TryGetInt32(out int number)
+                                                   && (number == SpoolAmount.NotSet.Value || SpoolAmount.TryFrom(number, out amount)))
         {
             return true;
         }

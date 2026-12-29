@@ -16,9 +16,9 @@ public partial class InAppPageTitle
     protected override void OnParametersSet()
     {
         if(LayoutData is null) return;
-        
+
         if(string.Equals(Title, LayoutData.PageTitle, StringComparison.Ordinal)) return;
-        
+
         LayoutData.PageTitle = Title;
     }
 }

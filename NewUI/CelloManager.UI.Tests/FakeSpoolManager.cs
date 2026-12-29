@@ -2,6 +2,7 @@ using System.Globalization;
 using ColloManager.Services.Data;
 using ColloManager.Services.Logic.Foil.SpoolManager;
 using DynamicData;
+using DynamicData.Kernel;
 
 namespace CelloManager.UI.Tests;
 
@@ -24,6 +25,8 @@ internal sealed class FakeSpoolManager : ISpoolManager, IDisposable
 
     public List<SpoolData> Deleted { get; } = [];
 
+    public void Dispose() => Spools.Dispose();
+
     public IObservable<IChangeSet<ReadySpoolModel, EntityId>> CurrentSpools => Spools.Connect().Transform(spool => new ReadySpoolModel(spool, this));
 
     public IObservable<SpoolAmount> Count => throw new NotSupportedException();
@@ -33,18 +36,6 @@ internal sealed class FakeSpoolManager : ISpoolManager, IDisposable
     public Task RunIncrement(SpoolData model) => Book(model, 1);
 
     public Task RunDecrement(SpoolData model) => Book(model, -1);
-
-    private Task Book(SpoolData model, int difference)
-    {
-        if (BookingError is not null)
-        {
-            return Task.FromException(BookingError);
-        }
-
-        SpoolData current = Spools.Lookup(model.Id).Value;
-        Spools.AddOrUpdate(current with { Amount = current.Amount.Value + difference });
-        return Task.CompletedTask;
-    }
 
     public Task<bool> ValidateName(ValidateNameRequest request)
         => Task.FromResult(
@@ -63,32 +54,32 @@ internal sealed class FakeSpoolManager : ISpoolManager, IDisposable
 
     public Task<bool> CreateSpool(SpoolName name, SpoolCategory category, SpoolAmount amount, SpoolAmount needAmount)
         => Run(() =>
-        {
-            if (Contains(name, category))
-            {
-                return false;
-            }
+               {
+                   if(Contains(name, category))
+                   {
+                       return false;
+                   }
 
-            SpoolData spool = SpoolData.New(name, category, amount, needAmount);
-            Created.Add(spool);
-            Spools.AddOrUpdate(spool);
-            return true;
-        });
+                   SpoolData spool = SpoolData.New(name, category, amount, needAmount);
+                   Created.Add(spool);
+                   Spools.AddOrUpdate(spool);
+                   return true;
+               });
 
     public Task<bool> UpdateSpool(SpoolData old, SpoolName? name, SpoolCategory? category, SpoolAmount amount, SpoolAmount needAmount)
         => Run(() =>
-        {
-            // Like the server: only the difference is booked, and a missing spool is created again.
-            var current = Spools.Lookup(old.Id);
-            int newAmount = current.HasValue ? current.Value.Amount.Value + amount.Value - old.Amount.Value : amount.Value;
-            Updated.Add(new UpdateSpoolRequest(old, name, category, amount, needAmount));
-            Spools.Edit(update =>
-            {
-                update.RemoveKey(old.Id);
-                update.AddOrUpdate(SpoolData.New(name ?? old.Name, category ?? old.Category, newAmount, needAmount.Value > 0 ? needAmount : SpoolAmount.NotSet));
-            });
-            return true;
-        });
+               {
+                   // Like the server: only the difference is booked, and a missing spool is created again.
+                   Optional<SpoolData> current = Spools.Lookup(old.Id);
+                   int newAmount = current.HasValue ? current.Value.Amount.Value + amount.Value - old.Amount.Value : amount.Value;
+                   Updated.Add(new UpdateSpoolRequest(old, name, category, amount, needAmount));
+                   Spools.Edit(update =>
+                               {
+                                   update.RemoveKey(old.Id);
+                                   update.AddOrUpdate(SpoolData.New(name ?? old.Name, category ?? old.Category, newAmount, needAmount.Value > 0 ? needAmount : SpoolAmount.NotSet));
+                               });
+                   return true;
+               });
 
     public Task<ExportResult> ExportToJson() => throw new NotSupportedException();
 
@@ -98,21 +89,31 @@ internal sealed class FakeSpoolManager : ISpoolManager, IDisposable
 
     public Task<bool> Delete(SpoolData model)
         => Run(() =>
-        {
-            if (!Spools.Lookup(model.Id).HasValue)
-            {
-                return false;
-            }
+               {
+                   if(!Spools.Lookup(model.Id).HasValue)
+                   {
+                       return false;
+                   }
 
-            Deleted.Add(model);
-            Spools.RemoveKey(model.Id);
-            return true;
-        });
+                   Deleted.Add(model);
+                   Spools.RemoveKey(model.Id);
+                   return true;
+               });
+
+    private Task Book(SpoolData model, int difference)
+    {
+        if(BookingError is not null)
+        {
+            return Task.FromException(BookingError);
+        }
+
+        SpoolData current = Spools.Lookup(model.Id).Value;
+        Spools.AddOrUpdate(current with { Amount = current.Amount.Value + difference });
+        return Task.CompletedTask;
+    }
 
     private bool Contains(SpoolName name, SpoolCategory category) => Spools.Lookup(SpoolData.CreateId(name, category)).HasValue;
 
     private Task<bool> Run(Func<bool> request)
         => RequestError is not null ? Task.FromException<bool>(RequestError) : Task.FromResult(!RejectRequests && request());
-
-    public void Dispose() => Spools.Dispose();
 }

@@ -12,7 +12,7 @@ public sealed class SpoolPriceManagerApi(IEventApi events, ISpoolPriceManagerApi
     public async Task<Maybe<PriceDefinition>> Find(PriceName name)
     {
         PriceDefinition? definition = await api.Find(name).ConfigureAwait(false);
-        if (definition is null)
+        if(definition is null)
         {
             return Unit.Default;
         }
@@ -20,6 +20,6 @@ public sealed class SpoolPriceManagerApi(IEventApi events, ISpoolPriceManagerApi
         return definition;
     }
 
-    public Task Update(PriceDefinition definition) 
+    public Task Update(PriceDefinition definition)
         => api.Update(definition);
 }

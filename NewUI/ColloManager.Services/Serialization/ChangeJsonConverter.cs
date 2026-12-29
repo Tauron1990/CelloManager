@@ -22,17 +22,17 @@ public sealed class ChangeJsonConverter<TObject, TKey> : JsonConverter<Change<TO
         string currentIndexName = GetPropertyName(options, "currentIndex");
         string previousIndexName = GetPropertyName(options, "previousIndex");
 
-        if (reader.TokenType != JsonTokenType.StartObject)
+        if(reader.TokenType != JsonTokenType.StartObject)
         {
             throw new JsonException("A DynamicData change must be a JSON object.");
         }
 
-        bool hasReason = false;
-        bool hasKey = false;
-        bool hasCurrent = false;
-        bool hasPrevious = false;
-        bool hasCurrentIndex = false;
-        bool hasPreviousIndex = false;
+        var hasReason = false;
+        var hasKey = false;
+        var hasCurrent = false;
+        var hasPrevious = false;
+        var hasCurrentIndex = false;
+        var hasPreviousIndex = false;
         ChangeReason reason = default;
         TKey? key = default;
         TObject? current = default;
@@ -42,57 +42,57 @@ public sealed class ChangeJsonConverter<TObject, TKey> : JsonConverter<Change<TO
 
         while (reader.Read())
         {
-            if (reader.TokenType == JsonTokenType.EndObject)
+            if(reader.TokenType == JsonTokenType.EndObject)
             {
                 break;
             }
 
-            if (reader.TokenType != JsonTokenType.PropertyName)
+            if(reader.TokenType != JsonTokenType.PropertyName)
             {
                 throw new JsonException("A DynamicData change must contain property names.");
             }
 
             string propertyName = reader.GetString()!;
-            if (!reader.Read())
+            if(!reader.Read())
             {
                 throw new JsonException("Unexpected end of JSON while reading a DynamicData change.");
             }
 
-            if (IsProperty(propertyName, reasonName, options))
+            if(IsProperty(propertyName, reasonName, options))
             {
                 EnsurePropertyNotRepeated(hasReason, propertyName);
                 reason = JsonSerializer.Deserialize(ref reader, GetTypeInfo<ChangeReason>(options));
                 hasReason = true;
             }
-            else if (IsProperty(propertyName, keyName, options))
+            else if(IsProperty(propertyName, keyName, options))
             {
                 EnsurePropertyNotRepeated(hasKey, propertyName);
                 key = DeserializeRequired<TKey>(ref reader, options, propertyName);
                 hasKey = true;
             }
-            else if (IsProperty(propertyName, currentName, options))
+            else if(IsProperty(propertyName, currentName, options))
             {
                 EnsurePropertyNotRepeated(hasCurrent, propertyName);
                 current = DeserializeRequired<TObject>(ref reader, options, propertyName);
                 hasCurrent = true;
             }
-            else if (IsProperty(propertyName, previousName, options))
+            else if(IsProperty(propertyName, previousName, options))
             {
                 EnsurePropertyNotRepeated(hasPrevious, propertyName);
-                if (reader.TokenType != JsonTokenType.Null)
+                if(reader.TokenType != JsonTokenType.Null)
                 {
                     previous = Optional.Some(DeserializeRequired<TObject>(ref reader, options, propertyName));
                 }
 
                 hasPrevious = true;
             }
-            else if (IsProperty(propertyName, currentIndexName, options))
+            else if(IsProperty(propertyName, currentIndexName, options))
             {
                 EnsurePropertyNotRepeated(hasCurrentIndex, propertyName);
                 currentIndex = JsonSerializer.Deserialize(ref reader, GetTypeInfo<int>(options));
                 hasCurrentIndex = true;
             }
-            else if (IsProperty(propertyName, previousIndexName, options))
+            else if(IsProperty(propertyName, previousIndexName, options))
             {
                 EnsurePropertyNotRepeated(hasPreviousIndex, propertyName);
                 previousIndex = JsonSerializer.Deserialize(ref reader, GetTypeInfo<int>(options));
@@ -104,22 +104,22 @@ public sealed class ChangeJsonConverter<TObject, TKey> : JsonConverter<Change<TO
             }
         }
 
-        if (reader.TokenType != JsonTokenType.EndObject)
+        if(reader.TokenType != JsonTokenType.EndObject)
         {
             throw new JsonException("Unexpected end of JSON while reading a DynamicData change.");
         }
 
-        if (!hasReason || !hasKey || !hasCurrent || !hasCurrentIndex || !hasPreviousIndex)
+        if(!hasReason || !hasKey || !hasCurrent || !hasCurrentIndex || !hasPreviousIndex)
         {
             throw new JsonException("A DynamicData change is missing a required property.");
         }
 
-        if (!Enum.IsDefined(reason))
+        if(!Enum.IsDefined(reason))
         {
             throw new JsonException($"'{reason}' is not a valid DynamicData change reason.");
         }
 
-        if (reason == ChangeReason.Moved && (currentIndex < 0 || previousIndex < 0))
+        if(reason == ChangeReason.Moved && (currentIndex < 0 || previousIndex < 0))
         {
             throw new JsonException("Moved changes must have non-negative current and previous indices.");
         }
@@ -144,7 +144,7 @@ public sealed class ChangeJsonConverter<TObject, TKey> : JsonConverter<Change<TO
         writer.WritePropertyName(GetPropertyName(options, "current"));
         JsonSerializer.Serialize(writer, value.Current, GetTypeInfo<TObject>(options));
         writer.WritePropertyName(GetPropertyName(options, "previous"));
-        if (value.Previous.HasValue)
+        if(value.Previous.HasValue)
         {
             JsonSerializer.Serialize(writer, value.Previous.Value, GetTypeInfo<TObject>(options));
         }
@@ -169,7 +169,7 @@ public sealed class ChangeJsonConverter<TObject, TKey> : JsonConverter<Change<TO
 
     private static void EnsurePropertyNotRepeated(bool isRepeated, string propertyName)
     {
-        if (isRepeated)
+        if(isRepeated)
         {
             throw new JsonException($"The '{propertyName}' property is repeated.");
         }
