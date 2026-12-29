@@ -59,8 +59,13 @@ public sealed partial class OrderManager : IOrderManager, IDisposable
         return true;
     }
 
-    public async Task<bool> CompledOrder(PendingOrder order, bool skipApplying)
+    public async Task<bool> CompledOrder(PendingOrder order, bool skipApplying, ImmutableList<DeliveredSpool>? delivered = null)
     {
+        if(delivered is not null)
+        {
+            throw new NotImplementedException();
+        }
+
         if(!await _repository.CompleteOrder(order, skipApplying).ConfigureAwait(false))
         {
             return false;

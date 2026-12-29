@@ -1,4 +1,5 @@
-﻿using System.Net;
+﻿using System.Collections.Immutable;
+using System.Net;
 using ColloManager.Services.Data;
 using ColloManager.Services.Logic.Foil.Orders;
 using DynamicData;
@@ -16,8 +17,13 @@ public sealed class OrderManagerApi(IEventApi events, IOrderManagerApi orders) :
 
     public Task<bool> PlaceOrder() => orders.PlaceOrder();
 
-    public async Task<bool> CompledOrder(PendingOrder order, bool skipApplying)
+    public async Task<bool> CompledOrder(PendingOrder order, bool skipApplying, ImmutableList<DeliveredSpool>? delivered = null)
     {
+        if(delivered is not null)
+        {
+            throw new NotImplementedException();
+        }
+
         try
         {
             await orders.CompledOrder(new CompledOrderRequest(order, skipApplying)).ConfigureAwait(false);

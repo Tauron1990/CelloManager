@@ -1,0 +1,65 @@
+using System.Globalization;
+using System.Reactive.Linq;
+using System.Reactive.Threading.Tasks;
+using AngleSharp.Dom;
+using Bunit;
+using ColloManager.Services;
+using ColloManager.Services.Data;
+using ColloManager.Services.Logic.Foil.Orders;
+using ColloManager.Services.Logic.Foil.SpoolManager;
+using ColloManager.Services.Logic.Foil.SpoolPriceManager;
+using Flare.Extensions;
+using Flare.Theme.MaterialDesign3Expressive;
+using Microsoft.AspNetCore.Components;
+using Microsoft.Extensions.DependencyInjection;
+using Xunit;
+using TestContext = Xunit.TestContext;
+
+namespace CelloManager.UI.Tests;
+
+/// <summary>Shared setup of the order tests with in-memory managers and German number formats.</summary>
+public abstract class OrderTestContext : BunitContext
+{
+    private readonly CultureInfo _previousCulture = CultureInfo.CurrentCulture;
+    private readonly FakeSpoolPriceManager _prices = new();
+
+    protected OrderTestContext()
+    {
+        CultureInfo.CurrentCulture = CultureInfo.GetCultureInfo("de-DE");
+        JSInterop.Mode = JSRuntimeMode.Loose;
+        Services.AddLogging();
+        Services.AddFlare(options => options.DefaultTheme = new MaterialDesign3ExpressiveTheme());
+        Services.AddSingleton<ErrorDispatcher>();
+        Services.AddSingleton<ISpoolManager>(Spools);
+        Services.AddSingleton<ISpoolPriceManager>(_prices);
+        Services.AddSingleton<IOrderManager>(Orders);
+        CelloManagerUI.Register(Services);
+    }
+
+    private protected FakeSpoolManager Spools { get; } = new();
+
+    private protected FakeOrderManager Orders { get; } = new();
+
+    protected override void Dispose(bool disposing)
+    {
+        base.Dispose(disposing);
+        Spools.Dispose();
+        Orders.Dispose();
+        _prices.Dispose();
+        CultureInfo.CurrentCulture = _previousCulture;
+    }
+
+    /// <summary>Runs the action and returns the error that it reports.</summary>
+    protected async Task<ErrorMessage> ReportedError(Func<Task> action)
+    {
+        Task<ErrorMessage> reported = Services.GetRequiredService<ErrorDispatcher>().Errors.FirstAsync().ToTask(TestContext.Current.CancellationToken);
+        await action();
+        return await reported.WaitAsync(TimeSpan.FromSeconds(5), TestContext.Current.CancellationToken);
+    }
+
+    protected static IElement Button<TComponent>(IRenderedComponent<TComponent> page, string text)
+        where TComponent : IComponent
+        => Assert.Single(page.FindAll("button"), button => HasText(button, text));
+
+    protected static bool HasText(IElement element, string text) => string.Equals(element.TextContent.Trim(), text, StringComparison.Ordinal);
+}

@@ -3,6 +3,7 @@ using Bunit;
 using CelloManager.UI.Pages;
 using ColloManager.Services;
 using ColloManager.Services.Data;
+using ColloManager.Services.Logic.Foil.Orders;
 using ColloManager.Services.Logic.Foil.SpoolManager;
 using DynamicData;
 using Flare.Components;
@@ -20,6 +21,7 @@ public sealed class FoilsViewerTests : BunitContext
     private const string RemoveButton = "button[aria-label='Rolle von 50 entfernen']";
 
     private readonly FakeSpoolManager _manager = new();
+    private readonly FakeOrderManager _orders = new();
 
     public FoilsViewerTests()
     {
@@ -28,6 +30,7 @@ public sealed class FoilsViewerTests : BunitContext
         Services.AddFlare(options => options.DefaultTheme = new MaterialDesign3ExpressiveTheme());
         Services.AddSingleton<ErrorDispatcher>();
         Services.AddSingleton<ISpoolManager>(_manager);
+        Services.AddSingleton<IOrderManager>(_orders);
         CelloManagerUI.Register(Services);
     }
 
@@ -208,6 +211,7 @@ public sealed class FoilsViewerTests : BunitContext
     {
         base.Dispose(disposing);
         _manager.Dispose();
+        _orders.Dispose();
     }
 
     private static SpoolData Foil(string name, string category, int amount = 3) => Foil(name, category, amount, 5);
