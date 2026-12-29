@@ -67,7 +67,7 @@ The solution and Core project reference `Reimpl\CelloManager.Data\CelloManager.D
 
 ## Final review
 
-Whoever reviews and commits a completed change (the user, a stronger model, or the implementing model itself if it commits directly) works through these steps in order. Small models that hand over their changes skip this section.
+Whoever reviews and commits a completed change (the user, a stronger model, or the implementing model itself if it commits directly) works through these steps in order. Models that hand over their changes under "Commits" skip this section.
 
 1. Check the Windows integrity level of the repository folder. Sandboxed tools can leave it at `Low`; programs started from `bin` then run with restricted rights, `dotnet test` aborts with `Win32Exception (5)` and tests cannot write to `%TEMP%`. Run from the repository root in PowerShell:
 
@@ -96,7 +96,8 @@ Whoever reviews and commits a completed change (the user, a stronger model, or t
 ## Commits
 
 - Exception for small models (such as Qwen3.5-9B or other small local models): do not commit. Leave the completed changes uncommitted in the working tree, report the changed files and the check results, and stop. The user or a stronger model reviews the diff and commits it.
-- All other models commit completed and verified changes directly, without waiting for a separate request. Include only files that belong to the task; leave unrelated user changes, including already staged ones, out of the commit.
+- Exception for Claude Sonnet when it implements a plan from `plans/`: do not commit, merge or move the plan, even if the plan contains a commit command. Run the plan's checks, leave the changes uncommitted on the task branch, report the changed files and the check results, and stop. The user or a stronger model such as Claude Opus does the final review and commits. Without a plan, Sonnet commits like all other models.
+- In all other cases, models commit completed and verified changes directly, without waiting for a separate request. Include only files that belong to the task; leave unrelated user changes, including already staged ones, out of the commit.
 - Exception for planners: commit acceptance tests that still fail, together with their stubs, only on the local task branch described in [Plan.md](Plan.md). Say in the commit message that the implementation is pending.
 - The commit message must describe the changes and note which AI made them, including the model, for example as a trailer: `Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>`.
 - Do not push unless the user asks.
