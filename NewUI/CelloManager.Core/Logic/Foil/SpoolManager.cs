@@ -168,22 +168,13 @@ public sealed class SpoolManager : ISpoolManager
                 return ImportFileUnavailable();
             }
 
-            int recordCount = 0;
-            ImportResult result = await TryImportNewFormat(document).ConfigureAwait(false);
-
-            recordCount = result switch
+            if (!JsonImportReader.TryRead(document.RootElement, out SpoolData[] spools, out ErrorMessage? error))
             {
-                int records => records,
-                Exception => await TryImportOldFormat(document).ConfigureAwait(false) switch
-                {
-                    int records => records,
-                    Exception e => throw e,
-                },
-                _ => recordCount,
-            };
+                _logger.LogWarning(new EventId(2017, "JsonImportRejected"), "JSON inventory import rejected because the content is invalid");
+                return error;
+            }
 
-            _logger.LogInformation(new EventId(2012, "JsonImportCompleted"), "JSON inventory import processed {SpoolCount} records", recordCount);
-            return null;
+            return await ImportSpools(spools).ConfigureAwait(false);
         }
         catch (Exception e)
         {
@@ -230,95 +221,30 @@ public sealed class SpoolManager : ISpoolManager
     // Deliberately identical for missing and forbidden files, so that clients cannot probe the file system.
     private static ErrorMessage ImportFileUnavailable() => new("Datei", "Die Datei existiert nicht oder ist nicht für den Import freigegeben");
 
-    private async Task<ImportResult> TryImportOldFormat(JsonDocument document)
+    private async Task<ErrorMessage?> ImportSpools(SpoolData[] spools)
     {
-        int foundRecords = 0;
-
-        foreach (JsonElement spoolEntry in document.RootElement.EnumerateArray())
+        int imported = 0;
+        foreach (SpoolData spool in spools)
         {
-            var name = string.Empty;
-            var category = string.Empty;
-            var needAmount = 0;
-            var amount = 0;
-
-            name = ReadJsonProperty(spoolEntry, name, ref category, ref needAmount, ref amount);
-
-            if (string.IsNullOrWhiteSpace(name) || string.IsNullOrWhiteSpace(category))
+            if (await ImportUpdateData(spool).ConfigureAwait(false))
             {
-                continue;
+                imported++;
             }
-
-            SpoolData data = SpoolData.New(name, category, amount, needAmount);
-            
-            await ImportUpdateData(data).ConfigureAwait(false);
-            foundRecords++;
         }
 
-        return foundRecords;
+        _logger.LogInformation(new EventId(2012, "JsonImportCompleted"), "JSON inventory import stored {ImportedCount} of {SpoolCount} records", imported, spools.Length);
+        return imported == spools.Length
+            ? null
+            : new ErrorMessage("Import", $"Nur {imported} von {spools.Length} Datensätzen wurden importiert");
     }
 
-    private static string ReadJsonProperty(JsonElement spoolEntry, string name, ref string category, ref int needAmount, ref int amount)
-    {
-        foreach (JsonProperty spoolDataValue in spoolEntry.EnumerateObject())
-        {
-            switch (spoolDataValue.Name)
-            {
-                case "Name":
-                    name = spoolDataValue.Value.GetString() ?? string.Empty;
-                    break;
-                case "Category":
-                    category = spoolDataValue.Value.GetString() ?? string.Empty;
-                    break;
-                case "NeedAmount":
-                    needAmount = spoolDataValue.Value.GetInt32();
-                    break;
-                case "Amount":
-                    amount = spoolDataValue.Value.GetInt32();
-                    break;
-            }
-        }
-
-        return name;
-    }
-
-    private async Task<ImportResult> TryImportNewFormat(JsonDocument document)
-    {
-        try
-        {
-            SpoolData[]? array = document.Deserialize<SpoolData[]>(SerializerContext.Instance.SpoolDataArray);
-
-            if (array is null)
-            {
-                throw new InvalidOperationException("Lesen der Daten Fehlgeschlagen");
-            }
-
-            foreach (SpoolData spool in array)
-            {
-                await ImportUpdateData(spool).ConfigureAwait(false);
-            }
-
-            int recordCount = array.Length;
-
-            return recordCount;
-        }
-        catch (Exception e) when (e is JsonException or NotSupportedException)
-        {
-            return e;
-        }
-    }
-
-    private async Task ImportUpdateData(SpoolData spool)
+    private Task<bool> ImportUpdateData(SpoolData spool)
     {
         Optional<SpoolData> old = _repository.LookUp(spool.Name, spool.Category);
 
-        if (old.HasValue)
-        {
-            await UpdateSpool(old.Value, spool.Name, spool.Category, spool.Amount, spool.NeedAmount).ConfigureAwait(false);
-        }
-        else
-        {
-            await CreateSpool(spool.Name, spool.Category, spool.Amount, spool.NeedAmount).ConfigureAwait(false);
-        }
+        return old.HasValue
+            ? UpdateSpool(old.Value, spool.Name, spool.Category, spool.Amount, spool.NeedAmount)
+            : CreateSpool(spool.Name, spool.Category, spool.Amount, spool.NeedAmount);
     }
 
     public async Task<ErrorMessage?> ImportFromLegacy(string data)

@@ -43,6 +43,7 @@ Path-based imports (`/api/spoolmanager/import` and `/api/spoolmanager/legacyImpo
 - An absolute path must be located below one of the directories. A relative path is looked up in each directory in the listed order and the first match is used; subdirectories must be part of the path.
 - Inventory imports require `.json`, legacy imports `.db`. Paths that contain symbolic links or junctions below a permitted directory are rejected.
 - Missing and forbidden files return the same error; the reason is only written to the log.
+- A JSON import must be a non-empty list whose records all contain `Name`, `Category`, `Amount` and `NeedAmount`; field names ignore case. Amounts are whole numbers from -1 (not set) to 32766. One invalid record rejects the whole import.
 
 ## Protection against foreign websites
 
