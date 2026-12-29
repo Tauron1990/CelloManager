@@ -50,7 +50,7 @@ Include code only where words would leave room for a wrong result:
 - short logic whose order or details are critical, such as locking, transactions, disposal or EF migrations;
 - calls to an API that is unfamiliar or easily misused and has no example in the repository.
 
-Keep each snippet to the critical lines. Do not include routine code, code the implementer can copy from a named pattern, or whole methods and files when only a part is critical. For tests, give the name, setup, action and assertions in words. If the dry run shows that a description is ambiguous, sharpen the wording first and add code only if that is not enough.
+Keep each snippet to the critical lines. Do not include routine code, code the implementer can copy from a named pattern, or whole methods and files when only a part is critical. For tests, give the name, setup, action and assertions in words. If a description is ambiguous, sharpen the wording first and add code only if that is not enough.
 
 ### Step template
 
@@ -106,12 +106,14 @@ When relevant, specify the route or entry point, component hierarchy, layout and
 - End a plan for a small model with a handover instead of a commit: leave the changes uncommitted, report the changed files and check results, and stop. The reviewer commits and moves the plan to `plans/done/`. For other implementers, give the exact commit command with explicit paths, the full message and a trailer naming the implementing model.
 - Finish with a completion checklist mapping the acceptance criteria to checks. Report anything that could not be verified and why; documentation-only changes do not need a build.
 
-## Dry run before handoff
+## Check before handoff
 
-The planner checks the finished plan before setting it to `ready`:
+The planner checks the finished plan before setting it to `ready`. A full trial implementation is not required.
 
-1. Every path and symbol exists, and every anchor text occurs exactly once at the point where its step runs.
-2. Implement the steps using only the information in the plan, in order, in a separate temporary Git worktree and run each check. Compare the results with `Expected`, correct the plan where they differ, then remove that worktree.
-3. Every acceptance criterion maps to a check, and no step requires a decision or further investigation.
+1. Confirm by search that every path and symbol exists and that every anchor text occurs exactly once. For anchors created or changed by an earlier step, check them against that step's description.
+2. Walk through the step order: no step may depend on something that a later step introduces, and the affected projects must compile after each step unless the plan states an exception.
+3. Run the check commands against the unchanged code where they already apply, and confirm the baseline results stated in the plan.
+4. Only if the plan contains critical code, such as locking, transactions or migrations: compile and test that part in a separate temporary Git worktree, then remove the worktree.
+5. Confirm that every acceptance criterion maps to a check and that no step requires a decision or further investigation.
 
-If a dry run is not possible, for example in plan mode, keep the plan at `draft`, state what is unchecked and complete the dry run before handing it over.
+If a required check is not possible, for example in plan mode, keep the plan at `draft`, state what is unchecked and complete the check before handing it over.
