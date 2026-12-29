@@ -81,7 +81,7 @@ Whoever reviews and commits a completed change (the user, a stronger model, or t
 
 3. Inspect the complete diff against the task or plan. Check that no `NotImplementedException` stub from the plan remains, that the code does not merely special-case the test data, and that any other new tests fail without the fix.
 4. Run the acceptance tests and the other relevant tests in the repository. Name any problem to the user before continuing.
-5. Commit according to "Commits". If the plan used a task branch, merge it into the base branch named in the plan. Then move a completed plan to `plans/done/`.
+5. Commit according to "Commits". If the plan used a task branch, merge it into the base branch named in the plan. Then move a completed plan to `plans/done/`. If a copy of the plan exists outside `plans/`, for example in the repository root, check that it contains nothing that is missing from the moved plan, then delete it and remove it from the Git index. Never commit it.
 6. List the plan's manual UI checks in the report. The user performs them and starts a new plan if changes are needed; they do not block the previous steps.
 
 ## Commits
