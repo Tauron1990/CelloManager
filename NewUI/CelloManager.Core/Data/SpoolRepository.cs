@@ -76,26 +76,41 @@ public sealed partial class SpoolRepository(ErrorDispatcher errorDispatcher, Dat
         return !_spools.Keys.Contains(id);
     }
 
-    public async Task Replace(SpoolData old, SpoolData newData)
+    /// <summary>Changes, creates or renames one spool based on its current state as one atomic operation.</summary>
+    /// <remarks>
+    /// The callback runs inside the mutation gate and must not call mutating repository methods, which would deadlock.
+    /// It receives the stored spool, if any, and returns the new state, or null to change nothing.
+    /// </remarks>
+    public async Task<bool> ChangeSpool(EntityId id, Func<Optional<SpoolData>, SpoolData?> change)
     {
         await _mutationGate.WaitAsync().ConfigureAwait(false);
         try
         {
-            if (_spools.Lookup(old.Id).HasValue)
+            Optional<SpoolData> current = _spools.Lookup(id);
+            if (change(current) is not { } changed)
             {
-                await _spoolOperator.Replace(old, newData).ConfigureAwait(false);
+                return false;
+            }
+
+            if (current.HasValue && changed.Id != id)
+            {
+                await _spoolOperator.Replace(current.Value, changed).ConfigureAwait(false);
             }
             else
             {
-                // The old spool was deleted in the meantime, so there is no row to remove.
-                await _spoolOperator.AddOrUpdate(_spools.Lookup, newData).ConfigureAwait(false);
+                await _spoolOperator.AddOrUpdate(_spools.Lookup, changed).ConfigureAwait(false);
             }
 
             _spools.Edit(update =>
                          {
-                             update.Remove(old);
-                             update.AddOrUpdate(newData);
+                             if (changed.Id != id)
+                             {
+                                 update.RemoveKey(id);
+                             }
+
+                             update.AddOrUpdate(changed);
                          });
+            return true;
         }
         finally
         {

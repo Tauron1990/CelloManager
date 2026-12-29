@@ -12,18 +12,14 @@ using DynamicData.Kernel;
 using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
-using ReflectionIT.DisposeGenerator.Attributes;
 
 namespace CelloManager.Core.Logic.Foil;
 
-[Disposable]
-public sealed partial class SpoolManager : ISpoolManager
+public sealed class SpoolManager : ISpoolManager
 {
     private readonly ILogger<SpoolManager> _logger;
     private readonly SpoolRepository _repository;
     private readonly ImportFileResolver _importFiles;
-    [Dispose]
-    private readonly SemaphoreSlim _lock = new(1);
 
     public SpoolManager(SpoolRepository repository, ImportFileResolver importFiles, ILogger<SpoolManager> logger)
     {
@@ -71,32 +67,29 @@ public sealed partial class SpoolManager : ISpoolManager
 
     public async Task<bool> CreateSpool(SpoolName? name, SpoolCategory? category, SpoolAmount amount, SpoolAmount needAmount)
     {
-        await _lock.WaitAsync().ConfigureAwait(false);
-        try
+        if (amount < 0)
         {
-            if (!_repository.ValidateName(name, category))
-            {
-                _logger.LogDebug(new EventId(2001, "SpoolCreationRejected"), "Spool creation was ignored because the name was not accepted");
-                return false;
-            }
+            amount = 0;
+        }
 
-            if (amount < 0)
-            {
-                amount = 0;
-            }
+        if (!_repository.ValidateName(name, category))
+        {
+            _logger.LogDebug(new EventId(2001, "SpoolCreationRejected"), "Spool creation was ignored because the name was not accepted");
+            return false;
+        }
 
-            SpoolData data = SpoolData.New(name, category, amount, needAmount);
+        SpoolData data = SpoolData.New(name, category, amount, needAmount);
 
-            await _repository.UpdateSpool(data).ConfigureAwait(false);
+        bool created = await TryAdd(data).ConfigureAwait(false);
 
+        if (created)
+        {
             _logger.LogInformation(new EventId(2000, "SpoolCreated"), "Spool added to the inventory cache");
-
             return true;
         }
-        finally
-        {
-            _lock.Release();
-        }
+
+        _logger.LogDebug(new EventId(2001, "SpoolCreationRejected"), "Spool creation was ignored because the name was not accepted");
+        return false;
     }
 
     public async Task<bool> UpdateSpool(SpoolData old, SpoolName? name, SpoolCategory? category, SpoolAmount amount, SpoolAmount needAmount)
@@ -106,29 +99,43 @@ public sealed partial class SpoolManager : ISpoolManager
             needAmount = -1;
         }
 
-        EntityId id = SpoolData.CreateId(name ?? old.Name, category ?? old.Category);
+        bool isRename = SpoolData.CreateId(name ?? old.Name, category ?? old.Category) != old.Id;
 
         // An update is a delivery to the warehouse: a spool that no longer exists is created again on purpose.
-        if (id == old.Id)
+        bool updated = await _repository.ChangeSpool(old.Id, current =>
         {
-            await _repository.UpdateSpool(old with { Amount = amount, NeedAmount = needAmount }).ConfigureAwait(false);
+            SpoolAmount newAmount = current.HasValue ? ApplyDifference(current.Value.Amount, old.Amount, amount) : amount;
+            if (!isRename)
+            {
+                return old with { Amount = newAmount, NeedAmount = needAmount };
+            }
 
-            _logger.LogInformation(new EventId(2002, "SpoolUpdated"), "Spool updated in the inventory cache");
-            return true;
+            return _repository.ValidateName(name, category) ? SpoolData.New(name, category, newAmount, needAmount) : null;
+        }).ConfigureAwait(false);
+
+        LogUpdate(updated, isRename);
+        return updated;
+    }
+
+    // The client may have edited an outdated amount. Booking only its difference keeps the changes made in the meantime.
+    private static SpoolAmount ApplyDifference(SpoolAmount current, SpoolAmount old, SpoolAmount requested)
+        => Math.Clamp(current.Value + requested.Value - old.Value, 0, short.MaxValue - 1);
+
+    private void LogUpdate(bool updated, bool isRename)
+    {
+        if (!updated)
+        {
+            _logger.LogDebug(new EventId(2004, "SpoolUpdateRejected"), "Spool update was ignored because the new name was not accepted");
+            return;
         }
 
-        if (_repository.ValidateName(name, category))
+        if (isRename)
         {
-            await _repository.Replace(old, SpoolData.New(name, category, amount, needAmount)).ConfigureAwait(false);
-
             _logger.LogInformation(new EventId(2003, "SpoolRenamed"), "Spool renamed in the inventory cache");
-
-            return true;
+            return;
         }
 
-        _logger.LogDebug(new EventId(2004, "SpoolUpdateRejected"), "Spool update was ignored because the new name was not accepted");
-            
-        return false;
+        _logger.LogInformation(new EventId(2002, "SpoolUpdated"), "Spool updated in the inventory cache");
     }
 
     public Task<ExportResult> ExportToJson()
@@ -378,37 +385,16 @@ public sealed partial class SpoolManager : ISpoolManager
         return result;
     }
 
-    public async Task RunDecrement(SpoolData model)
-    {
-        await _lock.WaitAsync().ConfigureAwait(false);
-        try
-        {
-            Optional<SpoolData> data = _repository.LookUp(model.Id);
-            if (data.HasValue && data.Value.Amount > 0)
-            {
-                await _repository.UpdateSpool(data.Value with { Amount = data.Value.Amount - 1 }).ConfigureAwait(false);
-            }
-        }
-        finally
-        {
-            _lock.Release();
-        }
-    }
+    public Task RunDecrement(SpoolData model)
+        => _repository.ChangeSpool(
+            model.Id,
+            current => current.HasValue && current.Value.Amount > 0 ? current.Value with { Amount = current.Value.Amount - 1 } : null);
 
-    public async Task RunIncrement(SpoolData model)
-    {
-        await _lock.WaitAsync().ConfigureAwait(false);
-        try
-        {
-            Optional<SpoolData> data = _repository.LookUp(model.Id);
-            if (data.HasValue && data.Value.Amount >= 0)
-            {
-                await _repository.UpdateSpool(data.Value with { Amount = data.Value.Amount + 1 }).ConfigureAwait(false);
-            }
-        }
-        finally
-        {
-            _lock.Release();
-        }
-    }
+    public Task RunIncrement(SpoolData model)
+        => _repository.ChangeSpool(
+            model.Id,
+            current => current.HasValue && current.Value.Amount >= 0 ? current.Value with { Amount = current.Value.Amount + 1 } : null);
+
+    private Task<bool> TryAdd(SpoolData data)
+        => _repository.ChangeSpool(data.Id, current => current.HasValue ? null : data);
 }

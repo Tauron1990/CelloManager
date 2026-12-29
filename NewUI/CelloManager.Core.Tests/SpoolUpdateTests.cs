@@ -67,6 +67,92 @@ public sealed class SpoolUpdateTests
         return [Spool with { Amount = (SpoolAmount)7, NeedAmount = SpoolAmount.NotSet }];
     });
 
+    [Fact]
+    public Task StaleUpdateKeepsInterimBookings() => WithManager(async (manager, repository) =>
+    {
+        await repository.UpdateSpool(Spool);
+
+        await manager.RunIncrement(Spool);
+
+        Assert.True(await manager.UpdateSpool(Spool, Spool.Name, Spool.Category, (SpoolAmount)7, (SpoolAmount)5));
+
+        return [CreateSpool("50", amount: 8, needAmount: 5)];
+    });
+
+    [Fact]
+    public Task StaleRenameKeepsInterimBookings() => WithManager(async (manager, repository) =>
+    {
+        await repository.UpdateSpool(Spool);
+
+        await manager.RunIncrement(Spool);
+
+        Assert.True(await manager.UpdateSpool(Spool, "60", Spool.Category, (SpoolAmount)7, (SpoolAmount)5));
+
+        return [CreateSpool("60", amount: 8, needAmount: 5)];
+    });
+
+    [Fact]
+    public Task StaleUpdateDoesNotStoreNegativeAmount() => WithManager(async (manager, repository) =>
+    {
+        await repository.UpdateSpool(Spool);
+
+        await manager.RunDecrement(Spool);
+
+        Assert.True(await manager.UpdateSpool(Spool, Spool.Name, Spool.Category, (SpoolAmount)0, (SpoolAmount)5));
+
+        return [CreateSpool("50", amount: 0, needAmount: 5)];
+    });
+
+    [Fact]
+    public Task IncrementUsesAmountOfQueuedWrite() => WithManager(async (manager, repository) =>
+    {
+        await repository.UpdateSpool(Spool);
+
+        await RunBehindGate(repository, async () =>
+        {
+            await manager.UpdateSpool(Spool, Spool.Name, Spool.Category, (SpoolAmount)5, (SpoolAmount)5).ConfigureAwait(false);
+        }, async () =>
+        {
+            await manager.RunIncrement(Spool).ConfigureAwait(false);
+        });
+
+        return [CreateSpool("50", amount: 6, needAmount: 5)];
+    });
+
+    [Fact]
+    public Task CreateDoesNotOverwriteQueuedSpool() => WithManager(async (manager, repository) =>
+    {
+        Task<bool>? creation = null;
+
+        await RunBehindGate(
+            repository,
+            () => repository.UpdateSpool(Spool),
+            () => creation = manager.CreateSpool(Spool.Name, Spool.Category, (SpoolAmount)9, (SpoolAmount)5));
+
+        Assert.False(await creation!);
+        return [Spool];
+    });
+
+    // Starts both operations in order while the mutation gate is held, so that the second one is queued behind the first.
+    private static async Task RunBehindGate(SpoolRepository repository, Func<Task> first, Func<Task> second)
+    {
+        using ManualResetEventSlim release = new();
+        TaskCompletionSource entered = new(TaskCreationOptions.RunContinuationsAsynchronously);
+        Task holder = Task.Run(() => repository.TryAddOrder((_, _) =>
+        {
+            entered.SetResult();
+            release.Wait(TimeSpan.FromSeconds(10));
+            return null;
+        }));
+        await entered.Task;
+
+        Task firstTask = first();
+        Task secondTask = second();
+        release.Set();
+
+        await Task.WhenAll(holder, firstTask, secondTask).WaitAsync(TimeSpan.FromSeconds(10), TestContext.Current.CancellationToken);
+    }
+
     private static SpoolData CreateSpool(string name, int amount, int needAmount)
         => SpoolData.New(name, "Matt", (SpoolAmount)amount, (SpoolAmount)needAmount);
 
