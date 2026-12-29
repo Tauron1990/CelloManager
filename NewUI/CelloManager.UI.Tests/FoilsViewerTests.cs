@@ -41,6 +41,7 @@ public sealed class FoilsViewerTests : BunitContext
 
         Assert.Contains("Keine Folien vorhanden", page.Markup, StringComparison.Ordinal);
         Assert.Empty(page.FindComponents<FlareCard>());
+        Assert.Equal("editor", page.Find("a").GetAttribute("href"));
     }
 
     [Fact]

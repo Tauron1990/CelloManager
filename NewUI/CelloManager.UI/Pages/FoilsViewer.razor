@@ -5,31 +5,37 @@
 
 @if(ViewModel is { Categories.Count: > 0 })
 {
-    <FlareTabs Lazy @bind-ActiveKey="ViewModel.SelectedCategory">
-        <HeaderEnd>
-            <CommandHelper Command="@ViewModel.PlaceOrderCommand" Context="cParam">
-                <FlareButton Variant="ButtonVariant.Filled" OnClick="cParam.OnExecute" Disabled="cParam.IsDisabled">
-                    Bestellen
-                </FlareButton>
-            </CommandHelper>
-        </HeaderEnd>
-        <ChildContent>
-            @foreach (FoilCategoryModel category in ViewModel.Categories)
-            {
-                <FlareTab @key="category.Name" Key="@category.Name" Label="@category.Name">
-                    <FlareStack Gap="FlareSpacing.Large" Justify="FlareJustifyContent.Center" Wrap Row>
-                        @foreach (FoilViewModel foil in category.Foils)
-                        {
-                            <FoilCard @key="foil" ViewModel="foil"/>
-                        }
-                    </FlareStack>
-                </FlareTab>
-            }
-        </ChildContent>
-    </FlareTabs>
+    <div class="foils-tabs">
+        <FlareTabs Lazy @bind-ActiveKey="ViewModel.SelectedCategory">
+            <HeaderEnd>
+                <CommandHelper Command="@ViewModel.PlaceOrderCommand" Context="cParam">
+                    <FlareButton Variant="ButtonVariant.Filled" OnClick="cParam.OnExecute" Disabled="cParam.IsDisabled">
+                        Bestellen
+                    </FlareButton>
+                </CommandHelper>
+            </HeaderEnd>
+            <ChildContent>
+                @foreach (FoilCategoryModel category in ViewModel.Categories)
+                {
+                    <FlareTab @key="category.Name" Key="@category.Name" Label="@category.Name">
+                        <FlareStack Gap="FlareSpacing.Large" Justify="FlareJustifyContent.Center" Wrap Row>
+                            @foreach (FoilViewModel foil in category.Foils)
+                            {
+                                <FoilCard @key="foil" ViewModel="foil"/>
+                            }
+                        </FlareStack>
+                    </FlareTab>
+                }
+            </ChildContent>
+        </FlareTabs>
+    </div>
 }
 else
 {
     <FlareEmptyState Title="Keine Folien vorhanden"
-                     Description="Sobald Folien verfügbar sind, werden sie hier angezeigt."/>
+                     Description="Sobald Folien verfügbar sind, werden sie hier angezeigt.">
+        <ActionContent>
+            <FlareButton Variant="ButtonVariant.Filled" Href="editor">Zum Editor</FlareButton>
+        </ActionContent>
+    </FlareEmptyState>
 }

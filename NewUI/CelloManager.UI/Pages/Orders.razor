@@ -11,14 +11,19 @@
             <FlareCard @key="order.Order.Id" Elevation="1" Variant="CardVariant.Elevated">
                 <FlareCardHeader Title="@order.Title" Subtitle="@order.Total"/>
                 <FlareCardContent>
-                    @foreach (OrderCategoryModel category in order.Categories)
-                    {
-                        <FlareText Typo="TypographyScale.TitleSmall">@category.Name</FlareText>
-                        @foreach (string position in category.Positions)
+                    <FlareAccordion AllowMultiple>
+                        @foreach (OrderCategoryModel category in order.Categories)
                         {
-                            <FlareText>@position</FlareText>
+                            <FlareAccordionPanel @key="category.Name" Header="@category.Name" Expanded>
+                                <FlareStack Gap="FlareSpacing.Small" PaddingInlineStart="FlareSpacing.Large">
+                                    @foreach (string position in category.Positions)
+                                    {
+                                        <FlareText>@position</FlareText>
+                                    }
+                                </FlareStack>
+                            </FlareAccordionPanel>
                         }
-                    }
+                    </FlareAccordion>
                 </FlareCardContent>
                 <FlareCardActions>
                     <CommandHelper Command="@ViewModel.CheckDeliveryCommand" CommandParameter="order" Context="cParam">

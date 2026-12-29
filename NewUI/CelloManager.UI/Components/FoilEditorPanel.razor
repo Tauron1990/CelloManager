@@ -3,7 +3,7 @@
 
 @if(ViewModel is not null)
 {
-    <FlareStack Gap="FlareSpacing.Large" Align="FlareAlignItems.Start" Wrap Row>
+    <FlareStack Gap="FlareSpacing.Large" Justify="FlareJustifyContent.Center" Align="FlareAlignItems.Start" Wrap Row>
         <FlareStack>
             <CommandHelper Command="@ViewModel.NewCommand" Context="cParam">
                 <FlareButton Variant="ButtonVariant.Filled" OnClick="cParam.OnExecute" Disabled="cParam.IsDisabled">Neue Folie

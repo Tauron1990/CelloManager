@@ -59,7 +59,7 @@ public sealed class OrdersPageTests : OrderTestContext
 
         string card = Assert.Single(Cards(Render<OrdersPage>()));
 
-        Assert.Matches(@"8 Rollen.*Glanz\s*60: 1\s*Matt\s*70: 4\s*50: 3\s*Abschließen", card.ReplaceLineEndings(" "));
+        Assert.Matches(@"8 Rollen.*Glanz\s*▾\s*60: 1\s*Matt\s*▾\s*70: 4\s*50: 3\s*Abschließen", card.ReplaceLineEndings(" "));
     }
 
     [Fact]
