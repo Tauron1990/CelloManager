@@ -2,7 +2,7 @@
 
 Use this guide when preparing an implementation plan. Write for an implementer who has the repository but not your investigation or assumptions. Omit irrelevant steps and do not expand the scope.
 
-Write plans in English; this makes the work easier for the implementer.
+Write plans in English: it matches the code and the repository rules, and small models usually follow English instructions more reliably.
 
 Unless the user names another implementer, assume a small local model such as Qwen3.5-9B (Q4_K_M): it follows exact instructions, but must not have to investigate, design or choose between options. The planner does that work. A smaller task may have fewer steps, but never less precise ones.
 
