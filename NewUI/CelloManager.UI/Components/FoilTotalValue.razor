@@ -1,0 +1,6 @@
+@inherits ReactiveInjectableComponentBase<FoilTotalValueViewModel>
+
+@if (!string.IsNullOrEmpty(ViewModel?.TotalText))
+{
+    <FlareText Typo="TypographyScale.TitleMedium">@ViewModel.TotalText</FlareText>
+}

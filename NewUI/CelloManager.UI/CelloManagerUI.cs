@@ -18,6 +18,7 @@ public static class CelloManagerUI
         
         collection.AddScoped<DashboardViewModel>();
         collection.AddScoped<FoilsViewerViewModel>();
+        collection.AddScoped<FoilTotalValueViewModel>();
     }
 
     private static IReactiveUIInstance SetupReactiveUI()
