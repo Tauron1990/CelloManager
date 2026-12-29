@@ -22,7 +22,7 @@
             </Trailing>
         </FlareAppBar>
     </FlareLayoutAppBar>
-    <FlareLayoutDrawer Open>
+    <FlareLayoutDrawer @bind-Open="_drawerOpen">
         <FlareNavLink Href="" Match="NavMatchMode.Exact">Dashboard</FlareNavLink>
         <FlareNavGroup Label="Cello Manager">
             <FlareNavLink Href="cellomanager">Folien</FlareNavLink>

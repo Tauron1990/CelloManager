@@ -7,6 +7,7 @@ using ColloManager.Services.Logic.Foil.SpoolManager;
 using ColloManager.Services.Logic.Foil.SpoolPriceManager;
 using Flare.Extensions;
 using Flare.Theme.MaterialDesign3Expressive;
+using Microsoft.AspNetCore.Components.Web;
 using Microsoft.Extensions.DependencyInjection;
 using Xunit;
 
@@ -16,6 +17,7 @@ public sealed class MainLayoutTests : BunitContext
 {
     private const string TitleArea = ".flare-appbar__title";
     private const string TrailingArea = ".flare-appbar__trailing";
+    private const string DrawerToggle = "header > button[aria-expanded]";
 
     private readonly CultureInfo _previousCulture = CultureInfo.CurrentCulture;
     private readonly FakeSpoolPriceManager _prices = new();
@@ -95,12 +97,35 @@ public sealed class MainLayoutTests : BunitContext
                                 });
     }
 
+    [Fact]
+    public async Task DrawerToggleClosesAndReopensTheDrawer()
+    {
+        IRenderedComponent<MainLayout> layout = Render<MainLayout>();
+        AssertDrawerOpen(layout, true);
+
+        await layout.Find(DrawerToggle).ClickAsync(new MouseEventArgs());
+        AssertDrawerOpen(layout, false);
+
+        // An unrelated render of the layout must not restore the initial state.
+        layout.Render();
+        AssertDrawerOpen(layout, false);
+
+        await layout.Find(DrawerToggle).ClickAsync(new MouseEventArgs());
+        AssertDrawerOpen(layout, true);
+    }
+
     protected override void Dispose(bool disposing)
     {
         base.Dispose(disposing);
         _spools.Dispose();
         _prices.Dispose();
         CultureInfo.CurrentCulture = _previousCulture;
+    }
+
+    private static void AssertDrawerOpen(IRenderedComponent<MainLayout> layout, bool expected)
+    {
+        Assert.Equal(expected ? "true" : "false", layout.Find(DrawerToggle).GetAttribute("aria-expanded"));
+        Assert.Equal(expected, !layout.Find("nav[data-flare-top-layer]").HasAttribute("inert"));
     }
 
     private static string TitleText(IRenderedComponent<MainLayout> layout) => layout.Find(TitleArea).TextContent;

@@ -12,6 +12,9 @@ public partial class MainLayout
 {
     [Dispose] private IDisposable _subscription = Disposable.Empty;
 
+    // Must be bound: Flare applies a constant Open value again on the next render and undoes the toggle.
+    private bool _drawerOpen = true;
+
     [CascadingParameter]
     public LayoutData? LayoutData { get; set; }
 
