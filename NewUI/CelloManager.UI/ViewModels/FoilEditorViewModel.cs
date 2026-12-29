@@ -1,3 +1,4 @@
+using System.Collections.Immutable;
 using System.Reactive.Linq;
 using ColloManager.Services;
 using ColloManager.Services.Data;
@@ -54,6 +55,10 @@ public sealed partial class FoilEditorViewModel : ViewModelBase
     [ObservableAsProperty]
     public partial IReadOnlyList<FoilEditorGroup> Groups { get; }
 
+    /// <summary>Names of the categories whose panels are open; all others are collapsed.</summary>
+    [Reactive]
+    public partial ImmutableHashSet<string> ExpandedCategories { get; private set; } = [];
+
     [ObservableAsProperty]
     public partial string? NameError { get; }
 
@@ -95,6 +100,9 @@ public sealed partial class FoilEditorViewModel : ViewModelBase
 
     /// <summary>Names the stored foil, not the possibly changed input.</summary>
     public string DeleteQuestion => _original is null ? string.Empty : $"„{_original.Name.Value}“ aus „{_original.Category.Value}“ wird endgültig gelöscht.";
+
+    public void SetExpanded(string category, bool isExpanded)
+        => ExpandedCategories = isExpanded ? ExpandedCategories.Add(category) : ExpandedCategories.Remove(category);
 
     [ReactiveCommand]
     private void Select(ReadySpoolModel model)
@@ -195,7 +203,14 @@ public sealed partial class FoilEditorViewModel : ViewModelBase
         }
 
         bool created = await _spoolManager.CreateSpool(input.Name, input.Category, input.Amount, input.NeedAmount).ConfigureAwait(true);
-        return created ? null : RejectedMessage;
+        if(!created)
+        {
+            return RejectedMessage;
+        }
+
+        // Shows the new foil, also if its category is collapsed.
+        SetExpanded(input.Category.Value, true);
+        return null;
     }
 
     private async Task<string?> Update(SpoolData original, SpoolData input)

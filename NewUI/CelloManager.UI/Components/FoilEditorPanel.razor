@@ -18,7 +18,9 @@
             <FlareAccordion AllowMultiple>
                 @foreach (FoilEditorGroup group in ViewModel.Groups)
                 {
-                    <FlareAccordionPanel @key="group.Name" Header="@group.Name">
+                    <FlareAccordionPanel @key="group.Name" Header="@group.Name"
+                                         Expanded="@ViewModel.ExpandedCategories.Contains(group.Name)"
+                                         ExpandedChanged="@(isExpanded => ViewModel.SetExpanded(group.Name, isExpanded))">
                         <FlareStack Gap="FlareSpacing.Small" PaddingInlineStart="FlareSpacing.Large">
                             @foreach (ReadySpoolModel foil in group.Foils)
                             {

@@ -179,6 +179,35 @@ public sealed class FoilEditorTests : EditorTestContext
     }
 
     [Fact]
+    public void SavingANewFoilExpandsItsCategory()
+    {
+        AddFoils(Foil("50", "Matt"), Foil("60", "Glanz"));
+        IRenderedComponent<FoilEditor> page = Render<FoilEditor>();
+        Assert.Empty(ExpandedPanels(page));
+
+        CreateInPage(page, "70", "Matt");
+        page.WaitForAssertion(() => Assert.Contains("Matt", Assert.Single(ExpandedPanels(page)), StringComparison.Ordinal));
+
+        // A panel that was collapsed again must open for the next new foil.
+        page.FindAll(".flare-accordion-panel__header").Single(header => header.TextContent.Contains("Matt", StringComparison.Ordinal)).Click();
+        page.WaitForAssertion(() => Assert.Empty(ExpandedPanels(page)));
+        CreateInPage(page, "80", "Matt");
+        page.WaitForAssertion(() => Assert.Contains("80", Assert.Single(ExpandedPanels(page)), StringComparison.Ordinal));
+    }
+
+    private static void CreateInPage(IRenderedComponent<FoilEditor> page, string name, string category)
+    {
+        Button(page, "Folien", "Neue Folie").Click();
+        Field(page, "Folien", "Name").Input(name);
+        Field(page, "Folien", "Kategorie").Input(category);
+        page.WaitForAssertion(() => Assert.False(Button(page, "Folien", "Speichern").HasAttribute("disabled")));
+        Button(page, "Folien", "Speichern").Click();
+    }
+
+    private static string[] ExpandedPanels(IRenderedComponent<FoilEditor> page)
+        => [.. page.FindAll(".flare-accordion-panel--expanded").Select(panel => panel.TextContent)];
+
+    [Fact]
     public async Task CreatingADuplicateKeepsTheInput()
     {
         AddFoils(Foil("50", "Matt"));
