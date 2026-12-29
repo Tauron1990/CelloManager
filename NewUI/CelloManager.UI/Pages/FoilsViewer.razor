@@ -1,7 +1,25 @@
 ﻿@page "/cellomanager"
+@inherits ReactiveInjectableComponentBase<FoilsViewerViewModel>
 
-<h3>FoilDiplay</h3>
+<InAppPageTitle Title="Cello Folien"/>
 
-@code {
-    
+@if (ViewModel is { Categories.Count: > 0 })
+{
+    <FlareTabs Lazy @bind-ActiveKey="ViewModel.SelectedCategory">
+        @foreach (FoilCategoryModel category in ViewModel.Categories)
+        {
+            <FlareTab @key="category.Name" Key="@category.Name" Label="@category.Name">
+                <FlareGrid MinColumnWidth="14rem" AutoFit Gap="FlareSpacing.Large">
+                    @foreach (FoilViewModel foil in category.Foils)
+                    {
+                        <FoilCard @key="foil" ViewModel="foil"/>
+                    }
+                </FlareGrid>
+            </FlareTab>
+        }
+    </FlareTabs>
+}
+else
+{
+    <FlareEmptyState Title="Keine Folien vorhanden" Description="Sobald Folien verfügbar sind, werden sie hier angezeigt."/>
 }

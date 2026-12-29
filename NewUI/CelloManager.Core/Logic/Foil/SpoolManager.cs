@@ -318,12 +318,12 @@ public sealed class SpoolManager : ISpoolManager
     public Task RunDecrement(SpoolData model)
         => _repository.ChangeSpool(
             model.Id,
-            current => current.HasValue && current.Value.Amount > 0 ? current.Value with { Amount = current.Value.Amount - 1 } : null);
+            current => current.HasValue && current.Value.Amount.CanDecrement ? current.Value with { Amount = current.Value.Amount - 1 } : null);
 
     public Task RunIncrement(SpoolData model)
         => _repository.ChangeSpool(
             model.Id,
-            current => current.HasValue && current.Value.Amount >= 0 ? current.Value with { Amount = current.Value.Amount + 1 } : null);
+            current => current.HasValue && current.Value.Amount.CanIncrement ? current.Value with { Amount = current.Value.Amount + 1 } : null);
 
     private Task<bool> TryAdd(SpoolData data)
         => _repository.ChangeSpool(data.Id, current => current.HasValue ? null : data);

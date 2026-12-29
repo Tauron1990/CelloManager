@@ -6,6 +6,13 @@ namespace ColloManager.Services.Data;
 [Instance("NotSet", -1)]
 public readonly partial struct SpoolAmount 
 {
+    /// <summary>The highest stock that adding single spools may reach. Imports and deliveries may exceed it.</summary>
+    public const int MaxStock = 1000;
+
+    public bool CanIncrement => Value is >= 0 and < MaxStock;
+
+    public bool CanDecrement => Value > 0;
+
     public static int To(SpoolAmount? value) => value.GetValueOrDefault(0);
 
     public static bool operator <(SpoolAmount left, SpoolAmount right)

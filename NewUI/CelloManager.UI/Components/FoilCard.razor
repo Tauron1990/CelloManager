@@ -1,0 +1,21 @@
+@using Flare.Icons
+@inherits ReactiveComponentBase<FoilViewModel>
+
+@if (ViewModel is not null)
+{
+    <FlareCard Elevation="1" Variant="CardVariant.Elevated">
+        <FlareCardHeader Title="@ViewModel.Name"/>
+        <FlareCardContent>
+            <FlareText>Anzahl: @ViewModel.Amount.Value</FlareText>
+            <FlareText>Benötigt: @ViewModel.NeedAmountText</FlareText>
+        </FlareCardContent>
+        <FlareCardActions>
+            <CommandHelper Command="@ViewModel.DecrementCommand" Context="cParam">
+                <FlareIconButton Variant="ButtonVariant.Outlined" Icon="FlareIcons.Remove" Tooltip="Rolle entfernen" AriaLabel="@($"Rolle von {ViewModel.Name} entfernen")" OnClick="cParam.OnExecute" Disabled="cParam.IsDisabled"/>
+            </CommandHelper>
+            <CommandHelper Command="@ViewModel.IncrementCommand" Context="cParam">
+                <FlareIconButton Variant="ButtonVariant.Tonal" Icon="FlareIcons.Add" Tooltip="Rolle hinzufügen" AriaLabel="@($"Rolle zu {ViewModel.Name} hinzufügen")" OnClick="cParam.OnExecute" Disabled="cParam.IsDisabled"/>
+            </CommandHelper>
+        </FlareCardActions>
+    </FlareCard>
+}

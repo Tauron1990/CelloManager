@@ -17,6 +17,7 @@ public static class CelloManagerUI
         collection.AddCascadingValue(sp => new CascadingValueSource<LayoutData>(sp.GetRequiredService<LayoutData>(), isFixed: true));
         
         collection.AddScoped<DashboardViewModel>();
+        collection.AddScoped<FoilsViewerViewModel>();
     }
 
     private static IReactiveUIInstance SetupReactiveUI()
