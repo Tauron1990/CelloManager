@@ -58,7 +58,8 @@ The solution and Core project reference `Reimpl\CelloManager.Data\CelloManager.D
 
 ## Commits
 
-- Commit completed and verified changes directly, without waiting for a separate request. Include only files that belong to the task; leave unrelated user changes, including already staged ones, out of the commit.
+- Exception for small models (such as Qwen3.5-9B or other small local models): do not commit. Leave the completed changes uncommitted in the working tree, report the changed files and the check results, and stop. The user or a stronger model reviews the diff and commits it.
+- All other models commit completed and verified changes directly, without waiting for a separate request. Include only files that belong to the task; leave unrelated user changes, including already staged ones, out of the commit.
 - The commit message must describe the changes and note which AI made them, including the model, for example as a trailer: `Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>`.
 - Do not push unless the user asks.
 

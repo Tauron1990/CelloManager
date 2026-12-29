@@ -11,7 +11,7 @@ Unless the user names another implementer, assume a small local model such as Qw
 3. Identify affected layers and dependencies, including shared contracts, client proxies, host endpoints and persistence when applicable. Preserve data safety and other rules in `AGENTS.md`.
 4. Choose the smallest change that satisfies the request. Record anything deliberately out of scope and any known blocker.
 5. Resolve every open question yourself or ask the user. A plan with an unresolved decision is a draft: mark it `Status: draft` and do not hand it over.
-6. Decide whether the task suits a small model. Concurrency, EF migrations, service lifetimes and open-ended UI design are suitable only if the plan contains the complete code and the planner has compiled and tested it. Otherwise state `Implementer: stronger model required` at the top of the plan.
+6. Decide whether the task suits a small model. Concurrency, EF migrations, service lifetimes and open-ended UI design are suitable only if the plan contains the critical code and the planner has compiled and tested it. Otherwise state `Implementer: stronger model required` at the top of the plan.
 
 ## Where plans are stored
 
@@ -40,22 +40,33 @@ Start with:
 
 Then give numbered steps in dependency order, each with a checkbox that the implementer ticks once its check passes. A step changes one file with one cohesive outcome. The affected projects must compile after every step; state any exception, such as a test that is expected to fail, explicitly.
 
+### How much code to include
+
+Prescribe as little code as possible. The planner makes the decisions; the implementer writes the code. Describe a change precisely in words by default: the signature, inputs and outputs, behavior in each case, and an existing symbol to follow as a pattern, with its path.
+
+Include code only where words would leave room for a wrong result:
+
+- signatures, contracts and exact strings such as routes, setting names or SQL identifiers;
+- short logic whose order or details are critical, such as locking, transactions, disposal or EF migrations;
+- calls to an API that is unfamiliar or easily misused and has no example in the repository.
+
+Keep each snippet to the critical lines. Do not include routine code, code the implementer can copy from a named pattern, or whole methods and files when only a part is critical. For tests, give the name, setup, action and assertions in words. If the dry run shows that a description is ambiguous, sharpen the wording first and add code only if that is not enough.
+
 ### Step template
 
-Use this structure for every code step. Omit `Find` for new files and give their complete content instead.
+Use this structure for every code step. Omit `Location` for new files and `Critical code` when words are sufficient.
 
 ````markdown
 ### [ ] Step N: <one outcome>
 
 - **File:** `<repository-relative path>` (modify | create)
 - **Read first:** <files and symbols needed for this step only>
-- **Find (occurs exactly once):**
+- **Location:** <symbol>, at the anchor `<short existing text that occurs exactly once>` (insert before | insert after | replace <exact extent>)
+- **Change:** <signature, inputs, outputs and behavior in each case>
+- **Follow the pattern in:** `<path>`, <symbol>
+- **Critical code:**
   ```csharp
-  <exact existing code>
-  ```
-- **Replace with:**
-  ```csharp
-  <complete new code>
+  <only the lines that must be exactly like this>
   ```
 - **Do not:** <specific likely mistake and why it is wrong>
 - **Run:** `<exact command from the repository root>`
@@ -65,9 +76,9 @@ Use this structure for every code step. Omit `Find` for new files and give their
 
 ### Step rules
 
-- Provide the complete code for every non-trivial change, including `using` directives. Never write placeholders such as `...` or "rest unchanged" inside a code block.
+- Name required `using` directives and types. Never write placeholders such as `...` inside a code block; say in words where a snippet belongs.
 - Locate edits by exact text that occurs once in the file, never by line number alone. If an earlier step changes the same place, quote the text as it reads after that step.
-- To insert code, quote the anchor in `Find` and repeat it together with the new code in `Replace with`. To replace a method, quote the whole old method.
+- Keep anchors short, usually one line. To replace a member, name it and state whether the whole member or only its body is replaced.
 - Make each step self-contained: include the signatures and types it needs and avoid "as above" or "similar to step 2".
 - Give one way to do it. Do not list alternatives or use wording such as "if necessary", "implement the UI" or "handle errors".
 - Keep background short. Explain a reason only where it prevents a likely mistake.
@@ -77,7 +88,7 @@ Use this structure for every code step. Omit `Find` for new files and give their
 Copy these rules into every plan:
 
 1. Work through the steps in order. Do not start a step before the previous check has passed.
-2. If the `Find` text is missing or occurs more than once, stop and report. Do not guess another location.
+2. If the anchor text is missing or occurs more than once, stop and report. Do not guess another location.
 3. If a check fails, make at most two corrections, only within the code of the current step. Then stop and report the command and its complete error output.
 4. Never change, skip or delete a test to make it pass unless the step says so.
 5. Do not change files outside the scope, add packages or fix unrelated problems. Report them instead.
@@ -92,15 +103,15 @@ When relevant, specify the route or entry point, component hierarchy, layout and
 - List focused automated tests to add or update, their key assertions and exact commands with expected results. For a bug, include a reproduction that fails before the fix when practical.
 - Give manual UI checks when applicable: navigation, interactions, relevant states, keyboard use and representative viewport sizes. State the expected result for each check.
 - List prerequisites and known build or environment blockers. Do not present guesses as facts: verify every command, dependency and design detail before marking the plan `ready`.
-- Give the exact commit command with explicit paths and the full message, so that unrelated staged changes stay out. The attribution trailer must name the model that implements the plan.
+- End a plan for a small model with a handover instead of a commit: leave the changes uncommitted, report the changed files and check results, and stop. The reviewer commits and moves the plan to `plans/done/`. For other implementers, give the exact commit command with explicit paths, the full message and a trailer naming the implementing model.
 - Finish with a completion checklist mapping the acceptance criteria to checks. Report anything that could not be verified and why; documentation-only changes do not need a build.
 
 ## Dry run before handoff
 
 The planner checks the finished plan before setting it to `ready`:
 
-1. Every path and symbol exists, and every `Find` text occurs exactly once at the point where its step runs.
-2. Apply the steps literally, in order, in a separate temporary Git worktree and run each check. Compare the results with `Expected`, correct the plan where they differ, then remove that worktree.
+1. Every path and symbol exists, and every anchor text occurs exactly once at the point where its step runs.
+2. Implement the steps using only the information in the plan, in order, in a separate temporary Git worktree and run each check. Compare the results with `Expected`, correct the plan where they differ, then remove that worktree.
 3. Every acceptance criterion maps to a check, and no step requires a decision or further investigation.
 
 If a dry run is not possible, for example in plan mode, keep the plan at `draft`, state what is unchecked and complete the dry run before handing it over.
