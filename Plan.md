@@ -6,6 +6,25 @@ Write plans in English: it matches the code and the repository rules, and small 
 
 Recommend one implementer for the whole plan as described in "Recommended implementer", unless the user names one. Whichever model it is, the planner does the investigation, design and decisions. For Qwen, a small local model such as Qwen3.5-9B (Q4_K_M), the instructions must be exact, because it must not have to investigate, design or choose between options. A smaller task may have fewer steps, but never less precise ones.
 
+## When a plan is needed
+
+Risk decides, not size. An explicit request from the user for or against a plan takes precedence.
+
+Implement directly, without a plan file, when the change can be described unambiguously in one or two sentences and a mistake is easy to notice and revert:
+
+- text, spacing, colors and documentation;
+- bugs with a known cause in one or two places; add a test that reproduces the bug first when practical;
+- small additions that follow an existing pattern in the repository.
+
+Write a plan when at least one of these applies, even if the diff is small:
+
+- the change spans several layers, such as shared contract, client proxy, endpoint and repository;
+- it affects the database, EF migrations, concurrency, service lifetimes, data safety or security;
+- design decisions are open or the user wants to approve the solution first;
+- Qwen or Sonnet is to implement a change that is not trivial.
+
+In between, describe the intended change to the user in a few sentences before starting. If the cause of a bug is unknown, investigate it first and then decide.
+
 ## Before writing the plan
 
 1. Extract the requested outcome, constraints and acceptance criteria. Separate facts from assumptions; ask a focused question if a decision is essential and cannot be inferred safely.
