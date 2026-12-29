@@ -9,12 +9,12 @@
         @foreach (FoilCategoryModel category in ViewModel.Categories)
         {
             <FlareTab @key="category.Name" Key="@category.Name" Label="@category.Name">
-                <FlareGrid MinColumnWidth="14rem" AutoFit Gap="FlareSpacing.Large">
+                <FlareStack Gap="FlareSpacing.Large" Justify="FlareJustifyContent.Center" Wrap Row>
                     @foreach (FoilViewModel foil in category.Foils)
                     {
                         <FoilCard @key="foil" ViewModel="foil"/>
                     }
-                </FlareGrid>
+                </FlareStack>
             </FlareTab>
         }
     </FlareTabs>

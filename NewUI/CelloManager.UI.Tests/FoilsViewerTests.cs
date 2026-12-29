@@ -66,14 +66,16 @@ public sealed class FoilsViewerTests : BunitContext
     }
 
     [Fact]
-    public void DistributesTheCardsInAFillingGrid()
+    public void CentersTheCardsWithoutStretchingThem()
     {
         AddFoils(Foil("50", "Matt"), Foil("70", "Matt"));
 
-        FlareGrid grid = Assert.Single(Render<FoilsViewer>().FindComponents<FlareGrid>()).Instance;
+        FlareStack stack = Assert.Single(Render<FoilsViewer>().FindComponents<FlareStack>()).Instance;
 
-        Assert.True(grid.AutoFit);
-        Assert.False(string.IsNullOrEmpty(grid.MinColumnWidth));
+        Assert.True(stack.Row);
+        Assert.True(stack.Wrap);
+        Assert.False(stack.StretchItems);
+        Assert.Equal(FlareJustifyContent.Center, stack.Justify);
     }
 
     [Theory]
