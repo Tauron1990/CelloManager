@@ -22,7 +22,7 @@ public sealed class ChangeJsonConverterTests
         JsonSerializerOptions options = CreateOptions();
 
         string json = JsonSerializer.Serialize(expected, options);
-        Change<string, int> actual = JsonSerializer.Deserialize<Change<string, int>>(json, options);
+        var actual = JsonSerializer.Deserialize<Change<string, int>>(json, options);
 
         Assert.Equal(expected, actual);
     }
@@ -41,7 +41,7 @@ public sealed class ChangeJsonConverterTests
         options.Converters.Add(new PayloadJsonConverter());
 
         string json = JsonSerializer.Serialize(expected, options);
-        Change<ChangeTestPayload, string> actual = JsonSerializer.Deserialize<Change<ChangeTestPayload, string>>(json, options);
+        var actual = JsonSerializer.Deserialize<Change<ChangeTestPayload, string>>(json, options);
 
         Assert.Equal(expected, actual);
         Assert.Contains("\"current\":\"current-value\"", json);
@@ -56,7 +56,7 @@ public sealed class ChangeJsonConverterTests
         options.Converters.Add(new ChangeJsonConverter<int, string>());
 
         string json = JsonSerializer.Serialize(expected, options);
-        Change<int, string> actual = JsonSerializer.Deserialize<Change<int, string>>(json, options);
+        var actual = JsonSerializer.Deserialize<Change<int, string>>(json, options);
 
         Assert.Equal(expected, actual);
     }
@@ -70,7 +70,7 @@ public sealed class ChangeJsonConverterTests
         Change<string, int> value = CreateChange(ChangeReason.Update);
 
         string serialized = JsonSerializer.Serialize(value, options);
-        Change<string, int> deserialized = JsonSerializer.Deserialize<Change<string, int>>(
+        var deserialized = JsonSerializer.Deserialize<Change<string, int>>(
             """{"REASON":1,"KEY":10,"CURRENT":"current","PREVIOUS":"previous","CURRENTINDEX":3,"PREVIOUSINDEX":2}""",
             options);
 
@@ -82,7 +82,7 @@ public sealed class ChangeJsonConverterTests
     public void IgnoresUnknownProperties()
     {
         JsonSerializerOptions options = CreateOptions();
-        Change<string, int> change = JsonSerializer.Deserialize<Change<string, int>>(
+        var change = JsonSerializer.Deserialize<Change<string, int>>(
             """{"reason":0,"key":10,"current":"current","previous":null,"currentIndex":-1,"previousIndex":-1,"unknown":{"value":true}}""",
             options);
 
@@ -95,14 +95,12 @@ public sealed class ChangeJsonConverterTests
         JsonSerializerOptions options = CreateOptions();
         options.Converters.Add(new PayloadJsonConverter());
         ChangeTestJsonContext context = new(options);
-        JsonTypeInfo<Change<ChangeTestPayload, int>> typeInfo = (JsonTypeInfo<Change<ChangeTestPayload, int>>)context.GetTypeInfo(typeof(Change<ChangeTestPayload, int>))!;
+        var typeInfo = (JsonTypeInfo<Change<ChangeTestPayload, int>>)context.GetTypeInfo(typeof(Change<ChangeTestPayload, int>))!;
         Change<ChangeTestPayload, int> expected = new(
             ChangeReason.Add,
             8,
             new ChangeTestPayload("current"),
-            Optional.None<ChangeTestPayload>(),
-            -1,
-            -1);
+            Optional.None<ChangeTestPayload>());
 
         string json = JsonSerializer.Serialize(expected, typeInfo);
         Change<ChangeTestPayload, int> actual = JsonSerializer.Deserialize(json, typeInfo);
@@ -130,7 +128,7 @@ public sealed class ChangeJsonConverterTests
     private static Change<string, int> CreateChange(ChangeReason reason)
         => reason switch
         {
-            ChangeReason.Add => new(reason, 10, "current", Optional.None<string>(), -1, -1),
+            ChangeReason.Add => new(reason, 10, "current", Optional.None<string>()),
             ChangeReason.Update => new(reason, 10, "current", Optional.Some("previous"), 3, 2),
             ChangeReason.Remove => new(reason, 10, "current", Optional.None<string>(), -8, 9),
             ChangeReason.Refresh => new(reason, 10, "current", Optional.None<string>(), -4, -2),

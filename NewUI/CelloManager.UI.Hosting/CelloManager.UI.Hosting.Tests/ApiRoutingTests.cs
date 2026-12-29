@@ -1,14 +1,16 @@
-﻿using System.Reflection;
+﻿using System.Net;
+using System.Reflection;
 using System.Text.Json;
 using CelloManager.Core.Logic.Foil;
 using CelloManager.Data;
 using ColloManager.Services.Logic.Foil.SpoolManager;
-using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Xunit;
+
+// ReSharper disable SuspiciousTypeConversion.Global
 
 namespace CelloManager.UI.Hosting.Tests;
 
@@ -18,7 +20,7 @@ public sealed class ApiRoutingTests
     public async Task SpoolManagerExport_ExecutesHandlerAndReturnsJson()
     {
         ISpoolManager manager = DispatchProxy.Create<ISpoolManager, ExportingSpoolManager>();
-        ExportingSpoolManager managerProxy = (ExportingSpoolManager)(object)manager;
+        ExportingSpoolManager managerProxy = (ExportingSpoolManager)manager;
         await using IsolatedHostFactory factory = CreateFactory(manager);
         using HttpClient client = factory.CreateClient();
 
@@ -41,17 +43,17 @@ public sealed class ApiRoutingTests
         using HttpResponseMessage response = await client.GetAsync("/api/not-a-route", TestContext.Current.CancellationToken);
 
         string body = await response.Content.ReadAsStringAsync(TestContext.Current.CancellationToken);
-        Assert.True(response.StatusCode == System.Net.HttpStatusCode.NotFound, $"{response.StatusCode}: {body}");
+        Assert.True(response.StatusCode == HttpStatusCode.NotFound, $"{response.StatusCode}: {body}");
 
         using HttpResponseMessage nestedResponse = await client.GetAsync("/api/spoolmanager/not-a-route", TestContext.Current.CancellationToken);
-        Assert.Equal(System.Net.HttpStatusCode.NotFound, nestedResponse.StatusCode);
+        Assert.Equal(HttpStatusCode.NotFound, nestedResponse.StatusCode);
     }
 
     [Fact]
     public async Task SpoolManagerExport_HonorsConfiguredPathBase()
     {
         ISpoolManager manager = DispatchProxy.Create<ISpoolManager, ExportingSpoolManager>();
-        ExportingSpoolManager managerProxy = (ExportingSpoolManager)(object)manager;
+        ExportingSpoolManager managerProxy = (ExportingSpoolManager)manager;
         await using IsolatedHostFactory factory = CreateFactory(manager, "/mounted");
         using HttpClient client = factory.CreateClient();
 
@@ -84,11 +86,11 @@ public sealed class ApiRoutingTests
         using HttpClient client = factory.CreateClient();
 
         using HttpResponseMessage asset = await client.GetAsync("/mounted/manifest.webmanifest", TestContext.Current.CancellationToken);
-        Assert.Equal(System.Net.HttpStatusCode.OK, asset.StatusCode);
+        Assert.Equal(HttpStatusCode.OK, asset.StatusCode);
         Assert.NotEqual("text/html", asset.Content.Headers.ContentType?.MediaType);
 
         using HttpResponseMessage unknownApi = await client.GetAsync("/mounted/api/not-a-route", TestContext.Current.CancellationToken);
-        Assert.Equal(System.Net.HttpStatusCode.NotFound, unknownApi.StatusCode);
+        Assert.Equal(HttpStatusCode.NotFound, unknownApi.StatusCode);
     }
 
     [Fact]
@@ -128,7 +130,7 @@ public sealed class ApiRoutingTests
         await using IsolatedHostFactory factory = CreateFactory(DispatchProxy.Create<ISpoolManager, ExportingSpoolManager>());
         string first = Path.Combine(factory.DatabaseDirectory, "first");
         string second = Path.Combine(factory.DatabaseDirectory, "second");
-        await using WebApplicationFactory<global::Program> configured = factory.WithWebHostBuilder(builder =>
+        await using WebApplicationFactory<Program> configured = factory.WithWebHostBuilder(builder =>
         {
             builder.UseSetting("Import:AllowedDirectories:0", first);
             builder.UseSetting("Import:AllowedDirectories:1", second);
@@ -143,7 +145,7 @@ public sealed class ApiRoutingTests
     {
         public bool ExportWasCalled { get; private set; }
 
-        protected override object? Invoke(MethodInfo? targetMethod, object?[]? args)
+        protected override object Invoke(MethodInfo? targetMethod, object?[]? args)
         {
             if (targetMethod?.Name != nameof(ISpoolManager.ExportToJson))
             {

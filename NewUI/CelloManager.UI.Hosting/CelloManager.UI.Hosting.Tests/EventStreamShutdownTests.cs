@@ -53,7 +53,7 @@ public sealed class EventStreamShutdownTests
 
     private class EventSpoolManager : DispatchProxy
     {
-        protected override object? Invoke(MethodInfo? targetMethod, object?[]? args)
+        protected override object Invoke(MethodInfo? targetMethod, object?[]? args)
             => targetMethod?.Name switch
             {
                 $"get_{nameof(ISpoolManager.CurrentSpools)}" => Observable.Never<IChangeSet<ReadySpoolModel, EntityId>>(),

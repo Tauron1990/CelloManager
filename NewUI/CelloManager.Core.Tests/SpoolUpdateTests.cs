@@ -9,6 +9,8 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging.Abstractions;
 using Xunit;
 
+// ReSharper disable AccessToDisposedClosure
+
 namespace CelloManager.Core.Tests;
 
 public sealed class SpoolUpdateTests
@@ -20,7 +22,7 @@ public sealed class SpoolUpdateTests
     {
         await StoreAndDelete(manager, repository);
 
-        Assert.True(await manager.UpdateSpool(Spool, Spool.Name, Spool.Category, (SpoolAmount)7, (SpoolAmount)5));
+        Assert.True(await manager.UpdateSpool(Spool, Spool.Name, Spool.Category, 7, 5));
 
         return [CreateSpool("50", amount: 7, needAmount: 5)];
     });
@@ -30,7 +32,7 @@ public sealed class SpoolUpdateTests
     {
         await StoreAndDelete(manager, repository);
 
-        Assert.True(await manager.UpdateSpool(Spool, "60", Spool.Category, (SpoolAmount)7, (SpoolAmount)5));
+        Assert.True(await manager.UpdateSpool(Spool, "60", Spool.Category, 7, 5));
 
         return [CreateSpool("60", amount: 7, needAmount: 5)];
     });
@@ -42,7 +44,7 @@ public sealed class SpoolUpdateTests
         await repository.UpdateSpool(existing);
         await StoreAndDelete(manager, repository);
 
-        Assert.False(await manager.UpdateSpool(Spool, "60", Spool.Category, (SpoolAmount)7, (SpoolAmount)5));
+        Assert.False(await manager.UpdateSpool(Spool, "60", Spool.Category, 7, 5));
 
         return [existing];
     });
@@ -52,7 +54,7 @@ public sealed class SpoolUpdateTests
     {
         await repository.UpdateSpool(Spool);
 
-        Assert.True(await manager.UpdateSpool(Spool, "60", Spool.Category, (SpoolAmount)7, (SpoolAmount)5));
+        Assert.True(await manager.UpdateSpool(Spool, "60", Spool.Category, 7, 5));
 
         return [CreateSpool("60", amount: 7, needAmount: 5)];
     });
@@ -62,9 +64,9 @@ public sealed class SpoolUpdateTests
     {
         await repository.UpdateSpool(Spool);
 
-        Assert.True(await manager.UpdateSpool(Spool, Spool.Name, Spool.Category, (SpoolAmount)7, (SpoolAmount)0));
+        Assert.True(await manager.UpdateSpool(Spool, Spool.Name, Spool.Category, 7, 0));
 
-        return [Spool with { Amount = (SpoolAmount)7, NeedAmount = SpoolAmount.NotSet }];
+        return [Spool with { Amount = 7, NeedAmount = SpoolAmount.NotSet }];
     });
 
     [Fact]
@@ -74,7 +76,7 @@ public sealed class SpoolUpdateTests
 
         await manager.RunIncrement(Spool);
 
-        Assert.True(await manager.UpdateSpool(Spool, Spool.Name, Spool.Category, (SpoolAmount)7, (SpoolAmount)5));
+        Assert.True(await manager.UpdateSpool(Spool, Spool.Name, Spool.Category, 7, 5));
 
         return [CreateSpool("50", amount: 8, needAmount: 5)];
     });
@@ -86,7 +88,7 @@ public sealed class SpoolUpdateTests
 
         await manager.RunIncrement(Spool);
 
-        Assert.True(await manager.UpdateSpool(Spool, "60", Spool.Category, (SpoolAmount)7, (SpoolAmount)5));
+        Assert.True(await manager.UpdateSpool(Spool, "60", Spool.Category, 7, 5));
 
         return [CreateSpool("60", amount: 8, needAmount: 5)];
     });
@@ -98,7 +100,7 @@ public sealed class SpoolUpdateTests
 
         await manager.RunDecrement(Spool);
 
-        Assert.True(await manager.UpdateSpool(Spool, Spool.Name, Spool.Category, (SpoolAmount)0, (SpoolAmount)5));
+        Assert.True(await manager.UpdateSpool(Spool, Spool.Name, Spool.Category, 0, 5));
 
         return [CreateSpool("50", amount: 0, needAmount: 5)];
     });
@@ -110,7 +112,7 @@ public sealed class SpoolUpdateTests
 
         await RunBehindGate(repository, async () =>
         {
-            await manager.UpdateSpool(Spool, Spool.Name, Spool.Category, (SpoolAmount)5, (SpoolAmount)5).ConfigureAwait(false);
+            await manager.UpdateSpool(Spool, Spool.Name, Spool.Category, 5, 5).ConfigureAwait(false);
         }, async () =>
         {
             await manager.RunIncrement(Spool).ConfigureAwait(false);
@@ -127,7 +129,7 @@ public sealed class SpoolUpdateTests
         await RunBehindGate(
             repository,
             () => repository.UpdateSpool(Spool),
-            () => creation = manager.CreateSpool(Spool.Name, Spool.Category, (SpoolAmount)9, (SpoolAmount)5));
+            () => creation = manager.CreateSpool(Spool.Name, Spool.Category, 9, 5));
 
         Assert.False(await creation!);
         return [Spool];
@@ -154,7 +156,7 @@ public sealed class SpoolUpdateTests
     }
 
     private static SpoolData CreateSpool(string name, int amount, int needAmount)
-        => SpoolData.New(name, "Matt", (SpoolAmount)amount, (SpoolAmount)needAmount);
+        => SpoolData.New(name, "Matt", amount, needAmount);
 
     private static async Task StoreAndDelete(SpoolManager manager, SpoolRepository repository)
     {

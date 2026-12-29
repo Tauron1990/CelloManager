@@ -27,7 +27,7 @@ public sealed class SpoolRequestResultTests
 
     private class DecliningSpoolManager : DispatchProxy
     {
-        protected override object? Invoke(MethodInfo? targetMethod, object?[]? args)
+        protected override object Invoke(MethodInfo? targetMethod, object?[]? args)
             => targetMethod!.ReturnType == typeof(Task<bool>) ? Task.FromResult(false) : Task.CompletedTask;
     }
 }

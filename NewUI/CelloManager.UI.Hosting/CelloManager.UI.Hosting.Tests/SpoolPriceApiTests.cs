@@ -19,6 +19,9 @@ using Microsoft.Extensions.DependencyInjection;
 using Observables.RestAPI;
 using Xunit;
 
+// ReSharper disable CompareOfFloatsByEqualityOperator
+// ReSharper disable AccessToDisposedClosure
+
 namespace CelloManager.UI.Hosting.Tests;
 
 public sealed class SpoolPriceApiTests
@@ -57,7 +60,7 @@ public sealed class SpoolPriceApiTests
         // 50 cm * 10 m * 1 spool * 4
         SpoolPrice result = await total.FirstAsync(price => price.Value == 20).ToTask(TestContext.Current.CancellationToken)
                                        .WaitAsync(TimeSpan.FromSeconds(10), TestContext.Current.CancellationToken);
-        Assert.Equal((SpoolPrice)20, result);
+        Assert.Equal(20, result);
         using IServiceScope scope = factory.Services.CreateScope();
         PriceDefinitionDb row = await scope.ServiceProvider.GetRequiredService<SpoolDataBase>().Prices.SingleAsync(TestContext.Current.CancellationToken);
         Assert.Equal(PriceDefinition.CreateId("Matt").ToString(), row.Id);
@@ -117,7 +120,7 @@ public sealed class SpoolPriceApiTests
 
     private class UnusedSpoolManager : DispatchProxy
     {
-        protected override object? Invoke(MethodInfo? targetMethod, object?[]? args)
+        protected override object Invoke(MethodInfo? targetMethod, object?[]? args)
             => throw new NotSupportedException($"Unexpected spool-manager call: {targetMethod?.Name}");
     }
 }

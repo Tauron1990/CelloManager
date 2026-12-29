@@ -56,7 +56,7 @@ public sealed class SpaFallbackMethodTests
 
     private class UnusedSpoolManager : DispatchProxy
     {
-        protected override object? Invoke(MethodInfo? targetMethod, object?[]? args)
+        protected override object Invoke(MethodInfo? targetMethod, object?[]? args)
             => throw new NotSupportedException($"Unexpected spool-manager call: {targetMethod?.Name}");
     }
 }

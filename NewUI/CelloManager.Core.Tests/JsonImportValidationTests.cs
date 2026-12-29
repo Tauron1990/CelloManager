@@ -84,7 +84,7 @@ public sealed class JsonImportValidationTests
         }
 
         string json = await manager.ExportToJson() is string text ? text : string.Empty;
-        await repository.UpdateSpool(expected[0] with { Amount = (SpoolAmount)9 });
+        await repository.UpdateSpool(expected[0] with { Amount = 9 });
         await manager.Delete(expected[1]);
 
         Assert.Null(await manager.ImportFromJson(json));
@@ -96,7 +96,8 @@ public sealed class JsonImportValidationTests
         await using SqliteConnection connection = new("Data Source=:memory:");
         await connection.OpenAsync(TestContext.Current.CancellationToken);
         await using ServiceProvider services = new ServiceCollection()
-            .AddDbContext<SpoolDataBase>(options => options.UseSqlite(connection))
+                                               // ReSharper disable once AccessToDisposedClosure
+                                              .AddDbContext<SpoolDataBase>(options => options.UseSqlite(connection))
             .BuildServiceProvider();
         DataOperationManager operations = new(NullLogger<DataOperationManager>.Instance, services.GetRequiredService<IServiceScopeFactory>());
         try

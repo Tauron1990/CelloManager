@@ -15,13 +15,14 @@ public sealed class TrustedHosts
     public TrustedHosts(IEnumerable<string?>? additionalNames = null)
     {
         string machineName = Dns.GetHostName();
-        _names = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
-                 {
-                     "localhost",
-                     Environment.MachineName,
-                     machineName,
-                     $"{machineName}.local",
-                 };
+        _names =
+        [
+            with(StringComparer.OrdinalIgnoreCase),
+            "localhost",
+            Environment.MachineName,
+            machineName,
+            $"{machineName}.local",
+        ];
 
         foreach (string? name in additionalNames ?? [])
         {

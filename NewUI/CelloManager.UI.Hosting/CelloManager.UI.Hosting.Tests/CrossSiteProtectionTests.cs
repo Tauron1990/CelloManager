@@ -3,7 +3,6 @@ using System.Reflection;
 using System.Text;
 using CelloManager.UI.Hosting.Services;
 using ColloManager.Services.Logic.Foil.SpoolManager;
-using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Xunit;
@@ -80,7 +79,7 @@ public sealed class CrossSiteProtectionTests
     private static async Task<HttpStatusCode> Send(HttpMethod method, string path, string host, string? origin, string? fetchSite, string? trustedHost = null)
     {
         await using IsolatedHostFactory factory = CreateFactory();
-        await using WebApplicationFactory<global::Program> configured = factory.WithWebHostBuilder(builder =>
+        await using WebApplicationFactory<Program> configured = factory.WithWebHostBuilder(builder =>
         {
             if (trustedHost is not null)
             {
@@ -114,7 +113,7 @@ public sealed class CrossSiteProtectionTests
 
     private class UnusedSpoolManager : DispatchProxy
     {
-        protected override object? Invoke(MethodInfo? targetMethod, object?[]? args)
+        protected override object Invoke(MethodInfo? targetMethod, object?[]? args)
             => throw new NotSupportedException($"Unexpected spool-manager call: {targetMethod?.Name}");
     }
 }

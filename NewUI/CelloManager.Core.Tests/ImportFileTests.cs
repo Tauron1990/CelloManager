@@ -3,7 +3,6 @@ using CelloManager.Core.Data;
 using CelloManager.Core.Logic.Foil;
 using CelloManager.Data;
 using ColloManager.Services;
-using ColloManager.Services.Data;
 using ColloManager.Services.Logic.Foil.SpoolManager;
 using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
@@ -174,7 +173,8 @@ public sealed class ImportFileTests : IDisposable
         await using SqliteConnection connection = new("Data Source=:memory:");
         await connection.OpenAsync(TestContext.Current.CancellationToken);
         await using ServiceProvider services = new ServiceCollection()
-            .AddDbContext<SpoolDataBase>(options => options.UseSqlite(connection))
+                                               // ReSharper disable once AccessToDisposedClosure
+                                              .AddDbContext<SpoolDataBase>(options => options.UseSqlite(connection))
             .BuildServiceProvider();
         DataOperationManager operations = new(NullLogger<DataOperationManager>.Instance, services.GetRequiredService<IServiceScopeFactory>());
         try

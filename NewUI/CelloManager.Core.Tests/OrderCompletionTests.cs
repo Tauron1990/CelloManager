@@ -1,4 +1,5 @@
 using System.Collections.Concurrent;
+using System.Diagnostics.CodeAnalysis;
 using CelloManager.Core.Data;
 using CelloManager.Core.Data.Converter;
 using CelloManager.Core.Logic.Foil;
@@ -12,8 +13,11 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging.Abstractions;
 using Xunit;
 
+// ReSharper disable AccessToDisposedClosure
+
 namespace CelloManager.Core.Tests;
 
+[SuppressMessage("ReSharper", "AccessToModifiedClosure")]
 public sealed class OrderCompletionTests
 {
     private static readonly TimeSpan Timeout = TimeSpan.FromSeconds(10);
@@ -172,14 +176,14 @@ public sealed class OrderCompletionTests
 
         Task completion = orderManager.CompledOrder(order, skipApplying: false)
                                             .WaitAsync(Timeout, TestContext.Current.CancellationToken);
-        Task? competingWrite = null;
+        Task? competingWrite;
         try
         {
             await firstUpdateStarted.Task.WaitAsync(Timeout, TestContext.Current.CancellationToken);
             TaskCompletionSource<Task> competingWriteSubmitted = new(TaskCreationOptions.RunContinuationsAsynchronously);
             competingWrite = Task.Run(async () =>
             {
-                Task update = repository.UpdateSpool(competingSpool with { Amount = (SpoolAmount)9 });
+                Task update = repository.UpdateSpool(competingSpool with { Amount = 9 });
                 competingWriteSubmitted.TrySetResult(update);
                 await update.WaitAsync(Timeout, TestContext.Current.CancellationToken);
             }, TestContext.Current.CancellationToken);
@@ -281,7 +285,7 @@ public sealed class OrderCompletionTests
         await InitWithSpool(repository, orderManager, spool);
 
         Assert.True(await orderManager.PlaceOrder().WaitAsync(Timeout, TestContext.Current.CancellationToken));
-        await repository.UpdateSpool(spool with { NeedAmount = (SpoolAmount)25 })
+        await repository.UpdateSpool(spool with { NeedAmount = 25 })
                         .WaitAsync(Timeout, TestContext.Current.CancellationToken);
         Assert.True(await orderManager.PlaceOrder().WaitAsync(Timeout, TestContext.Current.CancellationToken));
 
@@ -307,10 +311,10 @@ public sealed class OrderCompletionTests
     }
 
     private static SpoolData CreateSpool(string name, int amount, int needAmount)
-        => SpoolData.New(name, "PLA", (SpoolAmount)amount, (SpoolAmount)needAmount);
+        => SpoolData.New(name, "PLA", amount, needAmount);
 
     private static OrderedSpool CreateOrderedSpool(SpoolData spool, int amount)
-        => new(spool.Id, spool.Category, spool.Name, (SpoolAmount)amount);
+        => new(spool.Id, spool.Category, spool.Name, amount);
 
     private static PendingOrder CreateOrder(params OrderedSpool[] spools)
         => new(
@@ -356,7 +360,7 @@ public sealed class OrderCompletionTests
     {
         await using SpoolDataBase context = database.CreateContext();
         List<PendingOrderDb> orders = await context.Orders.AsNoTracking().ToListAsync(TestContext.Current.CancellationToken);
-        return [.. orders.Select(order => order.FromDatabase().Spools.SelectMany(list => list.Spools).Sum(spool => (int)spool.Amount)).Order()];
+        return [.. orders.Select(order => order.FromDatabase().Spools.SelectMany(list => list.Spools).Sum(spool => spool.Amount)).Order()];
     }
 
     private static async Task ExecuteSql(TestDatabase database, string sql)

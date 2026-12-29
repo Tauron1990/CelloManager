@@ -5,6 +5,8 @@ using ColloManager.Services.Data;
 using ColloManager.Services.Logic.Foil.SpoolManager;
 using Xunit;
 
+// ReSharper disable SuspiciousTypeConversion.Global
+
 namespace CelloManager.UI.Hosting.Tests;
 
 public sealed class SpoolRequestValidationTests
@@ -77,14 +79,14 @@ public sealed class SpoolRequestValidationTests
 
         using HttpResponseMessage response = await client.PostAsync($"/api/spoolmanager/{route}", content, TestContext.Current.CancellationToken);
 
-        return (response.StatusCode, await response.Content.ReadAsStringAsync(TestContext.Current.CancellationToken), (RecordingSpoolManager)(object)manager);
+        return (response.StatusCode, await response.Content.ReadAsStringAsync(TestContext.Current.CancellationToken), (RecordingSpoolManager)manager);
     }
 
     private class RecordingSpoolManager : DispatchProxy
     {
         public List<(string Method, object?[] Arguments)> Calls { get; } = [];
 
-        protected override object? Invoke(MethodInfo? targetMethod, object?[]? args)
+        protected override object Invoke(MethodInfo? targetMethod, object?[]? args)
         {
             Calls.Add((targetMethod!.Name, args ?? []));
             return targetMethod.ReturnType == typeof(Task<bool>) ? Task.FromResult(true) : Task.CompletedTask;

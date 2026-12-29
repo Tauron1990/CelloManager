@@ -1,13 +1,13 @@
-﻿using System.Reactive.Linq;
-using CelloManager.Core.Data;
+﻿using CelloManager.Core.Data;
 using CelloManager.Data;
 using ColloManager.Services;
-using ColloManager.Services.Data;
 using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging.Abstractions;
 using Xunit;
+
+// ReSharper disable AccessToModifiedClosure
 
 namespace CelloManager.Core.Tests;
 
@@ -115,6 +115,7 @@ public sealed class DataOperationManagerShutdownTests
                 await beginSubmissions.Task;
                 try
                 {
+                    // ReSharper disable once AccessToDisposedClosure
                     await database.Manager.RunItem(new DatabaseWorkitem(
                         _ =>
                         {

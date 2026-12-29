@@ -10,6 +10,8 @@ using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Abstractions;
 using Xunit;
 
+// ReSharper disable AccessToDisposedClosure
+
 namespace CelloManager.Core.Tests;
 
 public sealed class SpoolDeletionLogTests
@@ -31,7 +33,7 @@ public sealed class SpoolDeletionLogTests
             await repository.Init();
             MessageLogger logger = new();
             SpoolManager manager = new(repository, new ImportFileResolver(), logger);
-            SpoolData spool = SpoolData.New("50", "Matt", (SpoolAmount)2, (SpoolAmount)5);
+            SpoolData spool = SpoolData.New("50", "Matt", 2, 5);
 
             Assert.False(await manager.Delete(spool));
             Assert.DoesNotContain(Removed, logger.Messages);

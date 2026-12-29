@@ -14,13 +14,15 @@ using Microsoft.Extensions.DependencyInjection;
 using Observables.RestAPI;
 using Xunit;
 
+// ReSharper disable SuspiciousTypeConversion.Global
+
 namespace CelloManager.UI.Hosting.Tests;
 
 public sealed class FailureStatusCodeTests
 {
     private const string Orders = "/api/order-manager";
     private const string Spools = "/api/spoolmanager";
-    private static readonly SpoolData Spool = SpoolData.New("50", "Matt", (SpoolAmount)2, (SpoolAmount)5);
+    private static readonly SpoolData Spool = SpoolData.New("50", "Matt", 2, 5);
     private static readonly ErrorMessage Failure = new("Import", "Datensatz 2 ist ungültig");
 
     [Theory]
@@ -173,7 +175,7 @@ public sealed class FailureStatusCodeTests
     private static IsolatedHostFactory CreateFactory(ErrorMessage? importResult = null)
     {
         ISpoolManager manager = DispatchProxy.Create<ISpoolManager, ImportingSpoolManager>();
-        ((ImportingSpoolManager)(object)manager).ImportResult = importResult;
+        ((ImportingSpoolManager)manager).ImportResult = importResult;
         return new IsolatedHostFactory(manager);
     }
 
@@ -181,7 +183,7 @@ public sealed class FailureStatusCodeTests
     {
         public ErrorMessage? ImportResult { get; set; }
 
-        protected override object? Invoke(MethodInfo? targetMethod, object?[]? args)
+        protected override object Invoke(MethodInfo? targetMethod, object?[]? args)
             => targetMethod?.Name is nameof(ISpoolManager.ImportFromJson) or nameof(ISpoolManager.ImportFromLegacy)
                 ? Task.FromResult(ImportResult)
                 : throw new NotSupportedException($"Unexpected spool-manager call: {targetMethod?.Name}");

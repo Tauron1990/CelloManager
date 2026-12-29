@@ -15,7 +15,7 @@ namespace CelloManager.UI.Hosting.Tests;
 /// Starts the host with databases in a disposable directory. Host tests must use this factory instead of a plain
 /// <see cref="WebApplicationFactory{TEntryPoint}"/>, which would open the user's production databases.
 /// </summary>
-internal sealed class IsolatedHostFactory(ISpoolManager manager, string? pathBase = null) : WebApplicationFactory<global::Program>
+internal sealed class IsolatedHostFactory(ISpoolManager manager, string? pathBase = null) : WebApplicationFactory<Program>
 {
     public string DatabaseDirectory { get; } = Directory.CreateTempSubdirectory("CelloManager.Tests-").FullName;
 

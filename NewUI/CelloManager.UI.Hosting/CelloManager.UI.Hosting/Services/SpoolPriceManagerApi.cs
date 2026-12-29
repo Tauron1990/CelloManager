@@ -4,6 +4,8 @@ using ColloManager.Services.Logic.Foil.SpoolPriceManager;
 using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Mvc;
 
+// ReSharper disable ConditionIsAlwaysTrueOrFalseAccordingToNullableAPIContract
+
 namespace CelloManager.UI.Hosting.Services;
 
 public static class SpoolPriceManagerApi
