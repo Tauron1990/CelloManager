@@ -5,7 +5,7 @@ description: Build and change CelloManager UI with the Flare.Blazor component li
 
 # Flare.Blazor in CelloManager
 
-Checked against Flare **0.74.3** (`NewUI/CelloManager.UI/CelloManager.UI.csproj`). If the project references another version, look parameters up as described below instead of trusting this skill.
+Checked against Flare **0.75.0** (`NewUI/CelloManager.UI/CelloManager.UI.csproj`). If the project references another version, look parameters up as described below instead of trusting this skill.
 
 `AGENTS.md` ("UI development", "Deployment constraints") applies first. This skill adds what is specific to Flare.
 
@@ -18,17 +18,17 @@ Razor compiles an unknown parameter without an error: most components forward un
 3. **Full generated reference** for exactly this version, with types and defaults; the name is lower case:
 
    ```bash
-   curl -sf https://raw.githubusercontent.com/jrfrigat/Flare/v0.74.3/docs/api/components/flare-components-flaredatagrid.md
+   curl -sf https://raw.githubusercontent.com/jrfrigat/Flare/v0.75.0/docs/api/components/flare-components-flaredatagrid.md
    ```
 
    Enums are in `docs/api/enums/`, the index is `docs/api/README.md`, guides are in `docs/en/` and examples in `samples/Flare.Gallery/Pages/`.
-4. **Offline**: XML docs in `~/.nuget/packages/flare.components/0.74.3/lib/net11.0/Flare.Components.xml` (also `flare.abstractions`, `flare.icons`). Search for `P:Flare.Components.FlareButton.`; the file is over 1 MB, so never read it whole. Inherited parameters are listed under their base class.
+4. **Offline**: XML docs in `~/.nuget/packages/flare.components/0.75.0/lib/net11.0/Flare.Components.xml` (also `flare.abstractions`, `flare.icons`). Search for `P:Flare.Components.FlareButton.`; the file is over 1 MB, so never read it whole. Inherited parameters are listed under their base class.
 
 Context7 does not have this library.
 
 ### Errors in the official agent guide
 
-`docs/en/ai-agents.md` and `llms.txt` contradict the real API in 0.74.3. The generated reference is right:
+`docs/en/ai-agents.md` and `llms.txt` contradict the real API in 0.75.0. The generated reference is right:
 
 | The guide says | Correct |
 | --- | --- |
@@ -102,19 +102,19 @@ Use a nullable `TValue` so that an empty field is not silently `0`.
 - `FlareStack` is a column by default; add `Row` and `Wrap` for rows. Spacing comes from `Gap`, `Padding` and `Margin*` with `FlareSpacing`; for a raw length set the parameter to `FlareSpacing.Custom` and use the matching `...Value` parameter.
 - Containers accept `Width`, `MaxWidth`, `Height`, `Overflow`, `FlexGrow`, `Background` and more, so check these before writing `Style` or CSS. Colors come from `FlareColor` roles, never from hex values, because users can switch theme and dark mode.
 - `FillHeight` works only if **every** container up to one with a definite height sets it. `MainLayout` sets it on the content area and the paper; one missing link collapses the chain without a warning.
-- A large `FlareDataGrid` that fills its parent needs an explicit `Virtual="true"`; it only virtualizes by itself above 500 rows with an explicit `Height` or `FillHeight`.
+- A large `FlareDataGrid` that fills its parent needs an explicit `Virtual="true"`; it only virtualizes by itself above 500 rows with an explicit `Height` or `FillHeight`. In-memory rows are measured and may differ in height; `VirtualMode="VirtualizationMode.Virtualize"` is the escape hatch if scrolling misbehaves.
 
 ## Traps
 
 - **English texts.** Flare ships English and Russian only. Set visible defaults in German yourself, for example `ConfirmAsync("Löschen?", "…", "Löschen", "Abbrechen")`. For the built-in texts of grids and pickers, see `docs/en/localization.md` (`IStringLocalizer<FlareStrings>`).
 - **Intranet.** The built-in icons are inline SVG and need no network. Do not add `.Symbols` icon packages or other web fonts. The Material themes already request Roboto from Google Fonts; a client without internet falls back to another font.
 - **Insecure context.** Test clipboard, notification and similar components through a non-`localhost` HTTP address.
-- **More packages.** Kanban, Carousel, Query, RichTextEditor, Media, QrCode, Barcode, Transfer and others are separate `Flare.Components.*` packages. If one is missing, the tag renders as unknown HTML with warning RZ10012. Keep all Flare packages on the same version.
+- **More packages.** Canvas (`FlareCanvasDataGrid`), Gantt, Scheduler, Kanban, Carousel, Query, RichTextEditor, Media, QrCode, Barcode, Transfer and others are separate `Flare.Components.*` packages. If one is missing, the tag renders as unknown HTML with warning RZ10012. Keep all Flare packages on the same version.
 
 ## Verify
 
 1. Build the hosting project and look for `RZ10012` (unknown component). The build does not find wrong parameters; compare those with the reference.
-2. Component tests use bUnit in `NewUI/CelloManager.UI.Tests`. Set `JSInterop.Mode = JSRuntimeMode.Loose` and register `AddFlare` with a theme; `EditorTestContext.cs` shows the setup.
+2. Component tests use bUnit; run them with `dotnet run --project NewUI/CelloManager.UI.Tests`. Set `JSInterop.Mode = JSRuntimeMode.Loose` and register `AddFlare` with a theme; `EditorTestContext.cs` shows the setup.
 
 ## After a Flare update
 

@@ -1,4 +1,4 @@
-# Flare 0.74.3: common API
+# Flare 0.75.0: common API
 
 A selection from the generated reference. A component or parameter missing here may still exist; look it up as described in `SKILL.md`. Defaults are in parentheses.
 
@@ -36,7 +36,7 @@ Common to text fields, numeric fields and selects: `Label`, `Placeholder`, `Help
 
 - `FlareTextField`: `Immediate` (false), `DebounceInterval` (0 ms), `Clearable`, `MaxLength`, `ShowCharacterCount`, `Type` ("text"), `LeadingIcon`, `TrailingIcon`, `AdornmentStart`, `AdornmentEnd`, `Autofocus`, `FullWidth` (true), `OnKeyDown`, `OnBlur`
 - `FlareNumericField<TValue>`: `Min`, `Max`, `Step` (all `double?`), `ShowStepper`, `Prefix`, `Suffix`, `Format`, `Culture`, `Immediate`, `DebounceInterval`, `Clearable`, `SelectAllOnFocus`
-- `FlareSelect<TValue>`: `Items`, `ItemLabel` (`Func<TValue, string>`), `ItemDisabled`, `ItemTemplate`, `SelectedTemplate`, `GroupBy`, `Searchable`, `Fuzzy`, `NullOption`, `NoResultsText`, `Clearable`, `VirtualizeThreshold` (50)
+- `FlareSelect<TValue>`: `Items`, `ItemLabel` (`Func<TValue, string>`), `ItemDisabled`, `ItemTemplate`, `SelectedTemplate`, `GroupBy`, `Searchable`, `Fuzzy`, `NullOption`, `NoResultsText`, `Clearable`, `VirtualThreshold` (50), `VirtualMode`
 - `FlareCheckbox<TValue>`, `FlareSwitch` (`bool`): `@bind-Value`, `Label`, `LabelPlacement`, `Color`, `Disabled`, `ErrorText`
 
 ## Cards, tabs, dialogs
@@ -67,11 +67,12 @@ Common to text fields, numeric fields and selects: `Label`, `Placeholder`, `Help
 `FlareDataGrid<TItem>`:
 
 - Data: `Items`, `ItemsProvider`, `Queryable`, `QuickFilter` (`Func<TItem, bool>`), `RowKey`
-- Size: `Height`, `FillHeight`, `PageSize` (0 = no paging), `RowsPerPageOptions`, `Virtual` (`bool?`), `StickyHeader` (true), `Dense`
+- Size: `Height`, `FillHeight`, `PageSize` (0 = no paging), `RowsPerPageOptions`, `Virtual` (`bool?`), `VirtualMode` (`VirtualizationMode.Auto`), `ItemSize` (`float?`, estimated row height), `OverscanCount`, `StickyHeader` (true), `Dense`
 - Selection: `SelectionMode` (`None`), `@bind-SelectedItems` (`HashSet<TItem>`), `RowClick`
 - Content: `Columns`, `ToolbarContent`, `FooterContent`, `EmptyStateContent`, `RowDetailTemplate`, `Grouping`
 - Look: `Striped`, `Hoverable`, `Bordered`, `RowClassFunc`, `TableAriaLabel`
-- State: `PersistStateKey`, `OnStateChanged`, `ShowColumnPicker`, `EditMode`
+- State: `PersistStateKey`, `OnStateChanged`, `ShowColumnPicker`
+- Editing: `EditMode` (`DataGridEditMode`: None, Inline, Batch, Cell) with `Editable` on the columns; `OnRowSaved`, `OnBatchSave`, `OnCellSaved` and their cancel callbacks; `OnCellClick`
 
 `FlareColumn`: `Title`, `Field` (`Func<TItem, object?>`), `Template` (`RenderFragment<TItem>`), `Format`, `Align` (`ColumnAlign`), `Width`, `Sortable`, `Filterable`, `FilterType`, `Resizable`, `Frozen`, `FrozenRight`, `NullText`, `SortComparison`, `Id` (stable key; set it when state is persisted).
 
@@ -95,6 +96,7 @@ Registered by `AddFlare`, namespace `Flare.Abstractions`.
 - `CardVariant`: Filled, Outlined, Text, Elevated, Tonal
 - `FlareSize`: Xs, Sm, Md, Lg, Xl
 - `DialogSize`: Xs, Sm, Md, Lg, Xl, FullScreen, FullWidth
+- `VirtualizationMode`: Auto, ScrollWindow, Virtualize
 - `AlertSeverity`: Info, Success, Warning, Error
 - `SnackbarSeverity`: Normal, Info, Success, Warning, Error
 
