@@ -92,3 +92,12 @@ requests. Data operations and live events still require the backend to be reacha
 
 If a certificate trusted by the client machines ever becomes available, installation and the offline shell could be used
 across the intranet as well. This is not planned, and no feature may depend on it.
+
+## Future Plans
+
+- Spec Hierarchy
+- Auto Update
+- Email helper
+- Job Planning
+- AI Integration
+
