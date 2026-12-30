@@ -111,3 +111,4 @@ Whoever reviews and commits a completed change (the user, a stronger model, or t
 ## Code Conventions
 - Use constructor injection (no field injection)
 - Keep functions under 40 lines
+- Every generated test file must begin with the comment `// ReSharper disable All` as its first line
