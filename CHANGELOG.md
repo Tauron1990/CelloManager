@@ -4,6 +4,8 @@ Die Änderungen bis Version 1.7 stehen in den [GitHub-Releases](https://github.c
 
 ## [Unveröffentlicht]
 
+## [2.1.0] - 2026-12-31
+
 ### Neu
 
 - `CelloManager starten.cmd` startet den Server per Doppelklick und zeigt die Adressen für diesen PC und für andere Rechner. Administratorrechte sind dafür nicht nötig.
