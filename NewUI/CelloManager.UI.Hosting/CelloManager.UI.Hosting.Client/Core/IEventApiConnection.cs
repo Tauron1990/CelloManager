@@ -27,6 +27,9 @@ public interface IEventApiConnection
     [SseEvent(SsEventNames.ServerLog)]
     IObservable<string> ServerLog { get; }
 
+    [SseEvent(SsEventNames.OrderMailSettings)]
+    IObservable<string> OrderMailSettings { get; }
+
     [SseEvent(nameof(EventTick))]
     IObservable<string> EventTick { get; }
 }

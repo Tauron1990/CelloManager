@@ -1,6 +1,8 @@
 ﻿using System.Collections.Immutable;
+using System.Reactive;
 using System.Reactive.Linq;
 using CelloManager.Core.Data;
+using ColloManager.Services;
 using ColloManager.Services.Data;
 using ColloManager.Services.Logic.Foil.Orders;
 using DynamicData;
@@ -33,17 +35,17 @@ public sealed class OrderManager : IOrderManager
 
     public IObservable<IChangeSet<PendingOrder, EntityId>> Orders { get; }
 
-    public async Task<bool> PlaceOrder()
+    public async Task<Maybe<PendingOrder>> PlaceOrder()
     {
         PendingOrder? order = await _repository.TryAddOrder(CreateOrder).ConfigureAwait(false);
         if(order is null)
         {
             _logger.LogDebug(new EventId(3001, "OrderNotPlaced"), "No order was placed because no inventory items require ordering");
-            return false;
+            return Unit.Default;
         }
 
         _logger.LogInformation(new EventId(3000, "OrderPlaced"), "Order added to the order cache for {SpoolCount} spools", order.Spools.Sum(list => list.Spools.Count));
-        return true;
+        return order;
     }
 
     public async Task<bool> CompledOrder(PendingOrder order, bool skipApplying, ImmutableList<DeliveredSpool>? delivered = null)

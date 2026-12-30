@@ -1,4 +1,5 @@
 ﻿using ColloManager.Services.Data;
+using ColloManager.Services.Logic.Foil.Orders;
 using ColloManager.Services.Logic.Logging;
 using DynamicData;
 
@@ -19,4 +20,6 @@ public interface IEventApi
     IObservable<IChangeSet<PendingOrder, EntityId>> PendingOrders { get; }
 
     IObservable<IChangeSet<LogEntry, EntityId>> ServerLog { get; }
+
+    IObservable<OrderMailSettings> OrderMailSettings { get; }
 }

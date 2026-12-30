@@ -1,5 +1,7 @@
 ﻿using System.Collections.Immutable;
 using System.Net;
+using System.Reactive;
+using ColloManager.Services;
 using ColloManager.Services.Data;
 using ColloManager.Services.Logic.Foil.Orders;
 using DynamicData;
@@ -13,7 +15,16 @@ public sealed class OrderManagerApi(IEventApi events, IOrderManagerApi orders) :
 
     public IObservable<IChangeSet<PendingOrder, EntityId>> Orders => events.PendingOrders;
 
-    public Task<bool> PlaceOrder() => orders.PlaceOrder();
+    public async Task<Maybe<PendingOrder>> PlaceOrder()
+    {
+        PendingOrder? order = await orders.PlaceOrder().ConfigureAwait(false);
+        if(order is null)
+        {
+            return Unit.Default;
+        }
+
+        return order;
+    }
 
     public async Task<bool> CompledOrder(PendingOrder order, bool skipApplying, ImmutableList<DeliveredSpool>? delivered = null)
     {

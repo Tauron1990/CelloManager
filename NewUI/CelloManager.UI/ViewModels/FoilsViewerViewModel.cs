@@ -1,5 +1,6 @@
 using System.Reactive.Linq;
 using ColloManager.Services;
+using ColloManager.Services.Data;
 using ColloManager.Services.Logic.Foil.Orders;
 using ColloManager.Services.Logic.Foil.SpoolManager;
 using DynamicData;
@@ -43,7 +44,7 @@ public sealed partial class FoilsViewerViewModel : ViewModelBase
         // CommandHelper awaits the command, so an escaping exception would end in Blazor's unhandled error UI.
         try
         {
-            if(await _orderManager.PlaceOrder().ConfigureAwait(true))
+            if(await _orderManager.PlaceOrder().ConfigureAwait(true) is PendingOrder)
             {
                 _snackbarService.Show("Die Bestellung wurde angelegt.", SnackbarSeverity.Success);
             }

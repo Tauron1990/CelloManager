@@ -32,6 +32,7 @@ public abstract class OrderTestContext : BunitContext
         Services.AddSingleton<ISpoolManager>(Spools);
         Services.AddSingleton<ISpoolPriceManager>(_prices);
         Services.AddSingleton<IOrderManager>(Orders);
+        Services.AddSingleton<IOrderMailManager>(Mails);
         CelloManagerUI.Register(Services);
     }
 
@@ -39,11 +40,14 @@ public abstract class OrderTestContext : BunitContext
 
     private protected FakeOrderManager Orders { get; } = new();
 
+    private protected FakeOrderMailManager Mails { get; } = new();
+
     protected override void Dispose(bool disposing)
     {
         base.Dispose(disposing);
         Spools.Dispose();
         Orders.Dispose();
+        Mails.Dispose();
         _prices.Dispose();
         CultureInfo.CurrentCulture = _previousCulture;
     }

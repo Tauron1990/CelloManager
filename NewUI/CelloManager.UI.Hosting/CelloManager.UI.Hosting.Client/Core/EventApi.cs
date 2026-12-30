@@ -7,6 +7,7 @@ using System.Text.Json;
 using System.Text.Json.Serialization.Metadata;
 using ColloManager.Services;
 using ColloManager.Services.Data;
+using ColloManager.Services.Logic.Foil.Orders;
 using ColloManager.Services.Logic.Foil.SpoolManager;
 using ColloManager.Services.Logic.Logging;
 using DynamicData;
@@ -74,6 +75,8 @@ public sealed partial class EventApi : IEventApi
     public IObservable<IChangeSet<PendingOrder, EntityId>> PendingOrders => _pendingOrders.Connect();
 
     public IObservable<IChangeSet<LogEntry, EntityId>> ServerLog => _serverLog.Connect();
+
+    public IObservable<OrderMailSettings> OrderMailSettings => throw new NotImplementedException();
 
     private void ClearCollections()
     {

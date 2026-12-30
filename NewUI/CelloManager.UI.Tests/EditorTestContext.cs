@@ -7,6 +7,7 @@ using CelloManager.UI.Pages;
 using ColloManager.Services;
 using ColloManager.Services.Data;
 using ColloManager.Services.Logic.Foil.ImportFiles;
+using ColloManager.Services.Logic.Foil.Orders;
 using ColloManager.Services.Logic.Foil.SpoolManager;
 using ColloManager.Services.Logic.Foil.SpoolPriceManager;
 using ColloManager.Services.Logic.Logging;
@@ -37,6 +38,7 @@ public abstract class EditorTestContext : BunitContext
         Services.AddSingleton<ISpoolPriceManager>(Prices);
         Services.AddSingleton<IServerLogManager>(ServerLog);
         Services.AddSingleton<IImportFileManager>(ImportFiles);
+        Services.AddSingleton<IOrderMailManager>(Mails);
         CelloManagerUI.Register(Services);
     }
 
@@ -48,6 +50,8 @@ public abstract class EditorTestContext : BunitContext
 
     private protected FakeImportFileManager ImportFiles { get; } = new();
 
+    private protected FakeOrderMailManager Mails { get; } = new();
+
     protected ErrorDispatcher Dispatcher => Services.GetRequiredService<ErrorDispatcher>();
 
     protected override void Dispose(bool disposing)
@@ -56,6 +60,7 @@ public abstract class EditorTestContext : BunitContext
         Spools.Dispose();
         Prices.Dispose();
         ServerLog.Dispose();
+        Mails.Dispose();
         CultureInfo.CurrentCulture = _previousCulture;
     }
 

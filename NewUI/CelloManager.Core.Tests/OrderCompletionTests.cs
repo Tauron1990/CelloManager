@@ -252,7 +252,7 @@ public sealed class OrderCompletionTests
             .. Enumerable.Range(0, 8).Select(_ => Task.Run(async () =>
                                                            {
                                                                await start.Task;
-                                                               return await orderManager.PlaceOrder();
+                                                               return await orderManager.PlaceOrder() is PendingOrder;
                                                            })),
         ];
         start.TrySetResult();
@@ -270,8 +270,8 @@ public sealed class OrderCompletionTests
         OrderManager orderManager = new(repository, NullLogger<OrderManager>.Instance);
         await InitWithSpool(repository, CreateSpool("10-repeated", 0, 10));
 
-        bool first = await orderManager.PlaceOrder().WaitAsync(Timeout, TestContext.Current.CancellationToken);
-        bool second = await orderManager.PlaceOrder().WaitAsync(Timeout, TestContext.Current.CancellationToken);
+        bool first = await orderManager.PlaceOrder().WaitAsync(Timeout, TestContext.Current.CancellationToken) is PendingOrder;
+        bool second = await orderManager.PlaceOrder().WaitAsync(Timeout, TestContext.Current.CancellationToken) is PendingOrder;
 
         Assert.True(first);
         Assert.False(second);
@@ -287,10 +287,10 @@ public sealed class OrderCompletionTests
         SpoolData spool = CreateSpool("11-additional", 0, 10);
         await InitWithSpool(repository, spool);
 
-        Assert.True(await orderManager.PlaceOrder().WaitAsync(Timeout, TestContext.Current.CancellationToken));
+        Assert.True(await orderManager.PlaceOrder().WaitAsync(Timeout, TestContext.Current.CancellationToken) is PendingOrder);
         await repository.UpdateSpool(spool with { NeedAmount = 25 })
                         .WaitAsync(Timeout, TestContext.Current.CancellationToken);
-        Assert.True(await orderManager.PlaceOrder().WaitAsync(Timeout, TestContext.Current.CancellationToken));
+        Assert.True(await orderManager.PlaceOrder().WaitAsync(Timeout, TestContext.Current.CancellationToken) is PendingOrder);
 
         Assert.Equal(new[] { 10, 15 }, await ReadOrderedAmounts(database));
     }
@@ -309,7 +309,7 @@ public sealed class OrderCompletionTests
         Assert.Empty(await ReadOrderedAmounts(database));
 
         await ExecuteSql(database, "DROP TRIGGER FailOrderInsert;");
-        Assert.True(await orderManager.PlaceOrder().WaitAsync(Timeout, TestContext.Current.CancellationToken));
+        Assert.True(await orderManager.PlaceOrder().WaitAsync(Timeout, TestContext.Current.CancellationToken) is PendingOrder);
         Assert.Equal(new[] { 10 }, await ReadOrderedAmounts(database));
     }
 

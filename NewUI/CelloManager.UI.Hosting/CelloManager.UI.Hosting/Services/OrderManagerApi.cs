@@ -24,7 +24,8 @@ public static class OrderManagerApi
             });
     }
 
-    private static Task<bool> PlaceOrder([FromServices] IOrderManager orderManager) => orderManager.PlaceOrder();
+    private static async Task<PendingOrder?> PlaceOrder([FromServices] IOrderManager orderManager)
+        => await orderManager.PlaceOrder().ConfigureAwait(false) is PendingOrder order ? order : null;
 
     private static async Task<Results<Ok, NotFound, ProblemHttpResult>> CompledOrder(
         [FromServices] IOrderManager orderManager,

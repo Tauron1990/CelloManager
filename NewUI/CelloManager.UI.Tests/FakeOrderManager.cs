@@ -1,5 +1,7 @@
 using System.Collections.Immutable;
+using System.Reactive;
 using System.Reactive.Subjects;
+using ColloManager.Services;
 using ColloManager.Services.Data;
 using ColloManager.Services.Logic.Foil.Orders;
 using DynamicData;
@@ -36,15 +38,18 @@ internal sealed class FakeOrderManager : IOrderManager, IDisposable
 
     public IObservable<IChangeSet<PendingOrder, EntityId>> Orders => Pending.Connect();
 
-    public Task<bool> PlaceOrder()
+    /// <summary>The order that the server creates; other clients may place further ones at the same time.</summary>
+    public PendingOrder PlacedOrder { get; } = PendingOrder.New([SpoolData.New("50", "Matt", 0, 5)], spool => spool.NeedAmount);
+
+    public Task<Maybe<PendingOrder>> PlaceOrder()
     {
         if(RequestError is not null)
         {
-            return Task.FromException<bool>(RequestError);
+            return Task.FromException<Maybe<PendingOrder>>(RequestError);
         }
 
         PlacedOrders++;
-        return Task.FromResult(PlaceOrderResult);
+        return Task.FromResult<Maybe<PendingOrder>>(PlaceOrderResult ? PlacedOrder : Unit.Default);
     }
 
     public async Task<bool> CompledOrder(PendingOrder order, bool skipApplying, ImmutableList<DeliveredSpool>? delivered = null)

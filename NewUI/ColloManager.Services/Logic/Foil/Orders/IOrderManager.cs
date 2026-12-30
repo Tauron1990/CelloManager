@@ -8,7 +8,9 @@ public interface IOrderManager
 {
     IObservable<bool> CanOrder { get; }
     IObservable<IChangeSet<PendingOrder, EntityId>> Orders { get; }
-    Task<bool> PlaceOrder();
+
+    /// <summary>Places an order for everything that is missing and returns it, or nothing if there is nothing to order.</summary>
+    Task<Maybe<PendingOrder>> PlaceOrder();
 
     /// <summary>
     ///     Completes an order and returns false if the order does not exist, for example because it was already completed.

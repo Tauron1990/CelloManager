@@ -22,6 +22,7 @@ public sealed class FoilsViewerTests : BunitContext
 
     private readonly FakeSpoolManager _manager = new();
     private readonly FakeOrderManager _orders = new();
+    private readonly FakeOrderMailManager _mails = new();
 
     public FoilsViewerTests()
     {
@@ -31,6 +32,7 @@ public sealed class FoilsViewerTests : BunitContext
         Services.AddSingleton<ErrorDispatcher>();
         Services.AddSingleton<ISpoolManager>(_manager);
         Services.AddSingleton<IOrderManager>(_orders);
+        Services.AddSingleton<IOrderMailManager>(_mails);
         CelloManagerUI.Register(Services);
     }
 
@@ -213,6 +215,7 @@ public sealed class FoilsViewerTests : BunitContext
         base.Dispose(disposing);
         _manager.Dispose();
         _orders.Dispose();
+        _mails.Dispose();
     }
 
     private static SpoolData Foil(string name, string category, int amount = 3) => Foil(name, category, amount, 5);
