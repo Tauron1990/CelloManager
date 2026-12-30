@@ -7,3 +7,4 @@ idea starts, create its specification in `docs/features/` and remove the line he
 - Email helper
 - Job Planning: plan jobs for applying the film, based on data still to be determined
 - AI Integration
+- Delivery note scanning: scan delivery notes
