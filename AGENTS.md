@@ -60,6 +60,7 @@ The solution and Core project reference `Reimpl\CelloManager.Data\CelloManager.D
 
 ## Change guidance
 
+- Before planning or implementing a feature that adds or changes a service, read [docs/service-specification.md](docs/service-specification.md). It describes the path from the shared contract to the client; update it when that path changes.
 - If JetBrains Rider MCP tools are available, read [.agents/skills/jetbrains-rider/SKILL.md](.agents/skills/jetbrains-rider/SKILL.md) before using them.
 - When preparing an implementation plan, follow [Plan.md](Plan.md) for granular steps, acceptance criteria and verification.
 - Follow surrounding C#/Razor conventions; nullable reference types are enabled, and C# generally uses file-scoped namespaces, four-space indentation and braces.
