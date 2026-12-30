@@ -25,6 +25,18 @@ Write a plan when at least one of these applies, even if the diff is small:
 
 In between, describe the intended change to the user in a few sentences before starting. If the cause of a bug is unknown, investigate it first and then decide.
 
+## Feature specifications
+
+A feature specification describes what a feature does and why; the plan describes how one change is carried out. Specifications stay valid after the implementation and are kept up to date, while completed plans are only history.
+
+- Write one for a new feature or a substantial extension with its own behavior or business rules. Bug fixes, refactorings and small additions need only a plan, or neither. An explicit request from the user takes precedence.
+- Copy [docs/features/_template.md](docs/features/_template.md) to `docs/features/<short-kebab-case-feature>.md`, without a date in the name. Write it in English and keep one file per feature.
+- Start with `Status: draft`. Only the user's approval changes it to `approved`, and only when no open questions remain. Commit the approved specification before the plan. The reviewer sets it to `implemented` as described under "Final review" in `AGENTS.md`.
+- When extending an `implemented` feature, keep its status and mark each new or changed requirement with `(draft)` or `(approved)` after its number; the same approval rule applies. For a changed requirement, keep the current text until the change is built. The reviewer removes the marks on completion.
+- Do not write a `ready` plan for a feature or requirement that is still a `draft`.
+- The plan names the specification and the requirements it covers, and copies those requirements into its acceptance criteria so that the implementer needs only the plan. The specification does not link to plans, because their path changes on completion.
+- If planning or implementation shows that the specification is wrong or incomplete, ask the user and correct the specification first, then the plan.
+
 ## Before writing the plan
 
 1. Extract the requested outcome, constraints and acceptance criteria. Separate facts from assumptions; ask a focused question if a decision is essential and cannot be inferred safely.
@@ -83,6 +95,7 @@ Start with:
 - **Status:** `draft` or `ready`.
 - **Recommended implementer:** `Opus`, `Sonnet` or `Qwen` for the whole plan, followed by the reason in one sentence. If the user named the implementer, say so instead of giving a reason. Repeat the recommendation when presenting the plan to the user.
 - **Goal:** one or two sentences describing the user-visible result.
+- **Specification:** path of the feature specification and the numbers of the requirements covered, if one exists.
 - **Acceptance criteria:** observable outcomes, including relevant failure and boundary cases.
 - **Scope:** exact files or components to change, integration points, and what must remain unchanged. Mark new files explicitly.
 - **Assumptions and blockers:** distinguish confirmed facts from assumptions. A `ready` plan has no blocking unknowns.

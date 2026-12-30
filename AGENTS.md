@@ -61,6 +61,7 @@ The solution and Core project reference `Reimpl\CelloManager.Data\CelloManager.D
 ## Change guidance
 
 - Before planning or implementing a feature that adds or changes a service, read [docs/service-specification.md](docs/service-specification.md). It describes the path from the shared contract to the client; update it when that path changes.
+- Specifications of individual features are in `docs/features/`, one file per feature. Before changing a feature, read its specification if one exists. Its `Status` line decides how to read it: only `implemented` describes existing behavior, except for requirements marked `(draft)` or `(approved)`; `draft` and `approved` describe something that is not, or not fully, built. When a change alters specified behavior, update the specification in the same commit. See "Feature specifications" in [Plan.md](Plan.md) for when and how to write one.
 - If JetBrains Rider MCP tools are available, read [.agents/skills/jetbrains-rider/SKILL.md](.agents/skills/jetbrains-rider/SKILL.md) before using them.
 - When preparing an implementation plan, follow [Plan.md](Plan.md) for granular steps, acceptance criteria and verification.
 - Follow surrounding C#/Razor conventions; nullable reference types are enabled, and C# generally uses file-scoped namespaces, four-space indentation and braces.
@@ -92,8 +93,9 @@ Whoever reviews and commits a completed change (the user, a stronger model, or t
 
 3. Inspect the complete diff against the task or plan. Check that no `NotImplementedException` stub from the plan remains, that the code does not merely special-case the test data, and that any other new tests fail without the fix.
 4. Run the acceptance tests and the other relevant tests in the repository. Name any problem to the user before continuing.
-5. Move a completed plan to `plans/done/` and commit it together with the changes according to "Commits". If the plan used a task branch, then merge it into the base branch named in the plan. If a copy of the plan exists outside `plans/`, for example in the repository root, check that it contains nothing that is missing from the moved plan, then delete it and remove it from the Git index. Never commit that copy.
-6. List the plan's manual UI checks in the report. The user performs them and starts a new plan if changes are needed; they do not block the previous steps.
+5. If the change completes a feature specified in `docs/features/`, check that the specification matches the result and set its status to `implemented`, or remove the marks from the completed requirements of an extension; keep `approved` while requirements are still missing. Include it in the commit.
+6. Move a completed plan to `plans/done/` and commit it together with the changes according to "Commits". If the plan used a task branch, then merge it into the base branch named in the plan. If a copy of the plan exists outside `plans/`, for example in the repository root, check that it contains nothing that is missing from the moved plan, then delete it and remove it from the Git index. Never commit that copy.
+7. List the plan's manual UI checks in the report. The user performs them and starts a new plan if changes are needed; they do not block the previous steps.
 
 ## Commits
 
