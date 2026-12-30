@@ -7,7 +7,8 @@
 @* Not used here: the injection creates the log, so that it collects from the start of the application. *@
 @inject ClientMessageLog MessageLog
 
-<FlareLayout Responsive>
+@* Not FlareLayout: version 0.75.0 crashes when the window width changes, see SequentialFlareLayout. *@
+<SequentialFlareLayout Responsive>
     <FlareLayoutAppBar DrawerToggle>
         <FlareAppBar Style="flex: 1 1 auto">
             <TitleContent>
@@ -38,7 +39,7 @@
             @Body
         </FlarePaper>
     </FlareLayoutContent>
-</FlareLayout>
+</SequentialFlareLayout>
 
 <FlareDialogProvider/>
 <FlareSnackbarProvider/>
