@@ -1,0 +1,49 @@
+name: Release
+on:
+  pull_request:
+    types: [closed]
+    branches:
+      - master
+  workflow_dispatch:
+    inputs:
+      upload:
+        description: 'Entwurf auf GitHub anlegen (aus = nur bauen und testen)'
+        type: boolean
+        default: true
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  release:
+    # A fork only gets a read-only token, so its pull requests need the manual start.
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      (github.event.pull_request.merged == true &&
+      github.event.pull_request.head.repo.full_name == github.repository)
+    runs-on: windows-latest
+    timeout-minutes: 30
+    steps:
+      # The release script only accepts an up-to-date master, not the merge ref of the event.
+      - uses: actions/checkout@v7
+        with:
+          ref: master
+          fetch-depth: 0
+      - name: 'Setup .NET SDK'
+        uses: actions/setup-dotnet@v6
+        with:
+          global-json-file: global.json
+      - name: 'Build and test without upload'
+        if: github.event_name == 'workflow_dispatch' && !inputs.upload
+        shell: powershell
+        run: .\scripts\New-Release.ps1
+      - name: 'Build, test and create the draft'
+        if: github.event_name != 'workflow_dispatch' || inputs.upload
+        shell: powershell
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: .\scripts\New-Release.ps1 -Upload

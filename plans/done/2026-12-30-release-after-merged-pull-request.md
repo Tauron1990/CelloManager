@@ -59,7 +59,7 @@
 
 ## Steps
 
-### [ ] Step 1: Release workflow
+### [x] Step 1: Release workflow
 
 - **File:** `.github/workflows/release.yml` (create)
 - **Critical code** (complete file):
@@ -117,7 +117,7 @@
 - **Do not:** use `pull_request_target`, or insert the title, branch name or description of a pull request into a `run` line; that would allow script injection.
 - **Check:** the file parses as YAML and equals the block above.
 
-### [ ] Step 2: Documentation
+### [x] Step 2: Documentation
 
 - **File:** `Workflow.md`, section "Releases"; replace the numbered list after "For a release:", keep the paragraph before it.
 - **Change:** describe in this order:

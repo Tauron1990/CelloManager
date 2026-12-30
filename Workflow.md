@@ -309,10 +309,9 @@ The user works through the manual UI checks from the report. Requested changes s
 
 For a release:
 
-1. Choose the version: major if users must act, minor for new features, patch for fixes only.
-2. Rename `Unveröffentlicht` to `[<version>] - <yyyy-MM-dd>` and add a new empty `Unveröffentlicht` section above it.
-3. Raise `Version` in `Directory.Build.props` and commit both files.
-4. Run `scripts\New-Release.ps1`, which tests, publishes, zips and smoke-tests without uploading.
-5. Push `master` after the user's request.
-6. Run `scripts\New-Release.ps1 -Upload`, which creates a draft release on GitHub.
-7. The user publishes the draft; then run `git fetch --tags`.
+1. *Larger release:* every pull request merged into `master` starts `.github/workflows/release.yml`. Local merges of task branches and direct pushes do not.
+2. *Preparation on the branch*, by the agent at the user's request: choose the version (major if users must act, minor for new features, patch for fixes only), rename `Unveröffentlicht` to `[<version>] - <yyyy-MM-dd>` and add a new empty `Unveröffentlicht` section above it, raise `Version` in `Directory.Build.props`, commit both files, and run `scripts\New-Release.ps1` without `-Upload`, which tests, publishes, zips and smoke-tests.
+3. *Pull request:* after the user's request, the agent pushes the branch and opens the pull request with `gh pr create`. It writes title and description itself, in German, from the diff against `master` and the changelog: a short summary, the visible changes, what users must do, the checks that were run and the open manual checks. No secrets or personal data. For an existing pull request it uses `gh pr edit`. The user merges.
+4. *Result:* a draft release on GitHub with the changelog section as text. The user checks and publishes it; then run `git fetch --tags`.
+5. *Failure:* if the version was not raised, the run stops with "already exists". Correct version and changelog on `master` and start the release by hand.
+6. *By hand:* GitHub, Actions, "Release", "Run workflow", or `gh workflow run release.yml`; add `-f upload=false` for a trial run. `scripts\New-Release.ps1 -Upload` still works locally.
