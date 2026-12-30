@@ -7,7 +7,7 @@
 @* Not used here: the injection creates the log, so that it collects from the start of the application. *@
 @inject ClientMessageLog MessageLog
 
-<FlareLayout Responsive>
+<SequentialFlareLayout Responsive>
     <FlareLayoutAppBar DrawerToggle>
         <FlareAppBar Style="flex: 1 1 auto">
             <TitleContent>
@@ -38,7 +38,7 @@
             @Body
         </FlarePaper>
     </FlareLayoutContent>
-</FlareLayout>
+</SequentialFlareLayout>
 
 <FlareDialogProvider/>
 <FlareSnackbarProvider/>

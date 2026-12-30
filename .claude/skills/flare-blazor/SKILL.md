@@ -118,4 +118,4 @@ Use a nullable `TValue` so that an empty field is not silently `0`.
 
 ## After a Flare update
 
-Read `CHANGELOG.md` between the versions (minor versions contain breaking changes), recheck [references/api.md](references/api.md) and the table of guide errors, then change the version numbers in this skill.
+Read `CHANGELOG.md` between the versions (minor versions contain breaking changes), recheck [references/api.md](references/api.md) and the table of guide errors, then change the version numbers in this skill. Also check whether `FlareLayout` still needs the workaround in `SequentialFlareLayout`: put `FlareLayout` back into `MainLayout.razor` and run `ResponsiveLayoutTests`.
