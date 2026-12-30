@@ -11,7 +11,7 @@
             <FlareCardMedia Src="@FoilIcon" Alt="Folien"/>
             <FlareCardContent>
                 <FlareText>Anzahl Folien: @(ViewModel?.SpoolAmount)</FlareText>
-                <FlareText>Wert: @(ViewModel?.SpoolPrice) €</FlareText>
+                <FlareText>Wert: @(ViewModel?.PriceText)</FlareText>
             </FlareCardContent>
             <FlareCardActions>
                 <CommandHelper Command="@ViewModel?.NavigateToOptionsCommand" Context="cParam">

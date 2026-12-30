@@ -1,5 +1,6 @@
 // ReSharper disable All
 using System.Globalization;
+using System.Reactive.Linq;
 using ColloManager.Services.Data;
 using ColloManager.Services.Logic.Foil.SpoolManager;
 using DynamicData;
@@ -30,7 +31,7 @@ internal sealed class FakeSpoolManager : ISpoolManager, IDisposable
 
     public IObservable<IChangeSet<ReadySpoolModel, EntityId>> CurrentSpools => Spools.Connect().Transform(spool => new ReadySpoolModel(spool, this));
 
-    public IObservable<SpoolAmount> Count => throw new NotSupportedException();
+    public IObservable<SpoolAmount> Count => Spools.CountChanged.Select(SpoolAmount.From);
 
     public IObservable<IChangeSet<SpoolCategory, SpoolCategory>> KnowenCategorys => CurrentSpools.Group(model => model.Category).Transform(group => group.Key);
 

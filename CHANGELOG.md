@@ -4,6 +4,10 @@ Die Änderungen bis Version 1.7 stehen in den [GitHub-Releases](https://github.c
 
 ## [Unveröffentlicht]
 
+### Behoben
+
+- Das Dashboard zeigt „–“ statt „-1 €“, solange kein Gesamtwert vorliegt, und gibt den Wert mit zwei Nachkommastellen an.
+
 ## [2.0.0] - 2026-12-30
 
 ### Wichtige Änderungen
