@@ -84,9 +84,9 @@ public static class OrderMailRenderer
         [
             .. list.Spools
                    .OrderBy(spool => spool.Name, ReadySpoolSorter.NameSorter)
-                   .Select(spool => new ScriptObject { ["name"] = spool.Name.Value, ["menge"] = spool.Amount.Value }),
+                   .Select(spool => new ScriptObject(StringComparer.Ordinal) { ["name"] = spool.Name.Value, ["menge"] = spool.Amount.Value }),
         ];
-        return new ScriptObject { ["name"] = list.Category.Value, ["folien"] = foils };
+        return new ScriptObject(StringComparer.Ordinal) { ["name"] = list.Category.Value, ["folien"] = foils };
     }
 
     private static OrderMail CreateMail(OrderMailSettings settings, string body)
