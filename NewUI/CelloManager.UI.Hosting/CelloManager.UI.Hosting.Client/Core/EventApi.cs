@@ -1,4 +1,5 @@
 ﻿using System.Diagnostics.CodeAnalysis;
+using System.Reactive.Concurrency;
 using System.Reactive.Disposables;
 using System.Reactive.Linq;
 using System.Runtime.ExceptionServices;
@@ -25,7 +26,7 @@ public sealed partial class EventApi : IEventApi
 
     [Dispose] private readonly CompositeDisposable _subscriptions = new();
 
-    public EventApi(IEventApiConnection connection, ErrorDispatcher dispatcher, IOptions<JsonSerializerOptions> options)
+    public EventApi(IEventApiConnection connection, ErrorDispatcher dispatcher, IOptions<JsonSerializerOptions> options, IScheduler? scheduler = null)
     {
         _dispatcher = dispatcher;
         JsonSerializerOptions json = options.Value;
