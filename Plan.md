@@ -2,9 +2,9 @@
 
 Use this guide when preparing an implementation plan. Write for an implementer who has the repository but not your investigation or assumptions. Omit irrelevant steps and do not expand the scope.
 
-Write plans in English: it matches the code and the repository rules, and small models usually follow English instructions more reliably.
+Write plans in English: it matches the code and the repository rules.
 
-Recommend one implementer for the whole plan as described in "Recommended implementer", unless the user names one. Whichever model it is, the planner does the investigation, design and decisions. For Qwen, a small local model such as Qwen3.5-9B (Q4_K_M), the instructions must be exact, because it must not have to investigate, design or choose between options. A smaller task may have fewer steps, but never less precise ones.
+Recommend one implementer for the whole plan as described in "Recommended implementer", unless the user names one. Claude Sonnet is the minimum: write every plan so that Sonnet can implement it reliably, and do not add detail that only a smaller model would need. Whichever model it is, the planner does the investigation, design and decisions. The implementer reads the named files, applies existing patterns and writes routine code on its own, but must not have to make design decisions. A smaller task may have fewer steps, but never less clear ones.
 
 ## When a plan is needed
 
@@ -21,7 +21,7 @@ Write a plan when at least one of these applies, even if the diff is small:
 - the change spans several layers, such as shared contract, client proxy, endpoint and repository;
 - it affects the database, EF migrations, concurrency, service lifetimes, data safety or security;
 - design decisions are open or the user wants to approve the solution first;
-- Qwen or Sonnet is to implement a change that is not trivial.
+- Sonnet is to implement a change that is not trivial.
 
 In between, describe the intended change to the user in a few sentences before starting. If the cause of a bug is unknown, investigate it first and then decide.
 
@@ -50,18 +50,17 @@ A feature specification describes what a feature does and why; the plan describe
 
 ## Recommended implementer
 
-Recommend the least expensive model that can implement the whole plan reliably. The most demanding step decides; do not assign models to individual steps.
+Recommend Sonnet if it can implement the whole plan reliably, otherwise Opus. Do not recommend a model weaker than Sonnet, even for mechanical changes. The most demanding step decides; do not assign models to individual steps.
 
 | Model | Suitable for |
 | --- | --- |
-| Qwen | Few, mechanical changes that follow an existing pattern in the repository. Every step is fully specified, and automated checks detect mistakes. |
-| Sonnet | Changes across several files, new view models and components, or API changes along existing patterns. The design is decided and acceptance tests cover the behavior. |
+| Sonnet | Mechanical changes, changes across several files, new view models and components, or API changes along existing patterns. The design is decided and acceptance tests cover the behavior. |
 | Opus | Concurrency, EF migrations, service lifetimes, data safety, security, bugs with an unknown cause, open-ended UI design, or behavior that tests cover only partly. |
 
-- When in doubt between two models, recommend the stronger one.
-- An Opus topic may go to Sonnet or Qwen only if the plan contains the critical code and the planner has compiled and tested it.
-- Give the reason in one sentence that names the deciding step or risk. If a cheaper model would become suitable through a small change to the plan, make that change instead of only mentioning it.
-- The recommendation is advice: the user decides. If the user chooses a weaker model, add the missing detail before handing over the plan.
+- When in doubt, recommend Opus.
+- An Opus topic may go to Sonnet only if the plan contains the critical code and the planner has compiled and tested it.
+- Give the reason in one sentence that names the deciding step or risk. If Sonnet would become suitable through a small change to the plan, make that change instead of only mentioning it.
+- The recommendation is advice: the user decides. If the user chooses a weaker model than recommended, add the missing detail before handing over the plan.
 
 ## Where plans are stored
 
@@ -95,7 +94,7 @@ The change counts as implemented when all acceptance tests pass unchanged, the e
 Start with:
 
 - **Status:** `draft` or `ready`.
-- **Recommended implementer:** `Opus`, `Sonnet` or `Qwen` for the whole plan, followed by the reason in one sentence. If the user named the implementer, say so instead of giving a reason. Repeat the recommendation when presenting the plan to the user.
+- **Recommended implementer:** `Sonnet` or `Opus` for the whole plan, followed by the reason in one sentence. If the user named the implementer, say so instead of giving a reason. Repeat the recommendation when presenting the plan to the user.
 - **Goal:** one or two sentences describing the user-visible result.
 - **Specification:** path of the feature specification and the numbers of the requirements covered, if one exists.
 - **Acceptance criteria:** observable outcomes, including relevant failure and boundary cases.
@@ -105,7 +104,7 @@ Start with:
 - **Acceptance tests:** task and base branch, commit hash, protected test files, test names with the criterion each one covers, the expected failure before the implementation, and the command that runs them; or the reason why there are none.
 - **Preflight:** exact commands and expected results for the task branch, `git status --short` and the baseline build or tests, including the acceptance tests that must still fail. List existing user changes that must stay untouched.
 
-Then give numbered steps in dependency order, each with a checkbox that the implementer ticks once its check passes. A step changes one file with one cohesive outcome. The affected projects must compile after every step; state any exception, such as a test that is expected to fail, explicitly. For each step, name the acceptance tests that must pass after it and those that still fail.
+Then give numbered steps in dependency order, each with a checkbox that the implementer ticks once its check passes. A step has one cohesive outcome and may change several closely related files, such as a view model and its view. The affected projects must compile after every step; state any exception, such as a test that is expected to fail, explicitly. For each step, name the acceptance tests that must pass after it and those that still fail.
 
 ### How much code to include
 
@@ -121,14 +120,14 @@ Keep each snippet to the critical lines. Do not include routine code, code the i
 
 ### Step template
 
-Use this structure for every code step. Omit `Location` for new files and `Critical code` when words are sufficient.
+Use this structure for every code step. Omit `Location` for new files and when the symbol named in `Change` makes the place clear, and `Critical code` when words are sufficient.
 
 ````markdown
 ### [ ] Step N: <one outcome>
 
-- **File:** `<repository-relative path>` (modify | create)
+- **Files:** `<repository-relative path>` (modify | create), one entry per file
 - **Read first:** <files and symbols needed for this step only>
-- **Location:** <symbol>, at the anchor `<short existing text that occurs exactly once>` (insert before | insert after | replace <exact extent>)
+- **Location:** <symbol and position, or an anchor `<short existing text that occurs exactly once>` if the symbol is not enough>
 - **Change:** <signature, inputs, outputs and behavior in each case>
 - **Follow the pattern in:** `<path>`, <symbol>
 - **Critical code:**
@@ -144,8 +143,7 @@ Use this structure for every code step. Omit `Location` for new files and `Criti
 ### Step rules
 
 - Name required `using` directives and types. Never write placeholders such as `...` inside a code block; say in words where a snippet belongs.
-- Locate edits by exact text that occurs once in the file, never by line number alone. If an earlier step changes the same place, quote the text as it reads after that step.
-- Keep anchors short, usually one line. To replace a member, name it and state whether the whole member or only its body is replaced.
+- Locate edits by symbol, never by line number alone. Where the symbol leaves the place open and the place matters, add a short anchor text that occurs once in the file, as it reads after the earlier steps. To replace a member, name it and state whether the whole member or only its body is replaced.
 - Make each step self-contained: include the signatures and types it needs and avoid "as above" or "similar to step 2".
 - Give one way to do it. Do not list alternatives or use wording such as "if necessary", "implement the UI" or "handle errors".
 - Keep background short. Explain a reason only where it prevents a likely mistake.
@@ -155,7 +153,7 @@ Use this structure for every code step. Omit `Location` for new files and `Criti
 Copy these rules into every plan:
 
 1. Work through the steps in order. Do not start a step before the previous check has passed.
-2. If the anchor text is missing or occurs more than once, stop and report. Do not guess another location.
+2. If a named file, symbol or anchor text is missing or ambiguous, or the code contradicts the plan, stop and report. Do not guess or redesign.
 3. If a check fails, make at most two corrections, only within the code of the current step. Then stop and report the command and its complete error output.
 4. Never change, skip or delete an acceptance test. Change another test only if the step says so. If an acceptance test seems wrong or cannot be satisfied, stop and report why.
 5. Do not change files outside the scope, add packages or fix unrelated problems. Report them instead.
@@ -170,14 +168,14 @@ When relevant, specify the route or entry point, component hierarchy, layout and
 - Give the exact commands and expected results for the acceptance tests and the existing tests. For a bug, an acceptance test must reproduce it before the fix when practical.
 - The user performs the UI review. List manual UI checks for the user when applicable, separate from the implementer's steps: navigation, interactions, relevant states, keyboard use and representative viewport sizes. State the expected result for each check. The implementer reports them as open; they do not block the commit or moving the plan to `plans/done/`. If the review leads to changes, the user starts a new plan.
 - List prerequisites and known build or environment blockers. Do not present guesses as facts: verify every command, dependency and design detail before marking the plan `ready`.
-- End a plan for Qwen or Sonnet with a handover instead of a commit: leave the changes uncommitted, report the changed files and check results, and stop. The reviewer moves the plan to `plans/done/`, commits it together with the changes and merges the task branch into the base branch. For Opus, give the command that moves the plan and the exact commit command with explicit paths, including the old and new path of the plan, the full message and a trailer naming the implementing model.
+- End a plan for Sonnet with a handover instead of a commit: leave the changes uncommitted, report the changed files and check results, and stop. The reviewer moves the plan to `plans/done/`, commits it together with the changes and merges the task branch into the base branch. For Opus, give the command that moves the plan and the exact commit command with explicit paths, including the old and new path of the plan, the full message and a trailer naming the implementing model.
 - Finish with a completion checklist mapping the acceptance criteria to checks. Report anything that could not be verified and why; documentation-only changes do not need a build.
 
 ## Check before handoff
 
 The planner checks the finished plan before setting it to `ready`. A full trial implementation is not required.
 
-1. Confirm by search that every path and symbol exists and that every anchor text occurs exactly once. For anchors created or changed by an earlier step, check them against that step's description.
+1. Confirm by search that every path and symbol exists and that every anchor text, where used, occurs exactly once. For symbols and anchors created or changed by an earlier step, check them against that step's description.
 2. Walk through the step order: no step may depend on something that a later step introduces, and the affected projects must compile after each step unless the plan states an exception.
 3. Run the check commands against the unchanged code where they already apply, and confirm the baseline results stated in the plan.
 4. Confirm that the acceptance tests and stubs are committed (the plan follows in its own commit once it is `ready`), that the affected projects compile and that each test fails for the expected reason.
