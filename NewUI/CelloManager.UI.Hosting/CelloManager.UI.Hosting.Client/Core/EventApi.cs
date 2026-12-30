@@ -27,6 +27,7 @@ public sealed partial class EventApi : IEventApi
     private readonly ReplaySubject<bool> _canOrder = new(1);
     private readonly ReplaySubject<SpoolPrice> _compledPrice = new(1);
     private readonly ReplaySubject<SpoolAmount> _spoolAmount = new(1);
+    private readonly ReplaySubject<OrderMailSettings> _orderMailSettings = new(1);
     private readonly JsonSerializerOptions _json;
     private readonly IScheduler _scheduler;
     private int _failedAttempts;
@@ -53,6 +54,7 @@ public sealed partial class EventApi : IEventApi
             ReadChanges(connection.KnownCategorys, _knowenCategorys),
             ReadChanges(connection.PendingOrders, _pendingOrders),
             ReadChanges(connection.ServerLog, _serverLog),
+            ReadValue(connection.OrderMailSettings, _orderMailSettings),
             connection.EventTick.Select(_ => (Action)(() => { })),
         ];
 
@@ -76,7 +78,7 @@ public sealed partial class EventApi : IEventApi
 
     public IObservable<IChangeSet<LogEntry, EntityId>> ServerLog => _serverLog.Connect();
 
-    public IObservable<OrderMailSettings> OrderMailSettings => throw new NotImplementedException();
+    public IObservable<OrderMailSettings> OrderMailSettings => _orderMailSettings.AsObservable();
 
     private void ClearCollections()
     {

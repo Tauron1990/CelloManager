@@ -58,6 +58,7 @@ app.MapGet("/api/Events", ([FromServices] EventsApiHelper eventsApiHelper, Cance
 SpoolManagerApi.RegisterEndpoints(app);
 SpoolPriceManagerApi.RegisterEndpoints(app);
 OrderManagerApi.RegisterEndpoints(app);
+OrderMailManagerApi.RegisterEndpoints(app);
 ImportFileManagerApi.RegisterEndpoints(app);
 
 app.UseHealthChecks("/health");

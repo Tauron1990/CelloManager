@@ -12,14 +12,24 @@ namespace CelloManager.UI.ViewModels;
 public sealed partial class FoilsViewerViewModel : ViewModelBase
 {
     private readonly IOrderManager _orderManager;
+    private readonly OrderMailViewModel _orderMail;
     private readonly ISnackbarService _snackbarService;
+    private bool _openMailOnOrder;
 
-    public FoilsViewerViewModel(ErrorDispatcher errorDispatcher, ISpoolManager spoolManager, IOrderManager orderManager, ISnackbarService snackbarService)
+    public FoilsViewerViewModel(
+        ErrorDispatcher errorDispatcher,
+        ISpoolManager spoolManager,
+        IOrderManager orderManager,
+        IOrderMailManager orderMailManager,
+        OrderMailViewModel orderMail,
+        ISnackbarService snackbarService)
         : base(errorDispatcher)
     {
         _orderManager = orderManager;
+        _orderMail = orderMail;
         _snackbarService = snackbarService;
         _ = PlaceOrderCommand.DisposeWith(CompositeDisposable);
+        orderMailManager.Settings.Subscribe(settings => _openMailOnOrder = settings.OpenOnOrder).DisposeWith(CompositeDisposable);
 
         // The inline update keeps the view model whose command is still running when its own booking arrives.
         _categoriesHelper = spoolManager
@@ -44,9 +54,13 @@ public sealed partial class FoilsViewerViewModel : ViewModelBase
         // CommandHelper awaits the command, so an escaping exception would end in Blazor's unhandled error UI.
         try
         {
-            if(await _orderManager.PlaceOrder().ConfigureAwait(true) is PendingOrder)
+            if(await _orderManager.PlaceOrder().ConfigureAwait(true) is PendingOrder order)
             {
                 _snackbarService.Show("Die Bestellung wurde angelegt.", SnackbarSeverity.Success);
+                if(_openMailOnOrder)
+                {
+                    await _orderMail.Open(order.Id).ConfigureAwait(true);
+                }
             }
             else
             {

@@ -1,0 +1,29 @@
+@inherits ReactiveInjectableComponentBase<OrderMailViewModel>
+
+@if(ViewModel is not null)
+{
+    <FlareDialog Title="Bestell-E-Mail" @bind-Visible="ViewModel.IsDialogOpen">
+        <ChildContent>
+            @if(ViewModel.Mail is not null)
+            {
+                <FlareStack>
+                    <FlareText>
+                        Der Text ist zu lang für einen E-Mail-Link. Bitte den Text markieren, kopieren und in die E-Mail einfügen.
+                    </FlareText>
+                    <FlareTextArea Label="Text" ReadOnly Rows="12" Value="@ViewModel.Mail.Body"/>
+                </FlareStack>
+            }
+        </ChildContent>
+        <ActionsContent>
+            <CommandHelper Command="@ViewModel.CloseCommand" Context="cParam">
+                <FlareButton Variant="ButtonVariant.Text" OnClick="cParam.OnExecute" Disabled="cParam.IsDisabled">
+                    Schließen
+                </FlareButton>
+            </CommandHelper>
+            @if(ViewModel.Mail is not null)
+            {
+                <FlareButton Variant="ButtonVariant.Filled" Href="@ViewModel.Mail.Link">E-Mail ohne Text öffnen</FlareButton>
+            }
+        </ActionsContent>
+    </FlareDialog>
+}

@@ -1,6 +1,6 @@
 # Bestell-E-Mail
 
-**Status:** approved
+**Status:** implemented
 
 ## Ziel
 

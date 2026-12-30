@@ -20,6 +20,7 @@ public sealed class EventsApiHelper(
     ISpoolManager spoolManager,
     ISpoolPriceManager spoolPriceManager,
     IOrderManager orderManager,
+    IOrderMailManager orderMailManager,
     IServerLogManager serverLogManager,
     IHostApplicationLifetime lifetime)
 {
@@ -88,6 +89,7 @@ public sealed class EventsApiHelper(
             SerializeC(spoolPriceManager.CompledPrice, SsEventNames.CompledPrice),
             SerializeChangeSet(orderManager.Orders, SsEventNames.Orders),
             SerializeC(orderManager.CanOrder, SsEventNames.CanOrder),
-            SerializeChangeSet(serverLogManager.Entries, SsEventNames.ServerLog));
+            SerializeChangeSet(serverLogManager.Entries, SsEventNames.ServerLog),
+            SerializeC(orderMailManager.Settings, SsEventNames.OrderMailSettings));
     }
 }

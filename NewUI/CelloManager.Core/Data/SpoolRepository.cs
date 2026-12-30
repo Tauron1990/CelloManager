@@ -69,6 +69,8 @@ public sealed partial class SpoolRepository(ErrorDispatcher errorDispatcher, Dat
 
     public Optional<SpoolData> LookUp(EntityId id) => _spools.Lookup(id);
 
+    public Optional<PendingOrder> LookUpOrder(EntityId id) => _orders.Lookup(id);
+
     public bool ValidateName([NotNullWhen(true)] SpoolName? name, [NotNullWhen(true)] SpoolCategory? category)
     {
         if(string.IsNullOrWhiteSpace(name?.Value) || string.IsNullOrWhiteSpace(category?.Value))

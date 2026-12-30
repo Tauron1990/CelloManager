@@ -14,12 +14,14 @@ public sealed partial class OrdersViewModel : ViewModelBase
 
     private readonly SerialDisposable _currentDelivery = new();
     private readonly IOrderManager _orderManager;
+    private readonly OrderMailViewModel _orderMail;
     private readonly ISnackbarService _snackbarService;
 
-    public OrdersViewModel(ErrorDispatcher errorDispatcher, IOrderManager orderManager, ISnackbarService snackbarService)
+    public OrdersViewModel(ErrorDispatcher errorDispatcher, IOrderManager orderManager, OrderMailViewModel orderMail, ISnackbarService snackbarService)
         : base(errorDispatcher)
     {
         _orderManager = orderManager;
+        _orderMail = orderMail;
         _snackbarService = snackbarService;
         _ = _currentDelivery.DisposeWith(CompositeDisposable);
 
@@ -33,6 +35,7 @@ public sealed partial class OrdersViewModel : ViewModelBase
 
         _ = CheckDeliveryCommand.DisposeWith(CompositeDisposable);
         _ = CancelDeliveryCommand.DisposeWith(CompositeDisposable);
+        _ = OpenMailCommand.DisposeWith(CompositeDisposable);
     }
 
     [ObservableAsProperty]
@@ -55,6 +58,9 @@ public sealed partial class OrdersViewModel : ViewModelBase
 
     [ReactiveCommand]
     private void CancelDelivery() => IsDeliveryDialogOpen = false;
+
+    [ReactiveCommand]
+    private Task OpenMail(OrderModel order) => _orderMail.Open(order.Order.Id);
 
     // CommandHelper awaits the command, so an escaping exception would end in Blazor's unhandled error UI.
     private async Task Book(DeliveryViewModel delivery)

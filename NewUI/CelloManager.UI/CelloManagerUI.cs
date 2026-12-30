@@ -26,6 +26,8 @@ public static class CelloManagerUI
         collection.AddScoped<ImportFileBrowserViewModel>();
         collection.AddScoped<DataTransferViewModel>();
         collection.AddScoped<OrdersViewModel>();
+        collection.AddScoped<OrderMailViewModel>();
+        collection.AddScoped<OrderMailSettingsViewModel>();
         collection.AddScoped<OptionsViewModel>();
         collection.AddScoped<ThemeViewModel>();
         collection.AddScoped<MessagesViewModel>();

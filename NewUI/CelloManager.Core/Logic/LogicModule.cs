@@ -20,6 +20,7 @@ public static class LogicModule
            .AddSingleton<IServerLogManager>(provider => provider.GetRequiredService<ServerLogManager>())
            .AddSingleton<IImportFileManager, ImportFileManager>()
            .AddSingleton<IOrderManager, OrderManager>()
+           .AddSingleton<IOrderMailManager, OrderMailManager>()
            .AddSingleton<ISpoolManager, SpoolManager>()
            .AddSingleton<ISpoolPriceManager, SpoolPriceManager>();
     }

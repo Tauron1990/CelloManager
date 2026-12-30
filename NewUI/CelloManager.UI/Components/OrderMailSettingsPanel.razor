@@ -1,0 +1,41 @@
+@inherits ReactiveInjectableComponentBase<OrderMailSettingsViewModel>
+
+@if(ViewModel is not null)
+{
+    bool isDisabled = !ViewModel.IsLoaded;
+
+    <FlareStack MaxWidth="40rem" Style="margin-inline: auto">
+        <FlareText Typo="TypographyScale.TitleMedium">Bestell-E-Mail</FlareText>
+        <FlareTextField Label="Empfänger" Immediate Disabled="isDisabled" @bind-Value="ViewModel.Recipient"
+                        ErrorText="@ViewModel.RecipientError" HelperText="Leer lassen, um die Adresse im Mailprogramm zu ergänzen."/>
+        <FlareTextField Label="Betreff" Required Immediate Disabled="isDisabled" @bind-Value="ViewModel.Subject"
+                        ErrorText="@ViewModel.SubjectError"/>
+        <FlareTextField Label="Anrede" Immediate Disabled="isDisabled" @bind-Value="ViewModel.Salutation"
+                        ErrorText="@ViewModel.SalutationError"/>
+        <FlareTextArea Label="Textvorlage" Required Immediate Mono Rows="16" Spellcheck="false" Disabled="isDisabled"
+                       @bind-Value="ViewModel.Template" ErrorText="@ViewModel.TemplateError"/>
+        <FlareStack Gap="FlareSpacing.XSmall">
+            <FlareText Typo="TypographyScale.BodySmall">Die Vorlage verwendet Scriban. Verfügbare Variablen:</FlareText>
+            <FlareText Typo="TypographyScale.BodySmall">anrede: die Anrede von oben</FlareText>
+            <FlareText Typo="TypographyScale.BodySmall">datum: Datum der Bestellung</FlareText>
+            <FlareText Typo="TypographyScale.BodySmall">gesamt: Anzahl aller Rollen</FlareText>
+            <FlareText Typo="TypographyScale.BodySmall">kategorien: Liste mit name und folien; jede Folie hat name und menge</FlareText>
+        </FlareStack>
+        <FlareSwitch Label="E-Mail direkt beim Bestellen öffnen" Disabled="isDisabled" @bind-Value="ViewModel.OpenOnOrder"/>
+        @if(ViewModel.Rejection is not null)
+        {
+            <FlareAlert Severity="AlertSeverity.Error">@ViewModel.Rejection</FlareAlert>
+        }
+        @if(ViewModel.Message is not null)
+        {
+            <FlareAlert Severity="AlertSeverity.Success">@ViewModel.Message</FlareAlert>
+        }
+        <FlareStack Row>
+            <CommandHelper Command="@ViewModel.SaveCommand" Context="cParam">
+                <FlareButton Variant="ButtonVariant.Filled" OnClick="cParam.OnExecute" Disabled="cParam.IsDisabled">
+                    Speichern
+                </FlareButton>
+            </CommandHelper>
+        </FlareStack>
+    </FlareStack>
+}

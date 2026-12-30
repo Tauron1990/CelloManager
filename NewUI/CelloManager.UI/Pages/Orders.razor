@@ -31,6 +31,11 @@
                                      OnClick="cParam.OnExecute" Disabled="cParam.IsDisabled">Abschließen
                         </FlareButton>
                     </CommandHelper>
+                    <CommandHelper Command="@ViewModel.OpenMailCommand" CommandParameter="order" Context="cParam">
+                        <FlareButton Variant="ButtonVariant.Text" AriaLabel="@($"E-Mail zur {order.Title} öffnen")"
+                                     OnClick="cParam.OnExecute" Disabled="cParam.IsDisabled">E-Mail
+                        </FlareButton>
+                    </CommandHelper>
                 </FlareCardActions>
             </FlareCard>
         }
@@ -41,6 +46,8 @@ else
     <FlareEmptyState Title="Keine offenen Bestellungen"
                      Description="Neue Bestellungen werden auf der Seite „Folien“ mit „Bestellen“ angelegt."/>
 }
+
+<OrderMailDialog/>
 
 @if(ViewModel is not null)
 {

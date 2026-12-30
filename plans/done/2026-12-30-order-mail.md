@@ -1,6 +1,6 @@
 # Order mail
 
-- **Status:** ready
+- **Status:** implemented and verified. The manual UI checks are open.
 - **Recommended implementer:** Opus, because step 1 changes the concurrency of the stored options.
 - **Goal:** A button on every order card opens a ready mail in the user's mail program. Optionally this happens directly after ordering. The text comes from a Scriban template in the options.
 - **Specification:** [docs/features/order-mail.md](../../docs/features/order-mail.md), R1 to R9
@@ -45,23 +45,23 @@
 
 ## Steps
 
-### [ ] Step 1: Store and observe one option
+### [x] Step 1: Store and observe one option
 
 `OptionEntry.CreateId(string name)`; `OptionsRepository.Watch(string key)` returns `IObservable<Optional<OptionEntry>>` that starts with the current state (`Connect(suppressEmptyChangeSets: false)`, then `DistinctUntilChanged`). Do not use `StartWith`: subscribers would briefly see the default. `AddOrUpdate` runs inside a `SemaphoreSlim`, because two first saves would otherwise both insert. `SpoolRepository.LookUpOrder(EntityId)` reads the cache.
 
-### [ ] Step 2: Render and manage the mail
+### [x] Step 2: Render and manage the mail
 
 Renderer: context only from `ScriptObject` and `ScriptArray`; `StrictVariables`, `EnableRelaxedMemberAccess = false`, output limit with `Throw`, two second token, no template loader; positions are reported one-based. The link comes from `MailtoBuilder`, which also validates the address. Manager: validation with a trial order, event ids 6000 and up, default settings with a warning for an unreadable entry. **Expected:** Core tests all pass.
 
-### [ ] Step 3: Connect server and client
+### [x] Step 3: Connect server and client
 
 Endpoints `GET /api/order-mail-manager/create/{orderId}` (200 or 422) and `POST /settings` (200, 400, 422), the stream `OrderMailSettings`, the proxy and all registrations. **Expected:** Hosting tests all pass.
 
-### [ ] Step 4: Build the user interface
+### [x] Step 4: Build the user interface
 
 `OrderMailViewModel.Open(EntityId)` never throws, navigates to short links and shows `OrderMailDialog` for long ones; both pages use it. `FoilsViewerViewModel` calls it after the snackbar if `OpenOnOrder` is set. The settings form loads incoming settings only while it has no unsaved input. **Expected:** UI tests all pass.
 
-### [ ] Step 5: Finish
+### [x] Step 5: Finish
 
 Update `docs/service-specification.md` (event ids, stored options), set the specification to `implemented`, run all tests, build the host without errors and `RZ10012`, do the final review of `AGENTS.md`, move this plan to `plans/done/`, commit and merge into `master`.
 
