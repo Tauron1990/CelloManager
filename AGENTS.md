@@ -33,6 +33,7 @@ This application runs exclusively on an intranet and cannot obtain an HTTPS cert
 
 - Every feature must work over plain HTTP from another machine. Do not add `UseHttpsRedirection`, HSTS, `Secure`-only cookies or anything else that requires TLS, and do not propose HTTPS as the solution to a problem.
 - Browsers treat such an origin as an insecure context: service workers, PWA installation, `navigator.clipboard`, `crypto.subtle`, `crypto.randomUUID`, web push and camera access are unavailable. Do not depend on them; where one is a useful extra, detect it and provide a working fallback.
+- The .NET runtime refuses to start without `crypto.subtle`, so the client's `index.html` defines an empty placeholder for it. Keep it before the Blazor script, do not enable `BlazorWebAssemblyInterpreterPgo`, and do not detect cryptography by the existence of `crypto.subtle`; use `isSecureContext`.
 - `localhost` counts as a secure context, so a successful test there does not prove that a browser feature works in deployment. Check such features through a non-`localhost` HTTP address.
 - Browsers omit `Sec-Fetch-*` headers and do not use HTTP/2 over plain HTTP. Security checks must not rely on those headers alone, and each open SSE stream takes one of the few HTTP/1.1 connections per host.
 - Traffic is unencrypted and the intranet is not a substitute for security: keep the cross-site protection, input validation and path restrictions, do not send secrets to or from the client, and do not design features that assume public internet exposure.

@@ -36,6 +36,17 @@ public sealed class SpaFallbackMethodTests
         Assert.Equal("text/html", response.Content.Headers.ContentType?.MediaType);
     }
 
+    [Fact]
+    public async Task ClientShell_ReplacesMissingCryptoBeforeTheRuntimeStarts()
+    {
+        using HttpResponseMessage response = await Send("GET", "/client-route");
+        string html = await response.Content.ReadAsStringAsync(TestContext.Current.CancellationToken);
+
+        int placeholder = html.IndexOf("Object.defineProperty(globalThis.crypto, 'subtle'", StringComparison.Ordinal);
+        int runtime = html.IndexOf("_framework/blazor.webassembly.js", StringComparison.Ordinal);
+        Assert.InRange(placeholder, 0, runtime);
+    }
+
     [Theory]
     [InlineData("/api/not-a-route")]
     [InlineData("/api/spool-manager/not-a-route")]

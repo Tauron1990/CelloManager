@@ -37,6 +37,14 @@
         <button aria-label="Meldung schließen" class="dismiss" type="button">✕</button>
     </div>
 </div>
+<script>
+    // The .NET runtime refuses to start without crypto.subtle, which browsers only offer over HTTPS or on localhost.
+    // An empty object satisfies the check; it provides no cryptography. Only the interpreter PGO cache would really
+    // use it, so that option must stay disabled. Must run before the Blazor script.
+    if (globalThis.crypto && !globalThis.crypto.subtle) {
+        Object.defineProperty(globalThis.crypto, 'subtle', { value: {}, configurable: true });
+    }
+</script>
 <script src="_framework/blazor.webassembly.js"></script>
 <script>
     if ('serviceWorker' in navigator) {
