@@ -8,6 +8,7 @@ using System.Reactive.Linq;
 using System.Text;
 using System.Text.Json;
 using System.Text.Json.Serialization.Metadata;
+using System.Threading.Channels;
 using CelloManager.UI.Hosting.Client.Core;
 using ColloManager_Services;
 using ColloManager.Services;
@@ -139,7 +140,7 @@ public sealed class EventReconnectTests
         List<SpoolAmount> amounts = [];
         using IDisposable subscription = fixture.Api.SpoolAmount.Subscribe(amounts.Add);
 
-        await Task.Run(() => fixture.Connection.SendRaw(SsEventNames.SpoolAmount, "{")).WaitAsync(Limit, TestContext.Current.CancellationToken);
+        await Task.Run(() => fixture.Connection.SendRaw(SsEventNames.SpoolAmount, "{"), TestContext.Current.CancellationToken).WaitAsync(Limit, TestContext.Current.CancellationToken);
         fixture.Connection.Send(SsEventNames.SpoolAmount, (SpoolAmount)4);
 
         Assert.Equal(4, Assert.Single(amounts).Value);
@@ -341,7 +342,7 @@ public sealed class EventReconnectTests
 
     private sealed class StreamingHandler : HttpMessageHandler
     {
-        private readonly System.Threading.Channels.Channel<PipeWriter> _sessions = System.Threading.Channels.Channel.CreateUnbounded<PipeWriter>();
+        private readonly Channel<PipeWriter> _sessions = Channel.CreateUnbounded<PipeWriter>();
         private int _requests;
 
         public int Requests => Volatile.Read(ref _requests);

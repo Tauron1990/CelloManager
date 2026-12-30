@@ -1,5 +1,4 @@
-﻿using ColloManager.Services.Data;
-using ColloManager.Services.Logic.Foil.Orders;
+﻿using ColloManager.Services.Logic.Foil.Orders;
 using Observables.RestAPI;
 
 namespace CelloManager.UI.Hosting.Client.Core;
