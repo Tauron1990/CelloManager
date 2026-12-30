@@ -33,6 +33,7 @@ public sealed partial class EventApi : IEventApi
     private readonly IntermediateCache<SpoolCategory, SpoolCategory> _knowenCategorys = new();
     private readonly IntermediateCache<PendingOrder, EntityId> _pendingOrders = new();
     private readonly IntermediateCache<SpoolData, EntityId> _readySpools = new();
+    private readonly IntermediateCache<LogEntry, EntityId> _serverLog = new();
 
     [Dispose] private readonly CompositeDisposable _subscriptions = new();
 
@@ -50,6 +51,7 @@ public sealed partial class EventApi : IEventApi
             ReadChanges(connection.CurrentSpools, _readySpools),
             ReadChanges(connection.KnownCategorys, _knowenCategorys),
             ReadChanges(connection.PendingOrders, _pendingOrders),
+            ReadChanges(connection.ServerLog, _serverLog),
             connection.EventTick.Select(_ => (Action)(() => { })),
         ];
 
@@ -71,13 +73,14 @@ public sealed partial class EventApi : IEventApi
 
     public IObservable<IChangeSet<PendingOrder, EntityId>> PendingOrders => _pendingOrders.Connect();
 
-    public IObservable<IChangeSet<LogEntry, EntityId>> ServerLog => throw new NotImplementedException();
+    public IObservable<IChangeSet<LogEntry, EntityId>> ServerLog => _serverLog.Connect();
 
     private void ClearCollections()
     {
         _readySpools.Clear();
         _knowenCategorys.Clear();
         _pendingOrders.Clear();
+        _serverLog.Clear();
     }
 
     /// <summary>
@@ -109,7 +112,7 @@ public sealed partial class EventApi : IEventApi
     {
         if(_failedAttempts == 0)
         {
-            _dispatcher.Send(new ErrorMessage("Verbindung", "Die Verbindung zum Server ist unterbrochen und wird automatisch wiederhergestellt."));
+            _dispatcher.Send(new ErrorMessage("Verbindung", "Die Verbindung zum Server ist unterbrochen und wird automatisch wiederhergestellt.", LogSeverity.Warning));
         }
 
         double seconds = Math.Min(Math.Pow(2, _failedAttempts), MaxDelaySeconds);

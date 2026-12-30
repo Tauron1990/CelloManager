@@ -1,4 +1,6 @@
 ﻿using System.Reactive.Disposables;
+using ColloManager.Services.Logic.Foil.SpoolManager;
+using ColloManager.Services.Logic.Logging;
 using Excubo.Generators.Blazor;
 using Flare.Abstractions;
 using Microsoft.AspNetCore.Components;
@@ -22,7 +24,13 @@ public partial class MainLayout
     {
         _subscription = ErrorDispatcher
                        .Errors
-                       .Subscribe(error => SnackbarService.Show(error.FormatForUI(), SnackbarSeverity.Error, 15000));
+                       .Subscribe(ShowError);
         base.OnInitialized();
+    }
+
+    private void ShowError(ErrorMessage error)
+    {
+        SnackbarSeverity severity = error.Severity == LogSeverity.Warning ? SnackbarSeverity.Warning : SnackbarSeverity.Error;
+        SnackbarService.Show(error.FormatForUI(), severity, 15000);
     }
 }

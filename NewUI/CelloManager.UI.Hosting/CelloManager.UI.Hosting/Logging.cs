@@ -24,5 +24,6 @@ public static class Logging
 
         builder.ClearProviders();
         builder.AddSerilog(dispose: true);
+        builder.Services.AddSingleton<ILoggerProvider, LogCollectorProvider>();
     }
 }

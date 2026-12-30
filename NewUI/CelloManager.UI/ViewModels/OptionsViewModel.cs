@@ -8,8 +8,10 @@ public sealed partial class OptionsViewModel : ViewModelBase
 {
     public const string GeneralTab = "general";
     public const string CelloManagerTab = "cellomanager";
+    public const string ThemeTab = "theme";
+    public const string MessagesTab = "messages";
 
-    private static readonly string[] Tabs = [GeneralTab, CelloManagerTab];
+    private static readonly string[] Tabs = [GeneralTab, CelloManagerTab, ThemeTab, MessagesTab];
 
     private readonly NavigationManager _navigationManager;
 

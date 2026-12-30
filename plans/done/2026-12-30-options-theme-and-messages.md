@@ -1,6 +1,6 @@
 # Options: theme manager and message log
 
-- **Status:** ready
+- **Status:** implemented and verified. The manual UI checks are open.
 - **Recommended implementer:** Opus, because step 4 hooks into server logging, where a mistake causes feedback loops or deadlocks that tests cover only partly.
 
 ## Context
@@ -93,13 +93,13 @@ All paths are relative to `NewUI/` unless they start with `docs/` or `plans/`. `
 
 1. **[x] Specifications.** Create both files from `docs/features/_template.md` with the requirements above and `Status: approved`; commit. Create the branch `task/options-theme-and-messages` from `master`.
 2. **[x] Acceptance tests and stubs.** Add the tests below plus stubs that throw `NotImplementedException`. Register a `FakeServerLogManager` in `EditorTestContext`, and add the new stream to `FakeConnection` in `EventReconnectTests`. Check that each test fails for the expected reason; commit. Copy this plan with the commit hash to `plans/open/2026-12-30-options-theme-and-messages.md`, set it to `ready` and commit.
-3. **[ ] Contract.** The types above, `[JsonSerializable(typeof(Change<LogEntry, EntityId>[]))]` in `SerializerContext.cs`, `SsEventNames.ServerLog`, `ErrorMessage.Severity`.
-4. **[ ] Server.** `CelloManager.Core/Logic/Logging/ServerLogManager.cs`, registration in `LogicModule.cs`, `Host/LogCollectorProvider.cs`, `Host/Logging.cs`, stream in `Host/Services/EventsApiHelper.cs`.
-5. **[ ] Client transport.** `IEventApiConnection`, `IEventApi`, `EventApi` (`ReadChanges`, new cache, `ClearCollections`), `ServerLogManagerApi`, registration in `ClientCoreConfig`. The connection loss is sent with `LogSeverity.Warning`.
-6. **[ ] Messages UI.** `ClientMessageLog`, `MessageModel`, `MessagesViewModel`, `Components/MessagesPanel.razor`, registrations in `CelloManagerUI.cs`; `Layout/MainLayout` injects the log and picks the snackbar severity.
-7. **[ ] Theme UI.** `ThemeViewModel`, `Components/ThemePanel.razor`, registration, `index.html` fix.
-8. **[ ] Tabs.** `OptionsViewModel` (`ThemeTab = "theme"`, `MessagesTab = "messages"`) and `Pages/Options.razor`.
-9. **[ ] Finish.** Update `docs/service-specification.md`: server warnings now do reach the browser, and a state-only service needs no endpoint. Then work through "Final review" in `AGENTS.md`: integrity level, unchanged acceptance tests, complete diff, all tests, specifications to `implemented`, plan to `plans/done/`, commit, merge into `master`.
+3. **[x] Contract.** The types above, `[JsonSerializable(typeof(Change<LogEntry, EntityId>[]))]` in `SerializerContext.cs`, `SsEventNames.ServerLog`, `ErrorMessage.Severity`.
+4. **[x] Server.** `CelloManager.Core/Logic/Logging/ServerLogManager.cs`, registration in `LogicModule.cs`, `Host/LogCollectorProvider.cs`, `Host/Logging.cs`, stream in `Host/Services/EventsApiHelper.cs`.
+5. **[x] Client transport.** `IEventApiConnection`, `IEventApi`, `EventApi` (`ReadChanges`, new cache, `ClearCollections`), `ServerLogManagerApi`, registration in `ClientCoreConfig`. The connection loss is sent with `LogSeverity.Warning`.
+6. **[x] Messages UI.** `ClientMessageLog`, `MessageModel`, `MessagesViewModel`, `Components/MessagesPanel.razor`, registrations in `CelloManagerUI.cs`; `Layout/MainLayout` injects the log and picks the snackbar severity.
+7. **[x] Theme UI.** `ThemeViewModel`, `Components/ThemePanel.razor`, registration, `index.html` fix.
+8. **[x] Tabs.** `OptionsViewModel` (`ThemeTab = "theme"`, `MessagesTab = "messages"`) and `Pages/Options.razor`.
+9. **[x] Finish.** Update `docs/service-specification.md`: server warnings now do reach the browser, and a state-only service needs no endpoint. Then work through "Final review" in `AGENTS.md`: integrity level, unchanged acceptance tests, complete diff, all tests, specifications to `implemented`, plan to `plans/done/`, commit, merge into `master`.
 
 ## Acceptance tests
 
@@ -113,7 +113,7 @@ All paths are relative to `NewUI/` unless they start with `docs/` or `plans/`. `
 | `ColloManager.Services.Tests/LogEntrySerializationTests.cs` | Round trip of server and client options; `ErrorMessage` without severity reads as error |
 
 - **Task branch:** `task/options-theme-and-messages`; **base branch:** `master`
-- **Commit:** `24a1bad74a201746dc44ce79bb19e27144584179`
+- **Commit:** `dcf7e3f636d94229403674b2c210f493df5f662b`
 - **Protected files:** the files above, `CelloManager.UI.Tests/FakeServerLogManager.cs`, `CelloManager.UI.Tests/EditorTestContext.cs` and `CelloManager.UI.Hosting/CelloManager.UI.Hosting.Tests/EventReconnectTests.cs` (also covers M5 and M7)
 - **Baseline before the tests:** 26 (Services), 78 (Core), 115 (UI) and 157 (Hosting) passed.
 - **Before the implementation:** 1, 4, 19 and 9 tests fail because of the stubs and the missing tabs, stream and registration. Two of them are existing reconnect tests that count the new stream. Regression guards: the `ErrorMessage` serialization tests and `SnackbarNamesTheSeverity` for errors.

@@ -4,6 +4,8 @@
 
 @inject ISnackbarService SnackbarService
 @inject ErrorDispatcher ErrorDispatcher
+@* Not used here: the injection creates the log, so that it collects from the start of the application. *@
+@inject ClientMessageLog MessageLog
 
 <FlareLayout Responsive>
     <FlareLayoutAppBar DrawerToggle>

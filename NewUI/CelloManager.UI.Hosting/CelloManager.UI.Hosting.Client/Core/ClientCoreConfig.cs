@@ -4,6 +4,7 @@ using ColloManager.Services;
 using ColloManager.Services.Logic.Foil.Orders;
 using ColloManager.Services.Logic.Foil.SpoolManager;
 using ColloManager.Services.Logic.Foil.SpoolPriceManager;
+using ColloManager.Services.Logic.Logging;
 using Microsoft.Extensions.Options;
 using Observables.RestAPI;
 using Observables.Sse;
@@ -28,6 +29,7 @@ public static class ClientCoreConfig
         collection.AddScoped<ISpoolManager, SpoolManagerApi>();
         collection.AddScoped<ISpoolPriceManager, SpoolPriceManagerApi>();
         collection.AddScoped<IOrderManager, OrderManagerApi>();
+        collection.AddScoped<IServerLogManager, ServerLogManagerApi>();
     }
 
     private static Func<IServiceProvider, TService> GetRestService<[DynamicallyAccessedMembers(

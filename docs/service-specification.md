@@ -47,7 +47,7 @@ Paths are relative to `NewUI`, except for the database project. `Client` and `Ho
 | 10 | Client proxy | `Client/Core` | Implements the contract on top of 9 |
 | 11 | View model and view | `CelloManager.UI` | Presentation; see "UI development" in `AGENTS.md` |
 
-`ColloManager.Services` references no other project. `CelloManager.UI` references only `ColloManager.Services`, never Core or the host. A feature without stored data skips layer 4, one without live state skips the event parts.
+`ColloManager.Services` references no other project. `CelloManager.UI` references only `ColloManager.Services`, never Core or the host. A feature without stored data skips layer 4, one without live state skips the event parts. A feature that only offers live state, such as `IServerLogManager`, skips the endpoints and the REST interface.
 
 ## 1. Domain types
 
@@ -338,6 +338,8 @@ collection.AddScoped<ISampleManager, SampleManagerApi>();
 | Event stream | `EventApi` -> `ErrorDispatcher` of the client -> snackbar |
 
 Server and client each have their own `ErrorDispatcher`. Nothing subscribes to the one on the server: `Send` there does **not** reach a browser. Errors that users should see must be part of the response.
+
+Everything the server logs as warning or error also appears in the options of every browser, without the stack trace (`LogCollectorProvider`, see [message-log.md](features/message-log.md)). This helps to find a cause later and does not replace the response. Never log secrets or personal data.
 
 Code that runs in the browser must not start threads. `ObserveOn(Scheduler.Default)` does that and throws there, although all tests pass; `ErrorDispatcher` shows the alternative.
 

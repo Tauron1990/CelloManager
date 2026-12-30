@@ -1,7 +1,9 @@
 ﻿using CelloManager.Core.Logic.Foil;
+using CelloManager.Core.Logic.Logging;
 using ColloManager.Services.Logic.Foil.Orders;
 using ColloManager.Services.Logic.Foil.SpoolManager;
 using ColloManager.Services.Logic.Foil.SpoolPriceManager;
+using ColloManager.Services.Logic.Logging;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace CelloManager.Core.Logic;
@@ -13,6 +15,8 @@ public static class LogicModule
         services
            .AddHostedService<RepositoryStartUp>()
            .AddSingleton(new ImportFileResolver(importDirectories))
+           .AddSingleton<ServerLogManager>()
+           .AddSingleton<IServerLogManager>(provider => provider.GetRequiredService<ServerLogManager>())
            .AddSingleton<IOrderManager, OrderManager>()
            .AddSingleton<ISpoolManager, SpoolManager>()
            .AddSingleton<ISpoolPriceManager, SpoolPriceManager>();

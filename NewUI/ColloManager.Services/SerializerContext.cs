@@ -5,6 +5,7 @@ using ColloManager_Services;
 using ColloManager.Services.Data;
 using ColloManager.Services.Logic.Foil.Orders;
 using ColloManager.Services.Logic.Foil.SpoolManager;
+using ColloManager.Services.Logic.Logging;
 using ColloManager.Services.Serialization;
 using DynamicData;
 
@@ -26,6 +27,7 @@ namespace ColloManager.Services;
 [JsonSerializable(typeof(Change<SpoolData, EntityId>[]))]
 [JsonSerializable(typeof(Change<SpoolCategory, SpoolCategory>[]))]
 [JsonSerializable(typeof(Change<PendingOrder, EntityId>[]))]
+[JsonSerializable(typeof(Change<LogEntry, EntityId>[]))]
 [JsonSerializable(typeof(SpoolAmount))]
 [JsonSerializable(typeof(SpoolPrice))]
 [JsonSerializable(typeof(bool))]

@@ -1,0 +1,28 @@
+@inherits ReactiveInjectableComponentBase<ThemeViewModel>
+
+@if(ViewModel is not null)
+{
+    <FlareStack Gap="FlareSpacing.Large" MaxWidth="30rem" Style="margin-inline: auto">
+        <FlareSelect TValue="ThemeModel" Label="Theme" Items="ViewModel.Themes" ItemLabel="@(theme => theme.Name)"
+                     Value="ViewModel.Theme" ValueChanged="ViewModel.SelectTheme"/>
+        <FlareSelect TValue="PaletteModel" Label="Palette" Items="ViewModel.Palettes" ItemLabel="@(palette => palette.Name)"
+                     Value="ViewModel.Palette" ValueChanged="ViewModel.SelectPalette">
+            <ItemTemplate Context="palette">
+                <FlareStack Row Gap="FlareSpacing.Small" Align="FlareAlignItems.Center">
+                    <FlareStack Width="1rem" Height="1rem" Background="FlareColor.Custom(palette.Color)" Style="border-radius: 50%"/>
+                    <FlareText Inherit Element="span">@palette.Name</FlareText>
+                </FlareStack>
+            </ItemTemplate>
+        </FlareSelect>
+        <FlareStack Gap="FlareSpacing.XSmall">
+            <FlareText id="theme-mode-label" Typo="TypographyScale.LabelMedium">Helligkeit</FlareText>
+            <FlareToggleGroup TValue="ThemeMode?" AriaLabelledBy="theme-mode-label" Mandatory Size="FlareSize.Sm"
+                              Value="ViewModel.Mode" ValueChanged="ViewModel.SelectMode">
+                @foreach (ThemeModeModel mode in ThemeViewModel.Modes)
+                {
+                    <FlareToggleButton @key="mode.Mode" Value="mode.Mode">@mode.Name</FlareToggleButton>
+                }
+            </FlareToggleGroup>
+        </FlareStack>
+    </FlareStack>
+}

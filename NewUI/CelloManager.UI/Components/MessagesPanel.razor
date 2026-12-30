@@ -1,0 +1,36 @@
+@using Flare.Icons
+@inherits ReactiveInjectableComponentBase<MessagesViewModel>
+
+@if(ViewModel is { Messages.Count: > 0 })
+{
+    <FlareDataGrid Items="ViewModel.Messages" RowKey="@(message => message.Id)" TableAriaLabel="Meldungen" Dense>
+        <Columns>
+            <FlareColumn Title="Zeit" Field="@(message => message.TimeText)"/>
+            <FlareColumn Title="Art">
+                <Template Context="message">
+                    <FlareStack Row Gap="FlareSpacing.XSmall" Align="FlareAlignItems.Center">
+                        <FlareIconView Value="@(message.IsWarning ? FlareIcons.Warning : FlareIcons.Error)" SizePx="20"
+                                       Color="@(message.IsWarning ? FlareColor.Warning : FlareColor.Error)"/>
+                        <FlareText>@message.Kind</FlareText>
+                    </FlareStack>
+                </Template>
+            </FlareColumn>
+            <FlareColumn Title="Herkunft" Field="@(message => message.Origin)"/>
+            <FlareColumn Title="Bereich">
+                <Template Context="message">
+                    <FlareText Style="overflow-wrap: anywhere">@message.Source</FlareText>
+                </Template>
+            </FlareColumn>
+            <FlareColumn Title="Meldung">
+                <Template Context="message">
+                    <FlareText Style="white-space: pre-line; overflow-wrap: anywhere">@message.Message</FlareText>
+                </Template>
+            </FlareColumn>
+        </Columns>
+    </FlareDataGrid>
+}
+else
+{
+    <FlareEmptyState Title="Keine Meldungen vorhanden"
+                     Description="Hier erscheinen Warnungen und Fehler dieses Browsers und des Servers."/>
+}
