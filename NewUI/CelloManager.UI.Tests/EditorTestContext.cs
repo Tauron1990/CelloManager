@@ -8,6 +8,7 @@ using ColloManager.Services;
 using ColloManager.Services.Data;
 using ColloManager.Services.Logic.Foil.SpoolManager;
 using ColloManager.Services.Logic.Foil.SpoolPriceManager;
+using ColloManager.Services.Logic.Log;
 using DynamicData;
 using Flare.Extensions;
 using Flare.Theme.MaterialDesign3Expressive;
@@ -33,12 +34,15 @@ public abstract class EditorTestContext : BunitContext
         Services.AddSingleton<ErrorDispatcher>();
         Services.AddSingleton<ISpoolManager>(Spools);
         Services.AddSingleton<ISpoolPriceManager>(Prices);
+        Services.AddSingleton<IServerLogManager>(ServerLog);
         CelloManagerUI.Register(Services);
     }
 
     private protected FakeSpoolManager Spools { get; } = new();
 
     private protected FakeSpoolPriceManager Prices { get; } = new();
+
+    private protected FakeServerLogManager ServerLog { get; } = new();
 
     protected ErrorDispatcher Dispatcher => Services.GetRequiredService<ErrorDispatcher>();
 
@@ -47,6 +51,7 @@ public abstract class EditorTestContext : BunitContext
         base.Dispose(disposing);
         Spools.Dispose();
         Prices.Dispose();
+        ServerLog.Dispose();
         CultureInfo.CurrentCulture = _previousCulture;
     }
 

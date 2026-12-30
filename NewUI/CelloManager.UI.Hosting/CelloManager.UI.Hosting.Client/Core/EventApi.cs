@@ -8,6 +8,7 @@ using System.Text.Json.Serialization.Metadata;
 using ColloManager.Services;
 using ColloManager.Services.Data;
 using ColloManager.Services.Logic.Foil.SpoolManager;
+using ColloManager.Services.Logic.Log;
 using DynamicData;
 using Microsoft.Extensions.Options;
 using ReflectionIT.DisposeGenerator.Attributes;
@@ -69,6 +70,8 @@ public sealed partial class EventApi : IEventApi
     public IObservable<bool> CanOrder => _canOrder.AsObservable();
 
     public IObservable<IChangeSet<PendingOrder, EntityId>> PendingOrders => _pendingOrders.Connect();
+
+    public IObservable<IChangeSet<LogEntry, EntityId>> ServerLog => throw new NotImplementedException();
 
     private void ClearCollections()
     {

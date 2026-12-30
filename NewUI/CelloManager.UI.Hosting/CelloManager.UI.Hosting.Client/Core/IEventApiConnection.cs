@@ -24,6 +24,9 @@ public interface IEventApiConnection
     [SseEvent(SsEventNames.Orders)]
     IObservable<string> PendingOrders { get; }
 
+    [SseEvent(SsEventNames.ServerLog)]
+    IObservable<string> ServerLog { get; }
+
     [SseEvent(nameof(EventTick))]
     IObservable<string> EventTick { get; }
 }

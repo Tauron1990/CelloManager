@@ -14,6 +14,7 @@ using ColloManager_Services;
 using ColloManager.Services;
 using ColloManager.Services.Data;
 using ColloManager.Services.Logic.Foil.SpoolManager;
+using ColloManager.Services.Logic.Log;
 using ColloManager.Services.Serialization;
 using DynamicData;
 using Microsoft.Extensions.Logging.Abstractions;
@@ -161,6 +162,35 @@ public sealed class EventReconnectTests
     }
 
     [Fact]
+    public async Task Reconnect_ReplacesTheServerLog()
+    {
+        using Fixture fixture = new();
+        LogEntry old = new(EntityId.CreateNew(), DateTimeOffset.UtcNow, LogSeverity.Error, "Test", "old");
+        LogEntry kept = old with { Id = EntityId.CreateNew(), Message = "kept" };
+        using IObservableCache<LogEntry, EntityId> log = fixture.Api.ServerLog.AsObservableCache();
+        fixture.Connection.Send(SsEventNames.ServerLog, Logged(old, kept));
+        Assert.Equal(2, log.Count);
+
+        await fixture.Interrupt();
+        Assert.Equal(2, log.Count);
+        fixture.Scheduler.AdvanceBy(TimeSpan.FromSeconds(1));
+        fixture.Connection.Send(SsEventNames.ServerLog, Logged(kept));
+
+        Assert.Equal(kept, Assert.Single(log.Items));
+    }
+
+    [Fact]
+    public async Task InterruptedConnection_IsReportedAsWarning()
+    {
+        using Fixture fixture = new();
+
+        await fixture.Interrupt();
+        await fixture.WaitForErrors(1);
+
+        Assert.Equal(LogSeverity.Warning, Assert.Single(fixture.Errors).Severity);
+    }
+
+    [Fact]
     public async Task RealSseConnection_OpensOneRequestPerSessionAndReadsTheStateAgain()
     {
         using StreamingHandler handler = new();
@@ -191,6 +221,9 @@ public sealed class EventReconnectTests
 
     private static Change<SpoolData, EntityId>[] Added(params SpoolData[] spools)
         => [.. spools.Select(spool => new Change<SpoolData, EntityId>(ChangeReason.Add, spool.Id, spool))];
+
+    private static Change<LogEntry, EntityId>[] Logged(params LogEntry[] entries)
+        => [.. entries.Select(entry => new Change<LogEntry, EntityId>(ChangeReason.Add, entry.Id, entry))];
 
     private static async Task Write<T>(PipeWriter writer, string name, T value)
         => await writer.WriteAsync(Encoding.UTF8.GetBytes($"event: {name}\ndata: {JsonSerializer.Serialize(value, CreateClientOptions())}\n\n"), TestContext.Current.CancellationToken);
@@ -236,6 +269,8 @@ public sealed class EventReconnectTests
 
         public EventApi Api { get; }
 
+        public IReadOnlyCollection<ErrorMessage> Errors => _errors;
+
         // On another thread with a limit, because reconnecting must not block the caller.
         public Task Interrupt(bool withError = true)
             => Task.Run(() => Connection.Interrupt(withError)).WaitAsync(Limit, TestContext.Current.CancellationToken);
@@ -260,7 +295,7 @@ public sealed class EventReconnectTests
         private static readonly string[] Names =
         [
             SsEventNames.CurrentSpools, SsEventNames.KnownSpools, SsEventNames.SpoolAmount, SsEventNames.CompledPrice,
-            SsEventNames.CanOrder, SsEventNames.Orders, nameof(EventTick),
+            SsEventNames.CanOrder, SsEventNames.Orders, SsEventNames.ServerLog, nameof(EventTick),
         ];
 
         private readonly HashSet<DateTimeOffset> _failures = [];
@@ -286,6 +321,8 @@ public sealed class EventReconnectTests
         public IObservable<string> CanOrder => Open(SsEventNames.CanOrder);
 
         public IObservable<string> PendingOrders => Open(SsEventNames.Orders);
+
+        public IObservable<string> ServerLog => Open(SsEventNames.ServerLog);
 
         public IObservable<string> EventTick => Open(nameof(EventTick));
 

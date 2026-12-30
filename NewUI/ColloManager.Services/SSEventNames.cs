@@ -13,4 +13,6 @@ public static class SsEventNames
     public const string CanOrder = "CanOrder";
 
     public const string Orders = "Orders";
+
+    public const string ServerLog = "ServerLog";
 }

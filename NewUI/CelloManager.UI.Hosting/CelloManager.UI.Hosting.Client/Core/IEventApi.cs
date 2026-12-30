@@ -1,4 +1,5 @@
 ﻿using ColloManager.Services.Data;
+using ColloManager.Services.Logic.Log;
 using DynamicData;
 
 namespace CelloManager.UI.Hosting.Client.Core;
@@ -16,4 +17,6 @@ public interface IEventApi
     IObservable<bool> CanOrder { get; }
 
     IObservable<IChangeSet<PendingOrder, EntityId>> PendingOrders { get; }
+
+    IObservable<IChangeSet<LogEntry, EntityId>> ServerLog { get; }
 }
