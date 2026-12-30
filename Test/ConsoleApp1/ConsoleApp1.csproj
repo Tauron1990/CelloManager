@@ -9,8 +9,6 @@
     </PropertyGroup>
 
     <ItemGroup>
-        <ProjectReference Include="..\..\NewUI\CelloManager.Core\CelloManager.Core.csproj"/>
-        <ProjectReference Include="..\..\Reimpl\CelloManager.Avalonia\CelloManager.Avalonia.csproj"/>
     </ItemGroup>
 
 </Project>
