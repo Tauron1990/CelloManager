@@ -21,13 +21,13 @@ namespace CelloManager.UI.Hosting.Tests;
 public sealed class FailureStatusCodeTests
 {
     private const string Orders = "/api/order-manager";
-    private const string Spools = "/api/spoolmanager";
+    private const string Spools = "/api/spool-manager";
     private static readonly SpoolData Spool = SpoolData.New("50", "Matt", 2, 5);
     private static readonly ErrorMessage Failure = new("Import", "Datensatz 2 ist ungültig");
 
     [Theory]
     [InlineData("import")]
-    [InlineData("legacyImport")]
+    [InlineData("legacy-import")]
     public async Task FailedImport_ReturnsUnprocessableContentWithTheError(string route)
     {
         await using IsolatedHostFactory factory = CreateFactory(Failure);
@@ -43,7 +43,7 @@ public sealed class FailureStatusCodeTests
 
     [Theory]
     [InlineData("import")]
-    [InlineData("legacyImport")]
+    [InlineData("legacy-import")]
     public async Task BlankImport_ReturnsUnprocessableContent(string route)
     {
         await using IsolatedHostFactory factory = CreateFactory();
@@ -56,7 +56,7 @@ public sealed class FailureStatusCodeTests
 
     [Theory]
     [InlineData("import")]
-    [InlineData("legacyImport")]
+    [InlineData("legacy-import")]
     public async Task SuccessfulImport_ReturnsOk(string route)
     {
         await using IsolatedHostFactory factory = CreateFactory();

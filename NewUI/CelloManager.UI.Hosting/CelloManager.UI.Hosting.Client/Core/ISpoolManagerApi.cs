@@ -10,13 +10,13 @@ public interface ISpoolManagerApi
     [Post("/validate")]
     Task<bool> ValidateName([Body] ValidateNameRequest request);
 
-    [Post("/validateModify")]
+    [Post("/validate-modify")]
     Task<bool> ValidateModifyName([Body] OldValidateNameRequest request);
 
     [Get("/exist")]
     Task<bool> Exist([Query("name")] SpoolName name, [Query("category")] SpoolCategory category);
 
-    [Get("/canDelete/{spool}")]
+    [Get("/can-delete/{spool}")]
     Task<bool> CanDelete(EntityId spool);
 
     [Post("/create")]
@@ -31,7 +31,7 @@ public interface ISpoolManagerApi
     [Post("/import")]
     Task ImportFromJson([Body] string data);
 
-    [Post("/legacyImport")]
+    [Post("/legacy-import")]
     Task ImportFromLegacy([Body] string data);
 
     [Post("/delete")]

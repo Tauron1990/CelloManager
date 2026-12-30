@@ -1,9 +1,10 @@
-﻿using ColloManager.Services.Logic.Foil.Orders;
+﻿using CelloManager.Core.Logic.Foil;
+using ColloManager.Services.Logic.Foil.Orders;
 using ColloManager.Services.Logic.Foil.SpoolManager;
 using ColloManager.Services.Logic.Foil.SpoolPriceManager;
 using Microsoft.Extensions.DependencyInjection;
 
-namespace CelloManager.Core.Logic.Foil;
+namespace CelloManager.Core.Logic;
 
 public static class LogicModule
 {

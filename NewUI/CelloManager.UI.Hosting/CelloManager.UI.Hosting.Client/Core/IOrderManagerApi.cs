@@ -7,9 +7,6 @@ namespace CelloManager.UI.Hosting.Client.Core;
 [RestApi]
 public interface IOrderManagerApi
 {
-    [Get("/")]
-    Task<PendingOrder> GetAll();
-
     [Post("/place-order")]
     Task<bool> PlaceOrder();
 

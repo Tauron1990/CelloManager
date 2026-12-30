@@ -5,7 +5,6 @@ How a service is defined, implemented and carried from the backend to the client
 - **Must** marks a rule that keeps the application working. **Should** marks a convention; deviate only with a reason.
 - `Sample` stands for the name of the feature. The code was compiled and tested in a disposable copy of the repository; it is not part of the solution.
 - `AGENTS.md` takes precedence on data safety, deployment and UI rules. [Plan.md](../Plan.md) governs planning: a new service spans several layers and therefore needs a plan.
-- Existing code that does not follow this document is listed under [Known deviations](#known-deviations). Do not copy it.
 
 ## The principle
 
@@ -55,6 +54,7 @@ Paths are relative to `NewUI`, except for the database project. `Client` and `Ho
 - Values with rules **must** be Vogen value objects instead of plain `string`, `int` or `double`. `Validate` holds the rule and `NormalizeInput` the clean-up, so that server and client share both. Validation messages are German because users see them.
 - Entities are immutable `sealed record`s that implement `IHasId`.
 - If a natural key identifies the entity, derive the id from it with `EntityId.Create` and a namespace GUID of its own. This prevents duplicates. Otherwise use `EntityId.CreateNew()`. Never change a namespace GUID later: every stored id would become invalid.
+- Misspelled names such as `Compled`, `Knowen` and `Lenght` are part of contracts and JSON. Keep them where they exist, but do not use them in new names.
 
 ```csharp
 [ValueObject<string>]
@@ -280,9 +280,9 @@ For a stream, extend three files:
 |---|---|
 | `IEventApiConnection` | `[SseEvent(SsEventNames.Samples)] IObservable<string> Samples { get; }` (raw JSON) |
 | `IEventApi` | The typed stream, as in the contract |
-| `EventApi` | `ConnectComplex` with an `IntermediateCache` for collections, `ConnectSimple` for single values |
+| `EventApi` | A new entry in `streams` in the constructor: `ReadChanges` and an `IntermediateCache` for collections, `ReadValue` and a `ReplaySubject` for single values. A new cache must also be cleared in `ClearCollections` |
 
-`EventApi` is a singleton that keeps the latest state. View models created later receive it immediately without another request.
+`EventApi` is a singleton that keeps the latest state. View models created later receive it immediately without another request. `EventApi` restores a lost connection for all streams together, with growing delays up to 30 seconds. 30 seconds without an event also count as lost. The first event of the new connection clears the collections, because the server sends nothing for empty ones.
 
 ## 10. Client proxy
 
@@ -339,6 +339,8 @@ collection.AddScoped<ISampleManager, SampleManagerApi>();
 
 Server and client each have their own `ErrorDispatcher`. Nothing subscribes to the one on the server: `Send` there does **not** reach a browser. Errors that users should see must be part of the response.
 
+Code that runs in the browser must not start threads. `ObserveOn(Scheduler.Default)` does that and throws there, although all tests pass; `ErrorDispatcher` shows the alternative.
+
 ## Tests
 
 | Project | What to test |
@@ -366,15 +368,3 @@ Server and client each have their own `ErrorDispatcher`. Nothing subscribes to t
 - [ ] Tests in all four projects
 
 For a new method in an existing service, the contract, manager, endpoint, REST interface, proxy, `SerializerContext` and fakes change together.
-
-## Known deviations
-
-State of 2026-12-30. Not a template for new code; fix them only as a separate task.
-
-- **Lost event connections are not restored.** `EventApi.TryReconnect` first runs an action that always throws inside the retry pipeline. The pipeline therefore always ends with that exception and the actual reconnect below it is never reached. After an interruption, users have to reload the page.
-- Several endpoints of the spool manager check the body only with `ArgumentNullException.ThrowIfNull`. Missing properties can cause 500 instead of 400.
-- `/api/spoolmanager/export` returns 200 even if the export fails.
-- `/api/spoolmanager` and its sub-routes `canDelete`, `validateModify` and `legacyImport` are not in kebab case.
-- `IOrderManager.GetAll` does not return the orders but one new `PendingOrder` made of the whole stock.
-- `LogicModule` is in the namespace `Logic.Foil`, although it registers all managers.
-- Misspelled names such as `Compled`, `Knowen` and `Lenght` are part of contracts and JSON. Keep them where they exist, but do not use them in new names.

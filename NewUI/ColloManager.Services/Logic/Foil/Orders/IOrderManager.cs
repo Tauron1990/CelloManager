@@ -8,7 +8,6 @@ public interface IOrderManager
 {
     IObservable<bool> CanOrder { get; }
     IObservable<IChangeSet<PendingOrder, EntityId>> Orders { get; }
-    Task<PendingOrder> GetAll();
     Task<bool> PlaceOrder();
 
     /// <summary>

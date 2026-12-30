@@ -18,14 +18,11 @@ public static class OrderManagerApi
                 app.UseEndpoints(
                     b =>
                     {
-                        b.MapGet("/", GetAll);
                         b.MapPost("/place-order", PlaceOrder);
                         b.MapPost("/compled", CompledOrder);
                     });
             });
     }
-
-    private static Task<PendingOrder> GetAll([FromServices] IOrderManager orderManager) => orderManager.GetAll();
 
     private static Task<bool> PlaceOrder([FromServices] IOrderManager orderManager) => orderManager.PlaceOrder();
 

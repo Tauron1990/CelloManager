@@ -1,4 +1,5 @@
-﻿using ColloManager.Services.Data;
+﻿using System.Diagnostics.CodeAnalysis;
+using ColloManager.Services.Data;
 using ColloManager.Services.Logic.Foil.SpoolManager;
 using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Mvc;
@@ -10,7 +11,7 @@ public static class SpoolManagerApi
     public static void RegisterEndpoints(WebApplication application)
     {
         application.Map(
-            "/api/spoolmanager",
+            "/api/spool-manager",
             builder =>
             {
                 builder.UseRouting();
@@ -18,15 +19,15 @@ public static class SpoolManagerApi
                     api =>
                     {
                         api.MapGet("/exist", Exist);
-                        api.MapGet("/canDelete/{spool}", CanDelete);
+                        api.MapGet("/can-delete/{spool}", CanDelete);
                         api.MapGet("/export", ExportToJson);
 
                         api.MapPost("/validate", ValidateName);
-                        api.MapPost("/validateModify", ValidateModifyName);
+                        api.MapPost("/validate-modify", ValidateModifyName);
                         api.MapPost("/create", CreateSpool);
                         api.MapPost("/update", UpdateSpool);
                         api.MapPost("/import", ImportFromJson);
-                        api.MapPost("/legacyImport", ImportFromLegacy);
+                        api.MapPost("/legacy-import", ImportFromLegacy);
                         api.MapPost("/delete", Delete);
                         api.MapPost("/decrement", RunDecrement);
                         api.MapPost("/increment", RunIncrement);
@@ -35,11 +36,7 @@ public static class SpoolManagerApi
     }
 
     private static async Task<bool> ValidateName([FromServices] ISpoolManager manager, [FromBody] ValidateNameRequest request)
-    {
-        ArgumentNullException.ThrowIfNull(request);
-
-        return await manager.ValidateName(request).ConfigureAwait(false);
-    }
+        => await manager.ValidateName(request).ConfigureAwait(false);
 
     private static async Task<Results<Ok<bool>, ProblemHttpResult>> ValidateModifyName([FromServices] ISpoolManager manager, [FromBody] OldValidateNameRequest request)
     {
@@ -52,21 +49,21 @@ public static class SpoolManagerApi
     }
 
     private static async Task<bool> Exist([FromServices] ISpoolManager manager, [FromQuery] SpoolName name, [FromQuery] SpoolCategory category)
-    {
-        ArgumentNullException.ThrowIfNull(name);
-        ArgumentNullException.ThrowIfNull(category);
-
-        return await manager.Exist(name, category).ConfigureAwait(false);
-    }
+        => await manager.Exist(name, category).ConfigureAwait(false);
 
     private static async Task<bool> CanDelete([FromServices] ISpoolManager manager, [FromRoute] EntityId spool)
         => await manager.CanDelete(spool).ConfigureAwait(false);
 
-    private static async Task<bool> CreateSpool([FromServices] ISpoolManager manager, [FromBody] SpoolData data)
+    // The id is optional, because the manager derives it.
+    private static async Task<Results<Ok<bool>, ProblemHttpResult>> CreateSpool([FromServices] ISpoolManager manager, [FromBody] SpoolData data)
     {
-        ArgumentNullException.ThrowIfNull(data);
+        if(!HasContent(data))
+        {
+            return TypedResults.Problem("Name, category, amount and needAmount are required.", statusCode: StatusCodes.Status400BadRequest);
+        }
 
-        return await manager.CreateSpool(data.Name, data.Category, data.Amount, data.NeedAmount).ConfigureAwait(false);
+        bool created = await manager.CreateSpool(data.Name, data.Category, data.Amount, data.NeedAmount).ConfigureAwait(false);
+        return TypedResults.Ok(created);
     }
 
     private static async Task<Results<Ok<bool>, ProblemHttpResult>> UpdateSpool([FromServices] ISpoolManager manager, [FromBody] UpdateSpoolRequest request)
@@ -81,13 +78,19 @@ public static class SpoolManagerApi
     }
 
     // Properties missing in the JSON leave the value objects uninitialized, which would throw on first access.
-    private static bool IsComplete(SpoolData? spool)
+    private static bool IsComplete([NotNullWhen(true)] SpoolData? spool)
+        => HasContent(spool) && spool.Id.IsInitialized();
+
+    private static bool HasContent([NotNullWhen(true)] SpoolData? spool)
         => spool is { Name: not null, Category: not null }
-        && spool.Id.IsInitialized()
         && spool.Amount.IsInitialized()
         && spool.NeedAmount.IsInitialized();
 
-    private static async Task<ExportResult> ExportToJson([FromServices] ISpoolManager manager) => await manager.ExportToJson().ConfigureAwait(false);
+    private static async Task<Results<Ok<ExportResult>, UnprocessableEntity<ErrorMessage>>> ExportToJson([FromServices] ISpoolManager manager)
+    {
+        ExportResult result = await manager.ExportToJson().ConfigureAwait(false);
+        return result is ErrorMessage error ? TypedResults.UnprocessableEntity(error) : TypedResults.Ok(result);
+    }
 
     private static async Task<Results<Ok, UnprocessableEntity<ErrorMessage>>> ImportFromJson(
         [FromServices] ISpoolManager manager,
@@ -126,24 +129,38 @@ public static class SpoolManagerApi
     private static Results<Ok, UnprocessableEntity<ErrorMessage>> ToResult(ErrorMessage? error)
         => error is null ? TypedResults.Ok() : TypedResults.UnprocessableEntity(error);
 
-    private static async Task<bool> Delete([FromServices] ISpoolManager manager, [FromBody] SpoolData model)
+    private static async Task<Results<Ok<bool>, ProblemHttpResult>> Delete([FromServices] ISpoolManager manager, [FromBody] SpoolData model)
     {
-        ArgumentNullException.ThrowIfNull(model);
+        if(!IsComplete(model))
+        {
+            return IncompleteSpool();
+        }
 
-        return await manager.Delete(model).ConfigureAwait(false);
+        return TypedResults.Ok(await manager.Delete(model).ConfigureAwait(false));
     }
 
-    private static async Task RunDecrement([FromServices] ISpoolManager manager, [FromBody] SpoolData model)
+    private static async Task<Results<Ok, ProblemHttpResult>> RunDecrement([FromServices] ISpoolManager manager, [FromBody] SpoolData model)
     {
-        ArgumentNullException.ThrowIfNull(model);
+        if(!IsComplete(model))
+        {
+            return IncompleteSpool();
+        }
 
         await manager.RunDecrement(model).ConfigureAwait(false);
+        return TypedResults.Ok();
     }
 
-    private static async Task RunIncrement([FromServices] ISpoolManager manager, [FromBody] SpoolData model)
+    private static async Task<Results<Ok, ProblemHttpResult>> RunIncrement([FromServices] ISpoolManager manager, [FromBody] SpoolData model)
     {
-        ArgumentNullException.ThrowIfNull(model);
+        if(!IsComplete(model))
+        {
+            return IncompleteSpool();
+        }
 
         await manager.RunIncrement(model).ConfigureAwait(false);
+        return TypedResults.Ok();
     }
+
+    private static ProblemHttpResult IncompleteSpool()
+        => TypedResults.Problem("A complete spool is required.", statusCode: StatusCodes.Status400BadRequest);
 }

@@ -36,8 +36,6 @@ internal sealed class FakeOrderManager : IOrderManager, IDisposable
 
     public IObservable<IChangeSet<PendingOrder, EntityId>> Orders => Pending.Connect();
 
-    public Task<PendingOrder> GetAll() => throw new NotSupportedException();
-
     public Task<bool> PlaceOrder()
     {
         if(RequestError is not null)

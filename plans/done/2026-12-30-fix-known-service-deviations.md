@@ -1,6 +1,6 @@
 # Fix the known deviations from the service specification
 
-- **Status:** ready
+- **Status:** done
 - **Recommended implementer:** Sonnet, because the changes span several layers but the design is decided and the only risky part, the reconnect in step 2, is given as compiled code that was tested in a real browser.
 
 ## Goal
@@ -129,7 +129,7 @@ Then run the four test commands and expect the results stated above.
 
 Steps 7, 11, 15 and 16 change several files, because each is one mechanical change or does not compile in between. Between steps 3 and 7, existing tests with the old routes fail as stated.
 
-### [ ] Step 1: Deliver errors without a dedicated thread
+### [x] Step 1: Deliver errors without a dedicated thread
 
 - **File:** `NewUI/ColloManager.Services/ErrorDispatcher.cs` (modify)
 - **Location:** `Errors`, at the anchor `_errors.ObserveOn(Scheduler.Default)`, and before the anchor `[Dispose] private readonly Subject<ErrorMessage> _errors`
@@ -144,7 +144,7 @@ Steps 7, 11, 15 and 16 change several files, because each is one mechanical chan
 - **Expected:** 26/26 passed.
 - **If it fails:** follow the stop rules.
 
-### [ ] Step 2: Restore the event connection
+### [x] Step 2: Restore the event connection
 
 - **File:** `Client/Core/EventApi.cs` (modify)
 - **Read first:** the whole file and `Client/Core/IEventApiConnection.cs`
@@ -245,7 +245,7 @@ Steps 7, 11, 15 and 16 change several files, because each is one mechanical chan
 - **Expected:** all 9 tests in `EventReconnectTests` pass; 49 failures remain, all in `SpoolManagerContractTests`.
 - **If it fails:** follow the stop rules.
 
-### [ ] Step 3: Correct the endpoints of the spool manager
+### [x] Step 3: Correct the endpoints of the spool manager
 
 - **File:** `Host/Services/SpoolManagerApi.cs` (modify)
 - **Read first:** `UpdateSpool`, `IsComplete` and `ToResult` in the same file
@@ -264,7 +264,7 @@ Steps 7, 11, 15 and 16 change several files, because each is one mechanical chan
 - **Expected:** compiles; 37 failures. In `SpoolManagerContractTests` only `ClientProxy_ReturnsTheExportOrItsError`, `ClientRegistration_ReachesEveryRoute` and the case `/api/order-manager/` of `RemovedRoute_ReturnsNotFound` fail. The other failures are existing tests that still use the old routes until step 7.
 - **If it fails:** follow the stop rules.
 
-### [ ] Step 4: Use the new sub-routes in the client
+### [x] Step 4: Use the new sub-routes in the client
 
 - **File:** `Client/Core/ISpoolManagerApi.cs` (modify)
 - **Location:** at the anchors `[Post("/validateModify")]`, `[Get("/canDelete/{spool}")]` and `[Post("/legacyImport")]`
@@ -273,7 +273,7 @@ Steps 7, 11, 15 and 16 change several files, because each is one mechanical chan
 - **Expected:** exit code 0.
 - **If it fails:** follow the stop rules.
 
-### [ ] Step 5: Use the new base path in the client
+### [x] Step 5: Use the new base path in the client
 
 - **File:** `Client/Core/ClientCoreConfig.cs` (modify)
 - **Location:** at the anchor `"api/spoolmanager"`
@@ -283,7 +283,7 @@ Steps 7, 11, 15 and 16 change several files, because each is one mechanical chan
 - **Expected:** exit code 0.
 - **If it fails:** follow the stop rules.
 
-### [ ] Step 6: Return a failed export as a value
+### [x] Step 6: Return a failed export as a value
 
 - **File:** `Client/Core/SpoolManagerApi.cs` (modify)
 - **Location:** replace the whole member at the anchor `public Task<ExportResult> ExportToJson()`
@@ -293,7 +293,7 @@ Steps 7, 11, 15 and 16 change several files, because each is one mechanical chan
 - **Expected:** 35 failures: the case `/api/order-manager/` of `RemovedRoute_ReturnsNotFound` and the existing tests with old routes.
 - **If it fails:** follow the stop rules.
 
-### [ ] Step 7: Use the new routes in the existing tests
+### [x] Step 7: Use the new routes in the existing tests
 
 - **Files:** in `HostTests`: `ApiRoutingTests.cs`, `CrossSiteProtectionTests.cs`, `FailureStatusCodeTests.cs`, `SpaFallbackMethodTests.cs`, `SpoolRequestResultTests.cs`, `SpoolRequestValidationTests.cs` (modify)
 - **Change:** Replace every `/api/spoolmanager` with `/api/spool-manager`, every `legacyImport` with `legacy-import` and every `"validateModify"` (with quotation marks) with `"validate-modify"`. Change nothing else.
@@ -302,7 +302,7 @@ Steps 7, 11, 15 and 16 change several files, because each is one mechanical chan
 - **Expected:** exactly 1 failure: the case `/api/order-manager/` of `RemovedRoute_ReturnsNotFound`.
 - **If it fails:** follow the stop rules.
 
-### [ ] Step 8: Remove the order query from the order tests
+### [x] Step 8: Remove the order query from the order tests
 
 - **File:** `NewUI/CelloManager.Core.Tests/OrderCompletionTests.cs` (modify)
 - **Change:**
@@ -312,7 +312,7 @@ Steps 7, 11, 15 and 16 change several files, because each is one mechanical chan
 - **Expected:** 78/78 passed.
 - **If it fails:** follow the stop rules.
 
-### [ ] Step 9: Prepare the delivery tests
+### [x] Step 9: Prepare the delivery tests
 
 - **File:** `NewUI/CelloManager.Core.Tests/DeliveryBookingTests.cs` (modify)
 - **Location:** at the anchor `using OrderManager manager = new(`
@@ -321,7 +321,7 @@ Steps 7, 11, 15 and 16 change several files, because each is one mechanical chan
 - **Expected:** 78/78 passed.
 - **If it fails:** follow the stop rules.
 
-### [ ] Step 10: Remove the endpoint
+### [x] Step 10: Remove the endpoint
 
 - **File:** `Host/Services/OrderManagerApi.cs` (modify)
 - **Change:** Remove the line `b.MapGet("/", GetAll);` and the method `GetAll`.
@@ -329,7 +329,7 @@ Steps 7, 11, 15 and 16 change several files, because each is one mechanical chan
 - **Expected:** 157/157 passed.
 - **If it fails:** follow the stop rules.
 
-### [ ] Step 11: Remove the query from the backend
+### [x] Step 11: Remove the query from the backend
 
 - **Files:** `NewUI/ColloManager.Services/Logic/Foil/Orders/IOrderManager.cs`, then `NewUI/CelloManager.Core/Logic/Foil/OrderManager.cs` (modify)
 - **Change:**
@@ -339,7 +339,7 @@ Steps 7, 11, 15 and 16 change several files, because each is one mechanical chan
 - **Expected:** 78/78 passed.
 - **If it fails:** follow the stop rules.
 
-### [ ] Step 12: Remove the query from the client proxy
+### [x] Step 12: Remove the query from the client proxy
 
 - **File:** `Client/Core/OrderManagerApi.cs` (modify)
 - **Location:** at the anchor `public Task<PendingOrder> GetAll() => orders.GetAll();`
@@ -348,7 +348,7 @@ Steps 7, 11, 15 and 16 change several files, because each is one mechanical chan
 - **Expected:** exit code 0.
 - **If it fails:** follow the stop rules.
 
-### [ ] Step 13: Remove the query from the REST interface
+### [x] Step 13: Remove the query from the REST interface
 
 - **File:** `Client/Core/IOrderManagerApi.cs` (modify)
 - **Location:** at the anchor `Task<PendingOrder> GetAll();`
@@ -357,7 +357,7 @@ Steps 7, 11, 15 and 16 change several files, because each is one mechanical chan
 - **Expected:** 157/157 passed.
 - **If it fails:** follow the stop rules.
 
-### [ ] Step 14: Remove the query from the fake
+### [x] Step 14: Remove the query from the fake
 
 - **File:** `NewUI/CelloManager.UI.Tests/FakeOrderManager.cs` (modify)
 - **Location:** at the anchor `public Task<PendingOrder> GetAll() => throw new NotSupportedException();`
@@ -366,7 +366,7 @@ Steps 7, 11, 15 and 16 change several files, because each is one mechanical chan
 - **Expected:** 107/107 passed.
 - **If it fails:** follow the stop rules.
 
-### [ ] Step 15: Move `LogicModule`
+### [x] Step 15: Move `LogicModule`
 
 - **Files:** `NewUI/CelloManager.Core/Logic/LogicModule.cs` (moved), `NewUI/CelloManager.Core/BackEndExtensions.cs` (modify)
 - **Change:**
@@ -377,7 +377,7 @@ Steps 7, 11, 15 and 16 change several files, because each is one mechanical chan
 - **Expected:** 78/78 passed.
 - **If it fails:** follow the stop rules.
 
-### [ ] Step 16: Update the documentation
+### [x] Step 16: Update the documentation
 
 - **Files:** `NewUI/CelloManager.UI.Hosting/README.md`, `AGENTS.md`, `docs/service-specification.md` (modify)
 - **Change:**
@@ -418,8 +418,8 @@ Before the deployment, change external scripts to the new routes. Browser tabs t
 
 ## Completion checklist
 
-- [ ] 1 to 5: `EventReconnectTests`
-- [ ] 6: `ErrorDispatcherTests`
-- [ ] 7 to 9: `SpoolManagerContractTests`
-- [ ] 10: step 15, Core tests
-- [ ] Existing tests pass; documentation updated
+- [x] 1 to 5: `EventReconnectTests`
+- [x] 6: `ErrorDispatcherTests`
+- [x] 7 to 9: `SpoolManagerContractTests`
+- [x] 10: step 15, Core tests
+- [x] Existing tests pass; documentation updated

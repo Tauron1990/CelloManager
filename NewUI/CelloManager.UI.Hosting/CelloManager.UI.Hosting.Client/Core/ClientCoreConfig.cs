@@ -19,7 +19,7 @@ public static class ClientCoreConfig
         collection.AddTransient<RestApiSettings>(sp => new RestApiSettings { ContentSerializer = new SystemTextJsonContentSerializer(sp.GetRequiredService<IOptions<JsonSerializerOptions>>().Value) });
         collection.AddTransient<IEventApiConnection>(sp => GetSseService<IEventApiConnection>(sp, baseUri, "api/Events"));
 
-        collection.AddTransient(GetRestService<ISpoolManagerApi>(baseUri, "api/spoolmanager"));
+        collection.AddTransient(GetRestService<ISpoolManagerApi>(baseUri, "api/spool-manager"));
         collection.AddTransient(GetRestService<ISpoolPriceManagerApi>(baseUri, "api/spool-price-manager"));
         collection.AddTransient(GetRestService<IOrderManagerApi>(baseUri, "api/order-manager"));
 

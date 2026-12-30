@@ -28,7 +28,18 @@ public sealed class SpoolManagerApi(IEventApi eventApiConnection, ISpoolManagerA
     public Task<bool> UpdateSpool(SpoolData old, SpoolName? name, SpoolCategory? category, SpoolAmount amount, SpoolAmount needAmount)
         => spoolManagerApi.UpdateSpool(new UpdateSpoolRequest(old, name, category, amount, needAmount));
 
-    public Task<ExportResult> ExportToJson() => spoolManagerApi.ExportToJson();
+    public async Task<ExportResult> ExportToJson()
+    {
+        try
+        {
+            return await spoolManagerApi.ExportToJson().ConfigureAwait(false);
+        }
+        catch (ApiException e) when (e.StatusCode == HttpStatusCode.UnprocessableEntity)
+        {
+            return await e.GetContentAsAsync<ErrorMessage>().ConfigureAwait(false)
+                ?? new ErrorMessage("Export", e.Message);
+        }
+    }
 
     public Task<ErrorMessage?> ImportFromJson(string data) => RunImport(spoolManagerApi.ImportFromJson(data));
 

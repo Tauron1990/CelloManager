@@ -10,6 +10,9 @@ namespace ColloManager.Services;
 [Disposable]
 public sealed partial class ErrorDispatcher(ILoggerFactory loggerFactory)
 {
+    // ObserveOn would otherwise start a dedicated thread, which the browser does not support.
+    private static readonly IScheduler DeliveryScheduler = Scheduler.Default.DisableOptimizations(typeof(ISchedulerLongRunning));
+
     [Dispose] private readonly Subject<ErrorMessage> _errors = new();
 
     public IObservable<ErrorMessage> Errors
@@ -17,7 +20,7 @@ public sealed partial class ErrorDispatcher(ILoggerFactory loggerFactory)
         get
         {
             ThrowIfDisposed();
-            return _errors.ObserveOn(Scheduler.Default).AsObservable();
+            return _errors.ObserveOn(DeliveryScheduler).AsObservable();
         }
     }
 

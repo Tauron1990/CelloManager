@@ -38,7 +38,7 @@ public sealed class SpaFallbackMethodTests
 
     [Theory]
     [InlineData("/api/not-a-route")]
-    [InlineData("/api/spoolmanager/not-a-route")]
+    [InlineData("/api/spool-manager/not-a-route")]
     public async Task UnknownApiRoutes_StayNotFoundForWrites(string path)
     {
         using HttpResponseMessage response = await Send("POST", path);

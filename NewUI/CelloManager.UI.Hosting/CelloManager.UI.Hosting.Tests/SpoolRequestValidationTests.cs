@@ -35,13 +35,13 @@ public sealed class SpoolRequestValidationTests
     [InlineData("""{"old":null,"name":"60","category":"Matt"}""")]
     [InlineData("""{"old":{},"name":"60","category":"Matt"}""")]
     [InlineData("""{"old":{"name":"50","category":"Matt","amount":2,"needAmount":5},"name":"60","category":"Matt"}""")]
-    public Task IncompleteValidateModify_ReturnsBadRequest(string json) => AssertRejected("validateModify", json);
+    public Task IncompleteValidateModify_ReturnsBadRequest(string json) => AssertRejected("validate-modify", json);
 
     [Theory]
     [InlineData("update", $$"""{"oldData":{{Spool}},"name":"60","category":"Matt","amount":7,"needAmount":5}""", nameof(ISpoolManager.UpdateSpool))]
     [InlineData("update", $$"""{"oldData":{{Spool}},"amount":7,"needAmount":5}""", nameof(ISpoolManager.UpdateSpool))]
-    [InlineData("validateModify", $$"""{"old":{{Spool}},"name":"60","category":"Matt"}""", nameof(ISpoolManager.ValidateModifyName))]
-    [InlineData("validateModify", $$"""{"old":{{Spool}}}""", nameof(ISpoolManager.ValidateModifyName))]
+    [InlineData("validate-modify", $$"""{"old":{{Spool}},"name":"60","category":"Matt"}""", nameof(ISpoolManager.ValidateModifyName))]
+    [InlineData("validate-modify", $$"""{"old":{{Spool}}}""", nameof(ISpoolManager.ValidateModifyName))]
     public async Task CompleteRequest_ReturnsTheResultOfTheManager(string route, string json, string expectedCall)
     {
         (HttpStatusCode status, string body, RecordingSpoolManager manager) = await Post(route, json);
@@ -77,7 +77,7 @@ public sealed class SpoolRequestValidationTests
         using HttpClient client = factory.CreateClient();
         using StringContent content = new(json, Encoding.UTF8, "application/json");
 
-        using HttpResponseMessage response = await client.PostAsync($"/api/spoolmanager/{route}", content, TestContext.Current.CancellationToken);
+        using HttpResponseMessage response = await client.PostAsync($"/api/spool-manager/{route}", content, TestContext.Current.CancellationToken);
 
         return (response.StatusCode, await response.Content.ReadAsStringAsync(TestContext.Current.CancellationToken), (RecordingSpoolManager)manager);
     }

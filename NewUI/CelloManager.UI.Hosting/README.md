@@ -32,7 +32,7 @@ example, `--DatabaseDirectory=C:\Temp\cello`) to use another directory; it is cr
 
 ## Import directories
 
-Path-based imports (`/api/spoolmanager/import` and `/api/spoolmanager/legacyImport`) only open files below permitted
+Path-based imports (`/api/spool-manager/import` and `/api/spool-manager/legacy-import`) only open files below permitted
 directories. By default this is `Documents\CelloManager\Import` of the account running the host; the directory is not
 created automatically. Configure `Import:AllowedDirectories` to use other directories:
 
@@ -57,6 +57,7 @@ created automatically. Configure `Import:AllowedDirectories` to use other direct
 - A JSON import must be a non-empty list whose records all contain `Name`, `Category`, `Amount` and `NeedAmount`; field
   names ignore case. Amounts are whole numbers from -1 (not set) to 32766. One invalid record rejects the whole import.
 - A failed import returns status 422 with `name` and `message` as JSON; a successful import returns 200.
+- `/api/spool-manager/export` answers a failed export in the same way.
 
 ## Protection against foreign websites
 

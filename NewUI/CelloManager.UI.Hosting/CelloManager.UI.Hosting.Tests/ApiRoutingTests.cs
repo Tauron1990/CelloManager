@@ -24,7 +24,7 @@ public sealed class ApiRoutingTests
         await using IsolatedHostFactory factory = CreateFactory(manager);
         using HttpClient client = factory.CreateClient();
 
-        using HttpResponseMessage response = await client.GetAsync("/api/spoolmanager/export", TestContext.Current.CancellationToken);
+        using HttpResponseMessage response = await client.GetAsync("/api/spool-manager/export", TestContext.Current.CancellationToken);
 
         string body = await response.Content.ReadAsStringAsync(TestContext.Current.CancellationToken);
         Assert.True(response.IsSuccessStatusCode, $"{response.StatusCode}: {body}");
@@ -45,7 +45,7 @@ public sealed class ApiRoutingTests
         string body = await response.Content.ReadAsStringAsync(TestContext.Current.CancellationToken);
         Assert.True(response.StatusCode == HttpStatusCode.NotFound, $"{response.StatusCode}: {body}");
 
-        using HttpResponseMessage nestedResponse = await client.GetAsync("/api/spoolmanager/not-a-route", TestContext.Current.CancellationToken);
+        using HttpResponseMessage nestedResponse = await client.GetAsync("/api/spool-manager/not-a-route", TestContext.Current.CancellationToken);
         Assert.Equal(HttpStatusCode.NotFound, nestedResponse.StatusCode);
     }
 
@@ -57,7 +57,7 @@ public sealed class ApiRoutingTests
         await using IsolatedHostFactory factory = CreateFactory(manager, "/mounted");
         using HttpClient client = factory.CreateClient();
 
-        using HttpResponseMessage response = await client.GetAsync("/mounted/api/spoolmanager/export", TestContext.Current.CancellationToken);
+        using HttpResponseMessage response = await client.GetAsync("/mounted/api/spool-manager/export", TestContext.Current.CancellationToken);
 
         string body = await response.Content.ReadAsStringAsync(TestContext.Current.CancellationToken);
         Assert.True(response.IsSuccessStatusCode, $"{response.StatusCode}: {body}");

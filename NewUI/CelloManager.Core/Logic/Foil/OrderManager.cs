@@ -1,5 +1,4 @@
 ﻿using System.Collections.Immutable;
-using System.Reactive.Disposables;
 using System.Reactive.Linq;
 using CelloManager.Core.Data;
 using ColloManager.Services;
@@ -7,26 +6,20 @@ using ColloManager.Services.Data;
 using ColloManager.Services.Logic.Foil.Orders;
 using DynamicData;
 using Microsoft.Extensions.Logging;
-using ReflectionIT.DisposeGenerator.Attributes;
 using EntityId = ColloManager.Services.Data.EntityId;
 
 namespace CelloManager.Core.Logic.Foil;
 
-[Disposable]
-public sealed partial class OrderManager : IOrderManager, IDisposable
+public sealed class OrderManager : IOrderManager
 {
-    [Dispose] private readonly CompositeDisposable _disposer = new();
-
     private readonly ILogger<OrderManager> _logger;
     private readonly SpoolRepository _repository;
-    private readonly IObservableCache<SpoolData, EntityId> _spools;
 
     public OrderManager(SpoolRepository repository, ILogger<OrderManager> logger)
     {
         _repository = repository;
         _logger = logger;
 
-        _spools = repository.Spools.AsObservableCache().DisposeWith(_disposer);
         Orders = repository.Orders;
 
         CanOrder = repository.Spools.QueryWhenChanged().Select(q => q.Items).StartWith()
@@ -40,11 +33,6 @@ public sealed partial class OrderManager : IOrderManager, IDisposable
     public IObservable<bool> CanOrder { get; }
 
     public IObservable<IChangeSet<PendingOrder, EntityId>> Orders { get; }
-
-    public Task<PendingOrder> GetAll()
-    {
-        return Task.FromResult(PendingOrder.New(_spools.Items, data => data.Amount));
-    }
 
     public async Task<bool> PlaceOrder()
     {
