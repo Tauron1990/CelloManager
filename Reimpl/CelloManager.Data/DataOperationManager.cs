@@ -13,8 +13,7 @@ public sealed partial class DataOperationManager
     private readonly IServiceScopeFactory _scopeFactory;
     private readonly Task _workerThread;
 
-    [Dispose]
-    private readonly BlockingCollection<DatabaseWorkitem> _workitems = new();
+    [Dispose] private readonly BlockingCollection<InternalWorkItem> _workitems = new();
 
     private bool _needMigration = true;
 
@@ -32,7 +31,7 @@ public sealed partial class DataOperationManager
             string databaseDic = Path.Combine(
                 Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),
                 "Tauron", "CelloManager");
-            if (!Directory.Exists(databaseDic))
+            if(!Directory.Exists(databaseDic))
             {
                 Directory.CreateDirectory(databaseDic);
             }
@@ -47,42 +46,48 @@ public sealed partial class DataOperationManager
         await _workerThread.ConfigureAwait(false);
     }
 
-    public void RunItem(DatabaseWorkitem item)
+    public async Task<int> RunItem(DatabaseWorkitem item)
     {
         ThrowIfDisposed();
-        
-        if (_workitems.IsAddingCompleted)
+
+        InternalWorkItem internalItem = new(item);
+
+        try
+        {
+            _workitems.Add(internalItem);
+        }
+        catch (InvalidOperationException)
         {
             _logger.LogDebug(new EventId(1001, "WorkItemRejected"), "Database work item rejected because the worker is shutting down");
-            return;
+            throw;
         }
 
-        _workitems.Add(item);
         _logger.LogDebug(new EventId(1002, "WorkItemQueued"), "Database work item queued; {PendingWorkItemCount} items pending", _workitems.Count);
+
+        return await internalItem.TaskSource.Task.ConfigureAwait(false);
     }
 
-    public Task<IEnumerable<TSelector>> Query<TData, TSelector>(
+    public async Task<IEnumerable<TSelector>> Query<TData, TSelector>(
         Func<SpoolDataBase, DbSet<TData>> setSelector,
         Func<IQueryable<TData>, IQueryable<TSelector>> converter)
         where TData : class
     {
         ThrowIfDisposed();
-        
-        var source = new TaskCompletionSource<IEnumerable<TSelector>>(TaskCreationOptions.RunContinuationsAsynchronously);
+
+        List<TSelector>? result = null;
 
         DatabaseWorkitem workItem = new(
             async db =>
             {
                 DbSet<TData> set = setSelector(db);
                 IQueryable<TSelector> selector = converter(set.AsNoTracking());
-                List<TSelector> result = await selector.ToListAsync().ConfigureAwait(false);
-                source.SetResult(result);
+                result = await selector.ToListAsync().ConfigureAwait(false);
             },
-            source.SetException);
+            _ => { });
 
-        RunItem(workItem);
+        await RunItem(workItem).ConfigureAwait(false);
 
-        return source.Task;
+        return result!;
     }
 
     private async Task ProcessItems()
@@ -91,17 +96,18 @@ public sealed partial class DataOperationManager
 
         await Task.Yield();
 
-        foreach (DatabaseWorkitem workitem in _workitems.GetConsumingEnumerable())
+        foreach (InternalWorkItem workitem in _workitems.GetConsumingEnumerable())
         {
+            var changes = 0;
+
             try
             {
                 await CreateDatabase(
                     async dataBase =>
                     {
+                        await workitem.Item.Worker(dataBase).ConfigureAwait(false);
 
-                        await workitem.Worker(dataBase).ConfigureAwait(false);
-
-                        await dataBase.SaveChangesAsync().ConfigureAwait(false);
+                        changes = await dataBase.SaveChangesAsync().ConfigureAwait(false);
                         _logger.LogDebug(new EventId(1003, "WorkItemCommitted"), "Database work item committed");
                     }).ConfigureAwait(false);
             }
@@ -110,12 +116,18 @@ public sealed partial class DataOperationManager
                 _logger.LogError(new EventId(1004, "WorkItemFailed"), e, "Database work item failed");
                 try
                 {
-                    workitem.ErrorReporter(e);
+                    workitem.Item.ErrorReporter(e);
                 }
                 catch (Exception callbackException)
                 {
                     _logger.LogError(new EventId(1005, "ErrorReporterFailed"), callbackException, "Database work item error callback failed");
                 }
+
+                workitem.TaskSource.TrySetException(e);
+            }
+            finally
+            {
+                workitem.TaskSource.TrySetResult(changes);
             }
         }
     }
@@ -126,12 +138,12 @@ public sealed partial class DataOperationManager
 
         SpoolDataBase dataBase = scope.ServiceProvider.GetRequiredService<SpoolDataBase>();
 
-        if (_needMigration)
+        if(_needMigration)
         {
             _logger.LogInformation(new EventId(1010, "MigrationStarted"), "Database migration started");
 
             IEnumerable<string> migrations = await dataBase.Database.GetPendingMigrationsAsync().ConfigureAwait(false);
-            if (migrations.Any())
+            if(migrations.Any())
             {
                 await dataBase.Database.MigrateAsync().ConfigureAwait(false);
             }
@@ -143,5 +155,13 @@ public sealed partial class DataOperationManager
         _logger.LogDebug(new EventId(1012, "DatabaseReady"), "Database initialized and ready");
 
         await runner(dataBase).ConfigureAwait(false);
+    }
+
+    private readonly record struct InternalWorkItem(DatabaseWorkitem Item, TaskCompletionSource<int> TaskSource)
+    {
+        public InternalWorkItem(DatabaseWorkitem item)
+            : this(item, new TaskCompletionSource<int>())
+        {
+        }
     }
 }

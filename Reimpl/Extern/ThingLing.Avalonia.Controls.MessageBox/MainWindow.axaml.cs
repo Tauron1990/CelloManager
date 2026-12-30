@@ -38,7 +38,9 @@ namespace ThingLing.Controls
         }
 
         // ReSharper disable once CognitiveComplexity
+        #pragma warning disable MA0051
         private void RightKeyPressed()
+            #pragma warning restore MA0051
         {
             if (OkButton.IsVisible && CancelButton.IsVisible)
             {
@@ -111,7 +113,9 @@ namespace ThingLing.Controls
         }
 
         // ReSharper disable once CognitiveComplexity
+        #pragma warning disable MA0051
         private void LeftKeyPressed()
+            #pragma warning restore MA0051
         {
             if (OkButton.IsVisible && CancelButton.IsVisible)
             {

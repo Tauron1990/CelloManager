@@ -1,0 +1,135 @@
+﻿html,
+body {
+    min-height: 100%;
+    margin: 0;
+    font-family: system-ui, sans-serif;
+}
+
+/*
+ * Follows the active Flare theme. Flare injects its variables only after .NET has started,
+ * so the fallbacks cover startup failures; flare-bootstrap.js sets the mode class before that.
+ */
+#blazor-error-ui {
+    --error-ui-bg: #ffdad6;
+    --error-ui-color: #410002;
+
+    display: none; /* Blazor sets an inline "display: block", so the flex layout is on .error-content. */
+    position: fixed;
+    right: 1rem;
+    bottom: calc(1rem + env(safe-area-inset-bottom, 0px));
+    left: 1rem;
+    box-sizing: border-box;
+    max-width: 40rem;
+    margin-inline: auto;
+    padding: 0.75rem 1rem;
+    border-radius: var(--flare-snackbar-radius, 12px);
+    background: var(--flare-color-error-container, var(--error-ui-bg));
+    color: var(--flare-color-on-error-container, var(--error-ui-color));
+    box-shadow: var(--flare-elevation-3, 0 4px 12px rgb(0 0 0 / 30%));
+    font-family: var(--flare-typescale-body-medium-font, system-ui, sans-serif);
+    font-size: var(--flare-typescale-body-medium-size, 0.875rem);
+    z-index: 1000;
+}
+
+.flare-mode-dark #blazor-error-ui {
+    --error-ui-bg: #93000a;
+    --error-ui-color: #ffdad6;
+}
+
+#blazor-error-ui .error-content {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+#blazor-error-ui .error-message {
+    flex: 1;
+    min-width: 12rem;
+}
+
+#blazor-error-ui .reload,
+#blazor-error-ui .dismiss {
+    padding: 0.5rem 0.75rem;
+    border: 0;
+    border-radius: var(--flare-shape-full, 999px);
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    font-weight: 600;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+#blazor-error-ui .reload:hover,
+#blazor-error-ui .dismiss:hover {
+    background: color-mix(in srgb, currentColor 12%, transparent);
+}
+
+#blazor-error-ui .reload:focus-visible,
+#blazor-error-ui .dismiss:focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 2px;
+}
+
+/* Covers the page until Flare removes it; stays below #blazor-error-ui. */
+.loading-box {
+    position: fixed;
+    inset: 0;
+    z-index: 999;
+    background: #0f172a;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    justify-content: center;
+    align-items: center;
+}
+
+.loading-progress {
+    width: min(320px, 80vw);
+    height: 10px;
+    border-radius: 5px;
+    background: #1e3a52;
+    overflow: hidden;
+}
+
+/* Blazor updates both --blazor-load-percentage variables while downloading resources. */
+.loading-progress-bar {
+    width: var(--blazor-load-percentage, 0%);
+    height: 100%;
+    border-radius: inherit;
+    background: #38bdf8;
+    transition: width 0.1s ease-out;
+}
+
+.loading-progress-text {
+    color: #e2e8f0;
+    font-variant-numeric: tabular-nums;
+}
+
+.loading-progress-text::after {
+    content: var(--blazor-load-percentage-text, "0%");
+}
+
+/* All tabs are centered; "safe" keeps the first tab reachable when the bar has to scroll. */
+.flare-tabs:not(.flare-tabs--vertical) .flare-tabs__bar {
+    justify-content: safe center;
+}
+
+/* Header content such as a button must not push the tabs aside: equal outer columns keep them in the middle.
+ * Narrow windows keep the default layout, as the columns would overlap there. */
+@media (min-width: 720px) {
+    .flare-tabs:not(.flare-tabs--vertical) .flare-tabs__bar-wrap:has(> .flare-tabs__header-end) {
+        display: grid;
+        grid-template-columns: 1fr minmax(0, auto) 1fr;
+    }
+
+    .flare-tabs__bar-wrap:has(> .flare-tabs__header-end) > .flare-tabs__strip {
+        grid-column: 2;
+    }
+
+    .flare-tabs__bar-wrap:has(> .flare-tabs__header-end) > .flare-tabs__header-end {
+        grid-column: 3;
+        justify-self: end;
+    }
+}

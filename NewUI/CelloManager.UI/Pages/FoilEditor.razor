@@ -1,0 +1,13 @@
+@page "/editor"
+
+<InAppPageTitle Title="Folien Editor"/>
+
+@* Not lazy: both areas stay mounted, so that switching keeps unsaved input. *@
+<FlareTabs>
+    <FlareTab Key="foils" Label="Folien">
+        <FoilEditorPanel/>
+    </FlareTab>
+    <FlareTab Key="prices" Label="Preise">
+        <PriceEditorPanel/>
+    </FlareTab>
+</FlareTabs>

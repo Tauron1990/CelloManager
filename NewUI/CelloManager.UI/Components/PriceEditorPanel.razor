@@ -1,0 +1,31 @@
+@inherits ReactiveInjectableComponentBase<PriceEditorViewModel>
+
+@if(ViewModel is { Categories.Count: 0, SelectedCategory: null })
+{
+    <FlareEmptyState Title="Keine Kategorien vorhanden"
+                     Description="Preise gelten je Kategorie. Lege zuerst eine Folie an."/>
+}
+else if(ViewModel is not null)
+{
+    bool isDisabled = ViewModel.SelectedCategory is null || ViewModel.IsLoading;
+
+    <FlareStack>
+        <FlareSelect TValue="string" Label="Kategorie" Placeholder="Kategorie wählen" Items="ViewModel.Categories"
+                     @bind-Value="ViewModel.SelectedCategory"/>
+        <FlareNumericField TValue="double?" Label="Preis" Suffix="€/m²" Required Immediate Disabled="isDisabled"
+                           @bind-Value="ViewModel.Price" ErrorText="@ViewModel.PriceError"/>
+        <FlareNumericField TValue="double?" Label="Länge" Suffix="m" Required Immediate Disabled="isDisabled"
+                           @bind-Value="ViewModel.Lenght" ErrorText="@ViewModel.LenghtError"/>
+        @if(ViewModel.Message is not null)
+        {
+            <FlareAlert Severity="AlertSeverity.Success">@ViewModel.Message</FlareAlert>
+        }
+        <FlareStack Row>
+            <CommandHelper Command="@ViewModel.SaveCommand" Context="cParam">
+                <FlareButton Variant="ButtonVariant.Filled" OnClick="cParam.OnExecute" Disabled="cParam.IsDisabled">
+                    Speichern
+                </FlareButton>
+            </CommandHelper>
+        </FlareStack>
+    </FlareStack>
+}

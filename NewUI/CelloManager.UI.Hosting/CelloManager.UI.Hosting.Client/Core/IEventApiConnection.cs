@@ -1,0 +1,26 @@
+﻿using ColloManager.Services;
+using Observables.Sse;
+
+namespace CelloManager.UI.Hosting.Client.Core;
+
+[Sse]
+public interface IEventApiConnection
+{
+    [SseEvent(SsEventNames.CurrentSpools)]
+    IObservable<string> CurrentSpools { get; }
+
+    [SseEvent(SsEventNames.KnownSpools)]
+    IObservable<string> KnownCategorys { get; }
+
+    [SseEvent(SsEventNames.SpoolAmount)]
+    IObservable<string> SpoolAmount { get; }
+
+    [SseEvent(SsEventNames.CompledPrice)]
+    IObservable<string> CompledPrice { get; }
+
+    [SseEvent(SsEventNames.CanOrder)]
+    IObservable<string> CanOrder { get; }
+
+    [SseEvent(SsEventNames.Orders)]
+    IObservable<string> PendingOrders { get; }
+}

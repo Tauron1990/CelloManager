@@ -1,0 +1,23 @@
+﻿using System.Collections.Immutable;
+using ColloManager.Services.Data;
+using DynamicData;
+
+namespace ColloManager.Services.Logic.Foil.Orders;
+
+public interface IOrderManager
+{
+    IObservable<bool> CanOrder { get; }
+    IObservable<IChangeSet<PendingOrder, EntityId>> Orders { get; }
+    Task<PendingOrder> GetAll();
+    Task<bool> PlaceOrder();
+
+    /// <summary>
+    ///     Completes an order and returns false if the order does not exist, for example because it was already completed.
+    /// </summary>
+    /// <param name="order">The order to complete.</param>
+    /// <param name="skipApplying">Removes the order without booking anything.</param>
+    /// <param name="delivered">
+    ///     The amounts of the delivery note with exactly one entry per ordered spool, or null to book the ordered amounts.
+    /// </param>
+    Task<bool> CompledOrder(PendingOrder order, bool skipApplying, ImmutableList<DeliveredSpool>? delivered = null);
+}

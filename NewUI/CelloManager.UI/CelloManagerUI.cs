@@ -1,0 +1,33 @@
+﻿using CelloManager.UI.Layout;
+using CelloManager.UI.ViewModels;
+using Microsoft.AspNetCore.Components;
+using Microsoft.Extensions.DependencyInjection;
+using ReactiveUI.Reactive.Builder;
+
+namespace CelloManager.UI;
+
+public static class CelloManagerUI
+{
+    public static void Register(IServiceCollection collection)
+    {
+        collection.AddSingleton(SetupReactiveUI());
+        collection.AddSingleton(sp => sp.GetRequiredService<IReactiveUIInstance>().MainThreadScheduler!);
+        collection.AddSingleton<LayoutData>();
+
+        collection.AddCascadingValue(sp => new CascadingValueSource<LayoutData>(sp.GetRequiredService<LayoutData>(), true));
+
+        collection.AddScoped<DashboardViewModel>();
+        collection.AddScoped<FoilsViewerViewModel>();
+        collection.AddScoped<FoilTotalValueViewModel>();
+        collection.AddScoped<FoilEditorViewModel>();
+        collection.AddScoped<PriceEditorViewModel>();
+        collection.AddScoped<OrdersViewModel>();
+    }
+
+    private static IReactiveUIInstance SetupReactiveUI()
+    {
+        ReactiveUIBuilder builder = RxAppBuilder.CreateReactiveUIBuilder();
+
+        return builder.WithBlazorWasm().BuildApp();
+    }
+}

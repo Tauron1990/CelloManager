@@ -1,0 +1,48 @@
+﻿using System.Diagnostics.CodeAnalysis;
+using System.Text.Json;
+using ColloManager.Services;
+using ColloManager.Services.Logic.Foil.Orders;
+using ColloManager.Services.Logic.Foil.SpoolManager;
+using ColloManager.Services.Logic.Foil.SpoolPriceManager;
+using Microsoft.Extensions.Options;
+using Observables.RestAPI;
+using Observables.Sse;
+
+namespace CelloManager.UI.Hosting.Client.Core;
+
+public static class ClientCoreConfig
+{
+    public static void Config(IServiceCollection collection, string baseAddress)
+    {
+        Uri baseUri = new(baseAddress, UriKind.Absolute);
+        collection.AddSingleton(_ => new HttpClient { BaseAddress = baseUri, Timeout = TimeSpan.FromSeconds(10) });
+        collection.AddTransient<RestApiSettings>(sp => new RestApiSettings { ContentSerializer = new SystemTextJsonContentSerializer(sp.GetRequiredService<IOptions<JsonSerializerOptions>>().Value) });
+        collection.AddTransient<IEventApiConnection>(sp => GetSseService<IEventApiConnection>(sp, baseUri, "api/Events"));
+
+        collection.AddTransient(GetRestService<ISpoolManagerApi>(baseUri, "api/spoolmanager"));
+        collection.AddTransient(GetRestService<ISpoolPriceManagerApi>(baseUri, "api/spool-price-manager"));
+        collection.AddTransient(GetRestService<IOrderManagerApi>(baseUri, "api/order-manager"));
+
+        collection.AddSingleton<ErrorDispatcher>();
+        collection.AddSingleton<IEventApi, EventApi>();
+        collection.AddScoped<ISpoolManager, SpoolManagerApi>();
+        collection.AddScoped<ISpoolPriceManager, SpoolPriceManagerApi>();
+        collection.AddScoped<IOrderManager, OrderManagerApi>();
+    }
+
+    private static Func<IServiceProvider, TService> GetRestService<[DynamicallyAccessedMembers(
+            DynamicallyAccessedMemberTypes.PublicMethods | DynamicallyAccessedMemberTypes.PublicProperties
+        )]
+        TService>(Uri baseUri, string path)
+        => sp => RestService.For<TService>(new Uri(baseUri, path).AbsoluteUri, sp.GetRequiredService<RestApiSettings>());
+
+    private static TService GetSseService<[DynamicallyAccessedMembers(
+            DynamicallyAccessedMemberTypes.PublicMethods | DynamicallyAccessedMemberTypes.PublicProperties
+        )]
+        TService>(IServiceProvider sp, Uri baseUri, string path)
+    {
+        Uri url = new(baseUri, path);
+        SseConnection con = new(sp.GetRequiredService<HttpClient>(), url, new SseConnectionOptions { AutoReconnect = false, ShareConnection = true });
+        return SseService.For<TService>(con);
+    }
+}

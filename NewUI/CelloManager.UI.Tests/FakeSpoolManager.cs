@@ -1,0 +1,119 @@
+using System.Globalization;
+using ColloManager.Services.Data;
+using ColloManager.Services.Logic.Foil.SpoolManager;
+using DynamicData;
+using DynamicData.Kernel;
+
+namespace CelloManager.UI.Tests;
+
+/// <summary>Keeps the spools in memory and publishes every booking like the server does.</summary>
+internal sealed class FakeSpoolManager : ISpoolManager, IDisposable
+{
+    public SourceCache<SpoolData, EntityId> Spools { get; } = new(spool => spool.Id);
+
+    public Exception? BookingError { get; set; }
+
+    /// <summary>Lets creating, updating and deleting fail like an unreachable server.</summary>
+    public Exception? RequestError { get; set; }
+
+    /// <summary>Lets the server refuse creating, updating and deleting without an error.</summary>
+    public bool RejectRequests { get; set; }
+
+    public List<SpoolData> Created { get; } = [];
+
+    public List<UpdateSpoolRequest> Updated { get; } = [];
+
+    public List<SpoolData> Deleted { get; } = [];
+
+    public void Dispose() => Spools.Dispose();
+
+    public IObservable<IChangeSet<ReadySpoolModel, EntityId>> CurrentSpools => Spools.Connect().Transform(spool => new ReadySpoolModel(spool, this));
+
+    public IObservable<SpoolAmount> Count => throw new NotSupportedException();
+
+    public IObservable<IChangeSet<SpoolCategory, SpoolCategory>> KnowenCategorys => CurrentSpools.Group(model => model.Category).Transform(group => group.Key);
+
+    public Task RunIncrement(SpoolData model) => Book(model, 1);
+
+    public Task RunDecrement(SpoolData model) => Book(model, -1);
+
+    public Task<bool> ValidateName(ValidateNameRequest request)
+        => Task.FromResult(
+            SpoolName.TryParse(request.Name, CultureInfo.InvariantCulture, out SpoolName? name)
+         && SpoolCategory.TryParse(request.Category, CultureInfo.InvariantCulture, out SpoolCategory? category)
+         && !Contains(name, category));
+
+    public Task<bool> ValidateModifyName(OldValidateNameRequest request)
+        => Task.FromResult(
+            request is { Name: not null, Category: not null }
+         && (SpoolData.CreateId(request.Name, request.Category) == request.Old.Id || !Contains(request.Name, request.Category)));
+
+    public Task<bool> Exist(SpoolName name, SpoolCategory category) => Task.FromResult(Contains(name, category));
+
+    public Task<bool> CanDelete(EntityId spool) => Task.FromResult(Spools.Lookup(spool).HasValue);
+
+    public Task<bool> CreateSpool(SpoolName name, SpoolCategory category, SpoolAmount amount, SpoolAmount needAmount)
+        => Run(() =>
+               {
+                   if(Contains(name, category))
+                   {
+                       return false;
+                   }
+
+                   SpoolData spool = SpoolData.New(name, category, amount, needAmount);
+                   Created.Add(spool);
+                   Spools.AddOrUpdate(spool);
+                   return true;
+               });
+
+    public Task<bool> UpdateSpool(SpoolData old, SpoolName? name, SpoolCategory? category, SpoolAmount amount, SpoolAmount needAmount)
+        => Run(() =>
+               {
+                   // Like the server: only the difference is booked, and a missing spool is created again.
+                   Optional<SpoolData> current = Spools.Lookup(old.Id);
+                   int newAmount = current.HasValue ? current.Value.Amount.Value + amount.Value - old.Amount.Value : amount.Value;
+                   Updated.Add(new UpdateSpoolRequest(old, name, category, amount, needAmount));
+                   Spools.Edit(update =>
+                               {
+                                   update.RemoveKey(old.Id);
+                                   update.AddOrUpdate(SpoolData.New(name ?? old.Name, category ?? old.Category, newAmount, needAmount.Value > 0 ? needAmount : SpoolAmount.NotSet));
+                               });
+                   return true;
+               });
+
+    public Task<ExportResult> ExportToJson() => throw new NotSupportedException();
+
+    public Task<ErrorMessage?> ImportFromJson(string data) => throw new NotSupportedException();
+
+    public Task<ErrorMessage?> ImportFromLegacy(string data) => throw new NotSupportedException();
+
+    public Task<bool> Delete(SpoolData model)
+        => Run(() =>
+               {
+                   if(!Spools.Lookup(model.Id).HasValue)
+                   {
+                       return false;
+                   }
+
+                   Deleted.Add(model);
+                   Spools.RemoveKey(model.Id);
+                   return true;
+               });
+
+    private Task Book(SpoolData model, int difference)
+    {
+        if(BookingError is not null)
+        {
+            return Task.FromException(BookingError);
+        }
+
+        SpoolData current = Spools.Lookup(model.Id).Value;
+        Spools.AddOrUpdate(current with { Amount = current.Amount.Value + difference });
+        return Task.CompletedTask;
+    }
+
+    private bool Contains(SpoolName name, SpoolCategory category) => Spools.Lookup(SpoolData.CreateId(name, category)).HasValue;
+
+    private Task<bool> Run(Func<bool> request)
+        => RequestError is not null ? Task.FromException<bool>(RequestError) : Task.FromResult(!RejectRequests && request());
+}

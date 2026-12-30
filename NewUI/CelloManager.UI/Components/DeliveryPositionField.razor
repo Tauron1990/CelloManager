@@ -1,0 +1,8 @@
+@inherits ReactiveComponentBase<DeliveryPositionViewModel>
+
+@if(ViewModel is not null)
+{
+    <FlareNumericField TValue="int?" Label="@ViewModel.Label" Required Immediate SelectAllOnFocus
+                       @bind-Value="ViewModel.Delivered" HelperText="@ViewModel.Comparison"
+                       ErrorText="@ViewModel.AmountError"/>
+}

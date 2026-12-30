@@ -1,0 +1,29 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-settings.json",
+  "permissions": {
+    "allow": [
+      "PowerShell(dotnet --info)",
+      "PowerShell(dotnet build *)",
+      "PowerShell(dotnet test *CelloManager.Core.Tests.csproj*)",
+      "PowerShell(dotnet test *ColloManager.Services.Tests.csproj*)",
+      "PowerShell(dotnet test *CelloManager.UI.Hosting.Tests.csproj*)",
+      "Bash(dotnet --info)",
+      "Bash(dotnet build *)",
+      "Bash(dotnet test *CelloManager.Core.Tests.csproj*)",
+      "Bash(dotnet test *ColloManager.Services.Tests.csproj*)",
+      "Bash(dotnet test *CelloManager.UI.Hosting.Tests.csproj*)"
+    ],
+    "deny": [
+      "Read(~/AppData/Roaming/Tauron/CelloManager/**)",
+      "Edit(~/AppData/Roaming/Tauron/CelloManager/**)",
+      "Read(~/AppData/Local/Tauron/CelloManager/**)",
+      "Edit(~/AppData/Local/Tauron/CelloManager/**)",
+      "Read(**/*.db)",
+      "Edit(**/*.db)",
+      "Read(**/*.db-wal)",
+      "Edit(**/*.db-wal)",
+      "Read(**/*.db-shm)",
+      "Edit(**/*.db-shm)"
+    ]
+  }
+}

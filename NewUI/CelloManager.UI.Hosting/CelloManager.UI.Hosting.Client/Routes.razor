@@ -1,0 +1,11 @@
+﻿@using CelloManager.UI.Hosting.Client.Pages
+@using CelloManager.UI.Layout
+<FlareThemeProvider>
+    <Router AppAssembly="typeof(Program).Assembly" AdditionalAssemblies="[typeof(CelloManagerUI).Assembly]"
+            NotFoundPage="typeof(NotFound)">
+        <Found Context="routeData">
+            <RouteView RouteData="routeData" DefaultLayout="typeof(MainLayout)"/>
+            <FocusOnNavigate RouteData="routeData" Selector="h1"/>
+        </Found>
+    </Router>
+</FlareThemeProvider>

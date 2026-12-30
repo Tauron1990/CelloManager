@@ -1,0 +1,106 @@
+using System.Globalization;
+using System.Reactive.Linq;
+using System.Reactive.Threading.Tasks;
+using AngleSharp.Dom;
+using Bunit;
+using CelloManager.UI.Pages;
+using ColloManager.Services;
+using ColloManager.Services.Data;
+using ColloManager.Services.Logic.Foil.SpoolManager;
+using ColloManager.Services.Logic.Foil.SpoolPriceManager;
+using DynamicData;
+using Flare.Extensions;
+using Flare.Theme.MaterialDesign3Expressive;
+using Microsoft.Extensions.DependencyInjection;
+using Xunit;
+using TestContext = Xunit.TestContext;
+
+namespace CelloManager.UI.Tests;
+
+/// <summary>Shared setup of the editor tests with in-memory managers and German number formats.</summary>
+public abstract class EditorTestContext : BunitContext
+{
+    private static readonly TimeSpan Timeout = TimeSpan.FromSeconds(5);
+
+    private readonly CultureInfo _previousCulture = CultureInfo.CurrentCulture;
+
+    protected EditorTestContext()
+    {
+        CultureInfo.CurrentCulture = CultureInfo.GetCultureInfo("de-DE");
+        JSInterop.Mode = JSRuntimeMode.Loose;
+        Services.AddLogging();
+        Services.AddFlare(options => options.DefaultTheme = new MaterialDesign3ExpressiveTheme());
+        Services.AddSingleton<ErrorDispatcher>();
+        Services.AddSingleton<ISpoolManager>(Spools);
+        Services.AddSingleton<ISpoolPriceManager>(Prices);
+        CelloManagerUI.Register(Services);
+    }
+
+    private protected FakeSpoolManager Spools { get; } = new();
+
+    private protected FakeSpoolPriceManager Prices { get; } = new();
+
+    protected ErrorDispatcher Dispatcher => Services.GetRequiredService<ErrorDispatcher>();
+
+    protected override void Dispose(bool disposing)
+    {
+        base.Dispose(disposing);
+        Spools.Dispose();
+        Prices.Dispose();
+        CultureInfo.CurrentCulture = _previousCulture;
+    }
+
+    protected static SpoolData Foil(string name, string category, int amount = 3, int needAmount = 5)
+        => SpoolData.New(name, category, amount, needAmount == -1 ? SpoolAmount.NotSet : needAmount);
+
+    protected void AddFoils(params SpoolData[] foils) => Spools.Spools.AddOrUpdate(foils);
+
+    protected static async Task WaitUntil(Func<bool> condition)
+    {
+        using CancellationTokenSource timeout = CancellationTokenSource.CreateLinkedTokenSource(TestContext.Current.CancellationToken);
+        timeout.CancelAfter(Timeout);
+        while (!condition())
+        {
+            await Task.Delay(10, timeout.Token);
+        }
+    }
+
+    /// <summary>Waits briefly so that late notifications have arrived, then compares the latest state.</summary>
+    protected static async Task AssertCanExecute(IObservable<bool> canExecute, bool expected)
+    {
+        bool? latest = null;
+        using IDisposable subscription = canExecute.Subscribe(value => latest = value);
+        await Task.Delay(50, TestContext.Current.CancellationToken);
+        Assert.Equal(expected, latest);
+    }
+
+    /// <summary>Runs the action and returns the error that it reports.</summary>
+    protected async Task<ErrorMessage> ReportedError(Func<Task> action)
+    {
+        Task<ErrorMessage> reported = Dispatcher.Errors.FirstAsync().ToTask(TestContext.Current.CancellationToken);
+        await action();
+        return await reported.WaitAsync(Timeout, TestContext.Current.CancellationToken);
+    }
+
+    protected static IElement Tab(IRenderedComponent<FoilEditor> page, string label)
+        => Assert.Single(page.FindAll("[role=tab]"), tab => string.Equals(tab.TextContent.Trim(), label, StringComparison.Ordinal));
+
+    /// <summary>Finds a button within the area of the tab; both areas stay mounted and have equally named buttons.</summary>
+    protected static IElement Button(IRenderedComponent<FoilEditor> page, string tab, string text)
+        => Button(Panel(page, tab), text);
+
+    protected static IElement Button(IElement parent, string text)
+        => Assert.Single(parent.QuerySelectorAll("button"), button => string.Equals(button.TextContent.Trim(), text, StringComparison.Ordinal));
+
+    /// <summary>Finds the control of the label; a required field may append a marker to the label.</summary>
+    protected static IElement Field(IRenderedComponent<FoilEditor> page, string tab, string label)
+    {
+        IElement element = Assert.Single(
+            Panel(page, tab).QuerySelectorAll("label[for]"),
+            candidate => string.Equals(candidate.TextContent.Trim().TrimEnd('*').Trim(), label, StringComparison.Ordinal));
+        return page.Find($"[id='{element.GetAttribute("for")}']");
+    }
+
+    protected static IElement Panel(IRenderedComponent<FoilEditor> page, string tab)
+        => page.Find($"[role=tabpanel][aria-labelledby='{Tab(page, tab).Id}']");
+}

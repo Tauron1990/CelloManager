@@ -1,0 +1,42 @@
+﻿@inherits LayoutComponentBase
+@using ColloManager.Services
+@implements IDisposable
+
+@inject ISnackbarService SnackbarService
+@inject ErrorDispatcher ErrorDispatcher
+
+<FlareLayout Responsive>
+    <FlareLayoutAppBar DrawerToggle>
+        <FlareAppBar Style="flex: 1 1 auto">
+            <TitleContent>
+                <FlareStack Row Gap="FlareSpacing.Large">
+                    <FlareText Inherit Element="span">Cello Manager</FlareText>
+                    <ObservableRenderer Observable="@LayoutData?.PageTitleChanged" Context="subTitle">
+                        <FlareText Typo="TypographyScale.HeadlineSmall">@subTitle</FlareText>
+                    </ObservableRenderer>
+                    <FoilTotalValue/>
+                </FlareStack>
+            </TitleContent>
+            <Trailing>
+                <FlareText>By Dr. Pixel</FlareText>
+            </Trailing>
+        </FlareAppBar>
+    </FlareLayoutAppBar>
+    <FlareLayoutDrawer @bind-Open="_drawerOpen">
+        <FlareNavLink Href="" Match="NavMatchMode.Exact">Dashboard</FlareNavLink>
+        <FlareNavGroup Label="Cello Manager">
+            <FlareNavLink Href="cellomanager">Folien</FlareNavLink>
+            <FlareNavLink Href="editor">Editor</FlareNavLink>
+            <FlareNavLink Href="Orders">Bestellungen</FlareNavLink>
+        </FlareNavGroup>
+    </FlareLayoutDrawer>
+    <FlareLayoutContent FillHeight>
+        <FlarePaper Elevation="5" Padding="FlareSpacing.Large" FillHeight>
+            @Body
+        </FlarePaper>
+    </FlareLayoutContent>
+</FlareLayout>
+
+<FlareDialogProvider/>
+<FlareSnackbarProvider/>
+<FlareMessageBoxProvider/>
