@@ -1,3 +1,4 @@
+// ReSharper disable All
 using System.Globalization;
 using AngleSharp.Dom;
 using Bunit;
@@ -10,6 +11,7 @@ using DynamicData;
 using Flare.Components;
 using Xunit;
 using OrdersPage = CelloManager.UI.Pages.Orders;
+using TestContext = Xunit.TestContext;
 
 namespace CelloManager.UI.Tests;
 
@@ -234,7 +236,7 @@ public sealed class OrdersPageTests : OrderTestContext
         await OpenDialog(page, 1);
 
         Orders.CompletionGate.SetResult();
-        await booking.WaitAsync(TimeSpan.FromSeconds(5), Xunit.TestContext.Current.CancellationToken);
+        await booking.WaitAsync(TimeSpan.FromSeconds(5), TestContext.Current.CancellationToken);
         page.WaitForAssertion(() => Assert.Single(Orders.Completed));
 
         page.WaitForAssertion(() => Assert.Single(Cards(page)));

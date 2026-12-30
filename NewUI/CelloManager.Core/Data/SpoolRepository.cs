@@ -15,6 +15,8 @@ using Microsoft.Extensions.Logging;
 using ReflectionIT.DisposeGenerator.Attributes;
 using SQLitePCL;
 
+// ReSharper disable All
+
 namespace CelloManager.Core.Data;
 
 [Disposable]

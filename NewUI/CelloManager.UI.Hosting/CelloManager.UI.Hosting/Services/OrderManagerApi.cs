@@ -51,6 +51,7 @@ public static class OrderManagerApi
     private static bool MatchesOrder(PendingOrder order, ImmutableList<DeliveredSpool> delivered)
     {
         // Missing JSON properties leave the values uninitialized, and -1 (NotSet) passes the deserialization.
+        // ReSharper disable once ConditionIsAlwaysTrueOrFalseAccordingToNullableAPIContract
         if(delivered.Any(spool => spool is null || !spool.SpoolId.IsInitialized() || !spool.Amount.IsInitialized() || spool.Amount.Value < 0))
         {
             return false;

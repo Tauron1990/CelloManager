@@ -4,7 +4,6 @@ using System.Reactive.Threading.Tasks;
 using AngleSharp.Dom;
 using Bunit;
 using ColloManager.Services;
-using ColloManager.Services.Data;
 using ColloManager.Services.Logic.Foil.Orders;
 using ColloManager.Services.Logic.Foil.SpoolManager;
 using ColloManager.Services.Logic.Foil.SpoolPriceManager;

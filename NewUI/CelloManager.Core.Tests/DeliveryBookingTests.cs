@@ -119,6 +119,7 @@ public sealed class DeliveryBookingTests
         }
     }
 
+    // ReSharper disable once ParameterOnlyUsedForPreconditionCheck.Local
     private static async Task AssertState(SpoolRepository repository, SpoolData[] spools, int orders)
     {
         Assert.Equal(spools.OrderBy(spool => spool.Id.Value), repository.SpoolItems.OrderBy(spool => spool.Id.Value));

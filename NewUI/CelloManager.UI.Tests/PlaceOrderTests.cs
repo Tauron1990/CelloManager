@@ -1,7 +1,6 @@
 using Bunit;
 using CelloManager.UI.Layout;
 using CelloManager.UI.Pages;
-using ColloManager.Services;
 using ColloManager.Services.Data;
 using ColloManager.Services.Logic.Foil.SpoolManager;
 using DynamicData;
