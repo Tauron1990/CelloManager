@@ -7,6 +7,7 @@ Die Änderungen bis Version 1.7 stehen in den [GitHub-Releases](https://github.c
 ### Behoben
 
 - Das Dashboard zeigt „–“ statt „-1 €“, solange kein Gesamtwert vorliegt, und gibt den Wert mit zwei Nachkommastellen an.
+- Das Dashboard zeigt „–“ statt „[UNINITIALIZED]“, solange die Anzahl der Folien nicht vorliegt.
 
 ## [2.0.0] - 2026-12-30
 

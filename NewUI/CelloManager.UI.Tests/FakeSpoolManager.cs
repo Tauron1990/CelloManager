@@ -31,7 +31,10 @@ internal sealed class FakeSpoolManager : ISpoolManager, IDisposable
 
     public IObservable<IChangeSet<ReadySpoolModel, EntityId>> CurrentSpools => Spools.Connect().Transform(spool => new ReadySpoolModel(spool, this));
 
-    public IObservable<SpoolAmount> Count => Spools.CountChanged.Select(SpoolAmount.From);
+    /// <summary>Replaces the count of the spools, for example to delay the first value like the event stream of the client.</summary>
+    public IObservable<SpoolAmount>? CountOverride { get; set; }
+
+    public IObservable<SpoolAmount> Count => CountOverride ?? Spools.CountChanged.Select(SpoolAmount.From);
 
     public IObservable<IChangeSet<SpoolCategory, SpoolCategory>> KnowenCategorys => CurrentSpools.Group(model => model.Category).Transform(group => group.Key);
 

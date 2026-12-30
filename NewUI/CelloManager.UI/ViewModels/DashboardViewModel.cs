@@ -11,7 +11,7 @@ namespace CelloManager.UI.ViewModels;
 
 public sealed partial class DashboardViewModel : ViewModelBase
 {
-    private const string NoPriceText = "–";
+    private const string NoValueText = "–";
 
     private readonly NavigationManager _navigationManager;
 
@@ -20,17 +20,18 @@ public sealed partial class DashboardViewModel : ViewModelBase
     {
         _navigationManager = navigationManager;
 
-        _spoolAmountHelper = spoolManager
-                            .Count
-                            .DistinctUntilChanged()
-                            .ToProperty(this, t => t.SpoolAmount)
-                            .DisposeWith(CompositeDisposable);
+        _amountTextHelper = spoolManager
+                           .Count
+                           .Select(FormatAmount)
+                           .DistinctUntilChanged()
+                           .ToProperty(this, t => t.AmountText, NoValueText)
+                           .DisposeWith(CompositeDisposable);
 
         _priceTextHelper = spoolPriceManager
                           .CompledPrice
                           .Select(FormatPrice)
                           .DistinctUntilChanged()
-                          .ToProperty(this, t => t.PriceText, NoPriceText)
+                          .ToProperty(this, t => t.PriceText, NoValueText)
                           .DisposeWith(CompositeDisposable);
 
         NavigateToOptionsCommand.DisposeWith(CompositeDisposable);
@@ -40,7 +41,7 @@ public sealed partial class DashboardViewModel : ViewModelBase
     public partial string PriceText { get; }
 
     [ObservableAsProperty]
-    public partial SpoolAmount SpoolAmount { get; }
+    public partial string AmountText { get; }
 
     [ReactiveCommand]
     private void NavigateToOptions() => _navigationManager.NavigateTo("options/cellomanager");
@@ -48,6 +49,9 @@ public sealed partial class DashboardViewModel : ViewModelBase
     [ReactiveCommand]
     private void NavigateToCelloManager() => _navigationManager.NavigateTo("cellomanager");
 
+    private static string FormatAmount(SpoolAmount amount)
+        => amount == SpoolAmount.NotSet ? NoValueText : amount.Value.ToString(CultureInfo.CurrentCulture);
+
     private static string FormatPrice(SpoolPrice price)
-        => price == SpoolPrice.NotSet ? NoPriceText : $"{price.Value.ToString("N2", CultureInfo.CurrentCulture)} €";
+        => price == SpoolPrice.NotSet ? NoValueText : $"{price.Value.ToString("N2", CultureInfo.CurrentCulture)} €";
 }
