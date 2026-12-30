@@ -14,6 +14,7 @@ public static class CelloManagerUI
         collection.AddSingleton(sp => sp.GetRequiredService<IReactiveUIInstance>().MainThreadScheduler!);
         collection.AddSingleton<LayoutData>();
         collection.AddSingleton<ClientMessageLog>();
+        collection.AddSingleton<InventoryImportSignal>();
 
         collection.AddCascadingValue(sp => new CascadingValueSource<LayoutData>(sp.GetRequiredService<LayoutData>(), true));
 
@@ -22,6 +23,8 @@ public static class CelloManagerUI
         collection.AddScoped<FoilTotalValueViewModel>();
         collection.AddScoped<FoilEditorViewModel>();
         collection.AddScoped<PriceEditorViewModel>();
+        collection.AddScoped<ImportFileBrowserViewModel>();
+        collection.AddScoped<DataTransferViewModel>();
         collection.AddScoped<OrdersViewModel>();
         collection.AddScoped<OptionsViewModel>();
         collection.AddScoped<ThemeViewModel>();

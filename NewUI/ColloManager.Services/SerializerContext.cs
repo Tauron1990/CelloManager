@@ -3,6 +3,7 @@ using System.Text.Json;
 using System.Text.Json.Serialization;
 using ColloManager_Services;
 using ColloManager.Services.Data;
+using ColloManager.Services.Logic.Foil.ImportFiles;
 using ColloManager.Services.Logic.Foil.Orders;
 using ColloManager.Services.Logic.Foil.SpoolManager;
 using ColloManager.Services.Logic.Logging;
@@ -23,6 +24,8 @@ namespace ColloManager.Services;
 [JsonSerializable(typeof(EventTick))]
 [JsonSerializable(typeof(UpdateSpoolRequest))]
 [JsonSerializable(typeof(PriceDefinition))]
+[JsonSerializable(typeof(InventoryData))]
+[JsonSerializable(typeof(ImportFolderContent))]
 [JsonSerializable(typeof(CompledOrderRequest))]
 [JsonSerializable(typeof(Change<SpoolData, EntityId>[]))]
 [JsonSerializable(typeof(Change<SpoolCategory, SpoolCategory>[]))]

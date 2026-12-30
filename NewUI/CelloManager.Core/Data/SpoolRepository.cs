@@ -35,6 +35,8 @@ public sealed partial class SpoolRepository(ErrorDispatcher errorDispatcher, Dat
 
     public IEnumerable<SpoolData> SpoolItems => _spools.Items;
 
+    public IEnumerable<PriceDefinition> PriceItems => _priceses.Items;
+
     public IObservable<IChangeSet<SpoolData, EntityId>> Spools => _spools.Connect().ObserveOn(Scheduler.Default);
 
     public IObservable<IChangeSet<PendingOrder, EntityId>> Orders => _orders.Connect().ObserveOn(Scheduler.Default);

@@ -1,5 +1,6 @@
 ﻿using CelloManager.Core.Logic.Foil;
 using CelloManager.Core.Logic.Logging;
+using ColloManager.Services.Logic.Foil.ImportFiles;
 using ColloManager.Services.Logic.Foil.Orders;
 using ColloManager.Services.Logic.Foil.SpoolManager;
 using ColloManager.Services.Logic.Foil.SpoolPriceManager;
@@ -17,6 +18,7 @@ public static class LogicModule
            .AddSingleton(new ImportFileResolver(importDirectories))
            .AddSingleton<ServerLogManager>()
            .AddSingleton<IServerLogManager>(provider => provider.GetRequiredService<ServerLogManager>())
+           .AddSingleton<IImportFileManager, ImportFileManager>()
            .AddSingleton<IOrderManager, OrderManager>()
            .AddSingleton<ISpoolManager, SpoolManager>()
            .AddSingleton<ISpoolPriceManager, SpoolPriceManager>();

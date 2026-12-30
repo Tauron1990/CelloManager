@@ -209,7 +209,7 @@ public sealed class PriceEditorTests : EditorTestContext
         Assert.Empty(Spools.Created);
     }
 
-    private PriceEditorViewModel CreateEditor() => new(Dispatcher, Spools, Prices);
+    private PriceEditorViewModel CreateEditor() => new(Dispatcher, Spools, Prices, new InventoryImportSignal());
 
     private static async Task Select(PriceEditorViewModel editor, string category)
     {

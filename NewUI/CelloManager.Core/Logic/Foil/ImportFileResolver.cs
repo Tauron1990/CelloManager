@@ -43,6 +43,9 @@ public sealed class ImportFileResolver
         }
     }
 
+    /// <summary>Lists a folder below the permitted directories, or these directories themselves if the path is null.</summary>
+    public ImportFolderResult ListFolder(string? path) => throw new NotImplementedException();
+
     private ImportFileResult Search(string path)
     {
         var reason = "outside of the permitted directories";

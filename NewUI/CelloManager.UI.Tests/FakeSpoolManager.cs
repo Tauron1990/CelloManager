@@ -81,11 +81,28 @@ internal sealed class FakeSpoolManager : ISpoolManager, IDisposable
                    return true;
                });
 
-    public Task<ExportResult> ExportToJson() => throw new NotSupportedException();
+    public ExportResult ExportResult { get; set; } = "[]";
 
-    public Task<ErrorMessage?> ImportFromJson(string data) => throw new NotSupportedException();
+    public Task<ExportResult> ExportToJson() => RequestError is not null ? Task.FromException<ExportResult>(RequestError) : Task.FromResult(ExportResult);
 
-    public Task<ErrorMessage?> ImportFromLegacy(string data) => throw new NotSupportedException();
+    /// <summary>Answers of the imports; an unfinished task keeps the import running.</summary>
+    public Task<ErrorMessage?> ImportResult { get; set; } = Task.FromResult<ErrorMessage?>(null);
+
+    public List<string> JsonImports { get; } = [];
+
+    public List<string> LegacyImports { get; } = [];
+
+    public Task<ErrorMessage?> ImportFromJson(string data)
+    {
+        JsonImports.Add(data);
+        return ImportResult;
+    }
+
+    public Task<ErrorMessage?> ImportFromLegacy(string data)
+    {
+        LegacyImports.Add(data);
+        return ImportResult;
+    }
 
     public Task<bool> Delete(SpoolData model)
         => Run(() =>

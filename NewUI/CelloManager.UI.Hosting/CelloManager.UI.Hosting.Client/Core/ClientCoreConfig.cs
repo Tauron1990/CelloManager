@@ -1,6 +1,7 @@
 ﻿using System.Diagnostics.CodeAnalysis;
 using System.Text.Json;
 using ColloManager.Services;
+using ColloManager.Services.Logic.Foil.ImportFiles;
 using ColloManager.Services.Logic.Foil.Orders;
 using ColloManager.Services.Logic.Foil.SpoolManager;
 using ColloManager.Services.Logic.Foil.SpoolPriceManager;
@@ -23,12 +24,14 @@ public static class ClientCoreConfig
         collection.AddTransient(GetRestService<ISpoolManagerApi>(baseUri, "api/spool-manager"));
         collection.AddTransient(GetRestService<ISpoolPriceManagerApi>(baseUri, "api/spool-price-manager"));
         collection.AddTransient(GetRestService<IOrderManagerApi>(baseUri, "api/order-manager"));
+        collection.AddTransient(GetRestService<IImportFileManagerApi>(baseUri, "api/import-file-manager"));
 
         collection.AddSingleton<ErrorDispatcher>();
         collection.AddSingleton<IEventApi, EventApi>();
         collection.AddScoped<ISpoolManager, SpoolManagerApi>();
         collection.AddScoped<ISpoolPriceManager, SpoolPriceManagerApi>();
         collection.AddScoped<IOrderManager, OrderManagerApi>();
+        collection.AddScoped<IImportFileManager, ImportFileManagerApi>();
         collection.AddScoped<IServerLogManager, ServerLogManagerApi>();
     }
 

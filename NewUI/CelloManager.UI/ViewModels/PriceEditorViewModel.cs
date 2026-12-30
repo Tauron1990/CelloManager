@@ -12,7 +12,7 @@ public sealed partial class PriceEditorViewModel : ViewModelBase
 {
     private readonly ISpoolPriceManager _spoolPriceManager;
 
-    public PriceEditorViewModel(ErrorDispatcher errorDispatcher, ISpoolManager spoolManager, ISpoolPriceManager spoolPriceManager)
+    public PriceEditorViewModel(ErrorDispatcher errorDispatcher, ISpoolManager spoolManager, ISpoolPriceManager spoolPriceManager, InventoryImportSignal importSignal)
         : base(errorDispatcher)
     {
         _spoolPriceManager = spoolPriceManager;
