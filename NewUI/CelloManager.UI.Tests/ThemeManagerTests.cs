@@ -143,11 +143,9 @@ public sealed class ThemeManagerTests : EditorTestContext
         await page.FindAll("[role=option]").Single(option => option.TextContent.Trim() == choice).ClickAsync();
     }
 
+    // Flare names a select through aria-labelledby instead of a label element.
     private static IElement Field(IRenderedComponent<Options> page, string label)
-    {
-        IElement element = Assert.Single(page.FindAll("label[for]"), candidate => candidate.TextContent.Trim() == label);
-        return page.Find($"[id='{element.GetAttribute("for")}']");
-    }
+        => Assert.Single(page.FindAll("[role=combobox]"), box => page.Find($"[id='{box.GetAttribute("aria-labelledby")}']").TextContent.Trim() == label);
 
     private static IElement ModeButton(IRenderedComponent<Options> page, string label)
         => Assert.Single(page.FindAll("button"), button => button.TextContent.Trim() == label);
