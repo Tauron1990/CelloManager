@@ -1,44 +1,44 @@
 <!--
-Copy this file to docs/features/<short-kebab-case-feature>.md and remove the comments.
-Describe what the feature does and why, not how it is built. Steps, file lists and code belong in the plan.
-Remove optional sections that do not apply. Do not include secrets or personal data.
+Diese Datei nach docs/features/<short-kebab-case-feature>.md kopieren (Dateiname auf Englisch) und die Kommentare entfernen.
+Beschreiben, was die Funktion leistet und warum, nicht wie sie gebaut wird. Schritte, Dateilisten und Code gehören in den Plan.
+Nicht benötigte optionale Abschnitte entfernen. Keine Geheimnisse oder personenbezogenen Daten aufnehmen.
 -->
-# <Feature name>
+# <Name der Funktion>
 
 **Status:** draft
-<!-- draft: being written | approved: the user has approved it, not (fully) built yet | implemented: describes the current behavior -->
+<!-- draft: in Arbeit | approved: vom Benutzer freigegeben, noch nicht (vollständig) umgesetzt | implemented: beschreibt das aktuelle Verhalten -->
 
-## Goal
+## Ziel
 
-<!-- One to three sentences: who needs the feature, which problem it solves and what the visible result is. -->
+<!-- Ein bis drei Sätze: Wer braucht die Funktion, welches Problem löst sie und was ist das sichtbare Ergebnis? -->
 
-## Behavior
+## Verhalten
 
-<!-- What the user sees and does, step by step. Include the entry point and the loading, empty, success and error states. -->
+<!-- Was der Benutzer sieht und tut, Schritt für Schritt. Einstiegspunkt sowie Lade-, Leer-, Erfolgs- und Fehlerzustand angeben. -->
 
-## Requirements
+## Anforderungen
 
-<!-- Numbered, individually testable rules, including calculations, limits and validation. Do not renumber existing entries: plans refer to them. In an implemented feature, mark planned requirements: "**R3 (draft):**" or "**R3 (approved):**". -->
+<!-- Nummerierte, einzeln prüfbare Regeln, einschließlich Berechnungen, Grenzwerten und Validierung. Vorhandene Einträge nicht neu nummerieren, weil Pläne darauf verweisen. In einer umgesetzten Funktion geplante Anforderungen markieren: "**R3 (draft):**" oder "**R3 (approved):**". -->
 
 - **R1:** 
 - **R2:** 
 
-## Failure and boundary cases
+## Fehler- und Grenzfälle
 
-<!-- What happens with invalid input, missing or deleted data, simultaneous changes in several browsers or a lost connection. -->
+<!-- Was bei ungültigen Eingaben, fehlenden oder gelöschten Daten, gleichzeitigen Änderungen in mehreren Browsern oder einem Verbindungsabbruch passiert. -->
 
-| Case | Expected behavior |
+| Fall | Erwartetes Verhalten |
 | --- | --- |
 | | |
 
-## Data (optional)
+## Daten (optional)
 
-<!-- Information that is stored, changed or displayed, and what happens to existing data. No table or class design. -->
+<!-- Welche Informationen gespeichert, geändert oder angezeigt werden und was mit vorhandenen Daten geschieht. Kein Tabellen- oder Klassenentwurf. -->
 
-## Out of scope
+## Abgrenzung
 
-<!-- What the feature deliberately does not do. -->
+<!-- Was die Funktion bewusst nicht leistet. -->
 
-## Open questions
+## Offene Fragen
 
-<!-- Decisions the user still has to make. Must be empty ("None") before the status becomes approved. -->
+<!-- Entscheidungen, die der Benutzer noch treffen muss. Vor dem Status approved muss hier "Keine" stehen. -->

@@ -30,11 +30,11 @@ In between, describe the intended change to the user in a few sentences before s
 A feature specification describes what a feature does and why; the plan describes how one change is carried out. Specifications stay valid after the implementation and are kept up to date, while completed plans are only history.
 
 - Write one for a new feature or a substantial extension with its own behavior or business rules. Bug fixes, refactorings and small additions need only a plan, or neither. An explicit request from the user takes precedence.
-- Copy [docs/features/_template.md](docs/features/_template.md) to `docs/features/<short-kebab-case-feature>.md`, without a date in the name. Write it in English and keep one file per feature.
+- Copy [docs/features/_template.md](docs/features/_template.md) to `docs/features/<short-kebab-case-feature>.md`, without a date in the name, and keep one file per feature. Write it in German, because it is the interface between the user and the agents; keep the file name, status values, marks, requirement numbers and code identifiers as in the template.
 - Start with `Status: draft`. Only the user's approval changes it to `approved`, and only when no open questions remain. Commit the approved specification before the plan. The reviewer sets it to `implemented` as described under "Final review" in `AGENTS.md`.
 - When extending an `implemented` feature, keep its status and mark each new or changed requirement with `(draft)` or `(approved)` after its number; the same approval rule applies. For a changed requirement, keep the current text until the change is built. The reviewer removes the marks on completion.
 - Do not write a `ready` plan for a feature or requirement that is still a `draft`.
-- The plan names the specification and the requirements it covers, and copies those requirements into its acceptance criteria so that the implementer needs only the plan. The specification does not link to plans, because their path changes on completion.
+- The plan names the specification and the requirements it covers, and copies those requirements, translated into English without changing their meaning, into its acceptance criteria so that the implementer needs only the plan. The specification does not link to plans, because their path changes on completion.
 - If planning or implementation shows that the specification is wrong or incomplete, ask the user and correct the specification first, then the plan.
 
 ## Before writing the plan

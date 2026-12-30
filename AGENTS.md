@@ -110,6 +110,7 @@ Whoever reviews and commits a completed change (the user, a stronger model, or t
 - All code identifiers, commit messages, and comments in English.
 - Respond to the user in German.
 - Explain plans and progress in German.
+- Write feature specifications in `docs/features/` in German; plans and all other repository documentation are in English.
 
 ## Code Conventions
 - Use constructor injection (no field injection)
