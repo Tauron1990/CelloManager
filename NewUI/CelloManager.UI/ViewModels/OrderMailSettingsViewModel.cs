@@ -2,7 +2,6 @@ using System.Net.Mail;
 using System.Reactive.Linq;
 using ColloManager.Services;
 using ColloManager.Services.Logic.Foil.Orders;
-using ColloManager.Services.Logic.Foil.SpoolManager;
 using ReactiveUI.SourceGenerators;
 
 namespace CelloManager.UI.ViewModels;

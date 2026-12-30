@@ -58,14 +58,14 @@ public static class OrderMailRenderer
         [
             .. order.Spools.OrderBy(list => list.Category, ReadySpoolSorter.CategorySorter).Select(CreateCategory),
         ];
-        ScriptObject variables = new()
+        ScriptObject variables = new(StringComparer.Ordinal)
                                  {
                                      ["anrede"] = settings.Salutation,
                                      ["datum"] = order.Time.ToLocalTime().ToString("dd.MM.yyyy", CultureInfo.InvariantCulture),
                                      ["gesamt"] = order.Spools.SelectMany(list => list.Spools).Sum(spool => spool.Amount.Value),
                                      ["kategorien"] = categories,
                                  };
-        TemplateContext context = new()
+        TemplateContext context = new(StringComparer.Ordinal)
                                   {
                                       StrictVariables = true,
                                       EnableRelaxedMemberAccess = false,
