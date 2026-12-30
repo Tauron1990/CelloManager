@@ -1,4 +1,4 @@
-﻿using ColloManager.Services.Logic.Log;
+﻿using ColloManager.Services.Logic.Logging;
 
 namespace ColloManager.Services.Logic.Foil.SpoolManager;
 

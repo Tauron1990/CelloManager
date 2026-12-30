@@ -7,7 +7,7 @@ using CelloManager.UI.Layout;
 using CelloManager.UI.Pages;
 using ColloManager.Services.Data;
 using ColloManager.Services.Logic.Foil.SpoolManager;
-using ColloManager.Services.Logic.Log;
+using ColloManager.Services.Logic.Logging;
 using DynamicData;
 using Xunit;
 

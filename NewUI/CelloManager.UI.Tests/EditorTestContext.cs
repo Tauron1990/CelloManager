@@ -8,7 +8,7 @@ using ColloManager.Services;
 using ColloManager.Services.Data;
 using ColloManager.Services.Logic.Foil.SpoolManager;
 using ColloManager.Services.Logic.Foil.SpoolPriceManager;
-using ColloManager.Services.Logic.Log;
+using ColloManager.Services.Logic.Logging;
 using DynamicData;
 using Flare.Extensions;
 using Flare.Theme.MaterialDesign3Expressive;

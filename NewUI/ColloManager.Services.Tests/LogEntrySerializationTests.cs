@@ -5,7 +5,7 @@ using System.Text.Json.Serialization.Metadata;
 using ColloManager_Services;
 using ColloManager.Services.Data;
 using ColloManager.Services.Logic.Foil.SpoolManager;
-using ColloManager.Services.Logic.Log;
+using ColloManager.Services.Logic.Logging;
 using ColloManager.Services.Serialization;
 using DynamicData;
 using Xunit;

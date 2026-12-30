@@ -1,7 +1,7 @@
 // ReSharper disable All
 
 using ColloManager.Services.Data;
-using ColloManager.Services.Logic.Log;
+using ColloManager.Services.Logic.Logging;
 using DynamicData;
 
 namespace CelloManager.UI.Tests;

@@ -1,8 +1,8 @@
 // ReSharper disable All
 
-using CelloManager.Core.Logic.Log;
+using CelloManager.Core.Logic.Logging;
 using ColloManager.Services.Data;
-using ColloManager.Services.Logic.Log;
+using ColloManager.Services.Logic.Logging;
 using DynamicData;
 using Xunit;
 

@@ -14,7 +14,7 @@ using ColloManager_Services;
 using ColloManager.Services;
 using ColloManager.Services.Data;
 using ColloManager.Services.Logic.Foil.SpoolManager;
-using ColloManager.Services.Logic.Log;
+using ColloManager.Services.Logic.Logging;
 using ColloManager.Services.Serialization;
 using DynamicData;
 using Microsoft.Extensions.Logging.Abstractions;
