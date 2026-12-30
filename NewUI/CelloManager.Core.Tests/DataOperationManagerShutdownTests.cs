@@ -1,4 +1,5 @@
-﻿using CelloManager.Core.Data;
+﻿// ReSharper disable All
+using CelloManager.Core.Data;
 using CelloManager.Data;
 using ColloManager.Services;
 using Microsoft.Data.Sqlite;

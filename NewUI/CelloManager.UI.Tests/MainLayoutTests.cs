@@ -1,3 +1,4 @@
+// ReSharper disable All
 using System.Globalization;
 using Bunit;
 using CelloManager.UI.Layout;

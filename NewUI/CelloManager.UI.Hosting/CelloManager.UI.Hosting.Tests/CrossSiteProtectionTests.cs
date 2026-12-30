@@ -1,4 +1,5 @@
-﻿using System.Net;
+﻿// ReSharper disable All
+using System.Net;
 using System.Reflection;
 using System.Text;
 using CelloManager.UI.Hosting.Services;

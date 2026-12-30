@@ -1,3 +1,4 @@
+// ReSharper disable All
 using System.Collections.Immutable;
 using System.Net;
 using System.Reflection;

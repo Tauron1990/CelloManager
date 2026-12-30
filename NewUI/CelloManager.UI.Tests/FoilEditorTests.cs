@@ -1,3 +1,4 @@
+// ReSharper disable All
 using System.Reactive.Linq;
 using AngleSharp.Dom;
 using Bunit;

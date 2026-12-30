@@ -1,3 +1,4 @@
+// ReSharper disable All
 using System.Collections.Concurrent;
 using System.Diagnostics.CodeAnalysis;
 using CelloManager.Core.Data;

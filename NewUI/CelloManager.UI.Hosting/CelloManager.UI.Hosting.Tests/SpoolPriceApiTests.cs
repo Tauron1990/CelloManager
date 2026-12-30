@@ -1,4 +1,5 @@
-﻿using System.Net;
+﻿// ReSharper disable All
+using System.Net;
 using System.Reactive;
 using System.Reactive.Linq;
 using System.Reactive.Threading.Tasks;

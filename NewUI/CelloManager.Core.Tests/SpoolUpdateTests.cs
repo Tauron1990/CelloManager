@@ -1,3 +1,4 @@
+// ReSharper disable All
 using CelloManager.Core.Data;
 using CelloManager.Core.Logic.Foil;
 using CelloManager.Data;

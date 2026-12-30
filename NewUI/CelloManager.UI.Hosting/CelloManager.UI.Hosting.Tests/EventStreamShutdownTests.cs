@@ -1,3 +1,4 @@
+// ReSharper disable All
 using System.Reactive.Linq;
 using System.Reflection;
 using ColloManager.Services;

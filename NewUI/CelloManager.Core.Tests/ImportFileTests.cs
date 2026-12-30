@@ -1,4 +1,5 @@
-﻿using System.Diagnostics;
+﻿// ReSharper disable All
+using System.Diagnostics;
 using CelloManager.Core.Data;
 using CelloManager.Core.Logic.Foil;
 using CelloManager.Data;

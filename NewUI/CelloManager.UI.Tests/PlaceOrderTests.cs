@@ -1,3 +1,4 @@
+// ReSharper disable All
 using Bunit;
 using CelloManager.UI.Layout;
 using CelloManager.UI.Pages;

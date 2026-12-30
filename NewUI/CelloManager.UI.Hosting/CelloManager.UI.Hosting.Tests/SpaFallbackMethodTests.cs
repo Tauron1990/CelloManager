@@ -1,3 +1,4 @@
+// ReSharper disable All
 using System.Net;
 using System.Reflection;
 using ColloManager.Services.Logic.Foil.SpoolManager;
