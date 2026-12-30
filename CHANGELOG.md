@@ -4,6 +4,11 @@ Die Änderungen bis Version 1.7 stehen in den [GitHub-Releases](https://github.c
 
 ## [Unveröffentlicht]
 
+### Neu
+
+- `CelloManager starten.cmd` startet den Server per Doppelklick und zeigt die Adressen für diesen PC und für andere Rechner. Administratorrechte sind dafür nicht nötig.
+- Die Anleitung `LIESMICH.txt` liegt dem ZIP bei. Sie beschreibt Installation, automatischen Start, Firewall-Freigabe, Datensicherung und Aktualisierung.
+
 ### Behoben
 
 - Das Dashboard zeigt „–“ statt „-1 €“, solange kein Gesamtwert vorliegt, und gibt den Wert mit zwei Nachkommastellen an.

@@ -28,8 +28,13 @@ configure an equivalent same-origin reverse proxy.
 ## Run a release ZIP
 
 The release ZIP on GitHub contains the self-contained host for `win-x64`; no .NET installation is needed. Extract it and
-start `CelloManager.UI.Hosting.exe` from its own folder, because the content root and the log file depend on the working
-directory.
+double-click `CelloManager starten.cmd`. It starts the server on port 5000 for the whole intranet without administrator
+rights and passes its arguments to the host; for tests, always pass `--DatabaseDirectory`, otherwise it opens the real
+databases. The German user guide, including the start at logon and the firewall rule, is the `README.md` in the repository
+root, shipped as `LIESMICH.txt`.
+
+To start `CelloManager.UI.Hosting.exe` directly, do so from its own folder, because the content root and the log file
+depend on the working directory.
 
 - Without `--urls` the host only listens on `localhost`. For access from other machines on the intranet, start it with,
   for example, `--urls=http://0.0.0.0:5000`.

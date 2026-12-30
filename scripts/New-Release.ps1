@@ -130,7 +130,9 @@ function Publish-App([string]$ReleaseDirectory, [string]$AppDirectory, [string]$
     dotnet publish $hostProject -c Release -r win-x64 --self-contained true -o $appDirectory | Out-Host
     Assert-ExitCode 'dotnet publish'
 
-    foreach ($file in 'CelloManager.UI.Hosting.exe', 'wwwroot\index.html') {
+    $requiredFiles = @('CelloManager.UI.Hosting.exe', 'wwwroot\index.html', 'LIESMICH.txt')
+    $requiredFiles += Get-ChildItem -LiteralPath (Join-Path $root 'scripts\deployment') -File | ForEach-Object { $_.Name }
+    foreach ($file in $requiredFiles) {
         if (-not (Test-Path -LiteralPath (Join-Path $AppDirectory $file))) {
             throw "The published application lacks $file."
         }

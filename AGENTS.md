@@ -6,6 +6,7 @@
 - `NewUI\CelloManager.UI.Hosting\CelloManager.UI.Hosting.Client` is the Blazor WebAssembly client; `CelloManager.UI.Hosting` in the same directory is the ASP.NET Core web/API host.
 - `NewUI\ColloManager.Services` defines shared domain models, service contracts and serialization; preserve the `ColloManager` spelling in paths and namespaces.
 - `NewUI\CelloManager.Core` implements backend logic, repositories, database setup and background tasks. `Reimpl\CelloManager.legacy.zip` contains legacy application material.
+- `scripts\deployment` contains the start script that is published next to the host executable. Keep it a plain ASCII batch file: Bitdefender quarantined an earlier PowerShell version. The root `README.md` is the German user guide and is published as `LIESMICH.txt`, so keep it readable as plain text (no tables, no HTML).
 - `CelloManager.slnx` is the current solution; it includes the xUnit test projects for Core, Services, UI (`NewUI\CelloManager.UI.Tests`, view models and components with bUnit) and Hosting.
 
 ## Website architecture
@@ -44,7 +45,7 @@ This application runs exclusively on an intranet and cannot obtain an HTTPS cert
 - `DataModule` configures SQLite `spools.db` and EverTask `tasks.db` under `DataOperationManager.DatabaseDic`. The host setting `DatabaseDirectory` (for example `--DatabaseDirectory=C:\Temp\cello`) redirects both. Host tests must use `IsolatedHostFactory`, which sets it to a temporary directory; never start the host from a plain `WebApplicationFactory`. Legacy compatibility code also refers to `%LOCALAPPDATA%\Tauron\CelloManager\App.db`; treat all user databases as production data.
 - Clients may import files by path. Resolve every such path through `ImportFileResolver` (setting `Import:AllowedDirectories`, default `Documents\CelloManager\Import`) before touching the file system.
 - Do not open, replace, delete or migrate a real user database during development/tests unless explicitly required and safely backed up. Use disposable databases for persistence tests and preserve EF migration history: the active migrations are in `Reimpl\CelloManager.Data\Migrations`, those in `NewUI\CelloManager.Core\Migrations` belong to the legacy database.
-- The launch profile of the host sets `DatabaseDirectory` to `C:\Temp\cello`. Arguments after `--` replace the arguments of the profile, and `--no-launch-profile` or starting the built program bypasses it; the host then opens the real databases. Always pass `--DatabaseDirectory` explicitly.
+- The launch profile of the host sets `DatabaseDirectory` to `C:\Temp\cello`. Arguments after `--` replace the arguments of the profile, and `--no-launch-profile` or starting the built program bypasses it; the host then opens the real databases. Always pass `--DatabaseDirectory` explicitly. The same applies to `scripts\deployment\CelloManager starten.cmd`, which passes its arguments to the host.
 
 ## SDK and useful commands
 
@@ -87,7 +88,7 @@ The solution and Core project reference `Reimpl\CelloManager.Data\CelloManager.D
 - Respond to the user in German.
 - Explain plans and progress in German.
 - Write all text that users see in German, including validation and error messages.
-- Write feature specifications in `docs/features/` in German; plans and all other repository documentation are in English.
+- Write the root `README.md` and feature specifications in `docs/features/` in German; plans and all other repository documentation are in English.
 
 ## Code Conventions
 - Use constructor injection (no field injection)

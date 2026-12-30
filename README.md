@@ -1,0 +1,134 @@
+# CelloManager
+
+CelloManager verwaltet Folienbestände, Preise und Bestellungen. Das Programm läuft auf einem einzigen PC, dem **Server-PC**. Alle anderen bedienen es im Browser, zum Beispiel mit Edge, Chrome oder Firefox.
+
+Diese Anleitung erklärt Schritt für Schritt, wie Sie CelloManager einrichten und starten.
+
+## Was Sie brauchen
+
+- einen PC mit 64-Bit-Windows 10 oder 11, der eingeschaltet bleibt, solange gearbeitet wird
+- ein normales Windows-Benutzerkonto
+
+Weitere Programme sind nicht nötig. Administratorrechte brauchen Sie nur an einer Stelle: wenn auch andere Rechner auf CelloManager zugreifen sollen (siehe "Firewall freigeben").
+
+## 1. Installieren
+
+1. Öffnen Sie die Seite https://github.com/Tauron1990/CelloManager/releases/latest
+2. Laden Sie unter "Assets" die Datei herunter, deren Name mit `win-x64.zip` endet.
+3. Klicken Sie die Datei mit der rechten Maustaste an und wählen Sie "Eigenschaften". Falls unten "Zulassen" steht, setzen Sie dort das Häkchen und klicken Sie auf "OK".
+4. Klicken Sie die Datei wieder mit der rechten Maustaste an und wählen Sie "Alle extrahieren".
+5. Wählen Sie als Ziel einen Ordner, der dauerhaft dort bleibt, zum Beispiel `C:\Users\IhrName\CelloManager`. Ungeeignet sind "Programme", "Downloads" und OneDrive-Ordner.
+
+Haben Sie bereits mit einer älteren Version gearbeitet? CelloManager verwendet die vorhandenen Daten weiter. Legen Sie vor dem ersten Start eine Sicherung an (siehe "Daten sichern").
+
+Hinweis: Version 2.0.0 enthält die Datei zum Starten per Doppelklick noch nicht. Sie brauchen eine neuere Version.
+
+## 2. Starten
+
+1. Öffnen Sie den entpackten Ordner.
+2. Doppelklicken Sie auf `CelloManager starten.cmd`. Je nach Einstellung zeigt Windows nur `CelloManager starten` an.
+3. Ein Fenster öffnet sich und zeigt die Adressen von CelloManager an.
+4. Warten Sie einige Sekunden, öffnen Sie dann den Browser und geben Sie `http://localhost:5000` ein. Speichern Sie die Seite am besten als Lesezeichen.
+
+**Lassen Sie das Fenster von CelloManager geöffnet.** Sie können es minimieren. Den Browser dürfen Sie jederzeit schließen.
+
+Beim ersten Start kann Windows nachfragen:
+
+- "Der Computer wurde durch Windows geschützt": Haben Sie die Datei von der oben genannten Seite geladen, klicken Sie auf "Weitere Informationen" und dann auf "Trotzdem ausführen".
+- Eine Meldung der Windows-Firewall: Lesen Sie den Abschnitt "Firewall freigeben". Auf dem Server-PC selbst funktioniert CelloManager auch ohne Freigabe.
+
+## 3. Beenden
+
+Schließen Sie das Fenster von CelloManager. Danach ist das Programm auf keinem Rechner mehr erreichbar.
+
+## 4. Automatisch starten
+
+CelloManager kann von selbst starten, sobald Sie sich am Server-PC anmelden. Das richten Sie einmalig ein:
+
+1. Klicken Sie im Programmordner mit der rechten Maustaste auf `CelloManager starten.cmd` und wählen Sie "Kopieren". In Windows 11 ist das ein Symbol oben im Menü.
+2. Drücken Sie Windows-Taste + R, geben Sie `shell:startup` ein und drücken Sie Enter. Der Ordner "Autostart" öffnet sich.
+3. Klicken Sie dort mit der rechten Maustaste auf eine freie Stelle und wählen Sie "Verknüpfung einfügen". In Windows 11 müssen Sie dafür eventuell zuerst "Weitere Optionen anzeigen" wählen.
+
+Wichtig ist "Verknüpfung einfügen" und nicht "Einfügen". Eine Kopie der Datei funktioniert an dieser Stelle nicht.
+
+Zum Ausschalten öffnen Sie den Ordner wie in Schritt 2 und löschen die Verknüpfung.
+
+Bitte beachten Sie:
+
+- Nach einem Neustart, auch nach Windows-Updates, muss sich der Benutzer erst wieder anmelden.
+- Beim Abmelden wird CelloManager beendet. Den Bildschirm zu sperren (Windows-Taste + L) ist kein Problem.
+- Im Energiesparmodus ist CelloManager nicht erreichbar. Stellen Sie ihn in den Windows-Einstellungen unter "System" bei den Energieoptionen auf "Nie".
+- Haben Sie den Programmordner verschoben, löschen Sie die Verknüpfung und legen Sie sie neu an.
+
+## 5. Von anderen Rechnern zugreifen
+
+1. Lassen Sie einmalig die Firewall freigeben (nächster Abschnitt).
+2. Lesen Sie im Fenster von CelloManager die Adresse hinter "An anderen Rechnern" ab, zum Beispiel `http://BUERO-PC:5000`.
+3. Geben Sie diese Adresse am anderen Rechner vollständig in den Browser ein, auch das `http://` am Anfang. Speichern Sie sie am besten als Lesezeichen.
+
+Beide Rechner müssen im selben Netzwerk sein. Der Browser kann "Nicht sicher" anzeigen, weil die Verbindung nicht verschlüsselt ist. Das ist bei CelloManager normal.
+
+## 6. Firewall freigeben (einmalig, mit Administratorrechten)
+
+Windows blockiert Zugriffe von anderen Rechnern, bis sie erlaubt werden. Einen Port, der von Anfang an offen ist, gibt es nicht. Bitten Sie deshalb einmalig jemanden mit Administratorrechten um diese Schritte am Server-PC:
+
+1. Drücken Sie Windows-Taste + R, geben Sie `wf.msc` ein und drücken Sie Enter.
+2. Klicken Sie links auf "Eingehende Regeln" und dann rechts auf "Neue Regel".
+3. Wählen Sie "Port" und klicken Sie auf "Weiter".
+4. Wählen Sie "TCP" und "Bestimmte lokale Ports", geben Sie `5000` ein und klicken Sie auf "Weiter".
+5. Wählen Sie "Verbindung zulassen" und klicken Sie auf "Weiter".
+6. Lassen Sie "Domäne" und "Privat" angehakt, entfernen Sie das Häkchen bei "Öffentlich" und klicken Sie auf "Weiter".
+7. Geben Sie als Namen `CelloManager` ein und klicken Sie auf "Fertig stellen".
+8. Suchen Sie in der Liste "Eingehende Regeln" nach Einträgen namens `CelloManager.UI.Hosting` mit einem roten Verbotszeichen und löschen Sie diese. Windows legt sie an, wenn die Firewall-Meldung abgebrochen wurde. Sie haben Vorrang vor der neuen Regel.
+
+Die Regel gilt nur, wenn das Netzwerk in Windows als "Privates Netzwerk" eingestellt ist oder der PC zu einer Firmendomäne gehört. Prüfen können Sie das in den Windows-Einstellungen unter "Netzwerk und Internet" bei den Eigenschaften der Verbindung.
+
+Die Schritte 1 bis 7 erledigt auch dieser Befehl in einer PowerShell, die als Administrator gestartet wurde:
+
+```powershell
+New-NetFirewallRule -DisplayName 'CelloManager' -Direction Inbound -Action Allow -Protocol TCP -LocalPort 5000 -Profile Domain,Private
+```
+
+**Wichtig:** CelloManager hat keine Anmeldung. Jeder im Netzwerk, der die Adresse kennt, kann Daten ansehen und ändern. Verwenden Sie es nur im internen Netzwerk und richten Sie im Router keine Portfreigabe ins Internet ein.
+
+## 7. Daten sichern
+
+1. Beenden Sie CelloManager.
+2. Drücken Sie Windows-Taste + R, geben Sie `%APPDATA%\Tauron` ein und drücken Sie Enter.
+3. Kopieren Sie den Ordner `CelloManager` an einen sicheren Ort, zum Beispiel auf einen USB-Stick.
+4. Starten Sie CelloManager wieder.
+
+Die Daten gehören zu dem Windows-Benutzer, der CelloManager startet. Starten Sie es deshalb immer mit demselben Benutzerkonto, sonst erscheint ein leerer Bestand.
+
+## 8. Aktualisieren
+
+1. Beenden Sie CelloManager und sichern Sie die Daten.
+2. Laden Sie die neue Version herunter, wie unter "Installieren" beschrieben.
+3. Hat jemand für Sie die Datei `appsettings.json` angepasst? Dann heben Sie eine Kopie davon auf.
+4. Löschen Sie den Inhalt des Programmordners und entpacken Sie die neue Version in denselben Ordner. Ihre Daten liegen an einem anderen Ort und bleiben erhalten.
+5. Starten Sie CelloManager.
+
+Bleibt der Ordner derselbe, funktionieren Autostart und Firewall-Freigabe weiter.
+
+## Hilfe bei Problemen
+
+**"Die Datei CelloManager.UI.Hosting.exe fehlt in diesem Ordner"**
+Meist wurde das ZIP nur geöffnet, aber nicht entpackt. Wiederholen Sie Schritt 4 unter "Installieren". Fehlt die Datei danach wieder, hat sie vermutlich der Virenschutz entfernt.
+
+**"CelloManager wurde unerwartet beendet"**
+Starten Sie den PC neu und versuchen Sie es noch einmal. Bleibt die Meldung, wenden Sie sich an Ihre IT-Betreuung.
+
+**Am Server-PC funktioniert es, an anderen Rechnern nicht**
+Prüfen Sie, ob die Firewall freigegeben ist und ob die Adresse mit `http://` beginnt, nicht mit `https://`. Hilft das nicht, verwenden Sie statt des Computernamens die IP-Adresse des Server-PCs, zum Beispiel `http://192.168.1.20:5000`. Sie steht in den Windows-Einstellungen unter "Netzwerk und Internet" bei den Eigenschaften der Verbindung als "IPv4-Adresse".
+
+**Der Virenschutz meldet CelloManager oder Dateien fehlen plötzlich**
+Schalten Sie den Virenschutz nicht ab und starten Sie das Programm nicht erneut. Notieren Sie den Namen der Meldung und wenden Sie sich an Ihre IT-Betreuung. Sie kann prüfen, ob es ein Fehlalarm ist.
+
+**Andere Fehler**
+Im Programmordner liegt der Ordner `Log`. Geben Sie die neueste Datei daraus an die Person weiter, die Ihnen hilft.
+
+## Für IT-Betreuung und Entwicklung
+
+- Technische Einstellungen (weitere Hostnamen, Importordner, Datenbankpfad): im ZIP die Datei `README.md`, im Quellcode `NewUI/CelloManager.UI.Hosting/README.md`
+- Entwicklung: `AGENTS.md` und `Workflow.md` im Quellcode
+- Änderungen je Version: `CHANGELOG.md` im Quellcode
