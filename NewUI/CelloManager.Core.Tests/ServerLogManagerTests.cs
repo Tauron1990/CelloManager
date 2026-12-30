@@ -62,11 +62,11 @@ public sealed class ServerLogManagerTests
                                                                    {
                                                                        if(Interlocked.Increment(ref calls) == 1)
                                                                        {
-                                                                           Task.Run(() => manager.Add(Entry(2))).Wait(TimeSpan.FromSeconds(5));
+                                                                           Task.Run(() => manager.Add(Entry(2)), TestContext.Current.CancellationToken).Wait(TimeSpan.FromSeconds(5));
                                                                        }
                                                                    });
 
-        await Task.Run(() => manager.Add(Entry(1))).WaitAsync(TimeSpan.FromSeconds(2), TestContext.Current.CancellationToken);
+        await Task.Run(() => manager.Add(Entry(1)), TestContext.Current.CancellationToken).WaitAsync(TimeSpan.FromSeconds(2), TestContext.Current.CancellationToken);
 
         await WaitUntil(() => Volatile.Read(ref calls) == 2);
     }

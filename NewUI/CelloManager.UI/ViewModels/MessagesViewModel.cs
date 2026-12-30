@@ -2,7 +2,6 @@ using System.Reactive.Linq;
 using ColloManager.Services;
 using ColloManager.Services.Logic.Logging;
 using DynamicData;
-using ReactiveUI.SourceGenerators;
 
 namespace CelloManager.UI.ViewModels;
 
