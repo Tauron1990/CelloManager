@@ -16,10 +16,10 @@ If no Rider tool is available or a call cannot reach the IDE, use text search, n
 
 ## Know these traps first
 
-1. **Rider only sees projects in `CelloManager.slnx`.** The three `NewUI` test projects are included; other projects in the repository may not be. If `get_solution_projects` does not list a project, usage search and refactorings ignore it, so search it as text before you rename or delete.
-2. **Starting the host opens production data.** The run configuration `CelloManager.UI.Hosting: http` sets no `DatabaseDirectory`, so running or debugging it opens the real databases. Do not start it with `execute_run_configuration` or `xdebug_start_debugger_session` unless the user has agreed.
+1. **Rider only sees projects in `CelloManager.slnx`.** All active projects under `NewUI`, including the four test projects, `Reimpl/CelloManager.Data` and `Test/ConsoleApp1` are included. Other projects under `Reimpl` are not: usage search and refactorings ignore them, so search them as text before you rename or delete. `get_solution_projects` shows the current list.
+2. **Some run configurations open production data.** `CelloManager.UI.Hosting: http` uses the launch profile, which sets `DatabaseDirectory` to `C:\Temp\cello`, and is safe while `launchSettings.json` contains that argument; check it before starting. `NewUI` starts the host without arguments and opens the real databases. Run configurations are local to each machine and `get_run_configurations` does not show the arguments, so do not start any other host configuration, with or without the debugger, unless the user has agreed.
 3. **Do not use Rider's database tools** (`execute_sql_query`, `preview_table_data`, `create_database_connection`, ...) on the user's databases.
-4. **A whole-solution build fails** because of `Test\ConsoleApp1`. Build single projects with `dotnet build` as listed in `AGENTS.md`.
+4. **The Rider plugin skills may describe another Rider version.** Skills such as `rider-skills:navigating-code` use options and tools (`--exact`, `--kind`, `find_derived_types`) that the Rider version checked here refuses. Use the syntax in this file for `execute_tool`.
 
 ## Calling a tool
 
@@ -75,15 +75,15 @@ Renaming can change behavior here: JSON property names, API routes and EF Core c
 
 ## Check your change
 
-1. `get_file_problems --filePath <file> --errorsOnly true` for each edited file. Use `--errorsOnly false` to include warnings.
-2. `dotnet build` for the affected project.
+1. `get_file_problems --filePath <file> --errorsOnly true` for one edited file, or `lint_files --files '["<file>","<file>"]' --min_severity error` for several. Use `--errorsOnly false` or `--min_severity warning` to include warnings.
+2. `dotnet build` for the affected project, or for `CelloManager.slnx` if the change affects several projects.
 3. `dotnet test` for the affected test project, or in Rider `test_run_start --projectNames '["CelloManager.Core.Tests"]'` and then `test_run_state`. Only `"allPassed": true` counts as success.
 
-`reformat_file` rewrites the whole file. Skip it if that would mix unrelated formatting into your diff.
+`reformat_file --files '["<file>"]'` rewrites the whole file and returns the formatting changes as a diff. Skip it if that would mix unrelated formatting into your diff.
 
 ## Debug
 
-Use the debugger only when code, logs and tests do not explain the behavior.
+Use the debugger only when code, logs and tests do not explain the behavior. The steps need the `xdebug_*` tools for sessions, breakpoints and stacks, which Rider does not always offer. If a call reports `Tool ... not found`, do not look for a workaround: tell the user and continue with logs and tests, or ask them to debug.
 
 1. `xdebug_get_debugger_status`: do not disturb a session the user has started.
 2. `xdebug_list_breakpoints`: leave breakpoints with owner `user` alone.
