@@ -7,7 +7,7 @@ How a change gets from the first idea to the finished commit, and which skills a
 | Phase | Who | Result | Skills and tools |
 | --- | --- | --- | --- |
 | 0 Classify | Main session | Chosen path | `superpowers:systematic-debugging`, `rider-skills:debugging-code` |
-| 1 Brainstorm and specify | Main session with the user | Approved specification, if one is needed | `superpowers:brainstorming`, `frontend-design:frontend-design` |
+| 1 Brainstorm and specify | Main session with the user; a session of its own if a specification is needed | Approved specification, if one is needed | `superpowers:brainstorming`, `frontend-design:frontend-design` |
 | 2 Investigate and design | Planning subagent with a specification, otherwise main session | Decided design, recommended implementer | `rider-skills:navigating-code`, `flare-blazor`, Context7, EF Core skills |
 | 3 Write acceptance tests | Same as phase 2 | Failing tests on the task branch | `superpowers:test-driven-development`, `rider-skills:finding-tests` |
 | 4 Write the plan | Same as phase 2; the main session presents the plan | Committed plan with status `ready` | `superpowers:writing-plans` |
@@ -17,7 +17,7 @@ How a change gets from the first idea to the finished commit, and which skills a
 
 - **With a plan:** go through all phases in order. Skip the specification or the acceptance tests only where their sections allow it.
 - **Without a plan:** go from phase 0 to 5 and 6. The main session implements the change itself, without a subagent.
-- **With a specification:** if phase 1 produced or extended a specification, a planning subagent carries out phases 2 to 4; see "Plan with a subagent".
+- **With a specification:** if phase 1 produced or extended a specification, phase 1 ends its session, and a new session starts at phase 2; see "Separate brainstorming session". There a planning subagent carries out phases 2 to 4; see "Plan with a subagent".
 - **As the planning subagent:** follow only phases 2 to 4, `Plan.md` and the specification.
 - **As the subagent that implements a plan:** follow only phase 5 and the plan.
 
@@ -70,8 +70,21 @@ In between, describe the intended change to the user in a few sentences before s
   - Write the result to `docs/features/` as described below, not to `docs/superpowers/specs`. Record the approaches under "Entscheidungen".
   - If no specification is needed, the user's agreement in the conversation is enough; do not write a design document.
   - Do the builder check yourself instead of starting a subagent.
-  - Continue with phase 2, with the planning subagent if there is a specification, not directly with `superpowers:writing-plans`.
+  - Do not continue with `superpowers:writing-plans`. With a specification, stop as described under "Separate brainstorming session"; otherwise continue with phase 2 or, without a plan, with phase 5.
 - `frontend-design:frontend-design`: only when the appearance of a new UI is open. The result must be feasible with Flare components.
+
+### Separate brainstorming session
+
+Brainstorming that leads to a specification gets a session of its own, so that its conversation does not fill the context of the session that coordinates planning, implementation and review. Do not use a subagent for it: a subagent cannot talk to the user, and every question would pass through the main session. Without a specification, stay in the same session, because the result exists only in the conversation.
+
+1. The brainstorming session carries out only phases 0 and 1. It does not start the planning subagent, even after the approval.
+2. The specification is the only handover. Before the session ends, everything a later session needs is in it: decisions and rejected alternatives under "Entscheidungen", undecided points under "Offene Fragen".
+3. When the specification is approved and committed, stop and give the user the sentence that starts the next session, for example: "Setze `docs/features/<name>.md` um." For an extension, name the requirements as well.
+4. If the user pauses before the approval, leave the specification at `draft` and uncommitted, and tell the user its path.
+5. Each later revision starts in a new session that reads the existing specification first.
+6. The new session starts at phase 2 when the user asks to implement an approved specification. If the specification or an affected requirement is still a `draft`, it says so and does not plan.
+
+The user can ask to continue in the same session instead.
 
 ### Feature specifications
 
@@ -87,7 +100,7 @@ A feature specification describes what a feature does and why; the plan describe
 - The plan names the specification and the requirements it covers, and copies those requirements, translated into English without changing their meaning, into its acceptance criteria so that the implementer needs only the plan. The specification does not link to plans, because their path changes on completion.
 - If planning or implementation shows that the specification is wrong or incomplete, ask the user and correct the specification first, then the plan.
 
-**Done when** the user has approved the specification and it is committed, or has agreed to the approach if no specification is needed.
+**Done when** the user has approved the specification, it is committed and the user has the sentence for the next session, or the user has agreed to the approach if no specification is needed.
 
 ## Phase 2: Investigate and design
 
@@ -116,7 +129,7 @@ If phase 1 produced or extended a specification, one subagent carries out phases
 
    It does not contain the course of the conversation. If the subagent would need something from it, the specification is incomplete: complete it with the user's approval first.
 3. The main session does not change any files in the meantime.
-4. The subagent cannot ask the user. If a decision belongs to the user or the specification is wrong or incomplete, it stops, leaves the plan at `draft` and reports the question. The main session asks the user, corrects and commits the specification if necessary, and continues the same subagent with `SendMessage`.
+4. The subagent cannot ask the user. If a decision belongs to the user or the specification is wrong or incomplete, it stops, leaves the plan at `draft` and reports the question. The main session asks the user, corrects and commits the specification if necessary, and continues the same subagent with `SendMessage`. If the question needs a longer discussion, it goes back to a brainstorming session instead.
 5. The main session reads the finished plan and the acceptance tests and checks that they cover the specification. It sends problems to the same subagent and then presents the plan to the user.
 
 Without a subagent tool, the main session carries out phases 2 to 4 itself.
