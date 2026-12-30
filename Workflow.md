@@ -302,3 +302,17 @@ The user works through the manual UI checks from the report. Requested changes s
 - Exception for planners, including the planning subagent: commit acceptance tests that still fail, together with their stubs, only on the local task branch described under "Acceptance tests". Say in the commit message that the implementation is pending. Commit the finished plan separately as described under "Where plans are stored".
 - The commit message must describe the changes and note which AI made them, including the model, for example as a trailer: `Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>`.
 - Do not push unless the user asks.
+
+## Releases
+
+[CHANGELOG.md](CHANGELOG.md) is written in German for end users. Add every user-visible change to its `Unveröffentlicht` section in the same commit as the change; internal changes get no entry.
+
+For a release:
+
+1. Choose the version: major if users must act, minor for new features, patch for fixes only.
+2. Rename `Unveröffentlicht` to `[<version>] - <yyyy-MM-dd>` and add a new empty `Unveröffentlicht` section above it.
+3. Raise `Version` in `Directory.Build.props` and commit both files.
+4. Run `scripts\New-Release.ps1`, which tests, publishes, zips and smoke-tests without uploading.
+5. Push `master` after the user's request.
+6. Run `scripts\New-Release.ps1 -Upload`, which creates a draft release on GitHub.
+7. The user publishes the draft; then run `git fetch --tags`.

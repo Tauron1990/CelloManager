@@ -59,6 +59,7 @@ dotnet test .\NewUI\ColloManager.Services.Tests\ColloManager.Services.Tests.cspr
 dotnet test .\NewUI\CelloManager.Core.Tests\CelloManager.Core.Tests.csproj
 dotnet test .\NewUI\CelloManager.UI.Tests\CelloManager.UI.Tests.csproj
 dotnet test .\NewUI\CelloManager.UI.Hosting\CelloManager.UI.Hosting.Tests\CelloManager.UI.Hosting.Tests.csproj
+powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\New-Release.ps1
 ```
 
 The solution and Core project reference `Reimpl\CelloManager.Data\CelloManager.Data.csproj`, which is present and builds; it is an active dependency despite its location.
@@ -69,6 +70,7 @@ The solution and Core project reference `Reimpl\CelloManager.Data\CelloManager.D
 - Specifications of individual features are in `docs/features/`, one file per feature. Before changing a feature, read its specification if one exists. Its `Status` line decides how to read it: only `implemented` describes existing behavior, except for requirements marked `(draft)` or `(approved)`; `draft` and `approved` describe something that is not, or not fully, built. When a change alters specified behavior, update the specification in the same commit. See "Feature specifications" in [Workflow.md](Workflow.md) for when and how to write one.
 - If JetBrains Rider MCP tools are available, read [.agents/skills/jetbrains-rider/SKILL.md](.agents/skills/jetbrains-rider/SKILL.md) before using them.
 - When preparing an implementation plan, follow phases 2 to 4 of [Workflow.md](Workflow.md), and [Plan.md](Plan.md) for granular steps, acceptance criteria and verification.
+- Add every user-visible change to the `Unveröffentlicht` section of [CHANGELOG.md](CHANGELOG.md) in the same commit; see "Releases" in [Workflow.md](Workflow.md).
 - Follow surrounding C#/Razor conventions; nullable reference types are enabled, and C# generally uses file-scoped namespaces, four-space indentation and braces.
 - Keep changes focused; inspect callers and tests before changing startup, service lifetimes, database behavior or UI workflows. Do not overwrite unrelated user changes.
 - Before finishing, inspect the diff and run the narrowest meaningful build or tests; report existing configuration blockers separately. Documentation-only changes do not require a build.

@@ -58,7 +58,7 @@ The user wants a maintained changelog, a raised assembly version and a build upl
 
 ## Steps
 
-### [ ] Step 1: Central version
+### [x] Step 1: Central version
 
 - **Files:** `Directory.Build.props` (create, repository root), `Reimpl/CelloManager.Data/CelloManager.Data.csproj` (modify)
 - **Change:** the props file contains one `PropertyGroup` with `<Version>2.0.0</Version>`. Remove `AssemblyVersion` and `FileVersion` from the Data project; otherwise they override it.
@@ -66,7 +66,7 @@ The user wants a maintained changelog, a raised assembly version and a build upl
 - **Run:** `dotnet build .\NewUI\CelloManager.UI.Hosting\CelloManager.UI.Hosting\CelloManager.UI.Hosting.csproj -c Release`
 - **Expected:** exit code 0; `CelloManager.UI.Hosting.dll` and `CelloManager.Data.dll` in the output have file version 2.0.0.0.
 
-### [ ] Step 2: Changelog
+### [x] Step 2: Changelog
 
 - **File:** `CHANGELOG.md` (create, UTF-8)
 - **Change:** title `# Changelog`, one sentence with a link to the GitHub releases for versions up to 1.7, then `## [Unveröffentlicht]` (empty) and `## [2.0.0] - 2026-12-30`. Use only the needed headings, in this order: `### Wichtige Änderungen`, `### Neu`, `### Verbessert`, `### Behoben`. Short sentences, no paths of source files, class names or hashes.
@@ -77,7 +77,7 @@ The user wants a maintained changelog, a raised assembly version and a build upl
   - *Behoben:* simultaneous bookings no longer overwrite each other; simultaneous orders no longer create duplicates.
 - **Check:** verify each item against `docs/features/*.md`, the hosting README and the plans in `plans/done`; report items that cannot be confirmed.
 
-### [ ] Step 3: Release script
+### [x] Step 3: Release script
 
 - **File:** `scripts/New-Release.ps1` (create; ASCII only, because Windows PowerShell 5.1 misreads UTF-8 without BOM)
 - **Signature:** `param([switch]$Upload)`; `$ErrorActionPreference = 'Stop'`; works from any directory through `$PSScriptRoot`. Split into functions under 40 lines. Check `$LASTEXITCODE` after every native command and `throw`; do not redirect native stderr.
@@ -104,7 +104,7 @@ The user wants a maintained changelog, a raised assembly version and a build upl
 - **Expected:** exit code 0, all tests pass, ZIP exists, "nothing uploaded" is printed, no host process remains.
 - **Negative check:** temporarily change the version in the props file to `9.9.9`; the script must stop at the missing changelog section before any test. Restore `2.0.0`.
 
-### [ ] Step 4: Documentation
+### [x] Step 4: Documentation
 
 - **`Workflow.md`:** new section `## Releases` after "Commits": add user-visible changes to `Unveröffentlicht` in the same commit as the change (internal changes get no entry); for a release, choose the version (major: users must act; minor: new features; patch: fixes only), rename the section to version and date, add a new empty one, raise `Directory.Build.props`, commit, run the script without `-Upload`, push after the user's request, run it with `-Upload`; the user publishes the draft, then `git fetch --tags`.
 - **`AGENTS.md`:** one bullet under "Change guidance" (changelog rule, link to "Releases") and the script call under "useful commands".

@@ -25,6 +25,18 @@ configure `PathBase` (for example, `--PathBase=/cello`) so the host emits the ma
 working. If hosting the client separately, route its `/api` and `/health` requests to the backend on the same origin, or
 configure an equivalent same-origin reverse proxy.
 
+## Run a release ZIP
+
+The release ZIP on GitHub contains the self-contained host for `win-x64`; no .NET installation is needed. Extract it and
+start `CelloManager.UI.Hosting.exe` from its own folder, because the content root and the log file depend on the working
+directory.
+
+- Without `--urls` the host only listens on `localhost`. For access from other machines on the intranet, start it with,
+  for example, `--urls=http://0.0.0.0:5000`.
+- Data is stored as described under "Database location"; back it up before replacing an older version.
+- To open the application under another host name, set `TrustedHosts`; see
+  [Protection against foreign websites](#protection-against-foreign-websites).
+
 ## Database location
 
 By default the host stores `spools.db` and `tasks.db` in `%APPDATA%\Tauron\CelloManager`. Set `DatabaseDirectory` (for
