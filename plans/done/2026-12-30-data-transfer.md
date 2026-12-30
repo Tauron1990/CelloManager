@@ -60,27 +60,27 @@ Paths are relative to `NewUI/` unless they start with `docs/` or `plans/`. `Clie
 
 1. **[x] Specification and branch.** Create `docs/features/data-transfer.md` from `_template.md` with `Status: approved` and commit it. Record the test baseline. Create `task/data-transfer` from `master`.
 2. **[x] Acceptance tests and stubs.** Write the tests below plus stubs that throw `NotImplementedException`. Check that each fails for the expected reason and commit. Copy this plan to `plans/open/2026-12-30-data-transfer.md` with the commit hash, set it to `ready` and commit.
-3. **[ ] Export and import with prices.**
+3. **[x] Export and import with prices.**
    - `CelloManager.Core/Data/SpoolRepository.cs`: add `PriceItems`, like `SpoolItems`.
    - `CelloManager.Core/Logic/Foil/JsonImportReader.cs`: accept a list, or an object with `Spools` and/or `Prices`; return both. An object with neither field or without any records is rejected. Existing messages for foils stay `Datensatz N: …`; prices use `Preis N: …`. Check ranges explicitly as `TryReadAmount` does; `-1` means `NotSet`, so that every export can be read back.
    - `CelloManager.Core/Logic/Foil/SpoolManager.cs`: export `InventoryData`; import prices through `SpoolRepository.UpdatePrice` and include them in the counts. Report a `JsonException` in German as invalid JSON instead of the raw exception text.
-4. **[ ] Directory listing on the server.**
+4. **[x] Directory listing on the server.**
    - `CelloManager.Core/Logic/Foil/ImportFileResolver.cs`: add `ListFolder(string? path)`, reusing `IsBelow` and `ContainsLink`. A permitted directory itself is allowed.
    - **Critical order:** lexical check, then link check, then file system access. Otherwise a UNC path would already contact a foreign host.
    - List with `EnumerationOptions { IgnoreInaccessible = true }`, skip entries whose `LinkTarget` is not null, and treat I/O and access errors as unavailable.
    - New `ImportFileManager` in the same folder, registered as a singleton in `LogicModule`. It logs rejected folders with event 5000 and never returns the reason.
-5. **[ ] Endpoint and client proxy.** `Host/Services/ImportFileManagerApi.cs`, called in `Host/Program.cs`; `Client/Core/IImportFileManagerApi.cs` and `ImportFileManagerApi.cs`; both registrations in `ClientCoreConfig` with `api/import-file-manager` (no leading slash).
-6. **[ ] View models** in `CelloManager.UI/ViewModels`, registered in `CelloManagerUI.Register`:
+5. **[x] Endpoint and client proxy.** `Host/Services/ImportFileManagerApi.cs`, called in `Host/Program.cs`; `Client/Core/IImportFileManagerApi.cs` and `ImportFileManagerApi.cs`; both registrations in `ClientCoreConfig` with `api/import-file-manager` (no leading slash).
+6. **[x] View models** in `CelloManager.UI/ViewModels`, registered in `CelloManagerUI.Register`:
    - `ImportFileBrowserViewModel`: load, open, up, refresh, select; sorting and formatting of date and size. If there is only one permitted directory, open it at once. If a folder is unavailable, show its path and a hint. Drop answers for a folder that is no longer current.
    - `DataTransferViewModel`: export; one request command per source, which sets the pending import and opens the dialog; confirm and cancel; message and error. `.json` goes to `ImportFromJson`, `.db` to `ImportFromLegacy`.
    - **Critical:** read local files with `OpenReadStream(10 * 1024 * 1024)`, because the default limit is 500 KB. Use a `StreamReader`, which removes a byte order mark.
    - New singleton `InventoryImportSignal` in `CelloManager.UI`: raised after every import attempt that reached the server; `PriceEditorViewModel` then reloads the selected category. This discards an unsaved price, which would otherwise overwrite the imported one.
-7. **[ ] Views.**
+7. **[x] Views.**
    - `Components/DataTransferPanel.razor`: export area, then nested `FlareTabs` `Text` (`FlareTextArea`, `Immediate`), `Datei` (`FlareFileUploadZone`, `Accept=".json"`, `MaxFiles="1"`, German `DropText` and `AriaLabel`) and `Server`; one `Importieren` button per source; dialog as in `FoilEditorPanel.razor`.
    - `Components/ImportFileBrowser.razor`: current path, icon buttons for up and refresh with `AriaLabel`, `FlareList` with `FlareListItem` (folder and file icons, `Selected`), loading and empty states.
    - `Pages/FoilEditor.razor`: add `<FlareTab Key="transfer" Label="Import / Export">`; change the comment from "both areas" to "all areas".
-8. **[ ] Documentation.** Update `CelloManager.UI.Hosting/README.md` (format, explorer, compatibility) and the used event ranges in `docs/service-specification.md`.
-9. **[ ] Finish.** Work through "Final review" in `AGENTS.md`: integrity level, protected tests, full diff, all tests, specification to `implemented`, plan to `plans/done/`, commit, merge into `master`.
+8. **[x] Documentation.** Update `CelloManager.UI.Hosting/README.md` (format, explorer, compatibility) and the used event ranges in `docs/service-specification.md`.
+9. **[x] Finish.** Work through "Final review" in `AGENTS.md`: integrity level, protected tests, full diff, all tests, specification to `implemented`, plan to `plans/done/`, commit, merge into `master`.
 
 ## Acceptance tests
 

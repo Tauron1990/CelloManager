@@ -1,4 +1,6 @@
-﻿namespace CelloManager.Core.Logic.Foil;
+﻿using ColloManager.Services.Logic.Foil.ImportFiles;
+
+namespace CelloManager.Core.Logic.Foil;
 
 /// <summary>Restricts import paths supplied by clients to a list of permitted directories.</summary>
 public sealed class ImportFileResolver
@@ -11,6 +13,8 @@ public sealed class ImportFileResolver
     }
 
     public IReadOnlyList<string> AllowedDirectories { get; }
+
+    private static StringComparison PathComparison => OperatingSystem.IsWindows() ? StringComparison.OrdinalIgnoreCase : StringComparison.Ordinal;
 
     /// <summary>The import directory below the user's documents, or null when the account has no documents directory.</summary>
     public static string? DefaultDirectory
@@ -44,7 +48,84 @@ public sealed class ImportFileResolver
     }
 
     /// <summary>Lists a folder below the permitted directories, or these directories themselves if the path is null.</summary>
-    public ImportFolderResult ListFolder(string? path) => throw new NotImplementedException();
+    /// <remarks>Permitted directories are listed even if they do not exist, so that the user learns where to put files.</remarks>
+    public ImportFolderResult ListFolder(string? path)
+    {
+        if(path is null)
+        {
+            return new ImportFolderResult(new ImportFolderContent(null, null, [.. AllowedDirectories.Select(CreateRoot)]), null);
+        }
+
+        try
+        {
+            // Unlike files, folders are not searched, so relative paths have no meaning.
+            return Path.IsPathFullyQualified(path)
+                ? OpenFolder(Path.TrimEndingDirectorySeparator(Path.GetFullPath(path)))
+                : RejectFolder("path is not absolute");
+        }
+        catch (Exception e) when (e is ArgumentException or IOException or NotSupportedException or UnauthorizedAccessException)
+        {
+            return RejectFolder($"folder could not be read ({e.GetType().Name})");
+        }
+    }
+
+    // The order matters: the file system must not be touched before the path is known to be permitted, see Search.
+    private ImportFolderResult OpenFolder(string fullPath)
+    {
+        var reason = "outside of the permitted directories";
+
+        foreach (string directory in AllowedDirectories)
+        {
+            bool isRoot = string.Equals(fullPath, directory, PathComparison);
+            if(!isRoot && !IsBelow(fullPath, directory))
+            {
+                continue;
+            }
+
+            if(!isRoot && ContainsLink(fullPath, directory))
+            {
+                reason = "path contains a link";
+                continue;
+            }
+
+            if(Directory.Exists(fullPath))
+            {
+                return new ImportFolderResult(new ImportFolderContent(fullPath, isRoot ? null : Path.GetDirectoryName(fullPath), ListEntries(fullPath)), null);
+            }
+
+            reason = "folder is missing";
+        }
+
+        return RejectFolder(reason);
+    }
+
+    private static ImportFileEntry[] ListEntries(string folder)
+        => [.. new DirectoryInfo(folder).EnumerateFileSystemInfos("*", new EnumerationOptions { IgnoreInaccessible = true }).Select(CreateEntry).OfType<ImportFileEntry>()];
+
+    // Returns null for entries that cannot be imported or opened.
+    private static ImportFileEntry? CreateEntry(FileSystemInfo info)
+    {
+        ImportEntryKind? kind = info is DirectoryInfo
+            ? ImportEntryKind.Folder
+            : info.Extension.ToUpperInvariant() switch
+            {
+                ".JSON" => ImportEntryKind.Json,
+                ".DB" => ImportEntryKind.LegacyDatabase,
+                _ => null,
+            };
+        if(kind is null || info.LinkTarget is not null)
+        {
+            return null;
+        }
+
+        return info is FileInfo file
+            ? new ImportFileEntry(file.FullName, file.Name, kind.Value, file.Length, new DateTimeOffset(file.LastWriteTimeUtc))
+            : new ImportFileEntry(info.FullName, info.Name, kind.Value, 0, null);
+    }
+
+    private static ImportFileEntry CreateRoot(string directory) => new(directory, directory, ImportEntryKind.Folder, 0, null);
+
+    private static ImportFolderResult RejectFolder(string reason) => new(null, reason);
 
     private ImportFileResult Search(string path)
     {
@@ -80,8 +161,7 @@ public sealed class ImportFileResolver
     private static bool IsBelow(string fullPath, string directory)
     {
         string prefix = Path.EndsInDirectorySeparator(directory) ? directory : directory + Path.DirectorySeparatorChar;
-        StringComparison comparison = OperatingSystem.IsWindows() ? StringComparison.OrdinalIgnoreCase : StringComparison.Ordinal;
-        return fullPath.StartsWith(prefix, comparison);
+        return fullPath.StartsWith(prefix, PathComparison);
     }
 
     // Walks from the permitted directory downwards, so that no link is followed before it has been checked.

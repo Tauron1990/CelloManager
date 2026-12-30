@@ -1,0 +1,111 @@
+@using Flare.Icons
+@inherits ReactiveInjectableComponentBase<DataTransferViewModel>
+
+@if(ViewModel is not null)
+{
+    <FlareStack Gap="FlareSpacing.Large" MaxWidth="48rem" Width="100%" Style="margin-inline: auto">
+        @if(ViewModel.Message is not null)
+        {
+            <FlareAlert Severity="AlertSeverity.Success">@ViewModel.Message</FlareAlert>
+        }
+        @if(ViewModel.Error is not null)
+        {
+            <FlareAlert Severity="AlertSeverity.Error">@ViewModel.Error</FlareAlert>
+        }
+
+        <FlarePaper Outlined Padding="FlareSpacing.Large">
+            <FlareStack>
+                <FlareText Typo="TypographyScale.TitleMedium">Export</FlareText>
+                <FlareText>Lädt alle Folien und Preise als JSON-Datei herunter.</FlareText>
+                <FlareStack Row>
+                    <CommandHelper Command="@ViewModel.ExportCommand" Context="cParam">
+                        <FlareButton Variant="ButtonVariant.Filled" OnClick="cParam.OnExecute"
+                                     Disabled="cParam.IsDisabled">Exportieren
+                        </FlareButton>
+                    </CommandHelper>
+                </FlareStack>
+            </FlareStack>
+        </FlarePaper>
+
+        <FlarePaper Outlined Padding="FlareSpacing.Large">
+            <FlareStack>
+                <FlareText Typo="TypographyScale.TitleMedium">Import</FlareText>
+                <FlareText>Ändert vorhandene Folien und Preise und legt fehlende an. Es wird nichts gelöscht.</FlareText>
+                @* Not lazy: a prepared text or file survives a look at the other sources. *@
+                <FlareTabs>
+                    <FlareTab Key="text" Label="Text">
+                        <FlareStack>
+                            <FlareTextArea Label="Inhalt einer Exportdatei" Rows="10" Mono Immediate
+                                           DebounceInterval="200" Spellcheck="false" Disabled="ViewModel.IsBusy"
+                                           @bind-Value="ViewModel.Text" ErrorText="@ViewModel.TextError"/>
+                            <FlareStack Row>
+                                <CommandHelper Command="@ViewModel.RequestTextImportCommand" Context="cParam">
+                                    <FlareButton Variant="ButtonVariant.Filled" OnClick="cParam.OnExecute"
+                                                 Disabled="cParam.IsDisabled">Importieren
+                                    </FlareButton>
+                                </CommandHelper>
+                            </FlareStack>
+                        </FlareStack>
+                    </FlareTab>
+                    <FlareTab Key="file" Label="Datei">
+                        <FlareStack>
+                            @* Own content, because the built-in hints are not available in German. *@
+                            <FlareFileUploadZone Accept=".json" Disabled="ViewModel.IsBusy"
+                                                 OnFilesChanged="ViewModel.SelectFile"
+                                                 AriaLabel="Exportdatei auswählen oder hierher ziehen">
+                                <FlareIconView Value="FlareIcons.Upload" SizePx="32"/>
+                                <FlareText>JSON-Datei hierher ziehen oder klicken, um eine auszuwählen</FlareText>
+                                <FlareText Typo="TypographyScale.BodySmall">Höchstens 10 MB</FlareText>
+                            </FlareFileUploadZone>
+                            @if(ViewModel.FileError is not null)
+                            {
+                                <FlareAlert Severity="AlertSeverity.Warning">@ViewModel.FileError</FlareAlert>
+                            }
+                            else if(ViewModel.FileName is not null)
+                            {
+                                <FlareText Style="overflow-wrap: anywhere">Ausgewählt: @ViewModel.FileName</FlareText>
+                            }
+                            <FlareStack Row>
+                                <CommandHelper Command="@ViewModel.RequestFileImportCommand" Context="cParam">
+                                    <FlareButton Variant="ButtonVariant.Filled" OnClick="cParam.OnExecute"
+                                                 Disabled="cParam.IsDisabled">Importieren
+                                    </FlareButton>
+                                </CommandHelper>
+                            </FlareStack>
+                        </FlareStack>
+                    </FlareTab>
+                    <FlareTab Key="server" Label="Server">
+                        <FlareStack>
+                            <ImportFileBrowser/>
+                            <FlareStack Row>
+                                <CommandHelper Command="@ViewModel.RequestServerImportCommand" Context="cParam">
+                                    <FlareButton Variant="ButtonVariant.Filled" OnClick="cParam.OnExecute"
+                                                 Disabled="cParam.IsDisabled">Importieren
+                                    </FlareButton>
+                                </CommandHelper>
+                            </FlareStack>
+                        </FlareStack>
+                    </FlareTab>
+                </FlareTabs>
+            </FlareStack>
+        </FlarePaper>
+    </FlareStack>
+
+    <FlareDialog Title="Daten importieren?" CloseOnEsc @bind-Visible="ViewModel.IsDialogOpen">
+        <ChildContent>
+            <FlareText Style="overflow-wrap: anywhere">@ViewModel.Question</FlareText>
+        </ChildContent>
+        <ActionsContent>
+            <CommandHelper Command="@ViewModel.CancelImportCommand" Context="cParam">
+                <FlareButton Variant="ButtonVariant.Text" OnClick="cParam.OnExecute" Disabled="cParam.IsDisabled">
+                    Abbrechen
+                </FlareButton>
+            </CommandHelper>
+            <CommandHelper Command="@ViewModel.ConfirmImportCommand" Context="cParam">
+                <FlareButton Variant="ButtonVariant.Filled" OnClick="cParam.OnExecute" Disabled="cParam.IsDisabled">
+                    Importieren
+                </FlareButton>
+            </CommandHelper>
+        </ActionsContent>
+    </FlareDialog>
+}

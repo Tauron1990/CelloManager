@@ -121,13 +121,11 @@ public sealed class SpoolManager : ISpoolManager
     {
         try
         {
-            SpoolData[] array = [.. _repository.SpoolItems];
+            InventoryData data = new([.. _repository.SpoolItems], [.. _repository.PriceItems]);
+            string json = JsonSerializer.Serialize(data, SerializerContext.Instance.InventoryData);
 
-
-            string data = JsonSerializer.Serialize(array, SerializerContext.Instance.SpoolDataArray);
-
-            _logger.LogInformation(new EventId(2010, "InventoryExportCompleted"), "Inventory export completed for {SpoolCount} spools", array.Length);
-            return Task.FromResult<ExportResult>(data);
+            _logger.LogInformation(new EventId(2010, "InventoryExportCompleted"), "Inventory export completed for {SpoolCount} spools and {PriceCount} prices", data.Spools.Length, data.Prices.Length);
+            return Task.FromResult<ExportResult>(json);
         }
         catch (Exception e)
         {
@@ -147,13 +145,18 @@ public sealed class SpoolManager : ISpoolManager
                 return ImportFileUnavailable();
             }
 
-            if(!JsonImportReader.TryRead(document.RootElement, out SpoolData[] spools, out ErrorMessage? error))
+            if(!JsonImportReader.TryRead(document.RootElement, out InventoryData? inventory, out ErrorMessage? error))
             {
                 _logger.LogWarning(new EventId(2017, "JsonImportRejected"), "JSON inventory import rejected because the content is invalid");
                 return error;
             }
 
-            return await ImportSpools(spools).ConfigureAwait(false);
+            return await ImportInventory(inventory).ConfigureAwait(false);
+        }
+        catch (JsonException e)
+        {
+            _logger.LogWarning(new EventId(2017, "JsonImportRejected"), e, "JSON inventory import rejected because the content is not valid JSON");
+            return JsonImportReader.CreateError("Die Daten sind kein gültiges JSON");
         }
         catch (Exception e)
         {
@@ -264,10 +267,16 @@ public sealed class SpoolManager : ISpoolManager
     // Deliberately identical for missing and forbidden files, so that clients cannot probe the file system.
     private static ErrorMessage ImportFileUnavailable() => new("Datei", "Die Datei existiert nicht oder ist nicht für den Import freigegeben");
 
-    private async Task<ErrorMessage?> ImportSpools(SpoolData[] spools)
+    private async Task<ErrorMessage?> ImportInventory(InventoryData data)
     {
         var imported = 0;
-        foreach (SpoolData spool in spools)
+        foreach (PriceDefinition price in data.Prices)
+        {
+            await _repository.UpdatePrice(price).ConfigureAwait(false);
+            imported++;
+        }
+
+        foreach (SpoolData spool in data.Spools)
         {
             if(await ImportUpdateData(spool).ConfigureAwait(false))
             {
@@ -275,10 +284,11 @@ public sealed class SpoolManager : ISpoolManager
             }
         }
 
-        _logger.LogInformation(new EventId(2012, "JsonImportCompleted"), "JSON inventory import stored {ImportedCount} of {SpoolCount} records", imported, spools.Length);
-        return imported == spools.Length
+        int total = data.Spools.Length + data.Prices.Length;
+        _logger.LogInformation(new EventId(2012, "JsonImportCompleted"), "JSON inventory import stored {ImportedCount} of {RecordCount} records", imported, total);
+        return imported == total
             ? null
-            : new ErrorMessage("Import", $"Nur {imported} von {spools.Length} Datensätzen wurden importiert");
+            : new ErrorMessage("Import", $"Nur {imported} von {total} Datensätzen wurden importiert");
     }
 
     private Task<bool> ImportUpdateData(SpoolData spool)

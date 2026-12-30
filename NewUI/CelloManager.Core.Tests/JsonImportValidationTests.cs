@@ -40,6 +40,8 @@ public sealed class JsonImportValidationTests
     [InlineData("""{"Name":" ","Category":"Matt","Amount":2,"NeedAmount":3}""", "Name")]
     [InlineData("""{"Category":"Matt","Amount":2,"NeedAmount":3}""", "Name")]
     [InlineData("""{"Name":"51","Category":null,"Amount":2,"NeedAmount":3}""", "Category")]
+    [InlineData("""{"Name":"A51","Category":"Matt","Amount":2,"NeedAmount":3}""", "Name")]
+    [InlineData("""{"Name":"51","Category":"--","Amount":2,"NeedAmount":3}""", "Category")]
     public Task InvalidRecordIsReportedAndNothingIsImported(string record, string field) => WithManager(async (manager, repository) =>
                                                                                                         {
                                                                                                             ErrorMessage? error = await manager.ImportFromJson($"[{Valid},{record}]");

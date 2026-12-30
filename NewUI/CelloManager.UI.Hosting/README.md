@@ -54,10 +54,17 @@ created automatically. Configure `Import:AllowedDirectories` to use other direct
 - Inventory imports require `.json`, legacy imports `.db`. Paths that contain symbolic links or junctions below a
   permitted directory are rejected.
 - Missing and forbidden files return the same error; the reason is only written to the log.
-- A JSON import must be a non-empty list whose records all contain `Name`, `Category`, `Amount` and `NeedAmount`; field
-  names ignore case. Amounts are whole numbers from -1 (not set) to 32766. One invalid record rejects the whole import.
+- A JSON import is an object with the lists `Spools` and `Prices`, of which one may be missing, or a plain list of spools
+  as written by older versions. It must contain at least one record; field names ignore case.
+- Spools need `Name`, `Category`, `Amount` and `NeedAmount`; amounts are whole numbers from -1 (not set) to 32766. Prices
+  need `Name` (the category), `Price` and `Lenght`; -1 means not set. One invalid record rejects the whole import.
+- An import changes existing records and adds missing ones; it never deletes.
 - A failed import returns status 422 with `name` and `message` as JSON; a successful import returns 200.
-- `/api/spool-manager/export` answers a failed export in the same way.
+- `/api/spool-manager/export` answers a failed export in the same way. It contains spools and prices; versions that
+  only know the plain list cannot import it.
+- The editor's `Import / Export` tab uses these endpoints. `/api/import-file-manager/content?path=` lists the permitted
+  directories, or the subfolders, `.json` and `.db` files of one folder. The full paths of the permitted directories are
+  therefore visible to every user of the application. Missing and forbidden folders both return `null`.
 
 ## Protection against foreign websites
 

@@ -32,8 +32,9 @@ public sealed partial class PriceEditorViewModel : ViewModelBase
                                  .ToProperty(this, t => t.LenghtError)
                                  .DisposeWith(CompositeDisposable);
 
+        // There is no stream of prices, so an import requires a reload; otherwise saving would restore the old price.
         // Switch drops the answer for a category that is no longer selected.
-        Observable.Switch(this.WhenAnyValue(m => m.SelectedCategory).Select(LoadPrice))
+        Observable.Switch(this.WhenAnyValue(m => m.SelectedCategory).Merge(importSignal.Imports.Select(_ => SelectedCategory)).Select(LoadPrice))
                   .Subscribe(ShowPrice)
                   .DisposeWith(CompositeDisposable);
     }

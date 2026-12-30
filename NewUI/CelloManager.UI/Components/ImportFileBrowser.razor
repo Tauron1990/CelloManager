@@ -1,0 +1,51 @@
+@using ColloManager.Services.Logic.Foil.ImportFiles
+@using Flare.Icons
+@inherits ReactiveInjectableComponentBase<ImportFileBrowserViewModel>
+
+@if(ViewModel is not null)
+{
+    <FlareStack Gap="FlareSpacing.Small">
+        <FlareStack Row Align="FlareAlignItems.Center" Gap="FlareSpacing.Small">
+            <CommandHelper Command="@ViewModel.GoUpCommand" Context="cParam">
+                <FlareIconButton Icon="FlareIcons.ArrowBack" Tooltip="Eine Ebene nach oben"
+                                 AriaLabel="Eine Ebene nach oben" OnClick="cParam.OnExecute"
+                                 Disabled="@(cParam.IsDisabled || !ViewModel.CanGoUp)"/>
+            </CommandHelper>
+            <CommandHelper Command="@ViewModel.RefreshCommand" Context="cParam">
+                <FlareIconButton Icon="FlareIcons.Refresh" Tooltip="Aktualisieren" AriaLabel="Ordner aktualisieren"
+                                 OnClick="cParam.OnExecute" Disabled="cParam.IsDisabled"/>
+            </CommandHelper>
+            <FlareText Style="overflow-wrap: anywhere">@(ViewModel.CurrentPath ?? "Freigegebene Ordner")</FlareText>
+        </FlareStack>
+        @if(ViewModel.IsUnavailable)
+        {
+            <FlareEmptyState Title="Ordner nicht verfügbar"
+                             Description="Der Ordner existiert auf dem Server nicht oder ist nicht für den Import freigegeben."/>
+        }
+        else if(ViewModel.Entries.Count == 0)
+        {
+            <FlareEmptyState Title="@(ViewModel.IsLoading ? "Ordner wird geladen" : "Keine Dateien vorhanden")"
+                             Description="Hier erscheinen Ordner, JSON-Dateien und alte Datenbanken (.db)."/>
+        }
+        else
+        {
+            <FlareStack MaxHeight="24rem" Overflow="FlareOverflow.Auto">
+                <FlareList TItem="ImportFileModel" Dense>
+                    @foreach (ImportFileModel entry in ViewModel.Entries)
+                    {
+                        <CommandHelper @key="entry.Path" Command="@ViewModel.OpenCommand" CommandParameter="entry"
+                                       Context="cParam">
+                            <FlareListItem Primary="@entry.Name" Secondary="@entry.Details"
+                                           Selected="@(entry.Path == ViewModel.SelectedFile?.Path)"
+                                           OnClick="cParam.OnExecute" Disabled="cParam.IsDisabled">
+                                <Leading>
+                                    <FlareIconView Value="@GetIcon(entry.Kind)" SizePx="24"/>
+                                </Leading>
+                            </FlareListItem>
+                        </CommandHelper>
+                    }
+                </FlareList>
+            </FlareStack>
+        }
+    </FlareStack>
+}
