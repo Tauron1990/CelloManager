@@ -39,6 +39,10 @@ Nicht benötigte optionale Abschnitte entfernen. Keine Geheimnisse oder personen
 
 <!-- Was die Funktion bewusst nicht leistet. -->
 
+## Entscheidungen (optional)
+
+<!-- Nur Entscheidungen, bei denen es eine ernsthafte Alternative gab, in ein bis zwei Sätzen: "Gewählt: … Verworfen: … Grund: …". Kein Gesprächsverlauf. -->
+
 ## Offene Fragen
 
 <!-- Entscheidungen, die der Benutzer noch treffen muss. Vor dem Status approved muss hier "Keine" stehen. -->
