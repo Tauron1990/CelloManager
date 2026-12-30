@@ -65,7 +65,7 @@ Server  ILogger -> LogCollectorProvider -> ServerLogManager (cache, max. 100)
 Browser ErrorDispatcher -> ClientMessageLog (singleton, max. 100) -------------------+-> MessagesViewModel
 ```
 
-- **Contract** (`ColloManager.Services/Logic/Log/`): `enum LogSeverity { Error, Warning }`, `sealed record LogEntry(EntityId Id, DateTimeOffset Time, LogSeverity Severity, string Source, string Message) : IHasId`, and `IServerLogManager` with `IObservable<IChangeSet<LogEntry, EntityId>> Entries`. State only, so no endpoint and no REST interface.
+- **Contract** (`ColloManager.Services/Logic/Logging/`): `enum LogSeverity { Error, Warning }`, `sealed record LogEntry(EntityId Id, DateTimeOffset Time, LogSeverity Severity, string Source, string Message) : IHasId`, and `IServerLogManager` with `IObservable<IChangeSet<LogEntry, EntityId>> Entries`. State only, so no endpoint and no REST interface.
 - **`ErrorMessage`** gets a third parameter `LogSeverity Severity = LogSeverity.Error`; `FormatForUI` uses it. `Error` is the zero value, so JSON without the property stays valid.
 - **`ServerLogManager`** (Core, singleton) has `Add(LogEntry)`. Add and trim happen in one `SourceCache.Edit`. `Entries` is `Connect().Batch(250 ms)`: this sends bursts together and keeps subscribers off the logging thread.
 - **`LogCollectorProvider`** (Host) is an `ILoggerProvider` registered after `ClearProviders` in `Logging.cs`; Serilog stays as it is.
@@ -94,7 +94,7 @@ All paths are relative to `NewUI/` unless they start with `docs/` or `plans/`. `
 1. **[x] Specifications.** Create both files from `docs/features/_template.md` with the requirements above and `Status: approved`; commit. Create the branch `task/options-theme-and-messages` from `master`.
 2. **[x] Acceptance tests and stubs.** Add the tests below plus stubs that throw `NotImplementedException`. Register a `FakeServerLogManager` in `EditorTestContext`, and add the new stream to `FakeConnection` in `EventReconnectTests`. Check that each test fails for the expected reason; commit. Copy this plan with the commit hash to `plans/open/2026-12-30-options-theme-and-messages.md`, set it to `ready` and commit.
 3. **[ ] Contract.** The types above, `[JsonSerializable(typeof(Change<LogEntry, EntityId>[]))]` in `SerializerContext.cs`, `SsEventNames.ServerLog`, `ErrorMessage.Severity`.
-4. **[ ] Server.** `CelloManager.Core/Logic/Log/ServerLogManager.cs`, registration in `LogicModule.cs`, `Host/LogCollectorProvider.cs`, `Host/Logging.cs`, stream in `Host/Services/EventsApiHelper.cs`.
+4. **[ ] Server.** `CelloManager.Core/Logic/Logging/ServerLogManager.cs`, registration in `LogicModule.cs`, `Host/LogCollectorProvider.cs`, `Host/Logging.cs`, stream in `Host/Services/EventsApiHelper.cs`.
 5. **[ ] Client transport.** `IEventApiConnection`, `IEventApi`, `EventApi` (`ReadChanges`, new cache, `ClearCollections`), `ServerLogManagerApi`, registration in `ClientCoreConfig`. The connection loss is sent with `LogSeverity.Warning`.
 6. **[ ] Messages UI.** `ClientMessageLog`, `MessageModel`, `MessagesViewModel`, `Components/MessagesPanel.razor`, registrations in `CelloManagerUI.cs`; `Layout/MainLayout` injects the log and picks the snackbar severity.
 7. **[ ] Theme UI.** `ThemeViewModel`, `Components/ThemePanel.razor`, registration, `index.html` fix.
@@ -113,7 +113,7 @@ All paths are relative to `NewUI/` unless they start with `docs/` or `plans/`. `
 | `ColloManager.Services.Tests/LogEntrySerializationTests.cs` | Round trip of server and client options; `ErrorMessage` without severity reads as error |
 
 - **Task branch:** `task/options-theme-and-messages`; **base branch:** `master`
-- **Commit:** `4eb92f23e5e98c65f6d82dab35751022a1100b0a`
+- **Commit:** `24a1bad74a201746dc44ce79bb19e27144584179`
 - **Protected files:** the files above, `CelloManager.UI.Tests/FakeServerLogManager.cs`, `CelloManager.UI.Tests/EditorTestContext.cs` and `CelloManager.UI.Hosting/CelloManager.UI.Hosting.Tests/EventReconnectTests.cs` (also covers M5 and M7)
 - **Baseline before the tests:** 26 (Services), 78 (Core), 115 (UI) and 157 (Hosting) passed.
 - **Before the implementation:** 1, 4, 19 and 9 tests fail because of the stubs and the missing tabs, stream and registration. Two of them are existing reconnect tests that count the new stream. Regression guards: the `ErrorMessage` serialization tests and `SnackbarNamesTheSeverity` for errors.
