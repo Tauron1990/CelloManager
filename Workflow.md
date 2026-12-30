@@ -8,15 +8,17 @@ How a change gets from the first idea to the finished commit, and which skills a
 | --- | --- | --- | --- |
 | 0 Classify | Main session | Chosen path | `superpowers:systematic-debugging`, `rider-skills:debugging-code` |
 | 1 Brainstorm and specify | Main session with the user | Approved specification, if one is needed | `superpowers:brainstorming`, `frontend-design:frontend-design` |
-| 2 Investigate and design | Main session | Decided design, recommended implementer | `rider-skills:navigating-code`, `flare-blazor`, Context7, EF Core skills |
-| 3 Write acceptance tests | Main session | Failing tests on the task branch | `superpowers:test-driven-development`, `rider-skills:finding-tests` |
-| 4 Write the plan | Main session | Committed plan with status `ready` | `superpowers:writing-plans` |
-| 5 Implement | One subagent | Uncommitted changes and a report | `superpowers:test-driven-development`, `flare-blazor`, `rider-skills:refactoring-code`, `superpowers:systematic-debugging`, `superpowers:verification-before-completion` |
+| 2 Investigate and design | Planning subagent with a specification, otherwise main session | Decided design, recommended implementer | `rider-skills:navigating-code`, `flare-blazor`, Context7, EF Core skills |
+| 3 Write acceptance tests | Same as phase 2 | Failing tests on the task branch | `superpowers:test-driven-development`, `rider-skills:finding-tests` |
+| 4 Write the plan | Same as phase 2; the main session presents the plan | Committed plan with status `ready` | `superpowers:writing-plans` |
+| 5 Implement | A new subagent | Uncommitted changes and a report | `superpowers:test-driven-development`, `flare-blazor`, `rider-skills:refactoring-code`, `superpowers:systematic-debugging`, `superpowers:verification-before-completion` |
 | 6 Review and complete | Main session | Commit and merge | `code-review`, `security-review`, `superpowers:receiving-code-review`, `superpowers:verification-before-completion` |
 | 7 User review | User | Confirmed UI or a new change | Playwright, `rider-skills:dottrace-capture` |
 
 - **With a plan:** go through all phases in order. Skip the specification or the acceptance tests only where their sections allow it.
 - **Without a plan:** go from phase 0 to 5 and 6. The main session implements the change itself, without a subagent.
+- **With a specification:** if phase 1 produced or extended a specification, a planning subagent carries out phases 2 to 4; see "Plan with a subagent".
+- **As the planning subagent:** follow only phases 2 to 4, `Plan.md` and the specification.
 - **As the subagent that implements a plan:** follow only phase 5 and the plan.
 
 ## Using skills and subagents
@@ -24,7 +26,7 @@ How a change gets from the first idea to the finished commit, and which skills a
 - Order of precedence: the user, then `AGENTS.md`, this file and `Plan.md`, then skills. Skills supply the method; storage locations, approvals, tests and commits follow the project rules. The phases name the known deviations.
 - Load a skill when its phase or step begins, and only if it fits the task.
 - If a skill, plugin or tool is unavailable, for example in another agent, follow the phase without it.
-- Phase 5 is the user's standing request for exactly one subagent that implements the plan. Start any other subagent only when the user explicitly asks, even if a skill calls for one.
+- This workflow is the user's standing request for at most two subagents per change: one that plans in phases 2 to 4 if there is a specification, and one that implements the plan in phase 5. Start any other subagent only when the user explicitly asks, even if a skill calls for one.
 - `superpowers:executing-plans` and `superpowers:subagent-driven-development` are not used: the first implements in the current session, the second starts an implementer and a reviewer for every task and commits each one. Phase 5 replaces both.
 - `superpowers:using-git-worktrees`, `superpowers:finishing-a-development-branch` and `feature-dev:feature-dev` are not part of this workflow. Use them only when the user asks.
 
@@ -68,7 +70,7 @@ In between, describe the intended change to the user in a few sentences before s
   - Write the result to `docs/features/` as described below, not to `docs/superpowers/specs`. Record the approaches under "Entscheidungen".
   - If no specification is needed, the user's agreement in the conversation is enough; do not write a design document.
   - Do the builder check yourself instead of starting a subagent.
-  - Continue with phase 2, not directly with `superpowers:writing-plans`.
+  - Continue with phase 2, with the planning subagent if there is a specification, not directly with `superpowers:writing-plans`.
 - `frontend-design:frontend-design`: only when the appearance of a new UI is open. The result must be feasible with Flare components.
 
 ### Feature specifications
@@ -99,6 +101,25 @@ A feature specification describes what a feature does and why; the plan describe
 - Context7: for the API, options or version of any other library you are not sure about.
 - `entity-framework-core` and `optimizing-ef-core-queries` in `Reimpl/CelloManager.Data/.agents/skills`: for entities, migrations and queries. Read their `SKILL.md` directly.
 - `smooth-ux:smooth-ux` and `frontend-ui-engineering:frontend-ui-engineering`: written for React. Use only their principles for feedback and accessibility. Do not adopt optimistic list updates: changed state reaches the view models only through the event stream.
+
+### Plan with a subagent
+
+If phase 1 produced or extended a specification, one subagent carries out phases 2 to 4 and is the planner in the sense of this file and `Plan.md`. Otherwise the main session is the planner.
+
+1. The main session checks that the specification or the affected requirements are `approved` and committed.
+2. It starts one new subagent (Agent tool, type `general-purpose`, not a fork) without setting `model`, so that it uses the model of the main session. The assignment contains:
+   - the path of the specification, the requirements to plan and the current branch;
+   - the instruction to read `AGENTS.md`, this file, `Plan.md` and the specification first, and to follow phases 2 to 4 with their skills;
+   - an implementer named by the user, if there is one;
+   - the instruction to commit only the acceptance tests with their stubs and the finished plan, not to implement the change, not to change the specification, and not to start subagents;
+   - the required report: path and status of the plan, branch and commits, recommended implementer with the reason, result of the checks before handoff, assumptions and open questions.
+
+   It does not contain the course of the conversation. If the subagent would need something from it, the specification is incomplete: complete it with the user's approval first.
+3. The main session does not change any files in the meantime.
+4. The subagent cannot ask the user. If a decision belongs to the user or the specification is wrong or incomplete, it stops, leaves the plan at `draft` and reports the question. The main session asks the user, corrects and commits the specification if necessary, and continues the same subagent with `SendMessage`.
+5. The main session reads the finished plan and the acceptance tests and checks that they cover the specification. It sends problems to the same subagent and then presents the plan to the user.
+
+Without a subagent tool, the main session carries out phases 2 to 4 itself.
 
 ### Before writing the plan
 
@@ -202,7 +223,7 @@ If a required check is not possible, for example in plan mode, keep the plan at 
 ### Implement a plan with a subagent
 
 1. The main session checks that the plan is `ready` and committed, that the user has approved the start and that the task branch, if there is one, is checked out.
-2. It starts one new subagent (Agent tool, type `general-purpose`, not a fork) and sets `model` to the implementer named in the plan (`sonnet` or `opus`). The assignment contains:
+2. It starts one new subagent (Agent tool, type `general-purpose`, not a fork, never the planning subagent) and sets `model` to the implementer named in the plan (`sonnet` or `opus`). The assignment contains:
    - the path of the plan, the branch and the instruction to read `AGENTS.md` and the plan first;
    - the skills from the list above that the plan needs;
    - the instruction to follow the stop rules in the plan, not to commit, merge or move the plan, and not to start subagents;
@@ -278,6 +299,6 @@ The user works through the manual UI checks from the report. Requested changes s
 - Exception for small models (such as Qwen3.5-9B or other small local models): do not commit. Leave the completed changes uncommitted in the working tree, report the changed files and the check results, and stop. The user or a stronger model reviews the diff and commits it.
 - Exception for whoever implements a plan from `plans/`, whatever the model (the subagent from phase 5 or a model in a new session): do not commit, merge or move the plan, even if the plan contains a commit command. Run the plan's checks, leave the changes uncommitted on the task branch, report the changed files and the check results, and stop. The main session, the user or a stronger model does the final review and commits. Without a plan, Sonnet commits like all other models.
 - In all other cases, models commit completed and verified changes directly, without waiting for a separate request. Include only files that belong to the task; leave unrelated user changes, including already staged ones, out of the commit.
-- Exception for planners: commit acceptance tests that still fail, together with their stubs, only on the local task branch described under "Acceptance tests". Say in the commit message that the implementation is pending. Commit the finished plan separately as described under "Where plans are stored".
+- Exception for planners, including the planning subagent: commit acceptance tests that still fail, together with their stubs, only on the local task branch described under "Acceptance tests". Say in the commit message that the implementation is pending. Commit the finished plan separately as described under "Where plans are stored".
 - The commit message must describe the changes and note which AI made them, including the model, for example as a trailer: `Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>`.
 - Do not push unless the user asks.

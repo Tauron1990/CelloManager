@@ -77,7 +77,7 @@ The solution and Core project reference `Reimpl\CelloManager.Data\CelloManager.D
 
 [Workflow.md](Workflow.md) describes the whole path of a change from brainstorming to the finished commit and names the skills for each phase. Read it before starting a change, and read its sections "Final review" and "Commits" before every commit. These limits always apply:
 
-- Small local models never commit. Whoever implements a plan from `plans/`, including every subagent, does not commit, merge or move the plan.
+- Small local models never commit. Whoever implements a plan from `plans/`, including the implementing subagent, does not commit, merge or move the plan. The planning subagent commits only the acceptance tests with their stubs and the plan.
 - Do not push unless the user asks.
 
 ## Language
