@@ -6,14 +6,14 @@
 - `NewUI\CelloManager.UI.Hosting\CelloManager.UI.Hosting.Client` is the Blazor WebAssembly client; `CelloManager.UI.Hosting` in the same directory is the ASP.NET Core web/API host.
 - `NewUI\ColloManager.Services` defines shared domain models, service contracts and serialization; preserve the `ColloManager` spelling in paths and namespaces.
 - `NewUI\CelloManager.Core` implements backend logic, repositories, database setup and background tasks. `Reimpl\CelloManager.legacy.zip` contains legacy application material.
-- `CelloManager.slnx` is the current solution; it includes the `NewUI` Core, Services and Hosting xUnit test projects.
+- `CelloManager.slnx` is the current solution; it includes the xUnit test projects for Core, Services, UI (`NewUI\CelloManager.UI.Tests`, view models and components with bUnit) and Hosting.
 
 ## Website architecture
 
 - The active host serves the WebAssembly client and API from the same origin. Server startup is in `CelloManager.UI.Hosting\Program.cs`; client startup and routing are in `CelloManager.UI.Hosting.Client\Program.cs` and `Routes.razor`. The latter discovers pages from `CelloManager.UI` and applies `MainLayout`.
 - Tabs are always displayed centered. The global rule in the client's `wwwroot\client.css` does this for every horizontal `FlareTabs`; do not add per-page styles or left-aligned tabs.
 - Client `ClientCoreConfig` wires scoped manager proxies and `HttpClient`, plus the singleton event API and error dispatcher. Server `AddBackEndServices` composes data, logic and compatibility modules; manager implementations and repositories are singletons, and `RepositoryStartUp` initializes repositories and drains database work on shutdown. Check lifetimes before changing registrations.
-- The host exposes `/api/spool-manager`, `/api/spool-price-manager`, `/api/order-manager`, `/api/Events` (SSE) and `/health`. Keep shared contracts, client proxies, server endpoints, JSON converters and event streams consistent when changing an API.
+- The host exposes `/api/spool-manager`, `/api/spool-price-manager`, `/api/order-manager`, `/api/order-mail-manager`, `/api/import-file-manager`, `/api/Events` (SSE) and `/health`. Keep shared contracts, client proxies, server endpoints, JSON converters and event streams consistent when changing an API.
 - Repositories use DynamicData caches and queued database operations; preserve persistence/cache ordering, error handling, subscription disposal and thread safety. UI components should follow nearby Blazor/Flare patterns and dispose subscriptions they own.
 - `CrossSiteProtectionMiddleware` runs before everything else and rejects cross-origin writes and unknown host names (setting `TrustedHosts`). It only checks unsafe HTTP methods for their origin, so `GET` endpoints must never change state.
 - Unmatched non-API routes fall back to the client shell for GET and HEAD and return 405 for other methods; unknown API/health routes return 404. The host rewrites the base element of the client `index.html` to match `PathBase`; keep that element active and its exact text unchanged. In-app navigation must use base-relative targets (`page`, not `/page`).
@@ -22,6 +22,7 @@
 ## UI development
 
 - Build the interface primarily from Flare.Blazor components (`FlareStack`, `FlareText`, `FlareCard`, `FlareButton` and so on). Use plain HTML, custom CSS or custom components only where Flare offers nothing suitable.
+- Before working with Flare components, read [.claude/skills/flare-blazor/SKILL.md](.claude/skills/flare-blazor/SKILL.md). Flare changes quickly; do not write its API from memory.
 - Follow MVVM: validation and client-side data preparation (filtering, sorting, grouping, formatting, derived values) belong in the view model, not in `.razor` files or their code-behind. Views only render state, bind input and trigger commands. Client-side validation does not replace validation on the server.
 - ReactiveUI connects view and view model. Views inherit from `ReactiveInjectableComponentBase<TViewModel>`; view models derive from `ViewModelBase`, expose state as reactive properties (`[Reactive]`, `[ObservableAsProperty]`) and actions as `[ReactiveCommand]`, and dispose their subscriptions through `CompositeDisposable`. Register new view models in `CelloManagerUI.Register`.
 - Bind commands through the `CommandHelper` component. Pass its `IsDisabled` context value to `Disabled` and `OnExecute` to `OnClick`.
@@ -42,7 +43,8 @@ This application runs exclusively on an intranet and cannot obtain an HTTPS cert
 
 - `DataModule` configures SQLite `spools.db` and EverTask `tasks.db` under `DataOperationManager.DatabaseDic`. The host setting `DatabaseDirectory` (for example `--DatabaseDirectory=C:\Temp\cello`) redirects both. Host tests must use `IsolatedHostFactory`, which sets it to a temporary directory; never start the host from a plain `WebApplicationFactory`. Legacy compatibility code also refers to `%LOCALAPPDATA%\Tauron\CelloManager\App.db`; treat all user databases as production data.
 - Clients may import files by path. Resolve every such path through `ImportFileResolver` (setting `Import:AllowedDirectories`, default `Documents\CelloManager\Import`) before touching the file system.
-- Do not open, replace, delete or migrate a real user database during development/tests unless explicitly required and safely backed up. Use disposable databases for persistence tests and preserve EF migration history, including `NewUI\CelloManager.Core\Migrations`.
+- Do not open, replace, delete or migrate a real user database during development/tests unless explicitly required and safely backed up. Use disposable databases for persistence tests and preserve EF migration history: the active migrations are in `Reimpl\CelloManager.Data\Migrations`, those in `NewUI\CelloManager.Core\Migrations` belong to the legacy database.
+- The launch profile of the host sets `DatabaseDirectory` to `C:\Temp\cello`. Arguments after `--` replace the arguments of the profile, and `--no-launch-profile` or starting the built program bypasses it; the host then opens the real databases. Always pass `--DatabaseDirectory` explicitly.
 
 ## SDK and useful commands
 
@@ -50,14 +52,16 @@ This application runs exclusively on an intranet and cannot obtain an HTTPS cert
 
 ```powershell
 dotnet --info
+dotnet build .\CelloManager.slnx
 dotnet build .\NewUI\CelloManager.UI.Hosting\CelloManager.UI.Hosting\CelloManager.UI.Hosting.csproj
-dotnet run --project .\NewUI\CelloManager.UI.Hosting\CelloManager.UI.Hosting\CelloManager.UI.Hosting.csproj
+dotnet run --project .\NewUI\CelloManager.UI.Hosting\CelloManager.UI.Hosting\CelloManager.UI.Hosting.csproj -- --DatabaseDirectory=C:\Temp\cello
 dotnet test .\NewUI\ColloManager.Services.Tests\ColloManager.Services.Tests.csproj
 dotnet test .\NewUI\CelloManager.Core.Tests\CelloManager.Core.Tests.csproj
+dotnet test .\NewUI\CelloManager.UI.Tests\CelloManager.UI.Tests.csproj
 dotnet test .\NewUI\CelloManager.UI.Hosting\CelloManager.UI.Hosting.Tests\CelloManager.UI.Hosting.Tests.csproj
 ```
 
-The solution and Core project reference `Reimpl\CelloManager.Data\CelloManager.Data.csproj`, which is present and builds; it is an active dependency despite its location. Building the whole `CelloManager.slnx` currently fails because `Test\ConsoleApp1\Program.cs` uses the missing namespace `CelloManager.Core.Printing`; build the individual projects above instead. Do not silently fix this for unrelated work; report the blocker separately.
+The solution and Core project reference `Reimpl\CelloManager.Data\CelloManager.Data.csproj`, which is present and builds; it is an active dependency despite its location.
 
 ## Change guidance
 
@@ -95,7 +99,7 @@ Whoever reviews and commits a completed change (the user, a stronger model, or t
 3. Inspect the complete diff against the task or plan. Check that no `NotImplementedException` stub from the plan remains, that the code does not merely special-case the test data, and that any other new tests fail without the fix.
 4. Run the acceptance tests and the other relevant tests in the repository. Name any problem to the user before continuing.
 5. If the change completes a feature specified in `docs/features/`, check that the specification matches the result and set its status to `implemented`, or remove the marks from the completed requirements of an extension; keep `approved` while requirements are still missing. Include it in the commit.
-6. Move a completed plan to `plans/done/` and commit it together with the changes according to "Commits". If the plan used a task branch, then merge it into the base branch named in the plan. If a copy of the plan exists outside `plans/`, for example in the repository root, check that it contains nothing that is missing from the moved plan, then delete it and remove it from the Git index. Never commit that copy.
+6. Move a completed plan to `plans/done/` and commit it together with the changes according to "Commits". If the plan used a task branch, then merge it into the base branch named in the plan and delete the local task branch with `git branch -d`, never with `-D`; if Git refuses, keep the branch and report it. If a copy of the plan exists outside `plans/`, for example in the repository root, check that it contains nothing that is missing from the moved plan, then delete it and remove it from the Git index. Never commit that copy.
 7. List the plan's manual UI checks in the report. The user performs them and starts a new plan if changes are needed; they do not block the previous steps.
 
 ## Commits
@@ -111,9 +115,10 @@ Whoever reviews and commits a completed change (the user, a stronger model, or t
 - All code identifiers, commit messages, and comments in English.
 - Respond to the user in German.
 - Explain plans and progress in German.
+- Write all text that users see in German, including validation and error messages.
 - Write feature specifications in `docs/features/` in German; plans and all other repository documentation are in English.
 
 ## Code Conventions
 - Use constructor injection (no field injection)
 - Keep functions under 40 lines
-- Every generated test file must begin with the comment `// ReSharper disable All` as its first line
+- Every C# file in a test project, including helpers and fakes, must begin with the comment `// ReSharper disable All` as its first line

@@ -5,11 +5,13 @@
       "PowerShell(dotnet --info)",
       "PowerShell(dotnet build *)",
       "PowerShell(dotnet test *CelloManager.Core.Tests.csproj*)",
+      "PowerShell(dotnet test *CelloManager.UI.Tests.csproj*)",
       "PowerShell(dotnet test *ColloManager.Services.Tests.csproj*)",
       "PowerShell(dotnet test *CelloManager.UI.Hosting.Tests.csproj*)",
       "Bash(dotnet --info)",
       "Bash(dotnet build *)",
       "Bash(dotnet test *CelloManager.Core.Tests.csproj*)",
+      "Bash(dotnet test *CelloManager.UI.Tests.csproj*)",
       "Bash(dotnet test *ColloManager.Services.Tests.csproj*)",
       "Bash(dotnet test *CelloManager.UI.Hosting.Tests.csproj*)"
     ],
