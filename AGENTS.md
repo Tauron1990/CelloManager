@@ -66,49 +66,18 @@ The solution and Core project reference `Reimpl\CelloManager.Data\CelloManager.D
 ## Change guidance
 
 - Before planning or implementing a feature that adds or changes a service, read [docs/service-specification.md](docs/service-specification.md). It describes the path from the shared contract to the client; update it when that path changes.
-- Specifications of individual features are in `docs/features/`, one file per feature. Before changing a feature, read its specification if one exists. Its `Status` line decides how to read it: only `implemented` describes existing behavior, except for requirements marked `(draft)` or `(approved)`; `draft` and `approved` describe something that is not, or not fully, built. When a change alters specified behavior, update the specification in the same commit. See "Feature specifications" in [Plan.md](Plan.md) for when and how to write one.
+- Specifications of individual features are in `docs/features/`, one file per feature. Before changing a feature, read its specification if one exists. Its `Status` line decides how to read it: only `implemented` describes existing behavior, except for requirements marked `(draft)` or `(approved)`; `draft` and `approved` describe something that is not, or not fully, built. When a change alters specified behavior, update the specification in the same commit. See "Feature specifications" in [Workflow.md](Workflow.md) for when and how to write one.
 - If JetBrains Rider MCP tools are available, read [.agents/skills/jetbrains-rider/SKILL.md](.agents/skills/jetbrains-rider/SKILL.md) before using them.
-- When preparing an implementation plan, follow [Plan.md](Plan.md) for granular steps, acceptance criteria and verification.
+- When preparing an implementation plan, follow phases 2 to 4 of [Workflow.md](Workflow.md), and [Plan.md](Plan.md) for granular steps, acceptance criteria and verification.
 - Follow surrounding C#/Razor conventions; nullable reference types are enabled, and C# generally uses file-scoped namespaces, four-space indentation and braces.
 - Keep changes focused; inspect callers and tests before changing startup, service lifetimes, database behavior or UI workflows. Do not overwrite unrelated user changes.
 - Before finishing, inspect the diff and run the narrowest meaningful build or tests; report existing configuration blockers separately. Documentation-only changes do not require a build.
 
-## Final review
+## Workflow
 
-Whoever reviews and commits a completed change (the user, a stronger model, or the implementing model itself if it commits directly) works through these steps in order. Models that hand over their changes under "Commits" skip this section.
+[Workflow.md](Workflow.md) describes the whole path of a change from brainstorming to the finished commit and names the skills for each phase. Read it before starting a change, and read its sections "Final review" and "Commits" before every commit. These limits always apply:
 
-1. Check the Windows integrity level of the repository folder. Sandboxed tools can leave it at `Low`; programs started from `bin` then run with restricted rights, `dotnet test` aborts with `Win32Exception (5)` and tests cannot write to `%TEMP%`. Run from the repository root in PowerShell:
-
-   ```powershell
-   icacls . | Select-String 'Low Mandatory Level|Niedrige Verbindlichkeitsstufe'
-   ```
-
-   No output means that nothing needs to be done. Otherwise reset the level to medium, run the check again and mention the reset in the report:
-
-   ```powershell
-   icacls . /setintegritylevel '(OI)(CI)M'
-   ```
-
-   Change only the repository folder. If the reset fails or the level is still low, stop and report it.
-2. If the plan has acceptance tests, check that they are unchanged since the commit recorded in the plan. The command must print nothing; otherwise stop and report the difference:
-
-   ```powershell
-   git diff <acceptance-test-commit> -- <protected test files>
-   ```
-
-3. Inspect the complete diff against the task or plan. Check that no `NotImplementedException` stub from the plan remains, that the code does not merely special-case the test data, and that any other new tests fail without the fix.
-4. Run the acceptance tests and the other relevant tests in the repository. Name any problem to the user before continuing.
-5. If the change completes a feature specified in `docs/features/`, check that the specification matches the result and set its status to `implemented`, or remove the marks from the completed requirements of an extension; keep `approved` while requirements are still missing. Include it in the commit.
-6. Move a completed plan to `plans/done/` and commit it together with the changes according to "Commits". If the plan used a task branch, then merge it into the base branch named in the plan and delete the local task branch with `git branch -d`, never with `-D`; if Git refuses, keep the branch and report it. If a copy of the plan exists outside `plans/`, for example in the repository root, check that it contains nothing that is missing from the moved plan, then delete it and remove it from the Git index. Never commit that copy.
-7. List the plan's manual UI checks in the report. The user performs them and starts a new plan if changes are needed; they do not block the previous steps.
-
-## Commits
-
-- Exception for small models (such as Qwen3.5-9B or other small local models): do not commit. Leave the completed changes uncommitted in the working tree, report the changed files and the check results, and stop. The user or a stronger model reviews the diff and commits it.
-- Exception for Claude Sonnet when it implements a plan from `plans/`: do not commit, merge or move the plan, even if the plan contains a commit command. Run the plan's checks, leave the changes uncommitted on the task branch, report the changed files and the check results, and stop. The user or a stronger model such as Claude Opus does the final review and commits. Without a plan, Sonnet commits like all other models.
-- In all other cases, models commit completed and verified changes directly, without waiting for a separate request. Include only files that belong to the task; leave unrelated user changes, including already staged ones, out of the commit.
-- Exception for planners: commit acceptance tests that still fail, together with their stubs, only on the local task branch described in [Plan.md](Plan.md). Say in the commit message that the implementation is pending. Commit the finished plan separately as described there.
-- The commit message must describe the changes and note which AI made them, including the model, for example as a trailer: `Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>`.
+- Small local models never commit. Whoever implements a plan from `plans/`, including every subagent, does not commit, merge or move the plan.
 - Do not push unless the user asks.
 
 ## Language

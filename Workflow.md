@@ -1,0 +1,283 @@
+# Development workflow
+
+How a change gets from the first idea to the finished commit, and which skills and plugins help at each point. [Plan.md](Plan.md) is the template for writing and structuring a plan; `AGENTS.md` holds the rules for architecture, UI, deployment and data safety.
+
+## Overview
+
+| Phase | Who | Result | Skills and tools |
+| --- | --- | --- | --- |
+| 0 Classify | Main session | Chosen path | `superpowers:systematic-debugging`, `rider-skills:debugging-code` |
+| 1 Brainstorm and specify | Main session with the user | Approved specification, if one is needed | `superpowers:brainstorming`, `frontend-design:frontend-design` |
+| 2 Investigate and design | Main session | Decided design, recommended implementer | `rider-skills:navigating-code`, `flare-blazor`, Context7, EF Core skills |
+| 3 Write acceptance tests | Main session | Failing tests on the task branch | `superpowers:test-driven-development`, `rider-skills:finding-tests` |
+| 4 Write the plan | Main session | Committed plan with status `ready` | `superpowers:writing-plans` |
+| 5 Implement | One subagent | Uncommitted changes and a report | `superpowers:test-driven-development`, `flare-blazor`, `rider-skills:refactoring-code`, `superpowers:systematic-debugging`, `superpowers:verification-before-completion` |
+| 6 Review and complete | Main session | Commit and merge | `code-review`, `security-review`, `superpowers:receiving-code-review`, `superpowers:verification-before-completion` |
+| 7 User review | User | Confirmed UI or a new change | Playwright, `rider-skills:dottrace-capture` |
+
+- **With a plan:** go through all phases in order. Skip the specification or the acceptance tests only where their sections allow it.
+- **Without a plan:** go from phase 0 to 5 and 6. The main session implements the change itself, without a subagent.
+- **As the subagent that implements a plan:** follow only phase 5 and the plan.
+
+## Using skills and subagents
+
+- Order of precedence: the user, then `AGENTS.md`, this file and `Plan.md`, then skills. Skills supply the method; storage locations, approvals, tests and commits follow the project rules. The phases name the known deviations.
+- Load a skill when its phase or step begins, and only if it fits the task.
+- If a skill, plugin or tool is unavailable, for example in another agent, follow the phase without it.
+- Phase 5 is the user's standing request for exactly one subagent that implements the plan. Start any other subagent only when the user explicitly asks, even if a skill calls for one.
+- `superpowers:executing-plans` and `superpowers:subagent-driven-development` are not used: the first implements in the current session, the second starts an implementer and a reviewer for every task and commits each one. Phase 5 replaces both.
+- `superpowers:using-git-worktrees`, `superpowers:finishing-a-development-branch` and `feature-dev:feature-dev` are not part of this workflow. Use them only when the user asks.
+
+## Phase 0: Classify
+
+**Goal:** decide whether the change needs a plan. Loose ideas that nobody is working on yet belong in [docs/ideas.md](docs/ideas.md).
+
+**Skills**
+
+- `superpowers:systematic-debugging`: for every bug whose cause is unknown, before proposing a fix.
+- `rider-skills:debugging-code`: when only runtime values explain the behavior. Observe the traps in [.agents/skills/jetbrains-rider/SKILL.md](.agents/skills/jetbrains-rider/SKILL.md); starting the host can open production data.
+
+### When a plan is needed
+
+Risk decides, not size. An explicit request from the user for or against a plan takes precedence.
+
+Implement directly, without a plan file, when the change can be described unambiguously in one or two sentences and a mistake is easy to notice and revert:
+
+- text, spacing, colors and documentation;
+- bugs with a known cause in one or two places; add a test that reproduces the bug first when practical;
+- small additions that follow an existing pattern in the repository.
+
+Write a plan when at least one of these applies, even if the diff is small:
+
+- the change spans several layers, such as shared contract, client proxy, endpoint and repository;
+- it affects the database, EF migrations, concurrency, service lifetimes, data safety or security;
+- design decisions are open or the user wants to approve the solution first;
+- Sonnet is to implement a change that is not trivial.
+
+In between, describe the intended change to the user in a few sentences before starting. If the cause of a bug is unknown, investigate it first and then decide.
+
+**Done when** the path is clear and, for a bug, the cause is known.
+
+## Phase 1: Brainstorm and specify
+
+**Goal:** understand what the user wants and why, and record it if the feature needs a specification. Skip this phase if the request leaves nothing open and needs no specification.
+
+**Skills**
+
+- `superpowers:brainstorming`: for questions, approaches and approval. Deviations:
+  - Write the result to `docs/features/` as described below, not to `docs/superpowers/specs`. Record the approaches under "Entscheidungen".
+  - If no specification is needed, the user's agreement in the conversation is enough; do not write a design document.
+  - Do the builder check yourself instead of starting a subagent.
+  - Continue with phase 2, not directly with `superpowers:writing-plans`.
+- `frontend-design:frontend-design`: only when the appearance of a new UI is open. The result must be feasible with Flare components.
+
+### Feature specifications
+
+A feature specification describes what a feature does and why; the plan describes how one change is carried out. Specifications stay valid after the implementation and are kept up to date, while completed plans are only history.
+
+- Write one for a new feature or a substantial extension with its own behavior or business rules. Bug fixes, refactorings and small additions need only a plan, or neither. An explicit request from the user takes precedence.
+- Copy [docs/features/_template.md](docs/features/_template.md) to `docs/features/<short-kebab-case-feature>.md`, without a date in the name, and keep one file per feature. Write it in German, because it is the interface between the user and the agents; keep the file name, status values, marks, requirement numbers and code identifiers as in the template.
+- Create the draft while brainstorming a feature with the user, as soon as it is clear that the feature needs a specification, and keep it up to date during the conversation. Record the results, not the course of the conversation; do not write a separate brainstorming document.
+- Record seriously considered but rejected alternatives with the reason under "Entscheidungen". Do not propose a rejected alternative again unless the reason no longer applies.
+- Start with `Status: draft`. Only the user's approval changes it to `approved`, and only when no open questions remain. Commit the approved specification before the plan. The reviewer sets it to `implemented` as described under "Final review".
+- When extending an `implemented` feature, keep its status and mark each new or changed requirement with `(draft)` or `(approved)` after its number; the same approval rule applies. For a changed requirement, keep the current text until the change is built. The reviewer removes the marks on completion.
+- Do not write a `ready` plan for a feature or requirement that is still a `draft`.
+- The plan names the specification and the requirements it covers, and copies those requirements, translated into English without changing their meaning, into its acceptance criteria so that the implementer needs only the plan. The specification does not link to plans, because their path changes on completion.
+- If planning or implementation shows that the specification is wrong or incomplete, ask the user and correct the specification first, then the plan.
+
+**Done when** the user has approved the specification and it is committed, or has agreed to the approach if no specification is needed.
+
+## Phase 2: Investigate and design
+
+**Goal:** make every design decision, so that none is left to the implementer.
+
+**Skills and references**
+
+- `rider-skills:navigating-code` together with [.agents/skills/jetbrains-rider/SKILL.md](.agents/skills/jetbrains-rider/SKILL.md): find symbols, callers and implementations. Use text search if Rider is not available.
+- [docs/service-specification.md](docs/service-specification.md): for every new or changed service.
+- `flare-blazor`: for every change to the UI; do not write the Flare API from memory.
+- Context7: for the API, options or version of any other library you are not sure about.
+- `entity-framework-core` and `optimizing-ef-core-queries` in `Reimpl/CelloManager.Data/.agents/skills`: for entities, migrations and queries. Read their `SKILL.md` directly.
+- `smooth-ux:smooth-ux` and `frontend-ui-engineering:frontend-ui-engineering`: written for React. Use only their principles for feedback and accessibility. Do not adopt optimistic list updates: changed state reaches the view models only through the event stream.
+
+### Before writing the plan
+
+1. Extract the requested outcome, constraints and acceptance criteria. Separate facts from assumptions; ask a focused question if a decision is essential and cannot be inferred safely.
+2. Inspect the relevant files, callers, existing UI patterns and tests. Use actual repository paths and symbols; do not invent APIs, components, routes or commands.
+3. Identify affected layers and dependencies, including shared contracts, client proxies, host endpoints and persistence when applicable. Preserve data safety and other rules in `AGENTS.md`.
+4. Choose the smallest change that satisfies the request. Record anything deliberately out of scope and any known blocker.
+5. Resolve every open question yourself or ask the user. A plan with an unresolved decision is a draft: mark it `Status: draft` and do not hand it over.
+6. Choose the recommended implementer; see "Recommended implementer".
+
+### Recommended implementer
+
+Recommend Sonnet if it can implement the whole plan reliably, otherwise Opus. Do not recommend a model weaker than Sonnet, even for mechanical changes. The most demanding step decides; do not assign models to individual steps.
+
+| Model | Suitable for |
+| --- | --- |
+| Sonnet | Mechanical changes, changes across several files, new view models and components, or API changes along existing patterns. The design is decided and acceptance tests cover the behavior. |
+| Opus | Concurrency, EF migrations, service lifetimes, data safety, security, bugs with an unknown cause, open-ended UI design, or behavior that tests cover only partly. |
+
+- When in doubt, recommend Opus.
+- An Opus topic may go to Sonnet only if the plan contains the critical code and the planner has compiled and tested it.
+- Give the reason in one sentence that names the deciding step or risk. If Sonnet would become suitable through a small change to the plan, make that change instead of only mentioning it.
+- The recommendation is advice: the user decides. If the user chooses a weaker model than recommended, add the missing detail before handing over the plan.
+
+**Done when** no decision is open and the implementer is chosen.
+
+## Phase 3: Write acceptance tests
+
+**Goal:** define the required behavior as failing tests before the implementation.
+
+**Skills**
+
+- `rider-skills:finding-tests`: find existing tests of the affected C# members before writing new ones.
+- `superpowers:test-driven-development`: for writing tests and checking that they fail for the right reason. Deviation: the planner writes the acceptance tests and the implementer makes them pass. The exceptions below also apply.
+
+### Acceptance tests
+
+For every change in behavior, the planner writes the acceptance tests before handing over the plan. The implementer makes them pass and never edits them. Documentation, purely visual changes and refactorings without a change in behavior need none; state the reason in the plan and name the existing tests that must stay green.
+
+1. Create the local branch `task/<topic>` from the current branch and record both names in the plan.
+2. Write the tests in the existing test projects, in files of their own. Cover every automatable acceptance criterion, including failure and boundary cases, so that code written only to satisfy one example does not pass. Test observable behavior, not implementation details the plan does not prescribe.
+3. If the tests need types or members that do not exist yet, add stubs with the final signatures whose bodies throw `NotImplementedException`. Update all implementers of a changed interface so that the affected projects compile. Do not add any other production code.
+4. Run the tests. Each must fail at the expected assertion or stub, not because of its setup. Mark a test that already passes as a regression guard in the plan. All tests that existed before must give their baseline result.
+5. Commit only the tests and stubs locally and record the full commit hash and the protected test files in the plan. Do not push or merge this commit before the implementation is complete.
+
+If a test turns out to be wrong, only the planner or reviewer corrects it, in a new commit, and updates the hash in the plan.
+
+The change counts as implemented when all acceptance tests pass unchanged, the existing tests still give their baseline result, and the diff review succeeds. Passing tests alone are not enough. Manual UI checks are separate; see phase 7.
+
+**Done when** the tests and stubs are committed on the task branch and fail for the expected reason, or the reason for having none is known.
+
+## Phase 4: Write the plan
+
+**Goal:** a plan that the implementer can carry out without this conversation. Write and structure it according to [Plan.md](Plan.md).
+
+**Skills**
+
+- `superpowers:writing-plans`: use its self-review in addition to the checks below. Deviations: the format comes from `Plan.md` and the location from "Where plans are stored"; there are no commit steps and no question about the execution method.
+
+### Where plans are stored
+
+Save every implementation plan as a Markdown file in the repository-root folder `plans`:
+
+- `plans/open/` holds plans that are waiting for implementation or in progress.
+- `plans/done/` holds plans whose changes are implemented and verified; the move is part of the implementation commit.
+
+Name the file `YYYY-MM-DD-<short-kebab-case-topic>.md`, using the creation date and an English topic, for example `plans/open/2026-12-29-prevent-duplicate-orders.md`. Use one file per task and update it when the plan changes instead of adding a copy. Move it to `plans/done/` with its name unchanged once the work is complete. Create missing folders as needed.
+
+Plans are tracked in Git. The planner commits a `ready` plan in a commit of its own: on the task branch after the acceptance tests, because the plan records their commit hash, or on the current branch if there is no task branch. The commit that completes the work also contains the plan with its ticked steps and its move to `plans/done/`. Do not put secrets or personal data into a plan. If a tool requires its own plan location, copy the final plan to `plans/open/`.
+
+The tracked files in `.junie/plans` predate this rule; leave them in place and do not add new plans there.
+
+### Check before handoff
+
+The planner checks the finished plan before setting it to `ready`. A full trial implementation is not required.
+
+1. Confirm by search that every path and symbol exists and that every anchor text, where used, occurs exactly once. For symbols and anchors created or changed by an earlier step, check them against that step's description.
+2. Walk through the step order: no step may depend on something that a later step introduces, and the affected projects must compile after each step unless the plan states an exception.
+3. Run the check commands against the unchanged code where they already apply, and confirm the baseline results stated in the plan.
+4. Confirm that the acceptance tests and stubs are committed (the plan follows in its own commit once it is `ready`), that the affected projects compile and that each test fails for the expected reason.
+5. Only if the plan contains critical code, such as locking, transactions or migrations: compile that part and run its acceptance tests against it in a separate temporary Git worktree, then remove the worktree.
+6. Confirm that every acceptance criterion maps to an acceptance test, another automated check or a manual UI check for the user and that no step requires a decision or further investigation.
+7. Confirm that the recommended implementer still fits the finished steps and that its reason is stated.
+
+If a required check is not possible, for example in plan mode, keep the plan at `draft`, state what is unchecked and complete the check before handing it over.
+
+**Done when** the plan is `ready` and committed, and the user has seen it with the recommended implementer and approved the start.
+
+## Phase 5: Implement
+
+**Goal:** all steps of the plan are carried out and their checks pass.
+
+**Skills**, loaded by whoever implements
+
+- `superpowers:test-driven-development`: for every additional test and, without a plan, for behavior changes and bug fixes. Never edit the acceptance tests of a plan.
+- `flare-blazor`: before changing `.razor` files or view models.
+- `rider-skills:refactoring-code`: for renaming, moving or deleting symbols and for changing signatures, if Rider is available.
+- `superpowers:systematic-debugging`: when a check fails. The stop rules of the plan limit the number of corrections.
+- `superpowers:verification-before-completion`: before reporting success.
+
+### Implement a plan with a subagent
+
+1. The main session checks that the plan is `ready` and committed, that the user has approved the start and that the task branch, if there is one, is checked out.
+2. It starts one new subagent (Agent tool, type `general-purpose`, not a fork) and sets `model` to the implementer named in the plan (`sonnet` or `opus`). The assignment contains:
+   - the path of the plan, the branch and the instruction to read `AGENTS.md` and the plan first;
+   - the skills from the list above that the plan needs;
+   - the instruction to follow the stop rules in the plan, not to commit, merge or move the plan, and not to start subagents;
+   - the required report: changed files, result of every check, deviations and open points.
+
+   It does not contain the course of the conversation. If the subagent would need something from it, the plan is incomplete: add it to the plan.
+3. The subagent works through the steps in order in the normal working directory and ticks each one in the plan once its check passes. The main session does not change any files in the meantime.
+4. The subagent leaves its changes uncommitted, whatever its model, and reports.
+5. If it stops early, the main session finds the cause, corrects the plan if necessary and continues the same subagent with `SendMessage`. Decisions about behavior or design go to the user.
+6. If the review in phase 6 finds extensive problems, send them to the same subagent. The main session fixes small ones itself.
+
+Without a subagent tool, the recommended model implements the plan in a new session under the same rules and hands it over for review.
+
+**Done when** all steps are ticked and the report is available or, without a plan, the change is complete and its checks pass.
+
+## Phase 6: Review and complete
+
+**Goal:** a verified commit. The main session does not rely on the subagent's report; it inspects the diff and runs the tests itself.
+
+**Skills**
+
+- `code-review` (built in): review the uncommitted diff in step 3 below. The plugin skill `code-review:code-review` is only for pull requests.
+- `security-review`: additionally when endpoints, file import, path handling or `CrossSiteProtectionMiddleware` change.
+- `superpowers:receiving-code-review`: check each finding before acting on it.
+- `superpowers:verification-before-completion`: before the commit and the final report.
+
+### Final review
+
+Whoever reviews and commits a completed change (the user, a stronger model, or the implementing model itself if it commits directly) works through these steps in order. Models that hand over their changes under "Commits" skip this section.
+
+1. Check the Windows integrity level of the repository folder. Sandboxed tools can leave it at `Low`; programs started from `bin` then run with restricted rights, `dotnet test` aborts with `Win32Exception (5)` and tests cannot write to `%TEMP%`. Run from the repository root in PowerShell:
+
+   ```powershell
+   icacls . | Select-String 'Low Mandatory Level|Niedrige Verbindlichkeitsstufe'
+   ```
+
+   No output means that nothing needs to be done. Otherwise reset the level to medium, run the check again and mention the reset in the report:
+
+   ```powershell
+   icacls . /setintegritylevel '(OI)(CI)M'
+   ```
+
+   Change only the repository folder. If the reset fails or the level is still low, stop and report it.
+2. If the plan has acceptance tests, check that they are unchanged since the commit recorded in the plan. The command must print nothing; otherwise stop and report the difference:
+
+   ```powershell
+   git diff <acceptance-test-commit> -- <protected test files>
+   ```
+
+3. Inspect the complete diff against the task or plan. Check that no `NotImplementedException` stub from the plan remains, that the code does not merely special-case the test data, and that any other new tests fail without the fix.
+4. Run the acceptance tests and the other relevant tests in the repository. Name any problem to the user before continuing.
+5. If the change completes a feature specified in `docs/features/`, check that the specification matches the result and set its status to `implemented`, or remove the marks from the completed requirements of an extension; keep `approved` while requirements are still missing. Include it in the commit.
+6. Move a completed plan to `plans/done/` and commit it together with the changes according to "Commits". If the plan used a task branch, then merge it into the base branch named in the plan and delete the local task branch with `git branch -d`, never with `-D`; if Git refuses, keep the branch and report it. Stage only explicit paths, including the old and new path of the plan. If a copy of the plan exists outside `plans/`, for example in the repository root, check that it contains nothing that is missing from the moved plan, then delete it and remove it from the Git index. Never commit that copy.
+7. List the plan's manual UI checks in the report. The user performs them and starts a new plan if changes are needed; they do not block the previous steps.
+
+**Done when** the change is committed, a task branch is merged and deleted, and the user has the report.
+
+## Phase 7: User review
+
+**Goal:** the user confirms the parts that tests cannot cover.
+
+**Skills and tools**
+
+- Playwright: optional preliminary check by the agent; it does not replace the user's review. Start the host only with `--DatabaseDirectory=C:\Temp\cello`. A successful test on `localhost` does not prove that a browser feature works over HTTP in the intranet; see "Deployment constraints" in `AGENTS.md`.
+- `rider-skills:dottrace-capture`: when the user reports slow behavior.
+
+The user works through the manual UI checks from the report. Requested changes start again at phase 0.
+
+**Done when** the user has confirmed the checks or requested a new change.
+
+## Commits
+
+- Exception for small models (such as Qwen3.5-9B or other small local models): do not commit. Leave the completed changes uncommitted in the working tree, report the changed files and the check results, and stop. The user or a stronger model reviews the diff and commits it.
+- Exception for whoever implements a plan from `plans/`, whatever the model (the subagent from phase 5 or a model in a new session): do not commit, merge or move the plan, even if the plan contains a commit command. Run the plan's checks, leave the changes uncommitted on the task branch, report the changed files and the check results, and stop. The main session, the user or a stronger model does the final review and commits. Without a plan, Sonnet commits like all other models.
+- In all other cases, models commit completed and verified changes directly, without waiting for a separate request. Include only files that belong to the task; leave unrelated user changes, including already staged ones, out of the commit.
+- Exception for planners: commit acceptance tests that still fail, together with their stubs, only on the local task branch described under "Acceptance tests". Say in the commit message that the implementation is pending. Commit the finished plan separately as described under "Where plans are stored".
+- The commit message must describe the changes and note which AI made them, including the model, for example as a trailer: `Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>`.
+- Do not push unless the user asks.

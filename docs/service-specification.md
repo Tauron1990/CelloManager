@@ -4,7 +4,7 @@ How a service is defined, implemented and carried from the backend to the client
 
 - **Must** marks a rule that keeps the application working. **Should** marks a convention; deviate only with a reason.
 - `Sample` stands for the name of the feature. The code was compiled and tested in a disposable copy of the repository; it is not part of the solution.
-- `AGENTS.md` takes precedence on data safety, deployment and UI rules. [Plan.md](../Plan.md) governs planning: a new service spans several layers and therefore needs a plan.
+- `AGENTS.md` takes precedence on data safety, deployment and UI rules. [Workflow.md](../Workflow.md) governs planning: a new service spans several layers and therefore needs a plan.
 
 ## The principle
 

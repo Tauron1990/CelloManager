@@ -1,93 +1,12 @@
 # Implementation planning guide
 
-Use this guide when preparing an implementation plan. Write for an implementer who has the repository but not your investigation or assumptions. Omit irrelevant steps and do not expand the scope.
+This guide is the template for writing and structuring an implementation plan. [Workflow.md](Workflow.md) describes when a plan is needed, the steps before and after it, where it is stored and how it is checked and implemented.
+
+Write for an implementer who has the repository but not your investigation or assumptions. Omit irrelevant steps and do not expand the scope.
 
 Write plans in English: it matches the code and the repository rules.
 
-Recommend one implementer for the whole plan as described in "Recommended implementer", unless the user names one. Claude Sonnet is the minimum: write every plan so that Sonnet can implement it reliably, and do not add detail that only a smaller model would need. Whichever model it is, the planner does the investigation, design and decisions. The implementer reads the named files, applies existing patterns and writes routine code on its own, but must not have to make design decisions. A smaller task may have fewer steps, but never less clear ones.
-
-## When a plan is needed
-
-Risk decides, not size. An explicit request from the user for or against a plan takes precedence.
-
-Implement directly, without a plan file, when the change can be described unambiguously in one or two sentences and a mistake is easy to notice and revert:
-
-- text, spacing, colors and documentation;
-- bugs with a known cause in one or two places; add a test that reproduces the bug first when practical;
-- small additions that follow an existing pattern in the repository.
-
-Write a plan when at least one of these applies, even if the diff is small:
-
-- the change spans several layers, such as shared contract, client proxy, endpoint and repository;
-- it affects the database, EF migrations, concurrency, service lifetimes, data safety or security;
-- design decisions are open or the user wants to approve the solution first;
-- Sonnet is to implement a change that is not trivial.
-
-In between, describe the intended change to the user in a few sentences before starting. If the cause of a bug is unknown, investigate it first and then decide.
-
-## Feature specifications
-
-A feature specification describes what a feature does and why; the plan describes how one change is carried out. Specifications stay valid after the implementation and are kept up to date, while completed plans are only history.
-
-- Write one for a new feature or a substantial extension with its own behavior or business rules. Bug fixes, refactorings and small additions need only a plan, or neither. An explicit request from the user takes precedence.
-- Copy [docs/features/_template.md](docs/features/_template.md) to `docs/features/<short-kebab-case-feature>.md`, without a date in the name, and keep one file per feature. Write it in German, because it is the interface between the user and the agents; keep the file name, status values, marks, requirement numbers and code identifiers as in the template.
-- Create the draft while brainstorming a feature with the user, as soon as it is clear that the feature needs a specification, and keep it up to date during the conversation. Record the results, not the course of the conversation; do not write a separate brainstorming document.
-- Record seriously considered but rejected alternatives with the reason under "Entscheidungen". Do not propose a rejected alternative again unless the reason no longer applies.
-- Start with `Status: draft`. Only the user's approval changes it to `approved`, and only when no open questions remain. Commit the approved specification before the plan. The reviewer sets it to `implemented` as described under "Final review" in `AGENTS.md`.
-- When extending an `implemented` feature, keep its status and mark each new or changed requirement with `(draft)` or `(approved)` after its number; the same approval rule applies. For a changed requirement, keep the current text until the change is built. The reviewer removes the marks on completion.
-- Do not write a `ready` plan for a feature or requirement that is still a `draft`.
-- The plan names the specification and the requirements it covers, and copies those requirements, translated into English without changing their meaning, into its acceptance criteria so that the implementer needs only the plan. The specification does not link to plans, because their path changes on completion.
-- If planning or implementation shows that the specification is wrong or incomplete, ask the user and correct the specification first, then the plan.
-
-## Before writing the plan
-
-1. Extract the requested outcome, constraints and acceptance criteria. Separate facts from assumptions; ask a focused question if a decision is essential and cannot be inferred safely.
-2. Inspect the relevant files, callers, existing UI patterns and tests. Use actual repository paths and symbols; do not invent APIs, components, routes or commands.
-3. Identify affected layers and dependencies, including shared contracts, client proxies, host endpoints and persistence when applicable. Preserve data safety and other rules in `AGENTS.md`.
-4. Choose the smallest change that satisfies the request. Record anything deliberately out of scope and any known blocker.
-5. Resolve every open question yourself or ask the user. A plan with an unresolved decision is a draft: mark it `Status: draft` and do not hand it over.
-6. Choose the recommended implementer; see "Recommended implementer".
-
-## Recommended implementer
-
-Recommend Sonnet if it can implement the whole plan reliably, otherwise Opus. Do not recommend a model weaker than Sonnet, even for mechanical changes. The most demanding step decides; do not assign models to individual steps.
-
-| Model | Suitable for |
-| --- | --- |
-| Sonnet | Mechanical changes, changes across several files, new view models and components, or API changes along existing patterns. The design is decided and acceptance tests cover the behavior. |
-| Opus | Concurrency, EF migrations, service lifetimes, data safety, security, bugs with an unknown cause, open-ended UI design, or behavior that tests cover only partly. |
-
-- When in doubt, recommend Opus.
-- An Opus topic may go to Sonnet only if the plan contains the critical code and the planner has compiled and tested it.
-- Give the reason in one sentence that names the deciding step or risk. If Sonnet would become suitable through a small change to the plan, make that change instead of only mentioning it.
-- The recommendation is advice: the user decides. If the user chooses a weaker model than recommended, add the missing detail before handing over the plan.
-
-## Where plans are stored
-
-Save every implementation plan as a Markdown file in the repository-root folder `plans`:
-
-- `plans/open/` holds plans that are waiting for implementation or in progress.
-- `plans/done/` holds plans whose changes are implemented and verified; the move is part of the implementation commit.
-
-Name the file `YYYY-MM-DD-<short-kebab-case-topic>.md`, using the creation date and an English topic, for example `plans/open/2026-12-29-prevent-duplicate-orders.md`. Use one file per task and update it when the plan changes instead of adding a copy. Move it to `plans/done/` with its name unchanged once the work is complete. Create missing folders as needed.
-
-Plans are tracked in Git. The planner commits a `ready` plan in a commit of its own: on the task branch after the acceptance tests, because the plan records their commit hash, or on the current branch if there is no task branch. The commit that completes the work also contains the plan with its ticked steps and its move to `plans/done/`. Do not put secrets or personal data into a plan. If a tool requires its own plan location, copy the final plan to `plans/open/`.
-
-The tracked files in `.junie/plans` predate this rule; leave them in place and do not add new plans there.
-
-## Acceptance tests
-
-For every change in behavior, the planner writes the acceptance tests before handing over the plan. The implementer makes them pass and never edits them. Documentation, purely visual changes and refactorings without a change in behavior need none; state the reason in the plan and name the existing tests that must stay green.
-
-1. Create the local branch `task/<topic>` from the current branch and record both names in the plan.
-2. Write the tests in the existing test projects, in files of their own. Cover every automatable acceptance criterion, including failure and boundary cases, so that code written only to satisfy one example does not pass. Test observable behavior, not implementation details the plan does not prescribe.
-3. If the tests need types or members that do not exist yet, add stubs with the final signatures whose bodies throw `NotImplementedException`. Update all implementers of a changed interface so that the affected projects compile. Do not add any other production code.
-4. Run the tests. Each must fail at the expected assertion or stub, not because of its setup. Mark a test that already passes as a regression guard in the plan. All tests that existed before must give their baseline result.
-5. Commit only the tests and stubs locally and record the full commit hash and the protected test files in the plan. Do not push or merge this commit before the implementation is complete.
-
-If a test turns out to be wrong, only the planner or reviewer corrects it, in a new commit, and updates the hash in the plan.
-
-The change counts as implemented when all acceptance tests pass unchanged, the existing tests still give their baseline result, and the diff review succeeds. Passing tests alone are not enough. Manual UI checks are separate; see "Verification and handoff".
+Recommend one implementer for the whole plan as described under "Recommended implementer" in [Workflow.md](Workflow.md), unless the user names one. Claude Sonnet is the minimum: write every plan so that Sonnet can implement it reliably, and do not add detail that only a smaller model would need. Whichever model it is, the planner does the investigation, design and decisions. The implementer reads the named files, applies existing patterns and writes routine code on its own, but must not have to make design decisions. A smaller task may have fewer steps, but never less clear ones.
 
 ## Plan format
 
@@ -168,19 +87,5 @@ When relevant, specify the route or entry point, component hierarchy, layout and
 - Give the exact commands and expected results for the acceptance tests and the existing tests. For a bug, an acceptance test must reproduce it before the fix when practical.
 - The user performs the UI review. List manual UI checks for the user when applicable, separate from the implementer's steps: navigation, interactions, relevant states, keyboard use and representative viewport sizes. State the expected result for each check. The implementer reports them as open; they do not block the commit or moving the plan to `plans/done/`. If the review leads to changes, the user starts a new plan.
 - List prerequisites and known build or environment blockers. Do not present guesses as facts: verify every command, dependency and design detail before marking the plan `ready`.
-- End a plan for Sonnet with a handover instead of a commit: leave the changes uncommitted, report the changed files and check results, and stop. The reviewer moves the plan to `plans/done/`, commits it together with the changes, merges the task branch into the base branch and then deletes the task branch. For Opus, give the command that moves the plan and the exact commit command with explicit paths, including the old and new path of the plan, the full message and a trailer naming the implementing model. If there is a task branch, also give the commands that merge it into the base branch and then delete it with `git branch -d`.
+- End every plan with a handover instead of a commit, whatever the implementer: leave the changes uncommitted, report the changed files and check results, and stop. The reviewer completes the change as described in phase 6 of [Workflow.md](Workflow.md). Give the reviewer the full commit message, including a trailer naming the implementing model.
 - Finish with a completion checklist mapping the acceptance criteria to checks. Report anything that could not be verified and why; documentation-only changes do not need a build.
-
-## Check before handoff
-
-The planner checks the finished plan before setting it to `ready`. A full trial implementation is not required.
-
-1. Confirm by search that every path and symbol exists and that every anchor text, where used, occurs exactly once. For symbols and anchors created or changed by an earlier step, check them against that step's description.
-2. Walk through the step order: no step may depend on something that a later step introduces, and the affected projects must compile after each step unless the plan states an exception.
-3. Run the check commands against the unchanged code where they already apply, and confirm the baseline results stated in the plan.
-4. Confirm that the acceptance tests and stubs are committed (the plan follows in its own commit once it is `ready`), that the affected projects compile and that each test fails for the expected reason.
-5. Only if the plan contains critical code, such as locking, transactions or migrations: compile that part and run its acceptance tests against it in a separate temporary Git worktree, then remove the worktree.
-6. Confirm that every acceptance criterion maps to an acceptance test, another automated check or a manual UI check for the user and that no step requires a decision or further investigation.
-7. Confirm that the recommended implementer still fits the finished steps and that its reason is stated.
-
-If a required check is not possible, for example in plan mode, keep the plan at `draft`, state what is unchecked and complete the check before handing it over.
