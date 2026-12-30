@@ -22,6 +22,7 @@ public static class CelloManagerUI
         collection.AddScoped<FoilEditorViewModel>();
         collection.AddScoped<PriceEditorViewModel>();
         collection.AddScoped<OrdersViewModel>();
+        collection.AddScoped<OptionsViewModel>();
     }
 
     private static IReactiveUIInstance SetupReactiveUI()

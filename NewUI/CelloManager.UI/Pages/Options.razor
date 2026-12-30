@@ -1,0 +1,16 @@
+@page "/options/{Tab?}"
+@inherits ReactiveInjectableComponentBase<OptionsViewModel>
+
+<InAppPageTitle Title="Optionen"/>
+
+@* Not lazy: all areas stay mounted, so that switching keeps unsaved input. *@
+<FlareTabs ActiveKey="@ViewModel?.SelectedTab" ActiveKeyChanged="OnTabSelected">
+    <FlareTab Key="@OptionsViewModel.GeneralTab" Label="Allgemein">
+        <FlareEmptyState Title="Noch keine Optionen vorhanden"
+                         Description="Hier erscheinen künftig die allgemeinen Optionen."/>
+    </FlareTab>
+    <FlareTab Key="@OptionsViewModel.CelloManagerTab" Label="Cello Manager">
+        <FlareEmptyState Title="Noch keine Optionen vorhanden"
+                         Description="Hier erscheinen künftig die Optionen für Folien, Preise und Bestellungen."/>
+    </FlareTab>
+</FlareTabs>
