@@ -5,12 +5,20 @@
 
 @if(ViewModel is not null)
 {
-    <FlareStack Row Justify="FlareJustifyContent.Center" MarginBlockEnd="FlareSpacing.Large">
+    <FlareStack Row Justify="FlareJustifyContent.Center" MarginBlockEnd="FlareSpacing.Large" Wrap>
         <CommandHelper Command="@ViewModel.OpenCustomOrderCommand" Context="cParam">
             <FlareButton Variant="ButtonVariant.Filled" OnClick="cParam.OnExecute" Disabled="cParam.IsDisabled">
                 Eigene Bestellung
             </FlareButton>
         </CommandHelper>
+        @if(ViewModel.Orders.Count > 0)
+        {
+            <CommandHelper Command="@ViewModel.PdfDownload.DownloadOrdersCommand" Context="cParam">
+                <FlareButton Variant="ButtonVariant.Outlined" OnClick="cParam.OnExecute" Disabled="cParam.IsDisabled">
+                    Alle als PDF
+                </FlareButton>
+            </CommandHelper>
+        }
     </FlareStack>
 }
 
@@ -45,6 +53,11 @@
                     <CommandHelper Command="@ViewModel.OpenMailCommand" CommandParameter="order" Context="cParam">
                         <FlareButton Variant="ButtonVariant.Text" AriaLabel="@($"E-Mail zur {order.Title} öffnen")"
                                      OnClick="cParam.OnExecute" Disabled="cParam.IsDisabled">E-Mail
+                        </FlareButton>
+                    </CommandHelper>
+                    <CommandHelper Command="@ViewModel.PdfDownload.DownloadOrderCommand" CommandParameter="order.Order.Id" Context="cParam">
+                        <FlareButton Variant="ButtonVariant.Text" AriaLabel="@($"{order.Title} als PDF herunterladen")"
+                                     OnClick="cParam.OnExecute" Disabled="cParam.IsDisabled">PDF
                         </FlareButton>
                     </CommandHelper>
                 </FlareCardActions>

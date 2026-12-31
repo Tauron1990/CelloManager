@@ -11,6 +11,7 @@ Die Änderungen bis Version 1.7 stehen in den [GitHub-Releases](https://github.c
 ### Neu
 
 - Auf der Seite „Bestellungen“ legt „Eigene Bestellung“ eine Bestellung mit frei gewählten Folien und Mengen an, auch für Folien, die es noch nicht gibt. „Bedarf übernehmen“ ergänzt darin die fehlenden Rollen.
+- Die neue Karte „PDF-Download“ auf dem Dashboard speichert den Folienbestand, eine Zählliste für die Inventur und alle offenen Bestellungen als PDF. Auf der Seite „Bestellungen“ speichert „PDF“ eine einzelne Bestellung und „Alle als PDF“ alle.
 
 ### Verbessert
 

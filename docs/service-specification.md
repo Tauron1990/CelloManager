@@ -185,7 +185,7 @@ public async Task<bool> Delete(EntityId id)
   - deliver the current state at once to every new subscriber, because each browser connection subscribes separately and there is no other initial load;
   - never fail or complete: an error in one stream ends the whole event connection, including the streams of all other services;
   - contain no per-client state.
-- Log completed and rejected operations with a stable `EventId`. Used ranges: 100 spool repository, 1000 database, 2000 spools, 3000 orders, 4000 request protection, 5000 import folders, 6000 order mail, 7000 automatic update. A new service takes the next free block of 1000.
+- Log completed and rejected operations with a stable `EventId`. Used ranges: 100 spool repository, 1000 database, 2000 spools, 3000 orders, 4000 request protection, 5000 import folders, 6000 order mail, 7000 automatic update, 8000 PDF documents. A new service takes the next free block of 1000.
 
 ## 7. Endpoints
 
