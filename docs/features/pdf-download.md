@@ -1,6 +1,6 @@
 # PDF-Download
 
-**Status:** approved
+**Status:** implemented
 
 ## Ziel
 

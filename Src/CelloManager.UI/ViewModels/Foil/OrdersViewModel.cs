@@ -29,12 +29,14 @@ public sealed partial class OrdersViewModel : ViewModelBase
         ISpoolManager spoolManager,
         IOrderMailManager orderMailManager,
         OrderMailViewModel orderMail,
+        PdfDownloadViewModel pdfDownload,
         ISnackbarService snackbarService)
         : base(errorDispatcher)
     {
         _orderManager = orderManager;
         _spoolManager = spoolManager;
         _orderMail = orderMail;
+        PdfDownload = pdfDownload;
         _snackbarService = snackbarService;
         _ = _currentDelivery.DisposeWith(CompositeDisposable);
         _ = _currentCustomOrder.DisposeWith(CompositeDisposable);
@@ -55,6 +57,9 @@ public sealed partial class OrdersViewModel : ViewModelBase
         _ = OpenCustomOrderCommand.DisposeWith(CompositeDisposable);
         _ = CancelCustomOrderCommand.DisposeWith(CompositeDisposable);
     }
+
+    /// <summary>Shared with the dashboard, so that all buttons for PDFs are locked together.</summary>
+    public PdfDownloadViewModel PdfDownload { get; }
 
     [ObservableAsProperty]
     public partial IReadOnlyList<OrderModel> Orders { get; }

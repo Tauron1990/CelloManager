@@ -34,6 +34,7 @@ public static class CelloManagerUI
         collection.AddScoped<OrdersViewModel>();
         collection.AddScoped<OrderMailViewModel>();
         collection.AddScoped<OrderMailSettingsViewModel>();
+        collection.AddScoped<PdfDownloadViewModel>();
         collection.AddScoped<OptionsViewModel>();
         collection.AddScoped<ThemeViewModel>();
         collection.AddScoped<MessagesViewModel>();

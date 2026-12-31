@@ -14,7 +14,7 @@ Fehlende Rollen werden mit einem Klick bestellt, ohne den Bedarf von Hand auszur
 4. „Abschließen“ öffnet den Dialog „Lieferschein prüfen“. Er enthält je Folie ein Feld, vorbelegt mit der bestellten Menge. Abweichungen vom Lieferschein werden dort korrigiert.
 5. „Lieferung buchen“ erhöht den Bestand um die gelieferten Mengen und entfernt die Bestellung. „Abbrechen“ bucht nichts und verwirft die Eingaben.
 
-Der Button „E-Mail“ auf der Karte ist in [Bestell-E-Mail](order-mail.md) beschrieben.
+Der Button „E-Mail“ auf der Karte ist in [Bestell-E-Mail](order-mail.md) beschrieben. Den Button „PDF“ auf der Karte und den Button „Alle als PDF“ beschreibt [PDF-Download](pdf-download.md).
 
 ## Anforderungen
 

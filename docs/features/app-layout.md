@@ -18,7 +18,7 @@ Jede Seite hat denselben Rahmen: oben die Kopfzeile, links das Menü, daneben de
 | Cello Manager: Bestellungen | `Orders` | [Bestellungen](orders.md) |
 | Optionen | `options` | dieses Dokument |
 
-Das Dashboard zeigt eine Karte mit der Anzahl der Folien und ihrem Gesamtwert. „Anzeigen“ führt zur Folienansicht, der Button mit den drei Punkten zum Tab „Cello Manager“ der Optionen.
+Das Dashboard zeigt eine Karte mit der Anzahl der Folien und ihrem Gesamtwert. „Anzeigen“ führt zur Folienansicht, der Button mit den drei Punkten zum Tab „Cello Manager“ der Optionen. Eine zweite Karte bietet Listen und Bestellungen als PDF an, siehe [PDF-Download](pdf-download.md).
 
 ## Anforderungen
 

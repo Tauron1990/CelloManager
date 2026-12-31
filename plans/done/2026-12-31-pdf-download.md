@@ -108,14 +108,14 @@ There are no regression guards among them. The planner made all of them pass wit
 
 ## Steps
 
-### [ ] Step 1: Register the network type
+### [x] Step 1: Register the network type
 
 - **Files:** `Src/ColloManager.Services/SerializerContext.cs` (modify)
 - **Change:** add `[JsonSerializable(typeof(PdfFile))]` after the line for `OrderMail`, with `using ColloManager.Services.Logic.Foil.Documents;`. `PdfFileResult` is not registered; it never crosses the network.
 - **Run:** `dotnet build CelloManager.slnx`, then the test program of `ColloManager.Services.Tests`
 - **Expected:** 40 passed. All other acceptance tests still fail.
 
-### [ ] Step 2: Build and render the documents
+### [x] Step 2: Build and render the documents
 
 - **Files:** in `Src/CelloManager.Core`: `CelloManager.Core.csproj` (modify); in `Logic/Foil/Documents`: `PdfRenderer.cs`, `FoilListDocument.cs`, `OrderDocument.cs` (replace the stubs, signatures stay), `GermanFormat.cs`, `DocumentLayout.cs` (create)
 - **Read first:** `Src/ColloManager.Services/ReadySpoolSorter.cs`, `Src/CelloManager.Core/Logic/Foil/OrderMailRenderer.cs`, the tests List and Order
@@ -187,7 +187,7 @@ There are no regression guards among them. The planner made all of them pass wit
 - **Run:** `dotnet build CelloManager.slnx`, then the test program of `CelloManager.Core.Tests`
 - **Expected:** 337 tests, 9 failed: exactly those of `DocumentManagerTests`.
 
-### [ ] Step 3: Implement the manager
+### [x] Step 3: Implement the manager
 
 - **Files:** `Src/CelloManager.Core/Logic/Foil/Documents/DocumentManager.cs` (replace the stub, constructor stays), `Src/CelloManager.Core/Logic/LogicModule.cs` (modify)
 - **Read first:** `SpoolRepository.Read`, `SpoolRepository.LookUpOrder`, `OrderMailManager.CreateMail`
@@ -203,7 +203,7 @@ There are no regression guards among them. The planner made all of them pass wit
 - **Run:** `dotnet build CelloManager.slnx`, then the test program of `CelloManager.Core.Tests`
 - **Expected:** 337 passed. Api and UI acceptance tests still fail.
 
-### [ ] Step 4: Connect server and client
+### [x] Step 4: Connect server and client
 
 - **Files:** `Src/CelloManager.UI.Hosting/CelloManager.UI.Hosting/Services/DocumentManagerApi.cs` (create), `Src/CelloManager.UI.Hosting/CelloManager.UI.Hosting/Program.cs` (modify); in `Src/CelloManager.UI.Hosting/CelloManager.UI.Hosting.Client/Core`: `IDocumentManagerApi.cs` (create), `DocumentManagerApi.cs` (replace the stub), `ClientCoreConfig.cs` (modify)
 - **Follow the pattern in:** `OrderMailManagerApi.cs` in the host and in the client, `IOrderMailManagerApi.cs`
@@ -212,7 +212,7 @@ There are no regression guards among them. The planner made all of them pass wit
 - **Run:** `dotnet build CelloManager.slnx`, then the test program of `CelloManager.UI.Hosting.Tests`
 - **Expected:** 248 passed. UI acceptance tests still fail.
 
-### [ ] Step 5: Add the card to the dashboard
+### [x] Step 5: Add the card to the dashboard
 
 - **Files:** in `Src/CelloManager.UI`: `ViewModels/Foil/PdfDownloadViewModel.cs`, `Components/Foil/PdfDownloadCard.razor` (create), `CelloManagerUI.cs`, `Pages/Dashboard.razor` (modify)
 - **Read first:** `.claude/skills/flare-blazor/SKILL.md`, `ViewModels/Foil/DataTransferViewModel.cs` (`IsBusy`, `IsIdle`, `IFlareDownload`), `ViewModels/Foil/OrderMailViewModel.cs`, `Pages/Dashboard.razor`
@@ -261,7 +261,7 @@ There are no regression guards among them. The planner made all of them pass wit
 - **Run:** `dotnet build CelloManager.slnx`, then the test program of `CelloManager.UI.Tests`
 - **Expected:** build without `RZ10012`; 282 tests, 5 failed: `AllButtonsAreLockedWhileAFileIsCreated` (twice), `AllOrdersAreOfferedOnlyWithAnOpenOrder`, `ButtonOnTheCardSavesItsOrder`, `ReasonForAMissingFileIsReported`.
 
-### [ ] Step 6: Add the buttons to the orders page
+### [x] Step 6: Add the buttons to the orders page
 
 - **Files:** `Src/CelloManager.UI/ViewModels/Foil/OrdersViewModel.cs`, `Src/CelloManager.UI/Pages/Orders.razor` (modify)
 - **Change in `OrdersViewModel`:** a further constructor parameter `PdfDownloadViewModel pdfDownload` after `orderMail`, exposed as `public PdfDownloadViewModel PdfDownload { get; }` with a comment that the dashboard shares it, so that all buttons for PDFs are locked together. Do not dispose it here.
@@ -272,7 +272,7 @@ There are no regression guards among them. The planner made all of them pass wit
 - **Run:** `dotnet build CelloManager.slnx`, then the test program of `CelloManager.UI.Tests`
 - **Expected:** 282 passed.
 
-### [ ] Step 7: Update the documentation
+### [x] Step 7: Update the documentation
 
 - **Files:** `CHANGELOG.md`, `docs/features/orders.md`, `docs/features/app-layout.md` (German), `AGENTS.md`, `docs/service-specification.md` (English); all modify
 - **Change:**
@@ -285,7 +285,7 @@ There are no regression guards among them. The planner made all of them pass wit
 - **Run:** `git diff --stat -- docs CHANGELOG.md AGENTS.md`
 - **Expected:** exactly these five files.
 
-### [ ] Step 8: Verify everything
+### [x] Step 8: Verify everything
 
 - **Files:** none
 - **Run:** `dotnet build CelloManager.slnx`, the four test programs, `git grep -n "NotImplementedException" -- Src/CelloManager.Core/Logic Src/CelloManager.UI.Hosting/CelloManager.UI.Hosting.Client`, `git grep -n "QuestPDF" -- Src`, `git diff --stat 697b45e50a75102f7c4a2a731eb534cace0fb13b -- "Src/*Tests/*"` and `git status --short`
@@ -320,11 +320,11 @@ Co-Authored-By: <implementing model> <noreply@anthropic.com>
 
 ## Completion checklist
 
-- [ ] R1, R2 and the error cases of the user interface: `PdfDownloadTests`
-- [ ] R3 to R5: `FoilListDocumentTests`
-- [ ] R6, R7: `OrderDocumentTests`
-- [ ] R8: `FoilListDocumentTests`, `OrderDocumentTests`, UI check 5
-- [ ] R9 to R11, simultaneous requests: `DocumentManagerTests`
-- [ ] Transport: `PdfFileSerializationTests`, `DocumentApiTests`
-- [ ] All existing tests still pass, protected test files unchanged
-- [ ] UI checks 1 to 6 (reviewer), 7 reported as not checked
+- [x] R1, R2 and the error cases of the user interface: `PdfDownloadTests`
+- [x] R3 to R5: `FoilListDocumentTests`
+- [x] R6, R7: `OrderDocumentTests`
+- [x] R8: `FoilListDocumentTests`, `OrderDocumentTests`, UI check 5
+- [x] R9 to R11, simultaneous requests: `DocumentManagerTests`
+- [x] Transport: `PdfFileSerializationTests`, `DocumentApiTests`
+- [x] All existing tests still pass, protected test files unchanged
+- [x] UI checks 1 to 6 (reviewer), 7 reported as not checked
