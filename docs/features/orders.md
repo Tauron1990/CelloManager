@@ -32,6 +32,7 @@ Der Button „E-Mail“ auf der Karte ist in [Bestell-E-Mail](order-mail.md) bes
 - **R2:** Bestellt wird immer bis zur vollen benötigten Menge.
 - **R3:** „Bestellen“ ist nur aktiv, wenn nach R1 mindestens eine Folie zu bestellen ist. Alle Browser sehen denselben Zustand.
 - **R4:** Derselbe Bedarf wird nur einmal bestellt, auch bei einem Doppelklick oder wenn mehrere Browser gleichzeitig bestellen. Steigt der Bedarf danach, enthält die nächste Bestellung nur die Differenz.
+- **R4 (approved):** Das gilt nur für die berechnete Bestellung. Eine eigene Bestellung enthält immer genau die eingetragenen Mengen.
 
 ### Anzeigen
 
@@ -48,6 +49,34 @@ Der Button „E-Mail“ auf der Karte ist in [Bestell-E-Mail](order-mail.md) bes
 - **R12:** Eine gelieferte Folie, die es nicht mehr gibt, wird mit der gelieferten Menge und ohne benötigte Menge neu angelegt. Bei Menge 0 geschieht das nicht.
 - **R13:** Wird eine Folie umbenannt oder in eine andere Kategorie verschoben, ändern sich alle offenen Bestellungen mit. Der Bedarf gilt weiter als bestellt, und die Lieferung wird auf die umbenannte Folie gebucht.
 
+### Eigene Bestellung
+
+Der Benutzer legt selbst fest, was bestellt wird, zum Beispiel einzelne Folien für einen Auftrag oder eine Bestellung, die schon telefonisch aufgegeben wurde.
+
+```text
+┌ Eigene Bestellung ───────────────────────┐
+│ [Bedarf übernehmen]                      │
+│ Folie [ Matt 50        ▾]  Menge [ 3 ]   │
+│ Neue Folie eingeben          [Hinzufügen]│
+│ Matt 50                    [ 3 ]  Entf.  │
+│ Glanz 100  (neu)           [ 2 ]  Entf.  │
+│ Gesamt: 5 Rollen                         │
+│ [x] E-Mail danach öffnen                 │
+│              [Abbrechen]  [Bestellen]    │
+└──────────────────────────────────────────┘
+```
+
+- **R14 (approved):** „Eigene Bestellung“ steht immer auf der Seite „Bestellungen“, auch ohne offene Bestellungen, und öffnet einen leeren Dialog. „Bestellen“ auf der Seite „Folien“ bleibt unverändert.
+- **R15 (approved):** Eine Position besteht aus Folie und Menge. Die Folie wird aus einer durchsuchbaren Liste gewählt oder über „Neue Folie eingeben“ mit Name und Kategorie eingetragen. Für Namen und Kategorien gelten die Regeln des [Folien-Editors](foil-editor.md).
+- **R16 (approved):** Jede Menge ist Pflicht und eine ganze Zahl von 1 bis 32766. Wird eine schon eingetragene Folie erneut hinzugefügt, werden die Mengen addiert. Überschreitet die Summe 32766, erscheint eine Meldung und nichts ändert sich.
+- **R17 (approved):** Mengen in der Liste lassen sich ändern und Positionen entfernen. Folien, die es im Bestand nicht gibt, sind mit „neu“ gekennzeichnet. Die Kennzeichnung folgt Änderungen aus anderen Browsern.
+- **R18 (approved):** „Bedarf übernehmen“ ergänzt alle nach R1 und R2 fehlenden Rollen. Schon eingetragene Folien behalten ihre Menge. Der Knopf ist nur aktiv, wenn es Bedarf gibt.
+- **R19 (approved):** „Bestellen“ ist gesperrt, solange die Liste leer oder eine Menge ungültig ist oder eine angefangene Eingabe noch nicht hinzugefügt wurde. Auf Letzteres weist ein Text hin, damit keine Position verloren geht.
+- **R20 (approved):** Eine eigene Bestellung verhält sich danach wie jede andere: Karte, E-Mail, „Abschließen“, Umbenennen. Ihre Mengen zählen nach R1 als bestellt. Eine neue Folie kommt erst mit der Lieferung in den Bestand (R12).
+- **R21 (approved):** „E-Mail danach öffnen“ ist beim Öffnen des Dialogs wie die Option „E-Mail direkt beim Bestellen öffnen“ eingestellt. Der Schalter gilt nur für diese Bestellung.
+
+Mit der Umsetzung ändern sich außerdem „Ziel“, „Verhalten“ und der Hinweis auf der leeren Seite, der dann auch „Eigene Bestellung“ nennt. In der Abgrenzung entfällt „keine Auswahl der Mengen beim Bestellen“. Neu ausgeschlossen sind dort andere Artikel als Folien, eine Notiz oder Auftragsnummer und ein abweichendes Bestelldatum.
+
 ## Fehler- und Grenzfälle
 
 | Fall | Erwartetes Verhalten |
@@ -60,6 +89,10 @@ Der Button „E-Mail“ auf der Karte ist in [Bestell-E-Mail](order-mail.md) bes
 | Eine Lieferung hebt den Bestand über 32766 | Bekannter Fehler: Der Bestand wird auf 32767 begrenzt. Dieser Wert gilt sonst als ungültig, die Folie lässt sich danach weder buchen noch löschen |
 | Eine bestellte Folie wird umbenannt, während der Dialog offen ist | Beim Buchen erscheint eine Meldung im Dialog, es wird nichts gebucht. Nach „Abbrechen“ und erneutem „Abschließen“ zeigt er den neuen Namen |
 | Eine Bestell-E-Mail wurde vor dem Umbenennen verschickt | Sie enthält den alten Namen; die Bestellung zeigt nur noch den neuen |
+| Eigene Bestellung (approved): Das Anlegen schlägt fehl | Einblendung; Dialog und Eingaben bleiben. Ob die Bestellung doch angelegt wurde, zeigt die Liste der Bestellungen |
+| Eigene Bestellung (approved): Eine gewählte Folie wird inzwischen gelöscht oder umbenannt | Die Position zeigt „neu“. Bestellt wird der eingetragene Name |
+| Eigene Bestellung (approved): Ein anderer Browser bestellt nach „Bedarf übernehmen“ denselben Bedarf | Keine Sperre: Bestellt wird, was im Dialog steht |
+| Eigene Bestellung (approved): Die E-Mail schlägt fehl | Die Bestellung bleibt angelegt, der Grund wird gemeldet |
 
 ## Daten
 
@@ -73,6 +106,9 @@ Kein Ändern oder Stornieren von Bestellungen, keine Auswahl der Mengen beim Bes
 
 - Gewählt: vorbelegte Mengen, die korrigiert werden; danach ist die Bestellung geschlossen. Verworfen: ein offener Rest. Grund: Fehlende Rollen erfasst die nächste Bestellung.
 - Gewählt: Bestellen ohne Rückfrage. Grund: Der Server berechnet die Mengen und verhindert Dopplungen.
+- Gewählt: Dialog für die eigene Bestellung. Verworfen: eine eigene Seite. Grund: Meist sind es wenige Positionen, und der Dialog passt zu „Lieferschein prüfen“.
+- Gewählt: ein Schalter für die E-Mail je eigener Bestellung. Verworfen: nie automatisch oder immer wie in den Optionen. Grund: Eine telefonisch aufgegebene Bestellung braucht keine E-Mail, eine neue schon.
+- Gewählt: Der Server berechnet den Bedarf für „Bedarf übernehmen“. Verworfen: Berechnung im Browser. Grund: Die Regel aus R1 gibt es so nur einmal.
 
 ## Offene Fragen
 
