@@ -14,7 +14,7 @@ How a change gets from the first idea to the merged pull request, and which skil
 | 5 Implement | A new subagent | Uncommitted changes and a report | `superpowers:test-driven-development`, `flare-blazor`, `rider-skills:refactoring-code`, `superpowers:systematic-debugging`, `superpowers:verification-before-completion` |
 | 6 Review and complete | Main session | Commit on the task branch | `code-review`, `security-review`, `superpowers:receiving-code-review`, `superpowers:verification-before-completion` |
 | 7 Check the UI | Main session | Checked UI, list of what could not be checked | Browser tools, Playwright, `rider-skills:dottrace-capture` |
-| 8 Deliver | Main session; the user merges | Pull request, after the merge a published release and no task branch | `gh`, `scripts\New-Release.ps1` |
+| 8 Deliver | Main session; the user merges releases | Merged pull request, no task branch, for a new version a published release | `gh`, `scripts\New-Release.ps1` |
 
 - **With a plan:** go through all phases in order. Skip the specification or the acceptance tests only where their sections allow it.
 - **Without a plan:** go from phase 0 to 5, then through 6 to 8. The main session implements the change itself and may use subagents.
@@ -24,10 +24,10 @@ How a change gets from the first idea to the merged pull request, and which skil
 
 ## What the user does
 
-The user states the request, answers questions that only the user can decide, approves a specification in the conversation, and merges the pull request. The agent does everything else without waiting for a go-ahead, including commits, pushing the task branch, opening the pull request, preparing the release and cleaning up. This section is the user's standing request for these steps.
+The user states the request, answers questions that only the user can decide, approves a specification in the conversation, and merges pull requests that publish a new version. The agent does everything else without waiting for a go-ahead, including commits, pushing the task branch, opening the pull request, merging it if it publishes no version, preparing the release and cleaning up. This section is the user's standing request for these steps.
 
 - Do not ask for approval of a plan, a commit, a push or a pull request. If the user asks to see something first, wait for the answer.
-- Never merge a pull request, enable auto-merge or push to `master`. The merge is the user's approval of the whole change, including its release.
+- Never merge a pull request that publishes a new version. That merge is the user's approval of the whole change, including its release. Never enable auto-merge or push to `master`.
 - Stop and ask only if a decision about behavior belongs to the user, if real user data could be affected, or if a check keeps failing and the cause is not in the change.
 
 ## Using skills and subagents
@@ -336,15 +336,24 @@ Whoever reviews and commits a completed change (the user, a stronger model, or t
 
 ## Phase 8: Deliver
 
-**Goal:** a pull request that the user only has to merge.
+**Goal:** a merged pull request or, for a new version, one that the user only has to merge.
 
 1. *Release:* if `Unveröffentlicht` in `CHANGELOG.md` has entries, prepare the release on the task branch as described under "Releases". A change without entries gets no new version and publishes nothing.
 2. *Push:* `git push -u origin task/<topic>`.
 3. *Pull request:* open it against `master` with `gh pr create`; for an existing one use `gh pr edit`. Write title and description in German from the diff and the changelog: a short summary, the visible changes, what users must do, the version that the merge publishes, the checks that were run and what could not be checked. No secrets or personal data.
 4. *Checks:* if the pull request has checks, fix failures that the change causes and push again. Resolve conflicts by merging `origin/master` into the task branch, never by rewriting pushed commits. If the version has been released in the meantime, choose the next one.
-5. *Report:* give the user the link, the version and the points that could not be checked. Then the user merges.
+5. *Merge:* see below.
+6. *Report:* give the user the link, the version if there is one, and the points that could not be checked.
 
 If the user asks for changes before the merge, make them on the same task branch, starting at phase 0, and update the pull request.
+
+### Merge
+
+A merge publishes a new version if the `Version` in `Directory.Build.props` on the task branch has no tag `v<version>` yet; run `git fetch origin --tags` before checking.
+
+- *No new version:* merge the pull request yourself with `gh pr merge <number> --merge` as soon as all its checks have finished and are green. Then continue with "After the merge".
+- *New version:* do not merge. Tell the user that the pull request is ready and which version the merge publishes.
+- If you cannot tell whether a version is published, or a check stays red, leave the merge to the user and say why.
 
 ### After the merge
 
@@ -357,7 +366,7 @@ The task branch is no longer needed after the merge. Clean up as soon as you lea
 
 Delete only the task branches of merged pull requests, no other branches.
 
-**Done when** the pull request is open, its checks are green and the user has the link; after the merge, when the branch is deleted locally and on GitHub and the release is published.
+**Done when** the pull request is merged and the branch is deleted locally and on GitHub. For a new version, the agent's part ends for now when the pull request is open, its checks are green and the user has the link; after the user's merge, the branch is deleted and the release is published.
 
 ## Commits
 
