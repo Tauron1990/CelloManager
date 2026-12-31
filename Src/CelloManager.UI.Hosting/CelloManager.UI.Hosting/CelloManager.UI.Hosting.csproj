@@ -28,6 +28,8 @@
     <!-- Ships next to the executable, not in wwwroot, so it is not served to clients. -->
     <ItemGroup>
         <None Include="..\README.md" Link="README.md" CopyToPublishDirectory="PreserveNewest"/>
+        <!-- Part of every version, because an automatic update replaces nothing outside its own folder. -->
+        <None Include="..\..\..\LICENSE" Link="LICENSE" CopyToPublishDirectory="PreserveNewest"/>
     </ItemGroup>
 
 </Project>

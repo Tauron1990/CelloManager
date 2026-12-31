@@ -79,6 +79,7 @@ The solution and Core project reference `Src\CelloManager.Data\CelloManager.Data
 - If JetBrains Rider MCP tools are available, read [.agents/skills/jetbrains-rider/SKILL.md](.agents/skills/jetbrains-rider/SKILL.md) before using them.
 - When preparing an implementation plan, follow phases 2 to 4 of [Workflow.md](Workflow.md), and [Plan.md](Plan.md) for granular steps, acceptance criteria and verification.
 - Add every user-visible change to the `Unveröffentlicht` section of [CHANGELOG.md](CHANGELOG.md) in the same commit; see "Releases" in [Workflow.md](Workflow.md).
+- CelloManager is licensed under AGPL-3.0-only (`LICENSE`). Before adding or updating a package, check that its license is compatible, for example MIT, BSD, Apache-2.0 or AGPL-3.0.
 - Follow surrounding C#/Razor conventions; nullable reference types are enabled, and C# generally uses file-scoped namespaces, four-space indentation and braces.
 - Keep changes focused; inspect callers and tests before changing startup, service lifetimes, database behavior or UI workflows. Do not overwrite unrelated user changes.
 - Before finishing, inspect the diff and run the narrowest meaningful build or tests; report existing configuration blockers separately. Documentation-only changes do not require a build.
