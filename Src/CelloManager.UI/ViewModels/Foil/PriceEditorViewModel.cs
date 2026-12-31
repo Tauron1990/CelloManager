@@ -19,6 +19,7 @@ public sealed partial class PriceEditorViewModel : ViewModelBase
 
         _categoriesHelper = spoolManager
                            .KnowenCategorys
+                           .ObserveOnUserInterface()
                            .ToCollection()
                            .Select(SortCategories)
                            .ToProperty(this, t => t.Categories, [])

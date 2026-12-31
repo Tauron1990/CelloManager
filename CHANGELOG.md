@@ -4,6 +4,10 @@ Die Änderungen bis Version 1.7 stehen in den [GitHub-Releases](https://github.c
 
 ## [Unveröffentlicht]
 
+### Verbessert
+
+- Der erste Aufruf in einem Browser und der erste nach einem Update zeigen die Oberfläche deutlich früher, vor allem über WLAN. Die Oberfläche läuft dabei zunächst auf dem Server, während der Browser die Programmdateien im Hintergrund lädt. Ab dem nächsten Aufruf läuft sie wie bisher im Browser.
+
 ### Behoben
 
 - Wird eine Folie umbenannt oder in eine andere Kategorie verschoben, ändern sich offene Bestellungen mit. Bisher ließ sich der Bedarf doppelt bestellen, und die Lieferung legte die Folie unter dem alten Namen wieder an.

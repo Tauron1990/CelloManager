@@ -29,11 +29,12 @@ public sealed partial class FoilsViewerViewModel : ViewModelBase
         _orderMail = orderMail;
         _snackbarService = snackbarService;
         _ = PlaceOrderCommand.DisposeWith(CompositeDisposable);
-        orderMailManager.Settings.Subscribe(settings => _openMailOnOrder = settings.OpenOnOrder).DisposeWith(CompositeDisposable);
+        orderMailManager.Settings.ObserveOnUserInterface().Subscribe(settings => _openMailOnOrder = settings.OpenOnOrder).DisposeWith(CompositeDisposable);
 
         // The inline update keeps the view model whose command is still running when its own booking arrives.
         _categoriesHelper = spoolManager
                            .CurrentSpools
+                           .ObserveOnUserInterface()
                            .TransformWithInlineUpdate(model => new FoilViewModel(model, errorDispatcher), (foil, model) => foil.Update(model))
                            .DisposeMany()
                            .ToCollection()
@@ -73,7 +74,7 @@ public sealed partial class FoilsViewerViewModel : ViewModelBase
         }
     }
 
-    private IObservable<bool> CanPlaceOrder() => _orderManager.CanOrder.StartWith(false);
+    private IObservable<bool> CanPlaceOrder() => _orderManager.CanOrder.ObserveOnUserInterface().StartWith(false);
 
     private static IReadOnlyList<FoilCategoryModel> GroupByCategory(IReadOnlyCollection<FoilViewModel> foils)
         =>

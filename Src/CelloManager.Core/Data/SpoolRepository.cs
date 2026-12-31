@@ -11,6 +11,7 @@ using ColloManager.Services.Data;
 using DynamicData;
 using DynamicData.Kernel;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using ReflectionIT.DisposeGenerator.Attributes;
 using SQLitePCL;
@@ -20,7 +21,7 @@ using SQLitePCL;
 namespace CelloManager.Core.Data;
 
 [Disposable]
-public sealed partial class SpoolRepository(ErrorDispatcher errorDispatcher, DataOperationManager manager, ILogger<SpoolRepository> logger) : IDisposable
+public sealed partial class SpoolRepository([FromKeyedServices(BackEndExtensions.ServiceKey)] ErrorDispatcher errorDispatcher, DataOperationManager manager, ILogger<SpoolRepository> logger) : IDisposable
 {
     [Dispose] private readonly SemaphoreSlim _mutationGate = new(1, 1);
     private readonly IOperatorProvider<PendingOrder> _orderOperator = manager.CreateOperations<PendingOrder, PendingOrderDb>(errorDispatcher, sdb => sdb.Orders, order => order.ToDatabase());

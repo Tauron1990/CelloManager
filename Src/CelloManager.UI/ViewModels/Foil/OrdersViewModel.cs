@@ -28,6 +28,7 @@ public sealed partial class OrdersViewModel : ViewModelBase
 
         _ordersHelper = orderManager
                        .Orders
+                       .ObserveOnUserInterface()
                        .Transform(OrderModel.Create)
                        .ToCollection()
                        .Select(SortByTime)

@@ -29,6 +29,12 @@ Ein Doppelklick auf `CelloManager starten.cmd` öffnet ein Fenster mit den Adres
 - **R10:** Hinter einem Reverse Proxy kann die Anwendung unter einem Unterpfad laufen (`PathBase`).
 - **R11:** `/health` meldet, ob der Server läuft.
 
+### Start der Oberfläche
+
+- **R16:** Hat ein Browser die Programmdateien dieser Version noch nicht, läuft die Oberfläche zunächst auf dem Server und ist dadurch früher bedienbar. Währenddessen lädt der Browser die Dateien im Hintergrund. Ab dem nächsten Laden der Seite läuft die Oberfläche im Browser. Eine geöffnete Seite wechselt nicht.
+- **R17:** Beide Arten verhalten sich gleich. Meldungen und Eingaben eines Browsers erscheinen nie in einem anderen.
+- **R18:** Fremde Webseiten können keine Verbindung zu einer Oberfläche auf dem Server öffnen.
+
 ### Daten und Protokoll
 
 - **R12:** Die Daten liegen unter `%APPDATA%\Tauron\CelloManager` des Benutzers, der den Server startet. `DatabaseDirectory` wählt einen anderen Ordner, der bei Bedarf angelegt wird.
@@ -53,6 +59,8 @@ Keine Anmeldung: Jeder im Netzwerk, der die Adresse kennt, kann alles sehen und 
 ## Entscheidungen
 
 - Gewählt: einfaches HTTP. Verworfen: HTTPS. Grund: Im Intranet ist kein Zertifikat erhältlich.
+- Gewählt: Start auf dem Server, danach im Browser (`InteractiveAuto`). Verworfen: nur im Browser, weil der erste Aufruf auf den ganzen Download wartet; nur auf dem Server, weil dann jede Eingabe eine Verbindung braucht und jede offene Seite den Server belastet.
+- Gewählt: Die Seite wird nicht vorab auf dem Server gezeichnet. Grund: Theme und Browserfunktionen stehen dort noch nicht bereit, und alle Daten würden doppelt geladen.
 - Gewählt: Startskript als Batchdatei. Verworfen: PowerShell. Grund: Bitdefender hat eine frühere PowerShell-Fassung in Quarantäne verschoben.
 
 ## Offene Fragen

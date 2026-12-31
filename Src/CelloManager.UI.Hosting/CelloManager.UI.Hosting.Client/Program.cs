@@ -1,3 +1,4 @@
+using System.Runtime.InteropServices.JavaScript;
 using System.Text.Encodings.Web;
 using System.Text.Json;
 using System.Text.Json.Serialization.Metadata;
@@ -12,8 +13,12 @@ using Microsoft.AspNetCore.Components.WebAssembly.Hosting;
 
 WebAssemblyHostBuilder builder = WebAssemblyHostBuilder.CreateDefault(args);
 
-builder.RootComponents.Add<Routes>("#app");
-builder.RootComponents.Add<HeadOutlet>("head::after");
+// The page of the server names its components itself; only the offline shell in index.html has a place for them.
+if(OperatingSystem.IsBrowser() && JSHost.GlobalThis.GetPropertyAsBoolean("celloManagerOfflineShell"))
+{
+    builder.RootComponents.Add<Routes>("#app");
+    builder.RootComponents.Add<HeadOutlet>("head::after");
+}
 
 builder.Services.Configure<JsonSerializerOptions>(jo =>
                                                   {

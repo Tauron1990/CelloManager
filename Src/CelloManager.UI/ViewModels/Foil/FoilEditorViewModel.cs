@@ -30,6 +30,7 @@ public sealed partial class FoilEditorViewModel : ViewModelBase
 
         _groupsHelper = spoolManager
                        .CurrentSpools
+                       .ObserveOnUserInterface()
                        .ToCollection()
                        .Select(GroupByCategory)
                        .ToProperty(this, t => t.Groups, [])

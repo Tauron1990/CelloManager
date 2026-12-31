@@ -20,7 +20,8 @@ To publish the server and its bundled WebAssembly client together, run:
 dotnet publish .\Src\CelloManager.UI.Hosting\CelloManager.UI.Hosting\CelloManager.UI.Hosting.csproj -c Release
 ```
 
-The hosting app serves the client shell and its API/SSE endpoints from the same origin. For a reverse-proxy subpath,
+The hosting app serves the user interface and its API/SSE endpoints from the same origin. On the first visit of a browser it
+runs the user interface itself over a WebSocket connection to `/_blazor`, so a reverse proxy must allow WebSockets. For a reverse-proxy subpath,
 configure `PathBase` (for example, `--PathBase=/cello`) so the host emits the matching base URL and keeps deep links
 working. If hosting the client separately, route its `/api` and `/health` requests to the backend on the same origin, or
 configure an equivalent same-origin reverse proxy.
