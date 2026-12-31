@@ -16,7 +16,7 @@ using OrdersPage = CelloManager.UI.Pages.Orders;
 
 namespace CelloManager.UI.Tests;
 
-/// <summary>The buttons for PDFs on the dashboard and on the orders page.</summary>
+/// <summary>The buttons for PDFs on the dashboard, in the foil view and on the orders page.</summary>
 public sealed class PdfDownloadTests : OrderTestContext
 {
     private const string StockList = "Bestandsliste";
@@ -24,6 +24,7 @@ public sealed class PdfDownloadTests : OrderTestContext
     private const string OrderList = "Bestellungen";
     private const string AllOrders = "Alle als PDF";
     private const string OneOrder = "PDF";
+    private const string FoilView = "Bestand als PDF";
 
     private static readonly SpoolData Matt50 = SpoolData.New("50", "Matt", 2, 5);
 
@@ -127,6 +128,23 @@ public sealed class PdfDownloadTests : OrderTestContext
     }
 
     [Fact]
+    public async Task FoilViewSavesTheStockList()
+    {
+        Spools.Spools.AddOrUpdate(Matt50);
+        IRenderedComponent<FoilsViewer> page = Render<FoilsViewer>();
+        page.WaitForAssertion(() => Assert.False(Button(page, FoilView).HasAttribute("disabled")));
+
+        await Button(page, FoilView).ClickAsync();
+
+        Assert.Equal([nameof(IDocumentManager.CreateStockList)], Documents.Requested);
+        AssertSaved(1);
+    }
+
+    [Fact]
+    public void FoilViewOffersNoFileWithoutFoils()
+        => Assert.DoesNotContain(Render<FoilsViewer>().FindAll("button"), button => HasText(button, FoilView));
+
+    [Fact]
     public async Task AllOrdersAreOfferedOnlyWithAnOpenOrder()
     {
         IRenderedComponent<OrdersPage> page = Render<OrdersPage>();
@@ -164,6 +182,8 @@ public sealed class PdfDownloadTests : OrderTestContext
                                     Assert.True(Button(orders, AllOrders).HasAttribute("disabled"));
                                     Assert.True(Button(orders, OneOrder).HasAttribute("disabled"));
                                 });
+        IRenderedComponent<FoilsViewer> foils = Render<FoilsViewer>();
+        foils.WaitForAssertion(() => Assert.True(Button(foils, FoilView).HasAttribute("disabled")));
         Assert.False(Button(orders, "Abschließen").HasAttribute("disabled"));
 
         Documents.Gate.SetResult();
@@ -175,6 +195,7 @@ public sealed class PdfDownloadTests : OrderTestContext
                                     Assert.False(Button(orders, AllOrders).HasAttribute("disabled"));
                                     Assert.False(Button(orders, OneOrder).HasAttribute("disabled"));
                                 });
+        foils.WaitForAssertion(() => Assert.False(Button(foils, FoilView).HasAttribute("disabled")));
         Assert.Equal([nameof(IDocumentManager.CreateStockList)], Documents.Requested);
         AssertSaved(fails ? 0 : 1);
     }

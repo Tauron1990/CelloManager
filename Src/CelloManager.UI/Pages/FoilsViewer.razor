@@ -8,11 +8,18 @@
 {
     <FlareTabs Lazy @bind-ActiveKey="ViewModel.SelectedCategory">
         <HeaderEnd>
-            <CommandHelper Command="@ViewModel.PlaceOrderCommand" Context="cParam">
-                <FlareButton Variant="ButtonVariant.Filled" OnClick="cParam.OnExecute" Disabled="cParam.IsDisabled">
-                    Bestellen
-                </FlareButton>
-            </CommandHelper>
+            <FlareStack Row Wrap Gap="FlareSpacing.Small" Justify="FlareJustifyContent.End">
+                <CommandHelper Command="@ViewModel.PdfDownload.DownloadStockListCommand" Context="cParam">
+                    <FlareButton Variant="ButtonVariant.Outlined" OnClick="cParam.OnExecute" Disabled="cParam.IsDisabled">
+                        Bestand als PDF
+                    </FlareButton>
+                </CommandHelper>
+                <CommandHelper Command="@ViewModel.PlaceOrderCommand" Context="cParam">
+                    <FlareButton Variant="ButtonVariant.Filled" OnClick="cParam.OnExecute" Disabled="cParam.IsDisabled">
+                        Bestellen
+                    </FlareButton>
+                </CommandHelper>
+            </FlareStack>
         </HeaderEnd>
         <ChildContent>
             @foreach (FoilCategoryModel category in ViewModel.Categories)

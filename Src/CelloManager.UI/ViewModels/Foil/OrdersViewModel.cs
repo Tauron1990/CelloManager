@@ -58,7 +58,7 @@ public sealed partial class OrdersViewModel : ViewModelBase
         _ = CancelCustomOrderCommand.DisposeWith(CompositeDisposable);
     }
 
-    /// <summary>Shared with the dashboard, so that all buttons for PDFs are locked together.</summary>
+    /// <summary>Shared with the dashboard and the foil view, so that all buttons for PDFs are locked together.</summary>
     public PdfDownloadViewModel PdfDownload { get; }
 
     [ObservableAsProperty]

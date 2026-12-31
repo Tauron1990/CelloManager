@@ -1,9 +1,11 @@
 // ReSharper disable All
 using AngleSharp.Dom;
 using Bunit;
+using CelloManager.UI.Components.Foil;
 using CelloManager.UI.Pages;
 using ColloManager.Services;
 using ColloManager.Services.Data;
+using ColloManager.Services.Logic.Foil.Documents;
 using ColloManager.Services.Logic.Foil.Orders;
 using ColloManager.Services.Logic.Foil.SpoolManager;
 using DynamicData;
@@ -34,6 +36,7 @@ public sealed class FoilsViewerTests : BunitContext
         Services.AddSingleton<ISpoolManager>(_manager);
         Services.AddSingleton<IOrderManager>(_orders);
         Services.AddSingleton<IOrderMailManager>(_mails);
+        Services.AddSingleton<IDocumentManager>(new FakeDocumentManager());
         CelloManagerUI.Register(Services);
     }
 
@@ -78,7 +81,7 @@ public sealed class FoilsViewerTests : BunitContext
     {
         AddFoils(Foil("50", "Matt"), Foil("70", "Matt"));
 
-        FlareStack stack = Assert.Single(Render<FoilsViewer>().FindComponents<FlareStack>()).Instance;
+        FlareStack stack = Assert.Single(Render<FoilsViewer>().FindComponents<FlareStack>(), stack => stack.HasComponent<FoilCard>()).Instance;
 
         Assert.True(stack.Row);
         Assert.True(stack.Wrap);
