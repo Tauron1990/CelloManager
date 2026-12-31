@@ -34,7 +34,7 @@
     </ItemGroup>
 
     <ItemGroup>
-        <ProjectReference Include="..\..\Reimpl\CelloManager.Data\CelloManager.Data.csproj"/>
+        <ProjectReference Include="..\CelloManager.Data\CelloManager.Data.csproj"/>
         <ProjectReference Include="..\ColloManager.Services\ColloManager.Services.csproj"/>
     </ItemGroup>
 

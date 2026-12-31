@@ -167,7 +167,7 @@ Im Programmordner liegt der Ordner `Log`. Geben Sie die neueste Datei daraus an 
 
 ## Für IT-Betreuung und Entwicklung
 
-- Technische Einstellungen (weitere Hostnamen, Importordner, Datenbankpfad): im ZIP die Datei `README.md` im Ordner `Versionen\<Nummer>`, im Quellcode `NewUI/CelloManager.UI.Hosting/README.md`
+- Technische Einstellungen (weitere Hostnamen, Importordner, Datenbankpfad): im ZIP die Datei `README.md` im Ordner `Versionen\<Nummer>`, im Quellcode `Src/CelloManager.UI.Hosting/README.md`
 - Automatische Sicherung von Hand zurückholen: CelloManager beenden und die aktuellen Daten sichern. Im Datenordner `spools.db-wal`, `spools.db-shm`, `tasks.db-wal` und `tasks.db-shm` löschen, falls vorhanden. Dann `spools.db` und `tasks.db` aus dem gewünschten Unterordner von `Sicherungen` in den Datenordner kopieren, vorhandene Dateien ersetzen und CelloManager starten. Alles, was nach der Sicherung gebucht wurde, geht dabei verloren.
 - Entwicklung: `AGENTS.md` und `Workflow.md` im Quellcode
 - Änderungen je Version: `CHANGELOG.md` im Quellcode

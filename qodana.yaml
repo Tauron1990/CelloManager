@@ -6,7 +6,7 @@ version: "1.0"
 linter: qodana-cdnet
 # Restore and build before the analysis loads the projects. Without this, source generator output
 # (for example [ObservableAsProperty] and WhenAnyValue) is reported as unresolved symbols.
-bootstrap: dotnet build NewUI/CelloManager.UI.Hosting/CelloManager.UI.Hosting/CelloManager.UI.Hosting.csproj
+bootstrap: dotnet build Src/CelloManager.UI.Hosting/CelloManager.UI.Hosting/CelloManager.UI.Hosting.csproj
 profile:
   name: qodana.recommended
 include:

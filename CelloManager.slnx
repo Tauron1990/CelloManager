@@ -4,42 +4,37 @@
         <BuildType Name="Release"/>
         <BuildType Name="Release Debug"/>
     </Configurations>
-    <Folder Name="/NewUI/">
-        <Project Path="NewUI/CelloManager.Core/CelloManager.Core.csproj">
+    <Folder Name="/Src/">
+        <Project Path="Src/CelloManager.Core/CelloManager.Core.csproj">
             <BuildType Solution="Release Debug|*" Project="Debug"/>
         </Project>
-        <Project Path="NewUI/CelloManager.Core.Tests/CelloManager.Core.Tests.csproj">
-            <BuildType Solution="Release Debug|*" Project="Debug"/>
-        </Project>
-        <Project
-                Path="NewUI/CelloManager.UI.Hosting/CelloManager.UI.Hosting.Client/CelloManager.UI.Hosting.Client.csproj">
+        <Project Path="Src/CelloManager.Core.Tests/CelloManager.Core.Tests.csproj">
             <BuildType Solution="Release Debug|*" Project="Debug"/>
         </Project>
         <Project
-                Path="NewUI/CelloManager.UI.Hosting/CelloManager.UI.Hosting.Tests/CelloManager.UI.Hosting.Tests.csproj">
+                Path="Src/CelloManager.UI.Hosting/CelloManager.UI.Hosting.Client/CelloManager.UI.Hosting.Client.csproj">
             <BuildType Solution="Release Debug|*" Project="Debug"/>
         </Project>
-        <Project Path="NewUI/CelloManager.UI.Hosting/CelloManager.UI.Hosting/CelloManager.UI.Hosting.csproj">
+        <Project
+                Path="Src/CelloManager.UI.Hosting/CelloManager.UI.Hosting.Tests/CelloManager.UI.Hosting.Tests.csproj">
             <BuildType Solution="Release Debug|*" Project="Debug"/>
         </Project>
-        <Project Path="NewUI/CelloManager.UI/CelloManager.UI.csproj">
+        <Project Path="Src/CelloManager.UI.Hosting/CelloManager.UI.Hosting/CelloManager.UI.Hosting.csproj">
             <BuildType Solution="Release Debug|*" Project="Debug"/>
         </Project>
-        <Project Path="NewUI/CelloManager.UI.Tests/CelloManager.UI.Tests.csproj">
+        <Project Path="Src/CelloManager.UI/CelloManager.UI.csproj">
             <BuildType Solution="Release Debug|*" Project="Debug"/>
         </Project>
-        <Project Path="NewUI/ColloManager.Services.Tests/ColloManager.Services.Tests.csproj">
+        <Project Path="Src/CelloManager.UI.Tests/CelloManager.UI.Tests.csproj">
             <BuildType Solution="Release Debug|*" Project="Debug"/>
         </Project>
-        <Project Path="NewUI/ColloManager.Services/ColloManager.Services.csproj">
+        <Project Path="Src/ColloManager.Services.Tests/ColloManager.Services.Tests.csproj">
             <BuildType Solution="Release Debug|*" Project="Debug"/>
         </Project>
-        <Project Path="Reimpl/CelloManager.Data/CelloManager.Data.csproj">
+        <Project Path="Src/ColloManager.Services/ColloManager.Services.csproj">
             <BuildType Solution="Release Debug|*" Project="Debug"/>
         </Project>
-    </Folder>
-    <Folder Name="/Test/">
-        <Project Path="Test/ConsoleApp1/ConsoleApp1.csproj">
+        <Project Path="Src/CelloManager.Data/CelloManager.Data.csproj">
             <BuildType Solution="Release Debug|*" Project="Debug"/>
         </Project>
     </Folder>
