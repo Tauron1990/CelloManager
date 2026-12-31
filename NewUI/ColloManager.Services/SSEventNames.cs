@@ -17,4 +17,6 @@ public static class SsEventNames
     public const string ServerLog = "ServerLog";
 
     public const string OrderMailSettings = "OrderMailSettings";
+
+    public const string UpdateStatus = "UpdateStatus";
 }

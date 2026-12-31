@@ -10,6 +10,7 @@ using ColloManager.Services.Data;
 using ColloManager.Services.Logic.Foil.Orders;
 using ColloManager.Services.Logic.Foil.SpoolManager;
 using ColloManager.Services.Logic.Logging;
+using ColloManager.Services.Logic.Updates;
 using DynamicData;
 using Microsoft.Extensions.Options;
 using ReflectionIT.DisposeGenerator.Attributes;
@@ -79,6 +80,8 @@ public sealed partial class EventApi : IEventApi
     public IObservable<IChangeSet<LogEntry, EntityId>> ServerLog => _serverLog.Connect();
 
     public IObservable<OrderMailSettings> OrderMailSettings => _orderMailSettings.AsObservable();
+
+    public IObservable<UpdateStatus> UpdateStatus => throw new NotImplementedException();
 
     private void ClearCollections()
     {

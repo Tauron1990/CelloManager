@@ -295,7 +295,7 @@ public sealed class EventReconnectTests
         private static readonly string[] Names =
         [
             SsEventNames.CurrentSpools, SsEventNames.KnownSpools, SsEventNames.SpoolAmount, SsEventNames.CompledPrice,
-            SsEventNames.CanOrder, SsEventNames.Orders, SsEventNames.ServerLog, SsEventNames.OrderMailSettings, nameof(EventTick),
+            SsEventNames.CanOrder, SsEventNames.Orders, SsEventNames.ServerLog, SsEventNames.OrderMailSettings, SsEventNames.UpdateStatus, nameof(EventTick),
         ];
 
         private readonly HashSet<DateTimeOffset> _failures = [];
@@ -325,6 +325,8 @@ public sealed class EventReconnectTests
         public IObservable<string> ServerLog => Open(SsEventNames.ServerLog);
 
         public IObservable<string> OrderMailSettings => Open(SsEventNames.OrderMailSettings);
+
+        public IObservable<string> UpdateStatus => Open(SsEventNames.UpdateStatus);
 
         public IObservable<string> EventTick => Open(nameof(EventTick));
 
