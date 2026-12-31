@@ -178,4 +178,4 @@ Copyright (C) Tauron1990
 
 CelloManager ist freie Software. Sie dürfen das Programm unter den Bedingungen der GNU Affero General Public License, Version 3 (AGPL-3.0), nutzen, ändern und weitergeben. Es wird ohne jede Gewährleistung bereitgestellt, soweit das Gesetz es zulässt.
 
-Den vollständigen Lizenztext enthält die Datei `LICENSE`, im ZIP im Ordner `Versionen\<Nummer>`. Der Quellcode steht unter https://github.com/Tauron1990/CelloManager.
+Den vollständigen Lizenztext enthält die Datei `LICENSE`, im ZIP im Ordner `Versionen\<Nummer>`. Die PDFs verwenden die mitgelieferte Schrift Liberation Sans; sie steht unter der SIL Open Font License 1.1, deren Text dort in der Datei `LICENSE-LiberationSans.txt` liegt. Der Quellcode steht unter https://github.com/Tauron1990/CelloManager.

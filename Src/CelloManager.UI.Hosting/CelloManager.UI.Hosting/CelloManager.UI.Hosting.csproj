@@ -30,6 +30,7 @@
         <None Include="..\README.md" Link="README.md" CopyToPublishDirectory="PreserveNewest"/>
         <!-- Part of every version, because an automatic update replaces nothing outside its own folder. -->
         <None Include="..\..\..\LICENSE" Link="LICENSE" CopyToPublishDirectory="PreserveNewest"/>
+        <None Include="..\..\CelloManager.Core\Logic\Foil\Documents\Fonts\LICENSE" Link="LICENSE-LiberationSans.txt" CopyToPublishDirectory="PreserveNewest"/>
     </ItemGroup>
 
 </Project>

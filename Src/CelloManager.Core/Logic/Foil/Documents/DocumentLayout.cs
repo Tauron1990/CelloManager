@@ -17,7 +17,7 @@ internal static class DocumentLayout
         Document document = new();
         document.Info.Title = title;
         Style normal = document.Styles[StyleNames.Normal]!;
-        normal.Font.Name = "Arial";
+        normal.Font.Name = EmbeddedFontResolver.FamilyName;
         normal.Font.Size = 10;
         ConfigureHeading(document.Styles[StyleNames.Heading1]!, 16, 0, 2);
         ConfigureHeading(document.Styles[StyleNames.Heading2]!, 12, 12, 4);
