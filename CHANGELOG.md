@@ -4,6 +4,8 @@ Die Änderungen bis Version 1.7 stehen in den [GitHub-Releases](https://github.c
 
 ## [Unveröffentlicht]
 
+## [3.0.0] - 2026-12-31
+
 ### Wichtige Änderungen
 
 - Der Programmordner ist neu aufgebaut: Jede Version liegt in einem eigenen Ordner unter `Versionen`. Der Umstieg von Version 2.1.0 oder älter erfolgt einmal von Hand: Daten sichern, den Inhalt des Programmordners löschen und das neue ZIP in denselben Ordner entpacken. Die Schritte stehen in `LIESMICH.txt` unter „Aktualisieren“.
