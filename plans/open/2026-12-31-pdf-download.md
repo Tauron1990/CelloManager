@@ -55,7 +55,7 @@
   - `ReadySpoolSorter` depends on `CurrentCulture` and `CurrentUICulture`: English reads "2,5" as 25. On the first visit the user interface calls `DocumentManager` directly on the server with the language of the browser, so the builders switch to German themselves.
   - `TimeProvider` is already registered as a singleton by `UpdateModule`.
   - Rendering 3000 foils took less than half a second.
-  - The download works both while the user interface runs on the server and in WebAssembly (tried with a trial implementation over HTTP on `127.0.0.1`).
+  - The download works while the user interface runs on the server (tried with a trial implementation over HTTP on `127.0.0.1`). WebAssembly has not been confirmed; UI check 3 covers it.
 - **Assumptions (details not in the specification):** the second line of a foil list is `Stand: 31.12.2026 14:05`; numbers have the German thousands separator (`1.234`); "in diesem Browser" means one open tab, because each tab has its own user interface.
 - Characters that Arial does not contain, for example Chinese ones, appear as empty boxes. This is accepted.
 - There are no blockers.
@@ -178,8 +178,9 @@ There are no regression guards among them. The planner made all of them pass wit
 
   // The library breaks lines only at blanks and would let a longer word run into the next column.
   private static string MakeBreakable(string text)
-      => string.Join(' ', text.Split(' ').Select(word => word.Length > MaxUnbrokenLength ? string.Join(BreakOpportunity, word.AsEnumerable()) : word));
+      => string.Join(' ', text.Split(' ').Select(word => word.Length > MaxUnbrokenLength ? string.Join(BreakOpportunity, word.EnumerateRunes()) : word));
   ```
+  Runes instead of characters, because a break inside a surrogate pair would destroy the symbol, for example an emoji.
 - **`FoilListDocument.Create`** runs completely inside `GermanFormat.Run`. Title `Inventurliste` if `forCounting`, otherwise `Folienbestand`; subtitle `Stand: {GermanFormat.Time(created)}`; one table per category, categories sorted with `ReadySpoolSorter.CategorySorter`, foils with `NameSorter`; at the end the total of `Amount`. Columns: `Name` 11, `Anzahl` 3, `Benötigt` 3; for counting `Name` 8.5, `Anzahl` 2.5, `Benötigt` 2.5, `Gezählt` 3.5. `NeedAmount == SpoolAmount.NotSet` is shown as `–` (en dash), everything else as a number, also 0. For counting, each foil row gets `HeightRule = RowHeightRule.AtLeast`, `Height` 0.9 cm and `VerticalAlignment.Center`.
 - **`OrderDocument.Create`** runs completely inside `GermanFormat.Run`. Orders are sorted by `Time` descending; each gets its own `AddPage` with the title `Bestellung vom {time}`, where time is `TimeZoneInfo.ConvertTime(order.Time, timeZone)`; one table per category with `Name` 14 and `Menge` 3, sorted like the foil lists; at the end the total of the order. The document title is `Bestellung` for one order, otherwise `Bestellungen`.
 - **Do not:** use `SectionPagesField` or set `StartingNumber`, which would count per order; use a soft hyphen for wrapping, which would print a hyphen that is not part of the name; use `NeedAmount > 0` for the dash, which would hide the 0; return a lazy sequence from `GermanFormat.Run`.
