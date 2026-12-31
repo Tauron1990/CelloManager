@@ -83,7 +83,7 @@ The solution and Core project reference `Src\CelloManager.Data\CelloManager.Data
 [Workflow.md](Workflow.md) describes the whole path of a change from brainstorming to the merged task branch and names the skills for each phase. Read it before starting a change, and read its sections "Final review" and "Commits" before every commit. These limits always apply:
 
 - Small local models never commit. Whoever implements a plan from `plans/`, including the implementing subagent, does not commit, push, merge or move the plan. The planning subagent commits only the acceptance tests with their stubs and the plan.
-- Deliver a change without asking: commit, merge the task branch into `master` without a pull request, push `master`, and delete the branch. Pull requests are only for new versions: prepare one only when the user asks for a release, and leave its merge to the user; see phase 8 and "Releases" in [Workflow.md](Workflow.md). Never raise the version outside a release, enable auto-merge or force a push.
+- Deliver a change without asking: commit, merge the task branch into `develop` without a pull request, push `develop`, and delete the branch. `master` holds the released versions and changes only through pull requests. Pull requests are only for new versions: prepare one only when the user asks for a release, and leave its merge to the user; see phase 8 and "Releases" in [Workflow.md](Workflow.md). Never raise the version outside a release, enable auto-merge or force a push.
 - Subagents are allowed whenever the model considers them appropriate; see "Using skills and subagents" in [Workflow.md](Workflow.md).
 
 ## Language

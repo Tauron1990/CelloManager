@@ -14,7 +14,7 @@ How a change gets from the first idea to the merged task branch, and which skill
 | 5 Implement | A new subagent | Uncommitted changes and a report | `superpowers:test-driven-development`, `flare-blazor`, `rider-skills:refactoring-code`, `superpowers:systematic-debugging`, `superpowers:verification-before-completion` |
 | 6 Review and complete | Main session | Commit on the task branch | `code-review`, `security-review`, `superpowers:receiving-code-review`, `superpowers:verification-before-completion` |
 | 7 Check the UI | Main session | Checked UI, list of what could not be checked | Browser tools, Playwright, `rider-skills:dottrace-capture` |
-| 8 Deliver | Main session | Change on `master`, no task branch | Git; for a release `gh` and `scripts\New-Release.ps1` |
+| 8 Deliver | Main session | Change on `develop`, no task branch | Git; for a release `gh` and `scripts\New-Release.ps1` |
 
 - **With a plan:** go through all phases in order. Skip the specification or the acceptance tests only where their sections allow it.
 - **Without a plan:** go from phase 0 to 5, then through 6 to 8. The main session implements the change itself and may use subagents.
@@ -24,7 +24,7 @@ How a change gets from the first idea to the merged task branch, and which skill
 
 ## What the user does
 
-The user states the request, answers questions that only the user can decide, approves a specification in the conversation, decides when a new version is released, and merges its pull request. The agent does everything else without waiting for a go-ahead, including commits, merging the task branch, pushing `master` and cleaning up. This section is the user's standing request for these steps.
+The user states the request, answers questions that only the user can decide, approves a specification in the conversation, decides when a new version is released, and merges its pull request. The agent does everything else without waiting for a go-ahead, including commits, merging the task branch, pushing `develop` and cleaning up. This section is the user's standing request for these steps.
 
 - Do not ask for approval of a plan, a commit, a merge of a task branch or a push. If the user asks to see something first, wait for the answer.
 - Never merge a release pull request or enable auto-merge. That merge is the user's approval of the release.
@@ -71,12 +71,18 @@ Write a plan when at least one of these applies, even if the diff is small:
 
 In between, describe the intended change to the user in a few sentences and start without waiting for an answer. If the cause of a bug is unknown, investigate it first and then decide.
 
+### Branches
+
+- `develop` collects the changes for the next version. Task branches start from it and are merged back into it.
+- `master` holds the released versions and changes only through pull requests that the user merges.
+- `release/<version>` prepares a new version; see "Releases".
+
 ### Task branch
 
-Every change, including documentation, is made on a local branch `task/<topic>` and merged into `master` without a pull request; see phase 8.
+Every change, including documentation, is made on a local branch `task/<topic>` and merged into `develop` without a pull request; see phase 8.
 
 1. First clean up after a merged release pull request; see "Releases".
-2. Create the branch before the first commit of the change, at the latest before the first edit in phase 5: `git fetch origin`, then `git switch --no-track -c task/<topic> origin/master`. The base branch is `master` unless the user names another one.
+2. Create the branch before the first commit of the change, at the latest before the first edit in phase 5: `git fetch origin`, then `git switch --no-track -c task/<topic> origin/develop`. The base branch is `develop` unless the user names another one.
 3. If the task branch of the same change already exists, continue on it.
 4. If the folder holds another unfinished change, leave it alone and work in a separate Git worktree. Remove that worktree during the cleanup.
 
@@ -336,18 +342,18 @@ Whoever reviews and commits a completed change (the user, a stronger model, or t
 
 ## Phase 8: Deliver
 
-**Goal:** the change is on `master` on GitHub and the task branch is gone. A task needs no pull request; see "Releases" for new versions.
+**Goal:** the change is on `develop` on GitHub and the task branch is gone. A task needs no pull request; see "Releases" for new versions.
 
 1. *Version:* do not raise `Version` in `Directory.Build.props`. Visible changes stay under `Unveröffentlicht` in `CHANGELOG.md` until the user asks for a release.
-2. *Update:* run `git fetch origin`. If `origin/master` has new commits, merge it into the task branch, resolve conflicts there and repeat the relevant tests.
-3. *Merge:* only when the relevant tests are green and the working tree has no uncommitted changes of the task: `git switch master`, `git pull --ff-only`, then `git merge --no-ff task/<topic>`.
-4. *Push:* `git push origin master`, never with force. If the push is rejected because `origin/master` has moved, run `git fetch origin`, merge `origin/master` into `master`, repeat the relevant tests and push again.
-5. *Clean up:* delete the branch with `git branch -d task/<topic>`, never with `-D`; if Git refuses, keep the branch and report it. If the branch exists on GitHub, delete it with `git push origin --delete task/<topic>`. Delete no other branches.
-6. *Report:* tell the user what was merged and what could not be checked. Qodana analyzes `master` only after the push; if it reports a problem that the change caused, correct it in a new change.
+2. *Update:* run `git fetch origin`. If `origin/develop` has new commits, merge it into the task branch, resolve conflicts there and repeat the relevant tests.
+3. *Merge:* only when the relevant tests are green and the working tree has no uncommitted changes of the task: `git switch develop`, `git pull --ff-only`, then `git merge --no-ff task/<topic>`.
+4. *Push:* `git push origin develop`, never with force. If the push is rejected because `origin/develop` has moved, run `git fetch origin`, merge `origin/develop` into `develop`, repeat the relevant tests and push again.
+5. *Clean up:* delete the branch with `git branch -d task/<topic>`, never with `-D`; if Git refuses, keep the branch and report it. If the branch exists on GitHub, delete it with `git push origin --delete task/<topic>`. Delete no other branches, in particular never `develop`.
+6. *Report:* tell the user what was merged and what could not be checked. Qodana does not analyze pushes to `develop`, only pull requests and `master`; correct a problem that it reports there in a new change.
 
 If the user wants to see the change before the merge, wait for the answer.
 
-**Done when** `master` is pushed and the task branch is deleted locally and on GitHub.
+**Done when** `develop` is pushed and the task branch is deleted locally and on GitHub.
 
 ## Commits
 
@@ -356,7 +362,7 @@ If the user wants to see the change before the merge, wait for the answer.
 - In all other cases, models commit completed and verified changes directly, without waiting for a separate request. Include only files that belong to the task; leave unrelated user changes, including already staged ones, out of the commit.
 - Exception for planners, including the planning subagent: commit acceptance tests that still fail, together with their stubs, only on the local task branch described under "Acceptance tests". Say in the commit message that the implementation is pending. Commit the finished plan separately as described under "Where plans are stored".
 - The commit message must describe the changes and note which AI made them, including the model, for example as a trailer: `Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>`.
-- Never commit directly on `master`; it changes only through merged task branches and release pull requests. Never push with force.
+- Never commit directly on `develop` or `master`. `develop` changes only through merged task branches and merges of `master`, `master` only through pull requests. Never push with force.
 
 ## Releases
 
@@ -364,10 +370,10 @@ If the user wants to see the change before the merge, wait for the answer.
 
 A pull request is only for a new version, and only the user merges it. Prepare one when the user asks for a release, not after every change:
 
-1. *Preparation* on a branch `release/<version>` from the current `origin/master`: choose the version (major if users must act, minor for new features, patch for fixes only), rename `Unveröffentlicht` to `[<version>] - <yyyy-MM-dd>` and add a new empty `Unveröffentlicht` section above it, raise `Version` in `Directory.Build.props`, commit both files, and run `scripts\New-Release.ps1` without `-Upload`, which tests, publishes, zips and smoke-tests.
+1. *Preparation* on a branch `release/<version>` from the current `origin/develop`: if `origin/master` has commits that `origin/develop` lacks, merge it into the release branch first. Then choose the version (major if users must act, minor for new features, patch for fixes only), rename `Unveröffentlicht` to `[<version>] - <yyyy-MM-dd>` and add a new empty `Unveröffentlicht` section above it, raise `Version` in `Directory.Build.props`, commit both files, and run `scripts\New-Release.ps1` without `-Upload`, which tests, publishes, zips and smoke-tests.
 2. *Pull request:* push the branch and open the pull request against `master` with `gh pr create`. Write title and description in German from the changelog: a short summary, the visible changes, what users must do, the version that the merge publishes, the checks that were run and what could not be checked. No secrets or personal data. Fix failing checks that the release causes. Then give the user the link and the version. Never merge it yourself.
 3. *Release:* the merged pull request starts `.github/workflows/release.yml`. If the tag of the version already exists, the run ends without a release. Otherwise it tests again and publishes the release on GitHub with the changelog section as text. Installations then offer the version to their users, so everything must be checked before the merge. A direct push to `master` does not start this workflow.
-4. *After the merge:* confirm with `gh pr view <number> --json state,headRefOid` that the state is `MERGED` and that the local branch has no commit after `headRefOid`; otherwise keep the branch and tell the user. Run `git switch master`, `git pull --ff-only` and `git fetch --prune --tags`, delete the release branch as in phase 8, and check that the release is published.
+4. *After the merge:* confirm with `gh pr view <number> --json state,headRefOid` that the state is `MERGED` and that the local branch has no commit after `headRefOid`; otherwise keep the branch and tell the user. Run `git switch master`, `git pull --ff-only` and `git fetch --prune --tags`, then bring the release back into `develop`: `git switch develop`, `git pull --ff-only`, `git merge origin/master` and `git push origin develop`. Delete the release branch as in phase 8 and check that the release is published. Merge `master` into `develop` in the same way after any other pull request that was merged into `master`.
 5. *Release text:* the marker `<!-- Startskript: N -->` at the end must stay when the text is edited, because the automatic update reads it.
-6. *Failure:* nothing is published. Find the cause in the log and correct it in a normal change if necessary. Then start the run again by hand.
+6. *Failure:* nothing is published. Find the cause in the log. If the repository needs a correction, make it on a new branch `release/<version>` from `origin/master` and open another pull request against `master`; its merge starts the run again. Otherwise start the run again by hand.
 7. *By hand:* GitHub, Actions, "Release", "Run workflow", or `gh workflow run release.yml`; add `-f upload=false` for a trial run. `scripts\New-Release.ps1 -Upload` still works locally.
