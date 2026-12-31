@@ -1,0 +1,67 @@
+@using Flare.Icons
+@inherits ReactiveComponentBase<CustomOrderViewModel>
+
+@if(ViewModel is not null)
+{
+    <FlareStack>
+        <CommandHelper Command="@ViewModel.AdoptMissingCommand" Context="cParam">
+            <FlareButton Variant="ButtonVariant.Outlined" OnClick="cParam.OnExecute" Disabled="cParam.IsDisabled">
+                Bedarf übernehmen
+            </FlareButton>
+        </CommandHelper>
+        @if(ViewModel.IsNewFoil)
+        {
+            <FlareTextField Label="Name" Required Immediate @bind-Value="ViewModel.Name"
+                            ErrorText="@ViewModel.NameError"/>
+            <FlareTextField Label="Kategorie" Required Immediate @bind-Value="ViewModel.Category"
+                            ErrorText="@ViewModel.CategoryError" HelperText="Nur Buchstaben und Ziffern"/>
+        }
+        else
+        {
+            <FlareSelect @key="ViewModel.InputNumber" TValue="FoilOption" Label="Folie" Placeholder="Folie wählen" Searchable NoResultsText="Keine Folie gefunden"
+                         Items="ViewModel.Foils" ItemLabel="@(foil => foil.Label)" GroupBy="@(foil => foil.Category.Value)"
+                         @bind-Value="ViewModel.SelectedFoil"/>
+        }
+        <FlareNumericField TValue="int?" Label="Menge" Required Immediate @bind-Value="ViewModel.Amount"
+                           ErrorText="@ViewModel.AmountError"/>
+        <FlareStack Wrap Row>
+            <CommandHelper Command="@ViewModel.SwitchInputCommand" Context="cParam">
+                <FlareButton Variant="ButtonVariant.Text" OnClick="cParam.OnExecute" Disabled="cParam.IsDisabled">
+                    @(ViewModel.IsNewFoil ? "Vorhandene Folie wählen" : "Neue Folie eingeben")
+                </FlareButton>
+            </CommandHelper>
+            <CommandHelper Command="@ViewModel.AddCommand" Context="cParam">
+                <FlareButton Variant="ButtonVariant.Tonal" OnClick="cParam.OnExecute" Disabled="cParam.IsDisabled">
+                    Hinzufügen
+                </FlareButton>
+            </CommandHelper>
+        </FlareStack>
+        @if(ViewModel.Message is not null)
+        {
+            <FlareAlert Severity="AlertSeverity.Error">@ViewModel.Message</FlareAlert>
+        }
+        @foreach (CustomOrderPositionViewModel position in ViewModel.Positions)
+        {
+            <FlareStack @key="position" Row StretchFirst>
+                <CustomOrderPositionField ViewModel="position"/>
+                <CommandHelper Command="@ViewModel.RemoveCommand" CommandParameter="position" Context="cParam">
+                    <FlareIconButton Icon="FlareIcons.Delete" Tooltip="Entfernen" AriaLabel="@($"{position.Label} entfernen")"
+                                     OnClick="cParam.OnExecute" Disabled="cParam.IsDisabled"/>
+                </CommandHelper>
+            </FlareStack>
+        }
+        <FlareText>@ViewModel.Total</FlareText>
+        @if(ViewModel.HasPendingInput)
+        {
+            <FlareAlert Severity="AlertSeverity.Info">
+                Die angefangene Eingabe ist noch nicht in der Liste. Bitte hinzufügen oder leeren.
+            </FlareAlert>
+            <CommandHelper Command="@ViewModel.ClearInputCommand" Context="cParam">
+                <FlareButton Variant="ButtonVariant.Text" OnClick="cParam.OnExecute" Disabled="cParam.IsDisabled">
+                    Eingabe leeren
+                </FlareButton>
+            </CommandHelper>
+        }
+        <FlareSwitch Label="E-Mail danach öffnen" @bind-Value="ViewModel.OpenMail"/>
+    </FlareStack>
+}

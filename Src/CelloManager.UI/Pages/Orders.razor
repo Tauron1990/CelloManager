@@ -3,6 +3,17 @@
 
 <InAppPageTitle Title="Bestellungen"/>
 
+@if(ViewModel is not null)
+{
+    <FlareStack Row Justify="FlareJustifyContent.Center" MarginBlockEnd="FlareSpacing.Large">
+        <CommandHelper Command="@ViewModel.OpenCustomOrderCommand" Context="cParam">
+            <FlareButton Variant="ButtonVariant.Filled" OnClick="cParam.OnExecute" Disabled="cParam.IsDisabled">
+                Eigene Bestellung
+            </FlareButton>
+        </CommandHelper>
+    </FlareStack>
+}
+
 @if(ViewModel is { Orders.Count: > 0 })
 {
     <FlareStack Gap="FlareSpacing.Large" Justify="FlareJustifyContent.Center" Align="FlareAlignItems.Start" Wrap Row>
@@ -44,10 +55,12 @@
 else
 {
     <FlareEmptyState Title="Keine offenen Bestellungen"
-                     Description="Neue Bestellungen werden auf der Seite „Folien“ mit „Bestellen“ angelegt."/>
+                     Description="Neue Bestellungen werden auf der Seite „Folien“ mit „Bestellen“ oder hier mit „Eigene Bestellung“ angelegt."/>
 }
 
 <OrderMailDialog/>
+
+<CustomOrderDialog ViewModel="ViewModel"/>
 
 @if(ViewModel is not null)
 {

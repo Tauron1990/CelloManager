@@ -29,6 +29,8 @@ namespace ColloManager.Services;
 [JsonSerializable(typeof(ImportFolderContent))]
 [JsonSerializable(typeof(CompledOrderRequest))]
 [JsonSerializable(typeof(PendingOrder))]
+[JsonSerializable(typeof(PlaceCustomOrderRequest))]
+[JsonSerializable(typeof(ImmutableList<OrderPosition>))]
 [JsonSerializable(typeof(OrderMailSettings))]
 [JsonSerializable(typeof(OrderMail))]
 [JsonSerializable(typeof(UpdateStatus))]

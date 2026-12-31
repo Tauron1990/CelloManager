@@ -36,11 +36,11 @@ public sealed partial class FoilEditorViewModel : ViewModelBase
                        .ToProperty(this, t => t.Groups, [])
                        .DisposeWith(CompositeDisposable);
         _nameErrorHelper = this.WhenAnyValue(m => m.Name)
-                               .Select(GetNameError)
+                               .Select(FoilInput.GetNameError)
                                .ToProperty(this, t => t.NameError)
                                .DisposeWith(CompositeDisposable);
         _categoryErrorHelper = this.WhenAnyValue(m => m.Category)
-                                   .Select(GetCategoryError)
+                                   .Select(FoilInput.GetCategoryError)
                                    .ToProperty(this, t => t.CategoryError)
                                    .DisposeWith(CompositeDisposable);
         _amountErrorHelper = this.WhenAnyValue(m => m.Amount)
@@ -160,8 +160,8 @@ public sealed partial class FoilEditorViewModel : ViewModelBase
     }
 
     private IObservable<bool> CanSave()
-        => this.WhenAnyValue(m => m.IsEditing).CombineLatest(this.WhenAnyValue(m => m.Name).Select(name => !string.IsNullOrEmpty(name) && GetNameError(name) is null),
-            this.WhenAnyValue(m => m.Category).Select(category => !string.IsNullOrEmpty(category) && GetCategoryError(category) is null),
+        => this.WhenAnyValue(m => m.IsEditing).CombineLatest(this.WhenAnyValue(m => m.Name).Select(name => !string.IsNullOrEmpty(name) && FoilInput.GetNameError(name) is null),
+            this.WhenAnyValue(m => m.Category).Select(category => !string.IsNullOrEmpty(category) && FoilInput.GetCategoryError(category) is null),
             this.WhenAnyValue(m => m.Amount).Select(amount => amount is not null && GetAmountError(amount) is null),
             this.WhenAnyValue(m => m.NeedAmount).Select(needAmount => GetAmountError(needAmount) is null),
             (isEditing, name, category, amount, needAmount) => isEditing && name && category && amount && needAmount);
@@ -253,12 +253,6 @@ public sealed partial class FoilEditorViewModel : ViewModelBase
         IsDeleteDialogOpen = false;
         Message = null;
     }
-
-    private static string? GetNameError(string? name)
-        => string.IsNullOrEmpty(name) || SpoolName.TryFrom(name, out _) ? null : "Der Name muss mit einer Zahl beginnen.";
-
-    private static string? GetCategoryError(string? category)
-        => string.IsNullOrEmpty(category) || SpoolCategory.TryFrom(category, out _) ? null : "Die Kategorie muss Buchstaben oder Ziffern enthalten.";
 
     private static string? GetAmountError(int? amount)
         => amount is null or >= 0 and < AmountLimit ? null : $"Der Wert muss zwischen 0 und {AmountLimit - 1} liegen.";

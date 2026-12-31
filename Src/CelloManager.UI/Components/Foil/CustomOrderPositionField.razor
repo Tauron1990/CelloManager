@@ -1,0 +1,7 @@
+@inherits ReactiveComponentBase<CustomOrderPositionViewModel>
+
+@if(ViewModel is not null)
+{
+    <FlareNumericField TValue="int?" Label="@ViewModel.Title" Required Immediate SelectAllOnFocus
+                       @bind-Value="ViewModel.Amount" ErrorText="@ViewModel.AmountError"/>
+}

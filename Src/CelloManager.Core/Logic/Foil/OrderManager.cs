@@ -48,6 +48,28 @@ public sealed class OrderManager : IOrderManager
         return order;
     }
 
+    public async Task<PendingOrder> PlaceCustomOrder(ImmutableList<OrderPosition> positions)
+    {
+        if(!OrderPosition.AreValid(positions))
+        {
+            throw new ArgumentException("The order contains no or invalid positions.", nameof(positions));
+        }
+
+        PendingOrder order = PendingOrder.New(
+            positions.Select(position => SpoolData.New(position.Name, position.Category, position.Amount, SpoolAmount.NotSet)),
+            spool => spool.Amount);
+        await _repository.AddOrder(order).ConfigureAwait(false);
+
+        _logger.LogInformation(new EventId(3003, "CustomOrderPlaced"), "Custom order added to the order cache with {PositionCount} positions", positions.Count);
+        return order;
+    }
+
+    public Task<ImmutableList<OrderPosition>> GetMissingPositions()
+        => _repository.Read(
+            (spools, orders) => FindMissing(spools, orders)
+                               .Select(spool => new OrderPosition(spool.Name, spool.Category, GetMissingAmount(spool)))
+                               .ToImmutableList());
+
     public async Task<bool> CompledOrder(PendingOrder order, bool skipApplying, ImmutableList<DeliveredSpool>? delivered = null)
     {
         if(!await _repository.CompleteOrder(order, skipApplying, delivered).ConfigureAwait(false))
@@ -78,7 +100,16 @@ public sealed class OrderManager : IOrderManager
 
     private static PendingOrder? CreateOrder(IEnumerable<SpoolData> spools, IEnumerable<PendingOrder> orders)
     {
-        ImmutableList<SpoolData> toOrder =
+        ImmutableList<SpoolData> toOrder = FindMissing(spools, orders);
+
+        return toOrder.Count == 0 ? null : PendingOrder.New(toOrder, GetMissingAmount);
+    }
+
+    private static SpoolAmount GetMissingAmount(SpoolData spool) => spool.NeedAmount - spool.Amount;
+
+    // The returned amounts include what is already ordered.
+    private static ImmutableList<SpoolData> FindMissing(IEnumerable<SpoolData> spools, IEnumerable<PendingOrder> orders)
+        =>
         [
             .. spools
               .OrderBy(sd => sd.Id)
@@ -93,9 +124,6 @@ public sealed class OrderManager : IOrderManager
                          })
               .Where(CanSpoolOrderd),
         ];
-
-        return toOrder.Count == 0 ? null : PendingOrder.New(toOrder, sd => sd.NeedAmount - sd.Amount);
-    }
 
     private static bool CanSpoolOrderd(SpoolData spoolData)
     {

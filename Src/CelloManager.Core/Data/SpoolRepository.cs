@@ -209,6 +209,24 @@ public sealed partial class SpoolRepository([FromKeyedServices(BackEndExtensions
         }
     }
 
+    /// <summary>Reads the current spools and orders as one consistent state.</summary>
+    /// <remarks>
+    ///     The callback runs inside the mutation gate, must not call mutating repository methods, which would deadlock,
+    ///     and must not return a lazy sequence, which would be read outside the gate.
+    /// </remarks>
+    public async Task<TResult> Read<TResult>(Func<IEnumerable<SpoolData>, IEnumerable<PendingOrder>, TResult> read)
+    {
+        await _mutationGate.WaitAsync().ConfigureAwait(false);
+        try
+        {
+            return read(_spools.Items, _orders.Items);
+        }
+        finally
+        {
+            _mutationGate.Release();
+        }
+    }
+
     public async Task<bool> Delete(EntityId id)
     {
         await _mutationGate.WaitAsync().ConfigureAwait(false);

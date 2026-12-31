@@ -13,6 +13,17 @@ public interface IOrderManager
     Task<Maybe<PendingOrder>> PlaceOrder();
 
     /// <summary>
+    ///     Places an order for exactly the given positions, whatever is missing or already ordered. Foils that do not exist yet
+    ///     are created by the delivery.
+    /// </summary>
+    /// <param name="positions">At least one position, every foil only once, amounts from 1 to 32766.</param>
+    /// <exception cref="ArgumentException">The positions are invalid; nothing was ordered.</exception>
+    Task<PendingOrder> PlaceCustomOrder(ImmutableList<OrderPosition> positions);
+
+    /// <summary>Returns what <see cref="PlaceOrder" /> would order now, without ordering it.</summary>
+    Task<ImmutableList<OrderPosition>> GetMissingPositions();
+
+    /// <summary>
     ///     Completes an order and returns false if the order does not exist, for example because it was already completed.
     /// </summary>
     /// <param name="order">The order to complete.</param>
