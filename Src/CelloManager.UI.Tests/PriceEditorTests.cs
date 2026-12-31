@@ -2,7 +2,7 @@
 using System.Reactive.Linq;
 using Bunit;
 using CelloManager.UI.Pages;
-using CelloManager.UI.ViewModels;
+using CelloManager.UI.ViewModels.Foil;
 using ColloManager.Services;
 using ColloManager.Services.Data;
 using ColloManager.Services.Logic.Foil.SpoolManager;

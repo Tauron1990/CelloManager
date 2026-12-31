@@ -3,7 +3,7 @@ using System.Reactive.Linq;
 using AngleSharp.Dom;
 using Bunit;
 using CelloManager.UI.Pages;
-using CelloManager.UI.ViewModels;
+using CelloManager.UI.ViewModels.Foil;
 using ColloManager.Services.Data;
 using ColloManager.Services.Logic.Foil.SpoolManager;
 using DynamicData;

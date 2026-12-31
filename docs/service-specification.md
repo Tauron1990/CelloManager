@@ -45,7 +45,7 @@ Paths are relative to `Src`. `Client` and `Host` are the projects `CelloManager.
 | 8 | Event source | `Host/Services/EventsApiHelper.cs` | Sends the streams of all services |
 | 9 | Client transport | `Client/Core` | REST interface, event connection and cache |
 | 10 | Client proxy | `Client/Core` | Implements the contract on top of 9 |
-| 11 | View model and view | `CelloManager.UI` | Presentation; see "UI development" in `AGENTS.md` |
+| 11 | View model and view | `CelloManager.UI/ViewModels/<Area>`, `CelloManager.UI/Components/<Area>` | Presentation; see "UI development" in `AGENTS.md` |
 
 `ColloManager.Services` references no other project. `CelloManager.UI` references only `ColloManager.Services`, never Core or the host. A feature without stored data skips layer 4, one without live state skips the event parts. A feature that only offers live state, such as `IServerLogManager`, skips the endpoints and the REST interface.
 

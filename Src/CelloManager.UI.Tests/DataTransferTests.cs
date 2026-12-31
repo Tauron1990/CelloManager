@@ -6,7 +6,7 @@ using System.Text;
 using AngleSharp.Dom;
 using Bunit;
 using CelloManager.UI.Pages;
-using CelloManager.UI.ViewModels;
+using CelloManager.UI.ViewModels.Foil;
 using ColloManager.Services;
 using ColloManager.Services.Data;
 using ColloManager.Services.Logic.Foil.ImportFiles;
