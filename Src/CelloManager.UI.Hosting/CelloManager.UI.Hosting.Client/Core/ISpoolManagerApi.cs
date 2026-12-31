@@ -22,7 +22,7 @@ public interface ISpoolManagerApi
     [Post("/create")]
     Task<bool> CreateSpool([Body] SpoolData data);
 
-    [Post("/update")]
+    [Patch("/update")]
     Task<bool> UpdateSpool([Body] UpdateSpoolRequest request);
 
     [Get("/export")]
@@ -34,8 +34,8 @@ public interface ISpoolManagerApi
     [Post("/legacy-import")]
     Task ImportFromLegacy([Body] string data);
 
-    [Post("/delete")]
-    Task<bool> Delete([Body] SpoolData model);
+    [Delete("/delete/{spool}")]
+    Task<bool> Delete(EntityId spool);
 
     [Post("/decrement")]
     Task RunDecrement([Body] SpoolData model);

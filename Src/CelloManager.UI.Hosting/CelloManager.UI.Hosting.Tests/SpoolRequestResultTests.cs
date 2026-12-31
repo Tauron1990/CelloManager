@@ -18,9 +18,11 @@ public sealed class SpoolRequestResultTests
     {
         await using IsolatedHostFactory factory = new(DispatchProxy.Create<ISpoolManager, DecliningSpoolManager>());
         using HttpClient client = factory.CreateClient();
-        using StringContent content = new(json, Encoding.UTF8, "application/json");
+        HttpMethod method = route == "update" ? HttpMethod.Patch : HttpMethod.Post;
+        using HttpRequestMessage request = new(method, $"/api/spool-manager/{route}");
+        request.Content = new StringContent(json, Encoding.UTF8, "application/json");
 
-        using HttpResponseMessage response = await client.PostAsync($"/api/spool-manager/{route}", content, TestContext.Current.CancellationToken);
+        using HttpResponseMessage response = await client.SendAsync(request, TestContext.Current.CancellationToken);
 
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         Assert.Equal("false", await response.Content.ReadAsStringAsync(TestContext.Current.CancellationToken));

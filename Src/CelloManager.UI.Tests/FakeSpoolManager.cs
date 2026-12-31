@@ -109,16 +109,17 @@ internal sealed class FakeSpoolManager : ISpoolManager, IDisposable
         return ImportResult;
     }
 
-    public Task<bool> Delete(SpoolData model)
+    public Task<bool> Delete(EntityId spool)
         => Run(() =>
                {
-                   if(!Spools.Lookup(model.Id).HasValue)
+                   Optional<SpoolData> stored = Spools.Lookup(spool);
+                   if(!stored.HasValue)
                    {
                        return false;
                    }
 
-                   Deleted.Add(model);
-                   Spools.RemoveKey(model.Id);
+                   Deleted.Add(stored.Value);
+                   Spools.RemoveKey(spool);
                    return true;
                });
 

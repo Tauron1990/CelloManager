@@ -45,7 +45,7 @@ public sealed class SpoolManagerApi(IEventApi eventApiConnection, ISpoolManagerA
 
     public Task<ErrorMessage?> ImportFromLegacy(string data) => RunImport(spoolManagerApi.ImportFromLegacy(data));
 
-    public Task<bool> Delete(SpoolData model) => spoolManagerApi.Delete(model);
+    public Task<bool> Delete(EntityId spool) => spoolManagerApi.Delete(spool);
 
     public Task RunDecrement(SpoolData model) => spoolManagerApi.RunDecrement(model);
 

@@ -31,7 +31,7 @@ public sealed class SpoolManagerContractTests
         get
         {
             TheoryData<string, string> data = [];
-            foreach (string route in new[] { "create", "delete", "decrement", "increment" })
+            foreach (string route in new[] { "create", "decrement", "increment" })
             {
                 data.Add(route, "null");
                 data.Add(route, "{}");
@@ -63,7 +63,6 @@ public sealed class SpoolManagerContractTests
     [InlineData("create", Spool, nameof(ISpoolManager.CreateSpool))]
     [InlineData("create", """{"name":"50","category":"Matt","amount":2,"needAmount":5}""", nameof(ISpoolManager.CreateSpool))]
     [InlineData("create", """{"name":"50","category":"Matt","amount":2,"needAmount":-1}""", nameof(ISpoolManager.CreateSpool))]
-    [InlineData("delete", Spool, nameof(ISpoolManager.Delete))]
     [InlineData("decrement", Spool, nameof(ISpoolManager.RunDecrement))]
     [InlineData("increment", Spool, nameof(ISpoolManager.RunIncrement))]
     [InlineData("validate", """{"name":"50","category":"Matt"}""", nameof(ISpoolManager.ValidateName))]
@@ -74,7 +73,8 @@ public sealed class SpoolManagerContractTests
     [InlineData("legacy-import", "file", nameof(ISpoolManager.ImportFromLegacy))]
     public async Task CompleteRequest_ReachesTheManager(string route, string body, string expectedCall)
     {
-        (HttpStatusCode status, _, FakeManager manager) = await Send(HttpMethod.Post, $"{Base}/{route}", body);
+        HttpMethod method = route == "update" ? HttpMethod.Patch : HttpMethod.Post;
+        (HttpStatusCode status, _, FakeManager manager) = await Send(method, $"{Base}/{route}", body);
 
         Assert.Equal(HttpStatusCode.OK, status);
         Assert.Equal(expectedCall, Assert.Single(manager.Calls));
@@ -151,7 +151,7 @@ public sealed class SpoolManagerContractTests
         Assert.True(await client.CanDelete(spool.Id));
         Assert.True(await client.CreateSpool("50", "Matt", 2, 5));
         Assert.True(await client.UpdateSpool(spool, "60", "Matt", 2, 5));
-        Assert.True(await client.Delete(spool));
+        Assert.True(await client.Delete(spool.Id));
         await client.RunDecrement(spool);
         await client.RunIncrement(spool);
         Assert.Null(await client.ImportFromJson("file"));
