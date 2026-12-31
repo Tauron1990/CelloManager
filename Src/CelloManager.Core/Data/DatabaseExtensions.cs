@@ -25,15 +25,6 @@ public static class DatabaseExtensions
         where TData : IHasId
         where TDatabase : class
     {
-        public async Task Replace(TData old, TData newData)
-        {
-            await EnqueueWorkItme(errorDispatcher, manager, setSelector, set =>
-                                                                         {
-                                                                             set.Remove(converter(old));
-                                                                             set.Add(converter(newData));
-                                                                         }).ConfigureAwait(false);
-        }
-
         public async Task AddOrUpdate(Func<EntityId, Optional<TData>> valueSelector, TData data)
         {
             Optional<TData> value = valueSelector(data.Id);
@@ -75,7 +66,6 @@ public interface IOperatorProvider<TData>
     where TData : IHasId
 #pragma warning restore MA0048
 {
-    Task Replace(TData old, TData newData);
     Task AddOrUpdate(Func<EntityId, Optional<TData>> valueSelector, TData data);
     Task<bool> Remove(TData data);
 }

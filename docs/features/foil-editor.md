@@ -34,7 +34,7 @@ Die übrigen Tabs beschreiben [Preise und Gesamtwert](foil-prices.md) sowie [Imp
 - **R8:** Beim Ändern bucht der Server nur die Differenz zwischen der Anzahl beim Öffnen des Formulars und der eingegebenen Anzahl. Beispiel: Geöffnet mit 2, inzwischen sind es 3, gespeichert wird 7: Der Bestand ist danach 8. Das Ergebnis liegt immer zwischen 0 und 32766.
 - **R9:** Bei der benötigten Menge gilt die letzte Eingabe.
 - **R10:** Änderungen aus anderen Browsern überschreiben die Eingaben im offenen Formular nicht.
-- **R11:** Umbenennen und Wechseln der Kategorie übernehmen den Bestand. Die Folie gilt danach als eine andere Folie, siehe Grenzfälle.
+- **R11:** Umbenennen und Wechseln der Kategorie übernehmen den Bestand. Offene Bestellungen folgen dem neuen Namen und der neuen Kategorie; Folie und Bestellungen werden nur gemeinsam geändert.
 - **R12:** Gelöscht wird erst nach einer Rückfrage. Sie nennt Name und Kategorie der gespeicherten Folie, nicht die geänderten Eingaben. Löschen ist endgültig.
 
 ## Fehler- und Grenzfälle
@@ -45,7 +45,7 @@ Die übrigen Tabs beschreiben [Preise und Gesamtwert](foil-prices.md) sowie [Imp
 | Die zu löschende Folie ist schon gelöscht | Meldung „Die Änderung wurde nicht übernommen.“ |
 | Der Server ist nicht erreichbar | Einblendung; die Eingaben bleiben für einen neuen Versuch erhalten |
 | Die Antwort kommt erst, wenn schon ein anderes Formular offen ist | Sie verändert das neue Formular nicht |
-| Eine Folie mit offener Bestellung wird umbenannt | Die Bestellung behält den alten Namen. Der bestellte Bedarf zählt nicht für den neuen Namen und kann erneut bestellt werden; die Lieferung legt die Folie unter dem alten Namen wieder an |
+| Eine Folie erhält einen Namen, der in derselben offenen Bestellung schon vorkommt (nur möglich, wenn die andere Folie gelöscht wurde) | Die Bestellung führt beide als eine Position mit der Summe der Mengen |
 | Eine Folie mit offener Bestellung wird gelöscht | Die Bestellung bleibt; die Lieferung legt die Folie wieder an |
 | Die letzte Folie einer Kategorie wird gelöscht | Die Kategorie verschwindet; ihr Preis bleibt gespeichert |
 

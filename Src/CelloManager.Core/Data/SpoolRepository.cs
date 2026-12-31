@@ -83,7 +83,10 @@ public sealed partial class SpoolRepository(ErrorDispatcher errorDispatcher, Dat
         return !_spools.Keys.Contains(id);
     }
 
-    /// <summary>Changes, creates or renames one spool based on its current state as one atomic operation.</summary>
+    /// <summary>
+    ///     Changes, creates or renames one spool based on its current state as one atomic operation. Open orders follow a new
+    ///     name.
+    /// </summary>
     /// <remarks>
     ///     The callback runs inside the mutation gate and must not call mutating repository methods, which would deadlock.
     ///     It receives the stored spool, if any, and returns the new state, or null to change nothing.
@@ -99,30 +102,54 @@ public sealed partial class SpoolRepository(ErrorDispatcher errorDispatcher, Dat
                 return false;
             }
 
-            if(current.HasValue && changed.Id != id)
+            if(changed.Id != id)
             {
-                await _spoolOperator.Replace(current.Value, changed).ConfigureAwait(false);
-            }
-            else
-            {
-                await _spoolOperator.AddOrUpdate(_spools.Lookup, changed).ConfigureAwait(false);
+                await Rename(id, current, changed).ConfigureAwait(false);
+                return true;
             }
 
-            _spools.Edit(update =>
-                         {
-                             if(changed.Id != id)
-                             {
-                                 update.RemoveKey(id);
-                             }
-
-                             update.AddOrUpdate(changed);
-                         });
+            await _spoolOperator.AddOrUpdate(_spools.Lookup, changed).ConfigureAwait(false);
+            _spools.AddOrUpdate(changed);
             return true;
         }
         finally
         {
             _mutationGate.Release();
         }
+    }
+
+    // Spool and orders are saved by one work item, so that an order never refers to a name that was not stored.
+    private async Task Rename(EntityId oldId, Optional<SpoolData> old, SpoolData renamed)
+    {
+        PendingOrder[] changedOrders =
+        [
+            .. _orders.Items
+                      .Select(order => (Old: order, New: order.RenameSpool(oldId, renamed)))
+                      .Where(order => !ReferenceEquals(order.Old, order.New))
+                      .Select(order => order.New),
+        ];
+        DatabaseWorkitem workItem = new(
+            db =>
+            {
+                if(old.HasValue)
+                {
+                    db.Spools.Remove(old.Value.ToDatabase());
+                }
+
+                db.Spools.Add(renamed.ToDatabase());
+                db.Orders.UpdateRange(changedOrders.Select(order => order.ToDatabase()));
+                return Task.CompletedTask;
+            },
+            errorDispatcher.Send);
+
+        await manager.RunItem(workItem).ConfigureAwait(false);
+
+        _spools.Edit(update =>
+                     {
+                         update.RemoveKey(oldId);
+                         update.AddOrUpdate(renamed);
+                     });
+        _orders.AddOrUpdate(changedOrders);
     }
 
     public async Task<Unit> UpdateSpool(SpoolData data)

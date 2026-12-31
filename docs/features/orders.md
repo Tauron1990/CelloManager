@@ -46,6 +46,7 @@ Der Button „E-Mail“ auf der Karte ist in [Bestell-E-Mail](order-mail.md) bes
 - **R10:** Gebucht werden die gelieferten Mengen. Danach ist die Bestellung abgeschlossen, auch wenn etwas fehlt; fehlende Rollen können nach R1 erneut bestellt werden.
 - **R11:** Buchung und Abschluss gelingen nur gemeinsam. Eine Bestellung wird höchstens einmal gebucht.
 - **R12:** Eine gelieferte Folie, die es nicht mehr gibt, wird mit der gelieferten Menge und ohne benötigte Menge neu angelegt. Bei Menge 0 geschieht das nicht.
+- **R13:** Wird eine Folie umbenannt oder in eine andere Kategorie verschoben, ändern sich alle offenen Bestellungen mit. Der Bedarf gilt weiter als bestellt, und die Lieferung wird auf die umbenannte Folie gebucht.
 
 ## Fehler- und Grenzfälle
 
@@ -57,7 +58,8 @@ Der Button „E-Mail“ auf der Karte ist in [Bestell-E-Mail](order-mail.md) bes
 | Das Buchen schlägt fehl | Einblendung; Bestellung, Dialog und Eingaben bleiben für einen neuen Versuch erhalten |
 | Die Antwort kommt erst, wenn schon der Dialog einer anderen Bestellung offen ist | Dieser Dialog bleibt offen |
 | Eine Lieferung hebt den Bestand über 32766 | Bekannter Fehler: Der Bestand wird auf 32767 begrenzt. Dieser Wert gilt sonst als ungültig, die Folie lässt sich danach weder buchen noch löschen |
-| Eine bestellte Folie wurde inzwischen umbenannt | Siehe Grenzfälle im [Folien-Editor](foil-editor.md) |
+| Eine bestellte Folie wird umbenannt, während der Dialog offen ist | Beim Buchen erscheint eine Meldung im Dialog, es wird nichts gebucht. Nach „Abbrechen“ und erneutem „Abschließen“ zeigt er den neuen Namen |
+| Eine Bestell-E-Mail wurde vor dem Umbenennen verschickt | Sie enthält den alten Namen; die Bestellung zeigt nur noch den neuen |
 
 ## Daten
 
