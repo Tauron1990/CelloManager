@@ -176,6 +176,18 @@ public sealed class UpdatePanelTests : EditorTestContext
         Assert.Single(Panel(page).QuerySelectorAll($"a[href='{PageUrl}']"));
     }
 
+    // The browser may run on another system than the server.
+    [Fact]
+    public void ObstacleNamesTheStartScriptOfTheServer()
+    {
+        Updates.Change(status => status with { Available = Release, Obstacle = UpdateObstacle.NotStartedByScript, StartScriptName = "cellomanager-starten.sh" });
+
+        IRenderedComponent<Options> page = OpenPage();
+
+        AssertText(page, "cellomanager-starten.sh");
+        Assert.DoesNotContain("starten.cmd", Text(page), StringComparison.Ordinal);
+    }
+
     [Fact]
     public void FailedUpdateStaysVisibleAndCanBeRepeatedByHand()
     {

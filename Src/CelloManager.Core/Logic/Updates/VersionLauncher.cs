@@ -28,6 +28,8 @@ public sealed class VersionLauncher(Installation installation) : IVersionLaunche
 
         public Task<int> Exit { get; }
 
+        public void Stop() => throw new NotImplementedException();
+
         public void Kill() => _process.Kill(true);
 
         public void Dispose() => _process.Dispose();

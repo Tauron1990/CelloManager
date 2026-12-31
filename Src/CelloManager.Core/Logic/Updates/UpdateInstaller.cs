@@ -8,16 +8,18 @@ using Microsoft.Extensions.Logging;
 namespace CelloManager.Core.Logic.Updates;
 
 /// <param name="installation">The installation of the running program.</param>
+/// <param name="platform">System of the server.</param>
 /// <param name="databaseDirectory">Folder of the databases, whose backup and way back need space, too.</param>
 /// <param name="source">Provides the ZIP.</param>
-/// <param name="freeSpace">Returns the free bytes on the drive of a folder.</param>
+/// <param name="space">Measures the file system of a folder.</param>
 /// <param name="timeProvider">Clock.</param>
 /// <param name="logger">Receives problems of the clean-up.</param>
 public sealed partial class UpdateInstaller(
     Installation installation,
+    ServerPlatform platform,
     string databaseDirectory,
     IReleaseSource source,
-    Func<string, long> freeSpace,
+    Func<string, FolderSpace> space,
     TimeProvider timeProvider,
     ILogger<UpdateInstaller> logger) : IUpdateInstaller
 {
@@ -100,7 +102,7 @@ public sealed partial class UpdateInstaller(
         long program = release.Size * SpaceFactor;
         long databases = Directory.Exists(databaseDirectory) ? new DirectoryInfo(databaseDirectory).EnumerateFiles("*.db*").Sum(file => file.Length) * DatabaseCopies : 0;
         bool isSameDrive = string.Equals(Path.GetPathRoot(installation.RootDirectory), Path.GetPathRoot(Path.GetFullPath(databaseDirectory)), StringComparison.OrdinalIgnoreCase);
-        if(freeSpace(installation.RootDirectory) < (isSameDrive ? program + databases : program) || freeSpace(databaseDirectory) < databases)
+        if(space(installation.RootDirectory).Available < (isSameDrive ? program + databases : program) || space(databaseDirectory).Available < databases)
         {
             long megabytes = (program + databases + 999_999) / 1_000_000;
             throw new UpdateException(

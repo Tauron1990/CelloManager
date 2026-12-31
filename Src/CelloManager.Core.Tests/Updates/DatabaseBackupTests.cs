@@ -90,6 +90,7 @@ public sealed class DatabaseBackupTests
     [Fact]
     public void FailedBackupLeavesNothingThatLooksComplete()
     {
+        Assert.SkipUnless(OperatingSystem.IsWindows(), "SQLite respects the lock of the test on Windows only");
         using UpdateTestDirectory directory = new();
         directory.WriteDatabase("spools.db", "Bestand");
         directory.WriteDatabase("tasks.db", "Aufgaben");

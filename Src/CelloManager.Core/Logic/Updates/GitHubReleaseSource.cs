@@ -7,7 +7,7 @@ using System.Text.RegularExpressions;
 namespace CelloManager.Core.Logic.Updates;
 
 /// <summary>Reads the releases of the public repository. Only the general program name is sent.</summary>
-public sealed partial class GitHubReleaseSource(HttpClient client) : IReleaseSource
+public sealed partial class GitHubReleaseSource(HttpClient client, ServerPlatform platform) : IReleaseSource
 {
     private const string Repository = "Tauron1990/CelloManager";
     private const string DigestPrefix = "sha256:";

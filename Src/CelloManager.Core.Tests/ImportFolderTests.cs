@@ -94,7 +94,10 @@ public sealed class ImportFolderTests : IDisposable
 
     [Fact]
     public void UncPathIsRejectedWithoutContactingTheHost()
-        => Assert.Equal("outside of the permitted directories", _resolver.ListFolder(@"\\cello-manager.invalid\share").RejectionReason);
+    {
+        Assert.SkipUnless(OperatingSystem.IsWindows(), "Network paths of Windows");
+        Assert.Equal("outside of the permitted directories", _resolver.ListFolder(@"\\cello-manager.invalid\share").RejectionReason);
+    }
 
     [Fact]
     public async Task JunctionIsNeitherListedNorOpened()
