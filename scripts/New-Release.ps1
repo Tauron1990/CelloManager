@@ -1,8 +1,11 @@
 <#
 .SYNOPSIS
-Tests, publishes, zips and smoke-tests a release; publishes it on GitHub only with -Upload.
+Tests, publishes, zips and checks a release for Windows and Linux; publishes it on GitHub only with -Upload.
+.DESCRIPTION
+All does everything on this PC and needs WSL. Build tests, builds both ZIPs and checks the one for Windows.
+Publish only uploads what Build and Test-LinuxRelease.sh have left in the release folder.
 #>
-param([switch]$Upload)
+param([switch]$Upload, [ValidateSet('All', 'Build', 'Publish')][string]$Phase = 'All')
 
 $ErrorActionPreference = 'Stop'
 $root = Split-Path -Parent $PSScriptRoot
@@ -13,7 +16,27 @@ $testProjects = @(
     'Src\CelloManager.UI.Tests\CelloManager.UI.Tests.csproj',
     'Src\CelloManager.UI.Hosting\CelloManager.UI.Hosting.Tests\CelloManager.UI.Hosting.Tests.csproj'
 )
-$startScriptName = 'CelloManager starten.cmd'
+# One ZIP per system. Files come from scripts\deployment and are placed at the top of the ZIP.
+$packages = @(
+    [pscustomobject]@{
+        Runtime       = 'win-x64'
+        Executable    = 'CelloManager.UI.Hosting.exe'
+        Files         = @('CelloManager starten.cmd')
+        StartScript   = 'CelloManager starten.cmd'
+        NumberPattern = '(?m)^set "CELLOMANAGER_STARTSKRIPT=(\d+)"\r?$'
+    },
+    [pscustomobject]@{
+        Runtime       = 'linux-x64'
+        Executable    = 'CelloManager.UI.Hosting'
+        Files         = @('cellomanager-starten.sh', 'cellomanager.service')
+        StartScript   = 'cellomanager-starten.sh'
+        NumberPattern = '(?m)^CELLOMANAGER_STARTSKRIPT=(\d+)\r?$'
+    }
+)
+$windowsPackage, $linuxPackage = $packages
+
+Add-Type -AssemblyName System.IO.Compression
+Add-Type -AssemblyName System.IO.Compression.FileSystem
 
 function Assert-ExitCode([string]$Command) {
     if ($LASTEXITCODE -ne 0) {
@@ -42,11 +65,11 @@ function Get-ReleaseNotes([string]$Version) {
     return $match.Groups[1].Value.Trim()
 }
 
-function Get-StartScriptNumber {
-    $script = Get-Content -LiteralPath (Join-Path $root "scripts\deployment\$startScriptName") -Raw
-    $match = [regex]::Match($script, '(?m)^set "CELLOMANAGER_STARTSKRIPT=(\d+)"\r?$')
+function Get-StartScriptNumber($Package) {
+    $script = Get-Content -LiteralPath (Join-Path $root "scripts\deployment\$($Package.StartScript)") -Raw
+    $match = [regex]::Match($script, $Package.NumberPattern)
     if (-not $match.Success) {
-        throw "$startScriptName has no number."
+        throw "$($Package.StartScript) has no number."
     }
 
     return $match.Groups[1].Value
@@ -133,16 +156,17 @@ function Invoke-Tests([string]$LogDirectory) {
     }
 }
 
-function Assert-AppContent([string]$VersionDirectory, [string]$Version) {
-    foreach ($file in @('CelloManager.UI.Hosting.exe', 'wwwroot\index.html', 'appsettings.json', 'LICENSE', 'LICENSE-LiberationSans.txt')) {
+function Assert-AppContent([string]$VersionDirectory, [string]$Version, [string]$Executable) {
+    foreach ($file in @($Executable, 'CelloManager.UI.Hosting.dll', 'wwwroot\index.html', 'appsettings.json', 'LICENSE', 'LICENSE-LiberationSans.txt')) {
         if (-not (Test-Path -LiteralPath (Join-Path $VersionDirectory $file))) {
             throw "The published application lacks $file."
         }
     }
 
-    $productVersion = (Get-Item -LiteralPath (Join-Path $VersionDirectory 'CelloManager.UI.Hosting.exe')).VersionInfo.ProductVersion
+    # The executable for Linux has no version.
+    $productVersion = (Get-Item -LiteralPath (Join-Path $VersionDirectory 'CelloManager.UI.Hosting.dll')).VersionInfo.ProductVersion
     if (-not "$productVersion".StartsWith($Version)) {
-        throw "The published exe has version '$productVersion' instead of $Version."
+        throw "The published application has version '$productVersion' instead of $Version."
     }
 
     if (Get-ChildItem -LiteralPath $VersionDirectory -Recurse -Filter '*.db') {
@@ -150,26 +174,55 @@ function Assert-AppContent([string]$VersionDirectory, [string]$Version) {
     }
 }
 
-function Publish-App([string]$ReleaseDirectory, [string]$AppDirectory, [string]$Version) {
-    if (Test-Path -LiteralPath $ReleaseDirectory) {
-        Remove-Item -LiteralPath $ReleaseDirectory -Recurse -Force
+# Linux needs LF in the start script; Windows gets the files as they are.
+function Copy-TextFile([string]$Source, [string]$Destination, $Package) {
+    if ($Package.Runtime -like 'win-*') {
+        Copy-Item -LiteralPath $Source -Destination $Destination
+        return
     }
 
-    $versionDirectory = Join-Path $AppDirectory "Versionen\$Version"
-    dotnet publish $hostProject -c Release -r win-x64 --self-contained true -o $versionDirectory | Out-Host
-    Assert-ExitCode 'dotnet publish'
-    Assert-AppContent $versionDirectory $Version
+    [IO.File]::WriteAllText($Destination, [IO.File]::ReadAllText($Source).Replace("`r`n", "`n"))
+}
 
-    Copy-Item -LiteralPath (Join-Path $root "scripts\deployment\$startScriptName") -Destination $AppDirectory
-    Copy-Item -LiteralPath (Join-Path $root 'README.md') -Destination (Join-Path $AppDirectory 'LIESMICH.txt')
-    # Without a byte order mark, because the start script reads the first line.
+function Publish-App($Package, [string]$AppDirectory, [string]$Version) {
+    $versionDirectory = Join-Path $AppDirectory "Versionen\$Version"
+    dotnet publish $hostProject -c Release -r $Package.Runtime --self-contained true -o $versionDirectory | Out-Host
+    Assert-ExitCode 'dotnet publish'
+    Assert-AppContent $versionDirectory $Version $Package.Executable
+
+    foreach ($file in $Package.Files) {
+        Copy-TextFile (Join-Path $root "scripts\deployment\$file") (Join-Path $AppDirectory $file) $Package
+    }
+
+    Copy-TextFile (Join-Path $root 'README.md') (Join-Path $AppDirectory 'LIESMICH.txt') $Package
+    # Without a byte order mark, because the start script reads the first line. CR LF on both systems.
     [IO.File]::WriteAllText((Join-Path $AppDirectory 'Versionen\aktiv.txt'), "$Version`r`n")
 }
 
-function New-Package([string]$AppDirectory, [string]$ZipPath, [string]$NotesPath, [string]$Notes) {
-    Add-Type -AssemblyName System.IO.Compression.FileSystem
-    [IO.Compression.ZipFile]::CreateFromDirectory($AppDirectory, $ZipPath)
-    [IO.File]::WriteAllText($NotesPath, $Notes)
+function New-Package([string]$AppDirectory, [string]$ZipPath) {
+    # ZipFile.CreateFromDirectory writes backslashes in Windows PowerShell, which are part of the file names on Linux.
+    $archive = [IO.Compression.ZipFile]::Open($ZipPath, 'Create')
+    try {
+        foreach ($file in Get-ChildItem -LiteralPath $AppDirectory -Recurse -File) {
+            $name = $file.FullName.Substring($AppDirectory.Length + 1).Replace('\', '/')
+            $null = [IO.Compression.ZipFileExtensions]::CreateEntryFromFile($archive, $file.FullName, $name)
+        }
+    }
+    finally {
+        $archive.Dispose()
+    }
+}
+
+function Get-ReleaseDirectory([string]$Version) {
+    return Join-Path $root "artifacts\release\v$Version"
+}
+
+function Get-ZipPath($Package, [string]$Version) {
+    return Join-Path (Get-ReleaseDirectory $Version) "CelloManager-$Version-$($Package.Runtime).zip"
+}
+
+function Get-Checksum([string]$Path) {
+    return (Get-FileHash -LiteralPath $Path -Algorithm SHA256).Hash
 }
 
 function Get-FreePort {
@@ -249,7 +302,7 @@ function Test-App([string]$ZipPath, [string]$LogDirectory) {
     try {
         [IO.Compression.ZipFile]::ExtractToDirectory($ZipPath, $testDirectory)
         $port = Get-FreePort
-        $command = "/d /s /c `"`"$testDirectory\$startScriptName`" --DatabaseDirectory=`"$databaseDirectory`" --urls=http://127.0.0.1:$port`""
+        $command = "/d /s /c `"`"$testDirectory\$($windowsPackage.StartScript)`" --DatabaseDirectory=`"$databaseDirectory`" --urls=http://127.0.0.1:$port`""
         $process = Start-Process "$env:SystemRoot\System32\cmd.exe" -ArgumentList $command -PassThru -NoNewWindow `
             -RedirectStandardOutput (Join-Path $LogDirectory 'smoke.log') `
             -RedirectStandardError (Join-Path $LogDirectory 'smoke.err.log')
@@ -266,42 +319,123 @@ function Test-App([string]$ZipPath, [string]$LogDirectory) {
 
         Remove-TestDirectory $testDirectory
     }
+
+    # Publish-Release uploads nothing without this proof.
+    [IO.File]::WriteAllText("$ZipPath.checked", "$(Get-Checksum $ZipPath)`n")
 }
 
-function Publish-Release([string]$Version, [string]$ZipPath, [string]$NotesPath) {
+function Assert-WslAvailable {
+    $isAvailable = $false
+    if (Get-Command wsl.exe -ErrorAction SilentlyContinue) {
+        wsl.exe --exec sh -c 'command -v curl' | Out-Null
+        $isAvailable = $LASTEXITCODE -eq 0
+    }
+
+    if (-not $isAvailable) {
+        throw 'The Linux ZIP is checked in WSL, which needs a distribution with curl.'
+    }
+}
+
+function Test-LinuxApp([string]$ZipPath, [string]$Version) {
+    # Relative paths, because WSL sees the drives in another place.
+    $path = $ZipPath.Substring($root.Length + 1).Replace('\', '/')
+    wsl.exe --cd $root --exec sh scripts/Test-LinuxRelease.sh $path $Version | Out-Host
+    Assert-ExitCode 'Test-LinuxRelease.sh'
+}
+
+function Assert-Checked([string]$ZipPath) {
+    $proof = "$ZipPath.checked"
+    if (-not (Test-Path -LiteralPath $ZipPath) -or -not (Test-Path -LiteralPath $proof)) {
+        throw "$(Split-Path -Leaf $ZipPath) is missing or was not checked."
+    }
+
+    if ("$(Get-Content -LiteralPath $proof -Raw)".Trim() -ne (Get-Checksum $ZipPath)) {
+        throw "$(Split-Path -Leaf $ZipPath) has changed since it was checked."
+    }
+}
+
+function Publish-Release([string]$Version) {
     $commit = Assert-CleanAndPushed
+    $releaseDirectory = Get-ReleaseDirectory $Version
+    $builtCommit = "$(Get-Content -LiteralPath (Join-Path $releaseDirectory 'commit.txt') -Raw)".Trim()
+    if ($builtCommit -ne $commit) {
+        throw "The ZIPs were built from '$builtCommit' instead of $commit."
+    }
+
+    $files = foreach ($package in $packages) {
+        $zip = Get-ZipPath $package $Version
+        Assert-Checked $zip
+        # The update on Linux reads the number from this label, because installed Windows versions would show it in the notes.
+        if ($package.Runtime -eq $linuxPackage.Runtime) {
+            "$zip#$(Split-Path -Leaf $zip) (Startskript $(Get-StartScriptNumber $package))"
+        }
+        else {
+            $zip
+        }
+    }
+
+    # A single call, so that no ZIP is ever public without the other.
     $tag = "v$Version"
-    gh release create $tag $zipPath --target $commit --title "Version $version" --notes-file $notesPath
+    gh release create $tag @files --target $commit --title "Version $Version" --notes-file (Join-Path $releaseDirectory 'notes.md')
     Assert-ExitCode 'gh release create'
     Write-Host "Release $tag published."
 }
 
-function Invoke-Release {
-    $version = Get-ReleaseVersion
-    $tag = "v$version"
-    $notes = "$(Get-ReleaseNotes $version)`n`n<!-- Startskript: $(Get-StartScriptNumber) -->`n"
-    if ($Upload) {
-        Assert-UploadAllowed $tag
+function Build-Release([string]$Version) {
+    $notes = "$(Get-ReleaseNotes $Version)`n`n<!-- Startskript: $(Get-StartScriptNumber $windowsPackage) -->`n"
+    $commit = git rev-parse HEAD
+    Assert-ExitCode 'git rev-parse HEAD'
+    $releaseDirectory = Get-ReleaseDirectory $Version
+
+    Invoke-Tests "$releaseDirectory-tests"
+    if (Test-Path -LiteralPath $releaseDirectory) {
+        Remove-Item -LiteralPath $releaseDirectory -Recurse -Force
     }
 
-    $releaseDirectory = Join-Path $root "artifacts\release\$tag"
-    $appDirectory = Join-Path $releaseDirectory 'app'
-    $zipPath = Join-Path $releaseDirectory "CelloManager-$version-win-x64.zip"
-    $notesPath = Join-Path $releaseDirectory 'notes.md'
+    foreach ($package in $packages) {
+        $appDirectory = Join-Path $releaseDirectory "app-$($package.Runtime)"
+        Publish-App $package $appDirectory $Version
+        New-Package $appDirectory (Get-ZipPath $package $Version)
+    }
 
-    Invoke-Tests (Join-Path $root "artifacts\release\$tag-tests")
-    Publish-App $releaseDirectory $appDirectory $version
-    New-Package $appDirectory $zipPath $notesPath $notes
-    Test-App $zipPath $releaseDirectory
+    [IO.File]::WriteAllText((Join-Path $releaseDirectory 'notes.md'), $notes)
+    [IO.File]::WriteAllText((Join-Path $releaseDirectory 'commit.txt'), "$commit`n")
+    Test-App (Get-ZipPath $windowsPackage $Version) $releaseDirectory
+}
 
+function Write-Summary([string]$Version) {
+    foreach ($package in $packages) {
+        $zip = Get-ZipPath $package $Version
+        Write-Host "ZIP: $zip"
+        Write-Host "Size: $((Get-Item -LiteralPath $zip).Length) bytes"
+        Write-Host "SHA-256: $(Get-Checksum $zip)"
+    }
+}
+
+function Invoke-Release {
+    $version = Get-ReleaseVersion
     if ($Upload) {
-        Publish-Release $version $zipPath $notesPath
+        Assert-UploadAllowed "v$version"
+    }
+
+    if ($Phase -eq 'All') {
+        Assert-WslAvailable
+    }
+
+    if ($Phase -ne 'Publish') {
+        Build-Release $version
+    }
+
+    if ($Phase -eq 'All') {
+        Test-LinuxApp (Get-ZipPath $linuxPackage $version) $version
+    }
+
+    Write-Summary $version
+    if ($Upload -and $Phase -ne 'Build') {
+        Publish-Release $version
         return
     }
 
-    Write-Host "ZIP: $zipPath"
-    Write-Host "Size: $((Get-Item -LiteralPath $zipPath).Length) bytes"
-    Write-Host "SHA-256: $((Get-FileHash -LiteralPath $zipPath -Algorithm SHA256).Hash)"
     Write-Host 'Nothing was uploaded.'
 }
 

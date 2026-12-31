@@ -1,7 +1,6 @@
 using System.Globalization;
 using System.IO.Compression;
 using System.Security.Cryptography;
-using System.Text.RegularExpressions;
 using ColloManager.Services.Logic.Updates;
 using Microsoft.Extensions.Logging;
 
@@ -14,7 +13,7 @@ namespace CelloManager.Core.Logic.Updates;
 /// <param name="space">Measures the file system of a folder.</param>
 /// <param name="timeProvider">Clock.</param>
 /// <param name="logger">Receives problems of the clean-up.</param>
-public sealed partial class UpdateInstaller(
+public sealed class UpdateInstaller(
     Installation installation,
     ServerPlatform platform,
     string databaseDirectory,
@@ -94,6 +93,7 @@ public sealed partial class UpdateInstaller(
         await Verify(release, package, progress, cancellationToken).ConfigureAwait(false);
         string content = await Extract(package, progress, cancellationToken).ConfigureAwait(false);
         CheckContent(content, release.Version.ToString(3));
+        AllowExecution(content, release.Version.ToString(3));
         Switch(content, release.Version.ToString(3));
     }
 
@@ -101,8 +101,10 @@ public sealed partial class UpdateInstaller(
     {
         long program = release.Size * SpaceFactor;
         long databases = Directory.Exists(databaseDirectory) ? new DirectoryInfo(databaseDirectory).EnumerateFiles("*.db*").Sum(file => file.Length) * DatabaseCopies : 0;
-        bool isSameDrive = string.Equals(Path.GetPathRoot(installation.RootDirectory), Path.GetPathRoot(Path.GetFullPath(databaseDirectory)), StringComparison.OrdinalIgnoreCase);
-        if(space(installation.RootDirectory).Available < (isSameDrive ? program + databases : program) || space(databaseDirectory).Available < databases)
+        FolderSpace programSpace = space(installation.RootDirectory);
+        FolderSpace databaseSpace = space(databaseDirectory);
+        bool isShared = string.Equals(programSpace.FileSystem, databaseSpace.FileSystem, StringComparison.Ordinal);
+        if(programSpace.Available < (isShared ? program + databases : program) || databaseSpace.Available < databases)
         {
             long megabytes = (program + databases + 999_999) / 1_000_000;
             throw new UpdateException(
@@ -150,19 +152,27 @@ public sealed partial class UpdateInstaller(
 
     private void CheckContent(string content, string version)
     {
-        string script = Path.Combine(content, Installation.StartScriptName);
+        string script = Path.Combine(content, platform.StartScriptName);
         string program = Path.Combine(content, Installation.VersionsFolder, version);
-        string[] required = [script, Path.Combine(program, Installation.ExecutableName), Path.Combine(program, "wwwroot", "index.html")];
+        string[] required = [script, Path.Combine(program, platform.ExecutableName), Path.Combine(program, "wwwroot", "index.html")];
         if(!Array.TrueForAll(required, File.Exists))
         {
             throw new UpdateException($"Das heruntergeladene ZIP ist unvollständig. {NothingChanged} Bitte das Update später noch einmal starten.");
         }
 
-        Match match = StartScriptPattern().Match(FileRetry.Run(() => File.ReadAllText(script)));
-        if(match.Success && int.Parse(match.Groups[1].Value, CultureInfo.InvariantCulture) > installation.StartScript)
+        if(platform.ReadScriptNumber(FileRetry.Run(() => File.ReadAllText(script))) > installation.StartScript)
         {
             throw new UpdateException($"Die neue Version braucht ein neueres Startskript. {NothingChanged} Bitte die neue Version von Hand installieren, wie in LIESMICH.txt beschrieben.");
         }
+    }
+
+    // The ZIP contains no permissions, and the running version starts the new one without the start script.
+    private void AllowExecution(string content, string version)
+    {
+        if(OperatingSystem.IsWindows()) return;
+
+        string program = Path.Combine(content, Installation.VersionsFolder, version, platform.ExecutableName);
+        File.SetUnixFileMode(program, File.GetUnixFileMode(program) | UnixFileMode.UserExecute | UnixFileMode.GroupExecute | UnixFileMode.OtherExecute);
     }
 
     /// <summary>From the stored state on, the next start is the first start of the new version.</summary>
@@ -225,7 +235,4 @@ public sealed partial class UpdateInstaller(
 
     private static UpdateException CreateInterrupted(Exception exception)
         => new($"Der Download wurde unterbrochen. {NothingChanged} Bitte die Internetverbindung prüfen und das Update noch einmal starten.", exception);
-
-    [GeneratedRegex(@"^set ""CELLOMANAGER_STARTSKRIPT=(\d{1,6})""\s*$", RegexOptions.Multiline, 1000)]
-    private static partial Regex StartScriptPattern();
 }

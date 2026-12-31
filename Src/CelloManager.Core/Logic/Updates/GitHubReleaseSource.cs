@@ -81,11 +81,11 @@ public sealed partial class GitHubReleaseSource(HttpClient client, ServerPlatfor
         return request;
     }
 
-    private static ReleaseInfo? Convert(GitHubRelease release)
+    private ReleaseInfo? Convert(GitHubRelease release)
     {
         if(release.Draft || release.Prerelease || release.TagName is not ['v', .. string number] || !Installation.IsVersion(number)) return null;
 
-        string name = $"CelloManager-{number}-win-x64.zip";
+        string name = $"CelloManager-{number}-{platform.Runtime}.zip";
         GitHubAsset? asset = release.Assets?.FirstOrDefault(item => string.Equals(item.Name, name, StringComparison.Ordinal));
         if(asset is not { State: "uploaded", Size: > 0, Digest: { } digest } || !DigestPattern().IsMatch(digest)) return null;
 
@@ -100,7 +100,14 @@ public sealed partial class GitHubReleaseSource(HttpClient client, ServerPlatfor
             new Uri($"{releases}/download/{release.TagName}/{name}"),
             asset.Size,
             digest[DigestPrefix.Length..],
-            StartScriptPattern().Match(notes) is { Success: true } match ? int.Parse(match.Groups[1].Value, CultureInfo.InvariantCulture) : 0);
+            ReadScriptNumber(notes, asset.Label));
+    }
+
+    // Linux does not use the notes: installed Windows versions remove only their own marker and would show a second one to their users.
+    private int ReadScriptNumber(string notes, string? label)
+    {
+        Match match = platform == ServerPlatform.Windows ? StartScriptPattern().Match(notes) : LabelPattern().Match(label ?? string.Empty);
+        return match.Success ? int.Parse(match.Groups[1].Value, CultureInfo.InvariantCulture) : 0;
     }
 
     private static string CleanNotes(string notes)
@@ -112,10 +119,13 @@ public sealed partial class GitHubReleaseSource(HttpClient client, ServerPlatfor
     [GeneratedRegex(@"<!--\s*Startskript:\s*(\d{1,6})\s*-->", RegexOptions.None, 1000)]
     private static partial Regex StartScriptPattern();
 
+    [GeneratedRegex(@"\(Startskript (\d{1,6})\)\s*\z", RegexOptions.None, 1000)]
+    private static partial Regex LabelPattern();
+
     [GeneratedRegex(@"\Asha256:[0-9a-fA-F]{64}\z", RegexOptions.None, 1000)]
     private static partial Regex DigestPattern();
 
     private sealed record GitHubRelease(string? TagName, bool Draft, bool Prerelease, DateTimeOffset? PublishedAt, string? Body, GitHubAsset[]? Assets);
 
-    private sealed record GitHubAsset(string? Name, string? State, long Size, string? Digest);
+    private sealed record GitHubAsset(string? Name, string? Label, string? State, long Size, string? Digest);
 }

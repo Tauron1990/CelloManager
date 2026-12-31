@@ -56,18 +56,18 @@ Eine neue Version einzuspielen erfordert bisher viele Handgriffe am Server-PC. C
 
 Alle Anforderungen gelten unter Linux ebenso, sofern hier nichts anderes steht. „Startskript“ meint dort `cellomanager-starten.sh`.
 
-- **R24 (approved):** Jeder Release enthält zwei ZIPs, eines für Windows und eines für Linux, beide für 64-Bit-Prozessoren von Intel und AMD (x64). Es erscheinen immer beide oder keines. Jedes wurde vorher auf seinem System gestartet und geprüft.
-- **R25 (approved):** Der Server bietet nur das ZIP seines eigenen Systems an. Bereits installierte Windows-Versionen finden und installieren neue Versionen unverändert.
-- **R26 (approved):** Das ZIP für Linux ist wie in R14 aufgebaut, mit `cellomanager-starten.sh` statt `CelloManager starten.cmd` und zusätzlich einer Vorlage für den systemd-Dienst. Nach dem Entpacken startet `sh cellomanager-starten.sh` das Programm, ohne dass Dateirechte von Hand geändert werden.
-- **R27 (approved):** Das Startskript zeigt die Adressen, macht den Server auf Port 5000 im Netzwerk erreichbar, gibt Argumente weiter und startet keinen zweiten Server, wie unter Windows ([Serverbetrieb](server-operation.md), R1 bis R4). Es wartet nie auf eine Eingabe, damit es auch ohne Terminal läuft.
-- **R28 (approved):** Fehlt die Systembibliothek `libicu`, nennt das Startskript sie samt Hinweis auf die Anleitung und bricht ab.
-- **R29 (approved):** CelloManager läuft wahlweise im Terminal oder als systemd-Dienst des Benutzers, der es installiert hat. Der Dienst startet nach dem Hochfahren ohne Anmeldung. Das Update funktioniert in beiden Fällen gleich; der Dienst gilt dabei durchgehend als gestartet.
-- **R30 (approved):** Beim Beenden mit Strg+C, beim Schließen des Terminals und beim Anhalten des Dienstes werden angenommene Änderungen gespeichert, und es bleibt kein Prozess zurück. Ein noch nicht bestätigtes Update wird beim nächsten Start fortgesetzt.
-- **R31 (approved):** Das Einspielen braucht keine Administratorrechte. Nötig sind sie nur bei der Einrichtung, um `libicu` zu installieren und je nach System die Firewall und den Start ohne Anmeldung freizugeben.
-- **R32 (approved):** Meldungen der Oberfläche und des Servers nennen das Startskript des Systems, auf dem der Server läuft, nicht das des Browsers.
-- **R33 (approved):** Der freie Speicherplatz (R9) wird auf den Dateisystemen geprüft, auf denen Programm und Daten tatsächlich liegen, auch wenn zum Beispiel `/home` ein eigenes ist.
-- **R34 (approved):** Braucht eine Version nur auf einem der beiden Systeme ein neueres Startskript (R21), bleibt das Einspielen per Klick auf dem anderen möglich.
-- **R35 (approved):** `LIESMICH.txt` beschreibt für Linux Installation, Start, Einrichtung des Dienstes, Datensicherung und Update.
+- **R24:** Jeder Release enthält zwei ZIPs, eines für Windows und eines für Linux, beide für 64-Bit-Prozessoren von Intel und AMD (x64). Es erscheinen immer beide oder keines. Jedes wurde vorher auf seinem System gestartet und geprüft.
+- **R25:** Der Server bietet nur das ZIP seines eigenen Systems an. Bereits installierte Windows-Versionen finden und installieren neue Versionen unverändert.
+- **R26:** Das ZIP für Linux ist wie in R14 aufgebaut, mit `cellomanager-starten.sh` statt `CelloManager starten.cmd` und zusätzlich einer Vorlage für den systemd-Dienst. Nach dem Entpacken startet `sh cellomanager-starten.sh` das Programm, ohne dass Dateirechte von Hand geändert werden.
+- **R27:** Das Startskript zeigt die Adressen, macht den Server auf Port 5000 im Netzwerk erreichbar, gibt Argumente weiter und startet keinen zweiten Server, wie unter Windows ([Serverbetrieb](server-operation.md), R1 bis R4). Es wartet nie auf eine Eingabe, damit es auch ohne Terminal läuft.
+- **R28:** Fehlt die Systembibliothek `libicu`, nennt das Startskript sie samt Hinweis auf die Anleitung und bricht ab.
+- **R29:** CelloManager läuft wahlweise im Terminal oder als systemd-Dienst des Benutzers, der es installiert hat. Der Dienst startet nach dem Hochfahren ohne Anmeldung. Das Update funktioniert in beiden Fällen gleich; der Dienst gilt dabei durchgehend als gestartet.
+- **R30:** Beim Beenden mit Strg+C, beim Schließen des Terminals und beim Anhalten des Dienstes werden angenommene Änderungen gespeichert, und es bleibt kein Prozess zurück. Ein noch nicht bestätigtes Update wird beim nächsten Start fortgesetzt.
+- **R31:** Das Einspielen braucht keine Administratorrechte. Nötig sind sie nur bei der Einrichtung, um `libicu` zu installieren und je nach System die Firewall und den Start ohne Anmeldung freizugeben.
+- **R32:** Meldungen der Oberfläche und des Servers nennen das Startskript des Systems, auf dem der Server läuft, nicht das des Browsers.
+- **R33:** Der freie Speicherplatz (R9) wird auf den Dateisystemen geprüft, auf denen Programm und Daten tatsächlich liegen, auch wenn zum Beispiel `/home` ein eigenes ist.
+- **R34:** Braucht eine Version nur auf einem der beiden Systeme ein neueres Startskript (R21), bleibt das Einspielen per Klick auf dem anderen möglich.
+- **R35:** `LIESMICH.txt` beschreibt für Linux Installation, Start, Einrichtung des Dienstes, Datensicherung und Update.
 
 ## Fehler- und Grenzfälle
 
@@ -83,18 +83,18 @@ Alle Anforderungen gelten unter Linux ebenso, sofern hier nichts anderes steht. 
 | Browser war während des Updates geschlossen | Er lädt beim nächsten Öffnen die neue Oberfläche |
 | Die gescheiterte Version ist weiterhin die neueste | Der Tab nennt den Fehlschlag; ein neuer Versuch beginnt nur durch einen Klick, nie automatisch |
 | Auch die vorherige Version startet nicht | Das Startfenster zeigt den Fehler und den Ort der Sicherung; es gibt keine Neustart-Schleife |
-| (approved) Linux: `libicu` fehlt | Verständliche Meldung und Abbruch (R28); im Dienst steht sie im Systemprotokoll |
-| (approved) Linux: Das Startskript wird aufgerufen, während der Dienst läuft | Kein zweiter Server; das Skript nennt die Adresse |
-| (approved) Linux: Der Dienst wird während des ersten Starts einer neuen Version angehalten | Das Update bleibt offen und geht beim nächsten Start weiter |
-| (approved) Linux: Der Programmordner gehört einem anderen Benutzer | Abbruch vor dem Neustart mit Meldung zu den Schreibrechten |
-| (approved) Linux: Beide Versionen starten nicht | Der Dienst gilt als fehlgeschlagen und startet nicht von selbst neu |
+| Linux: `libicu` fehlt | Verständliche Meldung und Abbruch (R28); im Dienst steht sie im Systemprotokoll |
+| Linux: Das Startskript wird aufgerufen, während der Dienst läuft | Kein zweiter Server; das Skript nennt die Adresse |
+| Linux: Der Dienst wird während des ersten Starts einer neuen Version angehalten | Das Update bleibt offen und geht beim nächsten Start weiter |
+| Linux: Der Programmordner gehört einem anderen Benutzer | Abbruch vor dem Neustart mit Meldung zu den Schreibrechten |
+| Linux: Beide Versionen starten nicht | Der Dienst gilt als fehlgeschlagen und startet nicht von selbst neu |
 
 ## Daten
 
 - Installationsordner: Programmversionen, Kennzeichnung der aktiven Version, Ergebnis des letzten Updates.
 - Datenbankordner: Unterordner mit den automatischen Sicherungen. Das Schema der Datenbank ändert sich nicht.
 - An GitHub geht nur die Abfrage mit einer allgemeinen Programmkennung, keine Bestandsdaten.
-- (approved) Unter Linux liegen die Daten normalerweise in `~/.config/Tauron/CelloManager` des Benutzers, der den Server startet.
+- Unter Linux liegen die Daten normalerweise in `~/.config/Tauron/CelloManager` des Benutzers, der den Server startet.
 
 ## Abgrenzung
 
@@ -103,8 +103,8 @@ Alle Anforderungen gelten unter Linux ebenso, sofern hier nichts anderes steht. 
 - Keine Teil-Downloads, keine Vorabversionen, keine Proxy-Einstellungen, kein Hochladen eines ZIP.
 - Version 2.1.0 kann sich nicht selbst aktualisieren; der Umstieg erfolgt einmal von Hand.
 - Die Prüfsumme schützt vor beschädigten Downloads, nicht vor einem übernommenen GitHub-Konto. Eine Signatur ist nicht vorgesehen.
-- (approved) Linux: kein arm64, kein Paket für eine Distribution (deb, rpm, Snap), kein Container, kein macOS.
-- (approved) Kein Umzug der Daten zwischen Windows und Linux durch das Programm.
+- Linux: kein arm64, kein Paket für eine Distribution (deb, rpm, Snap), kein Container, kein macOS.
+- Kein Umzug der Daten zwischen Windows und Linux durch das Programm.
 
 ## Entscheidungen
 
@@ -115,11 +115,11 @@ Alle Anforderungen gelten unter Linux ebenso, sofern hier nichts anderes steht. 
 - Gewählt: Jeder darf nach Rückfrage auslösen. Verworfen: nur am Server-PC. Grund: Installiert wird nur die veröffentlichte Version, möglicher Schaden ist eine kurze Unterbrechung.
 - Gewählt: Rückweg nur vor dem ersten bereiten Start. Grund: Später würde die Sicherung neue Buchungen überschreiben.
 - Gewählt: Die Logik liegt möglichst im testbaren Server, das Startskript bleibt eine kleine ASCII-Batchdatei. Verworfen: PowerShell. Grund: Bitdefender hat eine frühere PowerShell-Fassung in Quarantäne verschoben.
-- (approved) Gewählt: nur x64. Verworfen: zusätzlich arm64. Grund: Es würde jeden Release verlängern und einen weiteren Testrechner brauchen.
-- (approved) Gewählt: `libicu` wird vorausgesetzt. Verworfen: mitliefern. Grund: Das System hält die Bibliothek aktuell, und das ZIP bleibt kleiner.
-- (approved) Gewählt: Skript und wahlweise systemd. Verworfen: nur das Skript. Grund: Ein Linux-Server soll nach dem Hochfahren ohne Anmeldung laufen.
-- (approved) Gewählt: Dienst des Benutzers. Verworfen: systemweiter Dienst. Grund: Programm und Daten gehören diesem Benutzer, und das Update kommt ohne Administratorrechte aus.
-- (approved) Gewählt: Der Dienst startet nach einem Fehler nicht von selbst neu. Verworfen: automatischer Neustart. Grund: Unter Windows geschieht das auch nicht, und eine Neustart-Schleife ist ausgeschlossen.
+- Gewählt: nur x64. Verworfen: zusätzlich arm64. Grund: Es würde jeden Release verlängern und einen weiteren Testrechner brauchen.
+- Gewählt: `libicu` wird vorausgesetzt. Verworfen: mitliefern. Grund: Das System hält die Bibliothek aktuell, und das ZIP bleibt kleiner.
+- Gewählt: Skript und wahlweise systemd. Verworfen: nur das Skript. Grund: Ein Linux-Server soll nach dem Hochfahren ohne Anmeldung laufen.
+- Gewählt: Dienst des Benutzers. Verworfen: systemweiter Dienst. Grund: Programm und Daten gehören diesem Benutzer, und das Update kommt ohne Administratorrechte aus.
+- Gewählt: Der Dienst startet nach einem Fehler nicht von selbst neu. Verworfen: automatischer Neustart. Grund: Unter Windows geschieht das auch nicht, und eine Neustart-Schleife ist ausgeschlossen.
 
 ## Offene Fragen
 

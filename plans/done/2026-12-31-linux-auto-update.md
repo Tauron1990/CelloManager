@@ -112,7 +112,7 @@ dotnet test --project .\Src\CelloManager.UI.Hosting\CelloManager.UI.Hosting.Test
 
 All projects compile after every step. The numbers of failing Core tests were measured by replaying the steps.
 
-### [ ] Step 1: Know the system of the server
+### [x] Step 1: Know the system of the server
 
 - **Files:** `ServerPlatform.cs`, `GitHubReleaseSource.cs`, `Installation.cs`, `UpdateInstaller.cs`, `UpdateManager.cs`, `VersionLauncher.cs` in `Src/CelloManager.Core/Logic/Updates` (modify); `UpdateStart.cs` of the host (modify)
 - **Change:**
@@ -131,7 +131,7 @@ All projects compile after every step. The numbers of failing Core tests were me
 - **Run:** the Core command
 - **Expected:** 25 failures: `FolderSpaceTests` (3), `LinuxStartScriptTests` (14), `UpdateSupervisorStopTests` (4), and in `ServerPlatformTests` the 4 results that need the files of step 5. No warning CS9113 any more.
 
-### [ ] Step 2: Measure the real file systems and find the data folder
+### [x] Step 2: Measure the real file systems and find the data folder
 
 - **Files:** `FolderSpace.cs`, `UpdateModule.cs` in `Src/CelloManager.Core/Logic/Updates`, `Src/CelloManager.Data/DataOperationManager.cs`, `Src/CelloManager.Core/Logic/Foil/ImportFileResolver.cs` (modify)
 - **Change:**
@@ -147,7 +147,7 @@ All projects compile after every step. The numbers of failing Core tests were me
 - **Run:** the Core command
 - **Expected:** 22 failures; `FolderSpaceTests` pass.
 
-### [ ] Step 3: End in an orderly way at any moment
+### [x] Step 3: End in an orderly way at any moment
 
 - **Files:** `VersionLauncher.cs`, `UpdateSupervisor.cs` in `Src/CelloManager.Core/Logic/Updates`, `Program.cs`, `UpdateStart.cs` of the host (modify), `StopSignals.cs` of the host (create)
 - **Change:**
@@ -181,7 +181,7 @@ All projects compile after every step. The numbers of failing Core tests were me
 - **Run:** the Core and the Hosting command
 - **Expected:** Core 18 failures (`LinuxStartScriptTests` and 4 in `ServerPlatformTests`); Hosting 248 passed, none skipped.
 
-### [ ] Step 4: Name the start script of the server in the browser
+### [x] Step 4: Name the start script of the server in the browser
 
 - **Files:** `Src/CelloManager.UI/ViewModels/Updates/UpdateViewModel.cs` (modify)
 - **Change:** the text for `UpdateObstacle.NotStartedByScript` in `ObstacleText` contains `Status.StartScriptName` instead of the fixed name.
@@ -189,7 +189,7 @@ All projects compile after every step. The numbers of failing Core tests were me
 - **Run:** the UI command
 - **Expected:** 285 passed.
 
-### [ ] Step 5: Start script and service for Linux
+### [x] Step 5: Start script and service for Linux
 
 - **Files:** `scripts/deployment/cellomanager-starten.sh`, `scripts/deployment/cellomanager.service` (create)
 - **Read first:** `scripts/deployment/CelloManager starten.cmd`, `Src/CelloManager.Core.Tests/Updates/linux-start-script-tests.sh`
@@ -288,7 +288,7 @@ All projects compile after every step. The numbers of failing Core tests were me
 - **Run:** the Core command
 - **Expected:** 402 total, 0 failed, 6 skipped. No case of `LinuxStartScriptTests` is skipped, except `names-missing-libicu` if libicu is installed in WSL and `reports-a-foreign-folder` if its default user is not root.
 
-### [ ] Step 6: Build and check both ZIPs
+### [x] Step 6: Build and check both ZIPs
 
 - **Files:** `scripts/New-Release.ps1` (modify)
 - **Read first:** `scripts/Test-LinuxRelease.sh`
@@ -333,7 +333,7 @@ All projects compile after every step. The numbers of failing Core tests were me
 - **Expected:** exit code 0; the output contains `Smoke test passed.`, `The Linux ZIP has passed all checks.` and `Nothing was uploaded.` The release folder has two ZIPs, each with a `.checked` file.
 - **Then:** in a temporary script outside the repository, load only the functions and `$packages` of `New-Release.ps1`, replace `Assert-CleanAndPushed` and `gh` by functions that return the commit of `commit.txt` and print their arguments, and call `Publish-Release`. Expected: one call with both ZIPs and the label; with a changed proof, a missing proof and another commit it throws each time without calling `gh`.
 
-### [ ] Step 7: Check each ZIP on its system in GitHub Actions
+### [x] Step 7: Check each ZIP on its system in GitHub Actions
 
 - **Files:** `.github/workflows/release.yml` (modify)
 - **Change:** three jobs instead of one. Triggers, input `upload` and `concurrency` stay. The permission at the top becomes `contents: read`; only `publish` gets `contents: write`.
@@ -354,7 +354,7 @@ All projects compile after every step. The numbers of failing Core tests were me
 - **Run:** `wsl --exec python3 -c "import yaml; print(list(yaml.safe_load(open('.github/workflows/release.yml', encoding='utf-8'))['jobs']))"`
 - **Expected:** `['build', 'linux', 'publish']`. If the module `yaml` is missing, report the check as open.
 
-### [ ] Step 8: Documentation
+### [x] Step 8: Documentation
 
 - **Files:** `README.md`, `CHANGELOG.md`, `docs/features/server-operation.md`, `Src/CelloManager.UI.Hosting/README.md`, `AGENTS.md`, `Workflow.md` (modify)
 - **Change:**
@@ -376,7 +376,7 @@ All projects compile after every step. The numbers of failing Core tests were me
 - **Run:** `git diff --check`
 - **Expected:** no output.
 
-### [ ] Step 9: Check everything
+### [x] Step 9: Check everything
 
 - **Run:** `dotnet build .\CelloManager.slnx`, the four test commands, `git diff --stat 5c34b1d60c92251542ab1593865c4ee166822007 -- Src/CelloManager.Core.Tests Src/ColloManager.Services.Tests Src/CelloManager.UI.Tests Src/CelloManager.UI.Hosting/CelloManager.UI.Hosting.Tests scripts/Test-LinuxRelease.sh .gitattributes`, and a search for `NotImplementedException` in `Src/CelloManager.Core/Logic/Updates`
 - **Expected:** no new warnings; the numbers "Failing after" of the table; the diff and the search print nothing.
@@ -415,9 +415,9 @@ If another model implements the plan, name that model in the trailer.
 
 ## Completion checklist
 
-- [ ] R25, R27, R28, R30, R32 to R34 and the failure cases: Core and UI tests without unexpected skips
-- [ ] R24, R26: `New-Release.ps1` without `-Upload` and the guards of `Publish-Release`
+- [x] R25, R27, R28, R30, R32 to R34 and the failure cases: Core and UI tests without unexpected skips
+- [x] R24, R26: `New-Release.ps1` without `-Upload` and the guards of `Publish-Release`
 - [ ] R24: first run of the workflow (open until the merge)
-- [ ] R29, R31: service check in WSL; start after booting manually
-- [ ] R35: `README.md` reviewed against step 8
-- [ ] Protected tests unchanged, no stub left, nothing outside the scope changed
+- [x] R29, R31: service check in WSL; start after booting manually
+- [x] R35: `README.md` reviewed against step 8
+- [x] Protected tests unchanged, no stub left, nothing outside the scope changed

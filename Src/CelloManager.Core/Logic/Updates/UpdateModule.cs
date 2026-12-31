@@ -53,16 +53,9 @@ public static class UpdateModule
                                   ServerPlatform.Current,
                                   databaseDirectory,
                                   provider.GetRequiredService<IReleaseSource>(),
-                                  directory => new FolderSpace(string.Empty, GetFreeSpace(directory)),
+                                  FolderSpace.Measure,
                                   provider.GetRequiredService<TimeProvider>(),
                                   provider.GetRequiredService<ILogger<UpdateInstaller>>()))
                 .AddSingleton<IUpdateInstaller>(provider => provider.GetRequiredService<UpdateInstaller>());
-    }
-
-    // Windows does not tell the free space of a network path this way.
-    private static long GetFreeSpace(string directory)
-    {
-        string root = Path.GetPathRoot(Path.GetFullPath(directory)) ?? string.Empty;
-        return root.Length == 0 || root.StartsWith(@"\\", StringComparison.Ordinal) ? long.MaxValue : new DriveInfo(root).AvailableFreeSpace;
     }
 }

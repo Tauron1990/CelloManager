@@ -19,19 +19,19 @@ public static class UpdateStart
     }
 
     /// <summary>Returns the exit code of the program, or null if the server has to start.</summary>
-    public static async Task<int?> Run(StartMode mode, Installation? installation, string? databaseDirectory, string[] args)
+    public static async Task<int?> Run(StartMode mode, Installation? installation, string? databaseDirectory, string[] args, CancellationToken stopSignal)
     {
         if(installation is null || mode is StartMode.Normal or StartMode.FirstStart) return null;
 
-        if(mode == StartMode.Supervise) return await Supervise(installation, databaseDirectory, args).ConfigureAwait(false);
+        if(mode == StartMode.Supervise) return await Supervise(installation, databaseDirectory, args, stopSignal).ConfigureAwait(false);
 
-        await Console.Error.WriteLineAsync($"FEHLER: Ein Update ist noch nicht abgeschlossen. Bitte CelloManager mit \"{Installation.StartScriptName}\" starten.").ConfigureAwait(false);
+        await Console.Error.WriteLineAsync($"FEHLER: Ein Update ist noch nicht abgeschlossen. Bitte CelloManager mit \"{ServerPlatform.Current.StartScriptName}\" starten.").ConfigureAwait(false);
         return 1;
     }
 
-    private static async Task<int> Supervise(Installation installation, string? databaseDirectory, string[] args)
+    private static async Task<int> Supervise(Installation installation, string? databaseDirectory, string[] args, CancellationToken stopSignal)
     {
-        using CancellationTokenSource stopping = new();
+        using CancellationTokenSource stopping = CancellationTokenSource.CreateLinkedTokenSource(stopSignal);
         using PosixSignalRegistration interrupt = PosixSignalRegistration.Create(PosixSignal.SIGINT, Stop);
         using PosixSignalRegistration close = PosixSignalRegistration.Create(PosixSignal.SIGHUP, Stop);
         using PosixSignalRegistration terminate = PosixSignalRegistration.Create(PosixSignal.SIGTERM, Stop);
@@ -60,10 +60,23 @@ public static class UpdateStart
         }
     }
 
-    // The start script hides the standard output.
+    // The file comes first, because the error output fails after the terminal was closed.
     private static void Report(Installation installation, string message)
     {
-        Console.Error.WriteLine(message);
+        AppendToLog(installation, message);
+        try
+        {
+            // The start script hides the standard output.
+            Console.Error.WriteLine(message);
+        }
+        catch (IOException)
+        {
+            // The message is already in the file.
+        }
+    }
+
+    private static void AppendToLog(Installation installation, string message)
+    {
         try
         {
             Directory.CreateDirectory(installation.LogDirectory);
@@ -72,7 +85,7 @@ public static class UpdateStart
         }
         catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
         {
-            // The message is already visible in the window.
+            // The message is still shown in the window.
         }
     }
 }

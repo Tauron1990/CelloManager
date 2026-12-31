@@ -2,12 +2,14 @@
 
 CelloManager verwaltet Folienbestände, Preise und Bestellungen. Das Programm läuft auf einem einzigen PC, dem **Server-PC**. Alle anderen bedienen es im Browser, zum Beispiel mit Edge, Chrome oder Firefox.
 
-Diese Anleitung erklärt Schritt für Schritt, wie Sie CelloManager einrichten und starten.
+Diese Anleitung erklärt Schritt für Schritt, wie Sie CelloManager unter Windows einrichten und starten. Der Server-PC kann auch unter Linux laufen; das beschreibt der Abschnitt "Linux".
 
 ## Was Sie brauchen
 
 - einen PC mit 64-Bit-Windows 10 oder 11, der eingeschaltet bleibt, solange gearbeitet wird
 - ein normales Windows-Benutzerkonto
+
+Stattdessen ist auch ein Rechner mit Linux möglich. Was Sie dafür brauchen, steht im Abschnitt "Linux".
 
 Weitere Programme sind nicht nötig. Administratorrechte brauchen Sie nur an einer Stelle: wenn auch andere Rechner auf CelloManager zugreifen sollen (siehe "Firewall freigeben").
 
@@ -143,6 +145,104 @@ So geht es auch ohne den Klick, zum Beispiel wenn der Server-PC keinen Zugang zu
 1. Beenden Sie CelloManager und sichern Sie die Daten. Bei diesem Weg legt CelloManager keine automatische Sicherung an.
 2. Laden Sie die neue Version herunter, wie unter "Installieren" beschrieben.
 3. Entpacken Sie das ZIP in den vorhandenen Programmordner und wählen Sie "Dateien im Ziel ersetzen". Eine eigene `appsettings.json` neben `CelloManager starten.cmd` bleibt erhalten.
+4. Starten Sie CelloManager.
+
+## Linux
+
+Dieser Abschnitt richtet sich an Personen, die mit dem Terminal vertraut sind. Er ersetzt für Linux die Abschnitte 1 bis 7. Im Browser bedienen Sie CelloManager genauso wie unter Windows.
+
+### Voraussetzungen
+
+- ein 64-Bit-Prozessor von Intel oder AMD
+- die Systembibliothek `libicu`
+
+Fehlt `libicu`, installieren Sie die Bibliothek einmalig mit Administratorrechten, zum Beispiel unter Debian und Ubuntu:
+
+```sh
+sudo apt install libicu-dev
+```
+
+Unter Fedora:
+
+```sh
+sudo dnf install libicu
+```
+
+### Installieren
+
+1. Öffnen Sie die Seite https://github.com/Tauron1990/CelloManager/releases/latest und laden Sie unter "Assets" die Datei herunter, deren Name mit `linux-x64.zip` endet.
+2. Melden Sie sich mit dem Benutzer an, der CelloManager später ausführt. Ihm muss der Programmordner gehören, sonst funktioniert das Update nicht.
+3. Entpacken Sie die Datei, zum Beispiel für Version 3.1.0:
+
+```sh
+unzip CelloManager-3.1.0-linux-x64.zip -d ~/CelloManager
+```
+
+Ändern Sie im Ordner `Versionen` nichts von Hand. Dateirechte müssen Sie nicht anpassen. Eine eigene `appsettings.json` gehört neben `cellomanager-starten.sh`.
+
+### Im Terminal starten und beenden
+
+```sh
+sh ~/CelloManager/cellomanager-starten.sh
+```
+
+Das Terminal zeigt die Adressen für diesen PC und für andere Rechner. Lassen Sie es geöffnet, solange CelloManager gebraucht wird. Mit Strg+C oder durch Schließen des Terminals beenden Sie es.
+
+### Als Dienst einrichten
+
+Als Dienst läuft CelloManager ohne Terminal. Der Dienst gehört Ihrem Benutzer. Läuft CelloManager noch im Terminal, beenden Sie es zuerst. Führen Sie dann diese Befehle aus:
+
+```sh
+mkdir -p ~/.config/systemd/user
+cp ~/CelloManager/cellomanager.service ~/.config/systemd/user/
+systemctl --user daemon-reload
+systemctl --user enable --now cellomanager
+```
+
+Liegt CelloManager in einem anderen Ordner, ändern Sie vor `daemon-reload` den Pfad in der kopierten Datei.
+
+Damit der Dienst nach dem Hochfahren auch ohne Anmeldung startet, ist einmalig dieser Befehl mit Administratorrechten nötig:
+
+```sh
+sudo loginctl enable-linger "$USER"
+```
+
+- Zustand anzeigen: `systemctl --user status cellomanager`
+- Meldungen anzeigen: `journalctl --user -u cellomanager`
+- Beenden: `systemctl --user stop cellomanager`
+- Wieder starten: `systemctl --user start cellomanager`
+
+Nach einem Fehler startet der Dienst nicht von selbst neu. Den Grund nennen die Meldungen.
+
+### Firewall
+
+Ist eine Firewall aktiv, geben Sie den Port 5000 (TCP) frei, zum Beispiel unter Ubuntu:
+
+```sh
+sudo ufw allow 5000/tcp
+```
+
+**Wichtig:** CelloManager hat auch unter Linux keine Anmeldung. Jeder im Netzwerk, der die Adresse kennt, kann Daten ansehen und ändern. Verwenden Sie es nur im internen Netzwerk und richten Sie im Router keine Portfreigabe ins Internet ein.
+
+### Daten sichern
+
+1. Beenden Sie CelloManager im Terminal oder den Dienst.
+2. Kopieren Sie den Ordner `~/.config/Tauron/CelloManager` an einen sicheren Ort.
+3. Starten Sie CelloManager wieder.
+
+Die Daten gehören zu dem Benutzer, der CelloManager startet. Die automatischen Sicherungen vor Updates liegen darin im Ordner `Sicherungen`.
+
+Ein Programm, das Daten zwischen Windows und Linux umzieht, gibt es nicht.
+
+### Aktualisieren
+
+Das Update mit einem Klick funktioniert wie oben unter "Aktualisieren" beschrieben, im Terminal und als Dienst. Voraussetzung ist, dass CelloManager mit `cellomanager-starten.sh` gestartet wurde; der Dienst macht das von selbst.
+
+So geht es von Hand:
+
+1. Beenden Sie CelloManager und sichern Sie die Daten. Bei diesem Weg legt CelloManager keine automatische Sicherung an.
+2. Laden Sie die neue Version herunter und entpacken Sie sie in den vorhandenen Ordner, zum Beispiel mit `unzip -o CelloManager-3.1.0-linux-x64.zip -d ~/CelloManager`.
+3. Nutzen Sie den Dienst und enthält die neue Version eine geänderte `cellomanager.service`, kopieren Sie diese wie beim Einrichten, passen Sie bei Bedarf den Pfad an und führen Sie `systemctl --user daemon-reload` aus.
 4. Starten Sie CelloManager.
 
 ## Hilfe bei Problemen

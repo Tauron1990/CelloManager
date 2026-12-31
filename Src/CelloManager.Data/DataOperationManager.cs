@@ -28,8 +28,9 @@ public sealed partial class DataOperationManager
     {
         get
         {
+            // Without DoNotVerify Linux returns an empty path if the folder does not exist yet.
             string databaseDic = Path.Combine(
-                Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),
+                Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData, Environment.SpecialFolderOption.DoNotVerify),
                 "Tauron", "CelloManager");
             if(!Directory.Exists(databaseDic))
             {

@@ -33,7 +33,7 @@ public sealed class UpdateManager(
     private readonly Lock _lock = new();
     private readonly SemaphoreSlim _checkGate = new(1, 1);
     private readonly BehaviorSubject<UpdateStatus> _status = new(
-        new UpdateStatus(appVersion.ToString(3), Obstacle: GetObstacle(installation, null), LastUpdate: installer.LastUpdate));
+        new UpdateStatus(appVersion.ToString(3), Obstacle: GetObstacle(installation, null), LastUpdate: installer.LastUpdate, StartScriptName: platform.StartScriptName));
 
     private DateTimeOffset? _lastCheck;
     private ReleaseInfo? _release;
@@ -94,7 +94,7 @@ public sealed class UpdateManager(
         {
             UpdateObstacle.None => null,
             UpdateObstacle.StartScriptOutdated => "Die neue Version braucht ein neueres Startskript und muss von Hand installiert werden.",
-            _ => $"CelloManager wurde nicht mit „{Installation.StartScriptName}“ gestartet und kann sich deshalb nicht selbst aktualisieren.",
+            _ => $"CelloManager wurde nicht mit „{platform.StartScriptName}“ gestartet und kann sich deshalb nicht selbst aktualisieren.",
         };
     }
 

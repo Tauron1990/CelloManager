@@ -10,8 +10,6 @@ namespace CelloManager.Core.Logic.Updates;
 public sealed partial record Installation(string RootDirectory, string Version, int StartScript)
 {
     public const string VersionsFolder = "Versionen";
-    public const string ExecutableName = "CelloManager.UI.Hosting.exe";
-    public const string StartScriptName = "CelloManager starten.cmd";
 
     /// <summary>Set by the start script to its own number.</summary>
     public const string StartScriptVariable = "CELLOMANAGER_STARTSKRIPT";
