@@ -247,7 +247,7 @@ public sealed class StartScriptTests : IAsyncDisposable
     /// <summary>Waits until the address answers and the program of the version runs.</summary>
     private async Task WaitForServer(string version, string address)
     {
-        string expected = Path.Combine(Root, "Versionen", version, Installation.ExecutableName);
+        string expected = Path.Combine(Root, "Versionen", version, "CelloManager.UI.Hosting.exe");
         await WaitUntil(async () => await Get(address) is not null
                                  && Process.GetProcessesByName(ProcessName).Any(process => string.Equals(process.MainModule?.FileName, expected, StringComparison.OrdinalIgnoreCase)));
     }

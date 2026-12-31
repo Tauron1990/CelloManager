@@ -136,14 +136,14 @@ public sealed class GitHubReleaseSourceTests
     private static async Task<ReleaseInfo?> Get(FakeHandler handler)
     {
         using HttpClient client = new(handler);
-        return await new GitHubReleaseSource(client).GetLatest(TestContext.Current.CancellationToken);
+        return await new GitHubReleaseSource(client, ServerPlatform.Windows).GetLatest(TestContext.Current.CancellationToken);
     }
 
     private static async Task Download(FakeHandler handler, long size, string file, Action<int> progress)
     {
         ReleaseInfo release = new(new Version(2, 10, 0), "", DateTimeOffset.UnixEpoch, new Uri(Zip), new Uri(Zip), size, Hash, 0);
         using HttpClient client = new(handler);
-        await new GitHubReleaseSource(client).Download(release, file, progress, TestContext.Current.CancellationToken);
+        await new GitHubReleaseSource(client, ServerPlatform.Windows).Download(release, file, progress, TestContext.Current.CancellationToken);
         Assert.Equal(Zip, Assert.Single(handler.Requests).Address);
     }
 

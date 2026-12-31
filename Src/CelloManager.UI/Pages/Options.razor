@@ -7,8 +7,7 @@
 <FlareTabs ActiveKey="@ViewModel?.SelectedTab" ActiveKeyChanged="OnTabSelected">
     <FlareTab Key="@OptionsViewModel.GeneralTab" Label="Allgemein">
         <FlarePaper Outlined Padding="FlareSpacing.Large">
-            <FlareEmptyState Title="Noch keine Optionen vorhanden"
-                             Description="Hier erscheinen künftig die allgemeinen Optionen."/>
+            <AboutPanel/>
         </FlarePaper>
     </FlareTab>
     <FlareTab Key="@OptionsViewModel.CelloManagerTab" Label="Cello Manager">

@@ -1,0 +1,27 @@
+@inherits ReactiveInjectableComponentBase<PdfDownloadViewModel>
+
+<FlareCard Elevation="1" Variant="CardVariant.Elevated">
+    <FlareCardHeader Title="PDF-Download"/>
+    <FlareCardContent>
+        <FlareText>Offene Bestellungen: @(ViewModel?.OpenOrderCount)</FlareText>
+    </FlareCardContent>
+    <FlareCardActions>
+        <FlareStack Gap="FlareSpacing.Small" Align="FlareAlignItems.Stretch">
+            <CommandHelper Command="@ViewModel?.DownloadStockListCommand" Context="cParam">
+                <FlareButton Variant="ButtonVariant.Tonal" OnClick="cParam.OnExecute" Disabled="cParam.IsDisabled">
+                    Bestandsliste
+                </FlareButton>
+            </CommandHelper>
+            <CommandHelper Command="@ViewModel?.DownloadCountListCommand" Context="cParam">
+                <FlareButton Variant="ButtonVariant.Tonal" OnClick="cParam.OnExecute" Disabled="cParam.IsDisabled">
+                    Inventurliste
+                </FlareButton>
+            </CommandHelper>
+            <CommandHelper Command="@ViewModel?.DownloadOrdersCommand" Context="cParam">
+                <FlareButton Variant="ButtonVariant.Tonal" OnClick="cParam.OnExecute" Disabled="cParam.IsDisabled">
+                    Bestellungen
+                </FlareButton>
+            </CommandHelper>
+        </FlareStack>
+    </FlareCardActions>
+</FlareCard>

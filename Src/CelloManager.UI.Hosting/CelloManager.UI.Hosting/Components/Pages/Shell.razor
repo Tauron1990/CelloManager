@@ -1,0 +1,9 @@
+@page "/{*Path}"
+@* Gives every address the page of App.razor. The router there shows the content, or that the address does not exist. *@
+
+@code {
+
+    [Parameter]
+    public string? Path { get; set; }
+
+}

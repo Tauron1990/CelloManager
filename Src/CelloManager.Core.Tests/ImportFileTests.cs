@@ -37,7 +37,7 @@ public sealed class ImportFileTests : IDisposable
     [Fact]
     public void DefaultListContainsTheImportDirectoryBelowDocuments()
     {
-        string expected = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments), "CelloManager", "Import");
+        string expected = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments, Environment.SpecialFolderOption.DoNotVerify), "CelloManager", "Import");
 
         Assert.Equal([expected], new ImportFileResolver().AllowedDirectories);
         Assert.Equal([expected], new ImportFileResolver([" "]).AllowedDirectories);
@@ -77,6 +77,7 @@ public sealed class ImportFileTests : IDisposable
     [Fact]
     public void UncPathIsRejectedWithoutContactingTheHost()
     {
+        Assert.SkipUnless(OperatingSystem.IsWindows(), "Network paths of Windows");
         ImportFileResult result = _resolver.Resolve(@"\\cello-manager.invalid\share\c.json", ".json");
 
         Assert.Equal("outside of the permitted directories", result.RejectionReason);

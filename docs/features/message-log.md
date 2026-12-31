@@ -17,7 +17,7 @@ Der letzte Tab der Optionen heißt „Meldungen“ und ist über `options/messag
 - **R3:** Log-Einträge des Servers ab der Stufe Warnung erscheinen in jedem geöffneten Browser. Frühere Einträge erscheinen nach dem Verbinden.
 - **R4:** Jede Meldung zeigt Zeit (Ortszeit des Browsers), Art („Warnung“ oder „Fehler“), Herkunft („Browser“ oder „Server“), Bereich und Text.
 - **R5:** Je Herkunft bleiben höchstens 100 Meldungen erhalten; die ältesten entfallen.
-- **R6:** Eine unterbrochene Verbindung zum Server ist eine Warnung, in der Liste und in der Einblendung.
+- **R6:** Eine unterbrochene Verbindung zum Server ist eine Warnung, in der Liste und in der Einblendung. Ausnahme: Läuft die Oberfläche auf dem Server, erscheint stattdessen ein Dialog; siehe [Live-Aktualisierung](live-updates.md), R9.
 - **R7:** Servermeldungen enthalten den Text sowie Art und Text einer Ausnahme, zusammen höchstens 2000 Zeichen, aber nie einen Stacktrace.
 
 ## Fehler- und Grenzfälle

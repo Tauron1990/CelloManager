@@ -1,4 +1,5 @@
-﻿using ColloManager.Services.Data;
+﻿using System.Collections.Immutable;
+using ColloManager.Services.Data;
 using ColloManager.Services.Logic.Foil.Orders;
 using Observables.RestAPI;
 
@@ -12,4 +13,10 @@ public interface IOrderManagerApi
 
     [Post("/compled")]
     Task CompledOrder([Body] CompledOrderRequest request);
+
+    [Post("/place-custom-order")]
+    Task<PendingOrder> PlaceCustomOrder([Body] PlaceCustomOrderRequest request);
+
+    [Get("/missing-positions")]
+    Task<ImmutableList<OrderPosition>> GetMissingPositions();
 }

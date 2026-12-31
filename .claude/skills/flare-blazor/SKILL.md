@@ -43,13 +43,13 @@ Context7 does not have this library.
 | What | Where |
 | --- | --- |
 | `AddFlare`, default theme and palette, extra themes | `UITheming.cs` in the hosting client |
-| `flare-bootstrap.js`, `flare-components.css`, splash | `wwwroot/index.html` in the hosting client |
+| `flare-bootstrap.js`, `flare-components.css`, splash | `Components/App.razor` in the host and `wwwroot/index.html` in the hosting client (offline shell) |
 | `<FlareThemeProvider>` | `Routes.razor` in the hosting client |
 | Dialog, snackbar and message box providers | `MainLayout.razor`; add each only once |
 | `@using Flare.Components`, `Flare.Abstractions`, `Flare.Abstractions.Tokens` | `_Imports.razor` |
 
 - Icons need an extra `@using Flare.Icons` in the file.
-- `data-default-theme` and `data-default-palette` in `index.html` must name the IDs of the defaults in `UITheming.cs`, otherwise the first visit starts in the wrong colors. Change both together. Saved choices in `localStorage` (`flare-theme`, `flare-palette`, `flare-mode`) take precedence, so clear them when testing defaults.
+- `data-default-theme` and `data-default-palette` in `App.razor` and `index.html` must name the IDs of the defaults in `UITheming.cs`, otherwise the first visit starts in the wrong colors. Change both together. Saved choices in `localStorage` (`flare-theme`, `flare-palette`, `flare-mode`) take precedence, so clear them when testing defaults.
 - Flare theme CSS is loaded by the provider; do not link it by hand.
 
 ## Patterns for this repository

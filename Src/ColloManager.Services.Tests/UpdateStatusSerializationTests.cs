@@ -34,6 +34,23 @@ public sealed class UpdateStatusSerializationTests
     [Fact]
     public void RoundTripsAStatusWithoutOptionalValues() => Assert.Equal(new UpdateStatus("2.2.0"), RoundTrip(new UpdateStatus("2.2.0")));
 
+    [Fact]
+    public void NameOfTheStartScriptReachesTheBrowser()
+    {
+        UpdateStatus status = new("3.1.0", StartScriptName: "cellomanager-starten.sh");
+
+        Assert.Equal("cellomanager-starten.sh", RoundTrip(status).StartScriptName);
+    }
+
+    // After the way back a browser with the new interface may talk to a version that does not send the name yet.
+    [Fact]
+    public void MissingNameMeansWindows()
+    {
+        UpdateStatus? status = JsonSerializer.Deserialize("""{"installedVersion":"3.0.0"}""", (JsonTypeInfo<UpdateStatus>)CreateClientOptions().GetTypeInfo(typeof(UpdateStatus)));
+
+        Assert.Equal(("3.0.0", "CelloManager starten.cmd"), (status?.InstalledVersion, status?.StartScriptName));
+    }
+
     private static UpdateStatus RoundTrip(UpdateStatus value)
     {
         string json = JsonSerializer.Serialize(value, CreateServerOptions());

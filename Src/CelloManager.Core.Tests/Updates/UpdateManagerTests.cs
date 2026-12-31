@@ -223,6 +223,22 @@ public sealed class UpdateManagerTests : IDisposable
     }
 
     [Fact]
+    public async Task DisabledUpdatesAskNobodyAndNameTheReason()
+    {
+        UpdateResult result = new("2.9.0", UpdateTestDirectory.Since);
+        _installer.LastUpdate = result;
+        _source.Latest = FakeReleaseSource.Release("2.10.0");
+        UpdateManager manager = Create("2.9.0", new Installation(@"C:\Cello", "2.9.0", 1), false);
+
+        await manager.Check();
+        ErrorMessage? error = await manager.Install();
+
+        await WaitFor(status => status == new UpdateStatus("2.9.0", InstallError: "Die Aktualisierung ist auf diesem Server abgeschaltet.", LastUpdate: result));
+        Assert.Equal(Current.InstallError, error?.Message);
+        Assert.Equal((0, 0, 0), (_source.Requests, _installer.Count, _restart.Count));
+    }
+
+    [Fact]
     public async Task ServiceChecksShortlyAfterTheStartAndThenDaily()
     {
         CountingManager manager = new();
@@ -266,9 +282,9 @@ public sealed class UpdateManagerTests : IDisposable
 
     private UpdateManager Create(Installation? installation) => Create("2.9.0", installation);
 
-    private UpdateManager Create(string installed, Installation? installation)
+    private UpdateManager Create(string installed, Installation? installation, bool isEnabled = true)
     {
-        UpdateManager manager = new(Version.Parse(installed), installation, _source, _installer, _restart, _time, NullLogger<UpdateManager>.Instance);
+        UpdateManager manager = new(Version.Parse(installed), installation, ServerPlatform.Windows, _source, _installer, _restart, _time, NullLogger<UpdateManager>.Instance, isEnabled);
         _subscription = manager.Status.Subscribe(status => { lock (_received) _received.Add(status); });
         return manager;
     }

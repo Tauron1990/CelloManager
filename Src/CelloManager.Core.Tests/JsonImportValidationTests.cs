@@ -88,7 +88,7 @@ public sealed class JsonImportValidationTests
 
                                                               string json = await manager.ExportToJson() is string text ? text : string.Empty;
                                                               await repository.UpdateSpool(expected[0] with { Amount = 9 });
-                                                              await manager.Delete(expected[1]);
+                                                              await manager.Delete(expected[1].Id);
 
                                                               Assert.Null(await manager.ImportFromJson(json));
                                                               Assert.Equal(expected, repository.SpoolItems.OrderBy(spool => spool.Name.Value, StringComparer.Ordinal));

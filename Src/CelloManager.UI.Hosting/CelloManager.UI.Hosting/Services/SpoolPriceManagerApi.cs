@@ -21,7 +21,7 @@ public static class SpoolPriceManagerApi
                     builder =>
                     {
                         builder.MapGet("/price/{name}", Find);
-                        builder.MapPost("/update", Update);
+                        builder.MapPut("/update", Update);
                     });
             });
     }

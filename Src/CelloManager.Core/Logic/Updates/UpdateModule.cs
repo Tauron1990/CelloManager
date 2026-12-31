@@ -11,10 +11,11 @@ public static class UpdateModule
     /// <param name="installation">The installation of the running program, or null outside of one.</param>
     /// <param name="isFirstStart">Whether the supervisor waits for the confirmation of this version.</param>
     /// <param name="databaseDirectory">Folder of the databases.</param>
-    public static void Config(IServiceCollection services, Version appVersion, Installation? installation, bool isFirstStart, string databaseDirectory)
+    /// <param name="isEnabled">Whether this server may ask for releases and install them.</param>
+    public static void Config(IServiceCollection services, Version appVersion, Installation? installation, bool isFirstStart, string databaseDirectory, bool isEnabled)
     {
         services.AddSingleton(TimeProvider.System)
-                .AddSingleton<IReleaseSource>(_ => new GitHubReleaseSource(new HttpClient { Timeout = Timeout.InfiniteTimeSpan })) // The source has its own limits.
+                .AddSingleton<IReleaseSource>(_ => new GitHubReleaseSource(new HttpClient { Timeout = Timeout.InfiniteTimeSpan }, ServerPlatform.Current)) // The source has its own limits.
                 .AddSingleton<ServerRestart>()
                 .AddSingleton<IServerRestart>(provider => provider.GetRequiredService<ServerRestart>());
         AddInstaller(services, installation, databaseDirectory);
@@ -22,13 +23,17 @@ public static class UpdateModule
         services.AddSingleton(provider => new UpdateManager(
                                                   appVersion,
                                                   installation,
+                                                  ServerPlatform.Current,
                                                   provider.GetRequiredService<IReleaseSource>(),
                                                   provider.GetRequiredService<IUpdateInstaller>(),
                                                   provider.GetRequiredService<IServerRestart>(),
                                                   provider.GetRequiredService<TimeProvider>(),
-                                                  provider.GetRequiredService<ILogger<UpdateManager>>()))
-                .AddSingleton<IUpdateManager>(provider => provider.GetRequiredService<UpdateManager>())
-                .AddHostedService<UpdateCheckService>();
+                                                  provider.GetRequiredService<ILogger<UpdateManager>>(),
+                                                  isEnabled))
+                .AddSingleton<IUpdateManager>(provider => provider.GetRequiredService<UpdateManager>());
+        if(isEnabled) services.AddHostedService<UpdateCheckService>();
+
+        // Also without updates, because it confirms an update that was started before.
         services.AddSingleton(provider => new InstallationStartUp(
                                   installation,
                                   isFirstStart,
@@ -49,18 +54,12 @@ public static class UpdateModule
 
         services.AddSingleton(provider => new UpdateInstaller(
                                   installation,
+                                  ServerPlatform.Current,
                                   databaseDirectory,
                                   provider.GetRequiredService<IReleaseSource>(),
-                                  GetFreeSpace,
+                                  FolderSpace.Measure,
                                   provider.GetRequiredService<TimeProvider>(),
                                   provider.GetRequiredService<ILogger<UpdateInstaller>>()))
                 .AddSingleton<IUpdateInstaller>(provider => provider.GetRequiredService<UpdateInstaller>());
-    }
-
-    // Windows does not tell the free space of a network path this way.
-    private static long GetFreeSpace(string directory)
-    {
-        string root = Path.GetPathRoot(Path.GetFullPath(directory)) ?? string.Empty;
-        return root.Length == 0 || root.StartsWith(@"\\", StringComparison.Ordinal) ? long.MaxValue : new DriveInfo(root).AvailableFreeSpace;
     }
 }

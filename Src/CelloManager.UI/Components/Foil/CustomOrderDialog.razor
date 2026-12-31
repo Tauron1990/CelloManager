@@ -1,0 +1,28 @@
+@inherits ReactiveComponentBase<OrdersViewModel>
+
+@if(ViewModel is not null)
+{
+    <FlareDialog Title="Eigene Bestellung" CloseOnScrimClick="false" @bind-Visible="ViewModel.IsCustomOrderDialogOpen">
+        <ChildContent>
+            @if(ViewModel.CustomOrder is not null)
+            {
+                <CustomOrderForm @key="ViewModel.CustomOrder" ViewModel="ViewModel.CustomOrder"/>
+            }
+        </ChildContent>
+        <ActionsContent>
+            <CommandHelper Command="@ViewModel.CancelCustomOrderCommand" Context="cParam">
+                <FlareButton Variant="ButtonVariant.Text" OnClick="cParam.OnExecute" Disabled="cParam.IsDisabled">
+                    Abbrechen
+                </FlareButton>
+            </CommandHelper>
+            @if(ViewModel.CustomOrder is not null)
+            {
+                <CommandHelper @key="ViewModel.CustomOrder" Command="@ViewModel.CustomOrder.PlaceCommand" Context="cParam">
+                    <FlareButton Variant="ButtonVariant.Filled" OnClick="cParam.OnExecute" Disabled="cParam.IsDisabled">
+                        Bestellen
+                    </FlareButton>
+                </CommandHelper>
+            }
+        </ActionsContent>
+    </FlareDialog>
+}

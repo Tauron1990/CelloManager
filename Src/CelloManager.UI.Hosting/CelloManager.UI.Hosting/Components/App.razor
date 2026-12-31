@@ -1,21 +1,70 @@
-﻿<!DOCTYPE html>
+@* The page of every address outside the API. The client's index.html contains the same elements for the offline shell; change both together. *@
+<!DOCTYPE html>
 <html lang="en">
-
 <head>
     <meta charset="utf-8"/>
-    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-    <BasePath/>
-    <ResourcePreloader/>
-    <link rel="stylesheet" href="@Assets["app.css"]"/>
-    <link rel="stylesheet" href="@Assets["CelloManager.UI.Hosting.styles.css"]"/>
-    <ImportMap/>
-    <HeadOutlet @rendermode="InteractiveAuto"/>
+    <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+    <meta content="#18324b" name="theme-color"/>
+    <meta content="Verwalten Sie Ihre Cello Folien und Bestellungen." name="description"/>
+    <base href="@BaseHref" />
+    <link href="manifest.webmanifest" rel="manifest"/>
+    <link href="icon-192.svg" rel="icon" type="image/svg+xml"/>
+    <link href="client.css" rel="stylesheet"/>
+    <link href="CelloManager.UI.Hosting.Client.styles.css" rel="stylesheet"/>
+
+    <script data-default-palette="md3-blue"
+            data-default-theme="md3-expressive" data-ready-timeout="120000" src="_content/Flare.Components/js/flare-bootstrap.js"></script>
+    <link href="_content/Flare.Components/css/flare-components.css" rel="stylesheet"/>
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200"
+          rel="stylesheet"/>
+
+    <title>Cello Manager</title>
+    <HeadOutlet @rendermode="Mode"/>
 </head>
-
 <body>
-<Routes @rendermode="InteractiveAuto"/>
+<Routes @rendermode="Mode"/>
+<div class="loading-box" data-flare-splash>
+    <div aria-label="Anwendung wird geladen" class="loading-progress" role="progressbar">
+        <div class="loading-progress-bar"></div>
+    </div>
+    <div aria-hidden="true" class="loading-progress-text"></div>
+</div>
+<div id="blazor-error-ui" role="alert">
+    <div class="error-content">
+        <span class="error-message">Ein unerwarteter Fehler ist aufgetreten.</span>
+        <a class="reload" href="">Neu laden</a>
+        <button aria-label="Meldung schließen" class="dismiss" type="button">✕</button>
+    </div>
+</div>
 <ReconnectModal/>
-<script src="@Assets["_framework/blazor.web.js"]"></script>
+<script>
+    // The .NET runtime refuses to start without crypto.subtle, which browsers only offer over HTTPS or on localhost.
+    // An empty object satisfies the check; it provides no cryptography. Only the interpreter PGO cache would really
+    // use it, so that option must stay disabled. Must run before the Blazor script.
+    if (globalThis.crypto && !globalThis.crypto.subtle) {
+        Object.defineProperty(globalThis.crypto, 'subtle', { value: {}, configurable: true });
+    }
+</script>
+<script autostart="false" src="_framework/blazor.web.js"></script>
+<script>
+    // Only for a page that runs on the server. The attempts never end, so that it works again after hours, as in the browser.
+    const delays = [0, 1000, 2000, 4000, 8000, 16000];
+    Blazor.start({
+        circuit: {
+            reconnectionOptions: {
+                maxRetries: Number.MAX_SAFE_INTEGER,
+                retryIntervalMilliseconds: attempt => delays[attempt] ?? 30000
+            }
+        }
+    });
+</script>
+<script>
+    if ('serviceWorker' in navigator) {
+        window.addEventListener('load', () => {
+            navigator.serviceWorker.register('service-worker.js')
+                .catch(error => console.warn('Service worker registration failed.', error));
+        });
+    }
+</script>
 </body>
-
 </html>

@@ -162,6 +162,20 @@ public sealed class UpdatePanelTests : EditorTestContext
         Assert.Single(Buttons(page, InstallButton));
     }
 
+    // The server sends this state if its setting Update:Enabled is false.
+    [Fact]
+    public void DisabledUpdatesAreExplainedWithoutAnOffer()
+    {
+        const string reason = "Die Aktualisierung ist auf diesem Server abgeschaltet.";
+        Updates.Change(status => status with { InstallError = reason });
+
+        IRenderedComponent<Options> page = OpenPage();
+
+        AssertText(page, reason, "Noch nicht geprüft");
+        Assert.DoesNotContain("neuesten Stand", Text(page), StringComparison.Ordinal);
+        Assert.Empty(Buttons(page, InstallButton));
+    }
+
     [Theory]
     [InlineData(UpdateObstacle.NotStartedByScript, "CelloManager starten.cmd")]
     [InlineData(UpdateObstacle.StartScriptOutdated, "von Hand")]
@@ -174,6 +188,18 @@ public sealed class UpdatePanelTests : EditorTestContext
         AssertText(page, "99.10.0", expected);
         Assert.Empty(Buttons(page, InstallButton));
         Assert.Single(Panel(page).QuerySelectorAll($"a[href='{PageUrl}']"));
+    }
+
+    // The browser may run on another system than the server.
+    [Fact]
+    public void ObstacleNamesTheStartScriptOfTheServer()
+    {
+        Updates.Change(status => status with { Available = Release, Obstacle = UpdateObstacle.NotStartedByScript, StartScriptName = "cellomanager-starten.sh" });
+
+        IRenderedComponent<Options> page = OpenPage();
+
+        AssertText(page, "cellomanager-starten.sh");
+        Assert.DoesNotContain("starten.cmd", Text(page), StringComparison.Ordinal);
     }
 
     [Fact]

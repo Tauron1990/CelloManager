@@ -32,7 +32,7 @@ public sealed class CrossSiteProtectionTests
     [InlineData(null, "cross-site")]
     public async Task ForeignOrigin_MayNotWrite(string? origin, string? fetchSite)
     {
-        foreach (string path in new[] { PlaceOrder, "/api/spool-manager/import", "/api/spool-manager/legacy-import", "/api/spool-manager/delete" })
+        foreach (string path in new[] { PlaceOrder, "/api/spool-manager/import", "/api/spool-manager/legacy-import" })
         {
             Assert.Equal(HttpStatusCode.Forbidden, await Send(HttpMethod.Post, path, "localhost:5227", origin, fetchSite));
         }

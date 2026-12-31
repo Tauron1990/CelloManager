@@ -1,0 +1,18 @@
+<FlareStack MaxWidth="40rem" Style="margin-inline: auto">
+    <FlareText Typo="TypographyScale.TitleMedium">Über CelloManager</FlareText>
+    <FlareText>
+        CelloManager ist freie Software und steht unter der GNU Affero General Public License, Version 3 (AGPL-3.0).
+        Sie dürfen das Programm unter den Bedingungen dieser Lizenz nutzen, ändern und weitergeben.
+    </FlareText>
+    <FlareText>
+        Das Programm wird ohne jede Gewährleistung bereitgestellt, soweit das Gesetz es zulässt.
+        Der vollständige Lizenztext liegt dem Programm als Datei LICENSE bei.
+    </FlareText>
+    <FlareStack Row Wrap>
+        <FlareButton Variant="ButtonVariant.Outlined" Href="@SourceCode" Target="_blank">Quellcode</FlareButton>
+    </FlareStack>
+</FlareStack>
+
+@code {
+    private const string SourceCode = "https://github.com/Tauron1990/CelloManager";
+}

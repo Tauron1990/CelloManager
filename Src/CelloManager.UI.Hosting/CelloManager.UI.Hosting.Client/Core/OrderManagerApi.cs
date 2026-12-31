@@ -26,6 +26,11 @@ public sealed class OrderManagerApi(IEventApi events, IOrderManagerApi orders) :
         return order;
     }
 
+    public Task<PendingOrder> PlaceCustomOrder(ImmutableList<OrderPosition> positions)
+        => orders.PlaceCustomOrder(new PlaceCustomOrderRequest(positions));
+
+    public Task<ImmutableList<OrderPosition>> GetMissingPositions() => orders.GetMissingPositions();
+
     public async Task<bool> CompledOrder(PendingOrder order, bool skipApplying, ImmutableList<DeliveredSpool>? delivered = null)
     {
         try

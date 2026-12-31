@@ -9,7 +9,8 @@ using ColloManager.Services;
 using ColloManager.Services.Serialization;
 using Microsoft.AspNetCore.Hosting.StaticWebAssets;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.Extensions.FileProviders;
+
+using StopSignals signals = new();
 
 Installation? installation = Installation.Detect(AppContext.BaseDirectory, Environment.GetEnvironmentVariable(Installation.StartScriptVariable));
 
@@ -22,7 +23,7 @@ if(installation is not null)
 
 // Must come before the services: registering them already uses the database folder.
 StartMode mode = UpdateStartup.Decide(installation, installation is null ? null : new InstallationStateFile(installation.RootDirectory).Read(), Environment.GetEnvironmentVariable(Installation.FirstStartVariable));
-if(await UpdateStart.Run(mode, installation, builder.Configuration["DatabaseDirectory"], args).ConfigureAwait(false) is { } exitCode)
+if(await UpdateStart.Run(mode, installation, builder.Configuration["DatabaseDirectory"], args, signals.Token).ConfigureAwait(false) is { } exitCode)
 {
     return exitCode;
 }
@@ -39,12 +40,16 @@ builder.Services.ConfigureHttpJsonOptions(jo =>
 builder.Services.AddBackEndServices(
     builder.Configuration["DatabaseDirectory"],
     builder.Configuration.GetSection("Import:AllowedDirectories").Get<string[]>());
+
 UpdateModule.Config(
     builder.Services,
     typeof(Program).Assembly.GetName().Version!,
     installation,
     mode == StartMode.FirstStart,
-    DataModule.GetDirectory(builder.Configuration["DatabaseDirectory"]));
+    DataModule.GetDirectory(builder.Configuration["DatabaseDirectory"]),
+    builder.Configuration.GetValue("Update:Enabled", true));
+
+builder.Services.AddClientApplication();
 builder.Services.AddSingleton<EventsApiHelper>();
 builder.Services.AddSingleton(new TrustedHosts(builder.Configuration.GetSection("TrustedHosts").Get<string[]>()));
 
@@ -94,54 +99,24 @@ SpoolManagerApi.RegisterEndpoints(app);
 SpoolPriceManagerApi.RegisterEndpoints(app);
 OrderManagerApi.RegisterEndpoints(app);
 OrderMailManagerApi.RegisterEndpoints(app);
+DocumentManagerApi.RegisterEndpoints(app);
 ImportFileManagerApi.RegisterEndpoints(app);
 UpdateManagerApi.RegisterEndpoints(app);
 
 app.UseHealthChecks("/health");
 
-app.Use(async (context, next) =>
-        {
-            if(context.GetEndpoint() is not null)
-            {
-                await next(context).ConfigureAwait(false);
-                return;
-            }
+app.UseClientApplication();
 
-            if(context.Request.Path.StartsWithSegments("/api", StringComparison.OrdinalIgnoreCase)
-            || context.Request.Path.StartsWithSegments("/health", StringComparison.OrdinalIgnoreCase))
-            {
-                context.Response.StatusCode = StatusCodes.Status404NotFound;
-                return;
-            }
-
-            if(!HttpMethods.IsGet(context.Request.Method) && !HttpMethods.IsHead(context.Request.Method))
-            {
-                context.Response.StatusCode = StatusCodes.Status405MethodNotAllowed;
-                context.Response.Headers.Append("Allow", "GET, HEAD");
-                return;
-            }
-
-            IFileInfo indexFile = app.Environment.WebRootFileProvider.GetFileInfo("index.html");
-            if(!indexFile.Exists)
-            {
-                context.Response.StatusCode = StatusCodes.Status404NotFound;
-                return;
-            }
-
-            Stream stream = indexFile.CreateReadStream();
-            await using (stream.ConfigureAwait(false))
-            {
-                using StreamReader reader = new(stream);
-                string html = await reader.ReadToEndAsync(context.RequestAborted).ConfigureAwait(false);
-                string baseHref = context.Request.PathBase.HasValue ? $"{context.Request.PathBase.Value!.TrimEnd('/')}/" : "/";
-                html = html.Replace("<base href=\"/\" />", $"<base href=\"{baseHref}\" />", StringComparison.Ordinal);
-
-                context.Response.Headers.CacheControl = "no-cache";
-                context.Response.ContentType = "text/html; charset=utf-8";
-                await context.Response.WriteAsync(html, context.RequestAborted).ConfigureAwait(false);
-            }
-        });
-
-await app.RunAsync().ConfigureAwait(false);
+// Kept, because the application is disposed before the end of the start is handled.
+IHostApplicationLifetime lifetime = app.Lifetime;
+using CancellationTokenRegistration stopping = signals.Token.Register(lifetime.StopApplication);
+try
+{
+    await app.RunAsync().ConfigureAwait(false);
+}
+catch (OperationCanceledException) when (lifetime.ApplicationStopping.IsCancellationRequested)
+{
+    // Ended before the web server was listening, so nothing was accepted yet.
+}
 
 return restart.IsRequested ? UpdateStartup.RestartExitCode : 0;

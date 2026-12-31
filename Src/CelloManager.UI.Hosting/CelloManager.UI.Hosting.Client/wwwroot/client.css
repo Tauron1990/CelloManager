@@ -117,11 +117,12 @@ body {
 }
 
 /* Header content such as a button must not push the tabs aside: equal outer columns keep them in the middle.
- * Narrow windows keep the default layout, as the columns would overlap there. */
+ * The outer columns never get narrower than their content, so that long bars move aside and scroll instead of
+ * running under the button. Narrow windows keep the default layout with the content below the tabs. */
 @media (min-width: 720px) {
     .flare-tabs:not(.flare-tabs--vertical) .flare-tabs__bar-wrap:has(> .flare-tabs__header-end) {
         display: grid;
-        grid-template-columns: 1fr minmax(0, auto) 1fr;
+        grid-template-columns: minmax(max-content, 1fr) minmax(0, auto) minmax(max-content, 1fr);
     }
 
     .flare-tabs__bar-wrap:has(> .flare-tabs__header-end) > .flare-tabs__strip {

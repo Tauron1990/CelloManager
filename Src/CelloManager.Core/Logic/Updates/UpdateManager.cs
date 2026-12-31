@@ -9,21 +9,26 @@ namespace CelloManager.Core.Logic.Updates;
 
 /// <param name="appVersion">Version of the running program.</param>
 /// <param name="installation">The installation of the running program, or null outside of one.</param>
+/// <param name="platform">System of the server.</param>
 /// <param name="source">Provides the releases.</param>
 /// <param name="installer">Installs a release.</param>
 /// <param name="restart">Restarts the server.</param>
 /// <param name="timeProvider">Clock.</param>
 /// <param name="logger">Logger.</param>
+/// <param name="isEnabled">Whether this server may ask for releases and install them.</param>
 public sealed class UpdateManager(
     Version appVersion,
     Installation? installation,
+    ServerPlatform platform,
     IReleaseSource source,
     IUpdateInstaller installer,
     IServerRestart restart,
     TimeProvider timeProvider,
-    ILogger<UpdateManager> logger) : IUpdateManager
+    ILogger<UpdateManager> logger,
+    bool isEnabled = true) : IUpdateManager
 {
     private const string ErrorName = "Aktualisierung";
+    private const string DisabledText = "Die Aktualisierung ist auf diesem Server abgeschaltet.";
 
     private static readonly TimeSpan CheckLimit = TimeSpan.FromMinutes(1);
     private static readonly TimeSpan RestartDelay = TimeSpan.FromSeconds(1);
@@ -31,7 +36,12 @@ public sealed class UpdateManager(
     private readonly Lock _lock = new();
     private readonly SemaphoreSlim _checkGate = new(1, 1);
     private readonly BehaviorSubject<UpdateStatus> _status = new(
-        new UpdateStatus(appVersion.ToString(3), Obstacle: GetObstacle(installation, null), LastUpdate: installer.LastUpdate));
+        new UpdateStatus(
+            appVersion.ToString(3),
+            Obstacle: GetObstacle(installation, null),
+            InstallError: isEnabled ? null : DisabledText, // The only text that every client shows unchanged without a release.
+            LastUpdate: installer.LastUpdate,
+            StartScriptName: platform.StartScriptName));
 
     private DateTimeOffset? _lastCheck;
     private ReleaseInfo? _release;
@@ -42,6 +52,8 @@ public sealed class UpdateManager(
 
     public async Task Check()
     {
+        if(!isEnabled) return;
+
         await _checkGate.WaitAsync().ConfigureAwait(false);
         try
         {
@@ -86,13 +98,15 @@ public sealed class UpdateManager(
 
     private string? GetProblem()
     {
+        if(!isEnabled) return DisabledText;
+
         if(_release is null) return "Es ist keine neue Version verfügbar.";
 
         return _status.Value.Obstacle switch
         {
             UpdateObstacle.None => null,
             UpdateObstacle.StartScriptOutdated => "Die neue Version braucht ein neueres Startskript und muss von Hand installiert werden.",
-            _ => $"CelloManager wurde nicht mit „{Installation.StartScriptName}“ gestartet und kann sich deshalb nicht selbst aktualisieren.",
+            _ => $"CelloManager wurde nicht mit „{platform.StartScriptName}“ gestartet und kann sich deshalb nicht selbst aktualisieren.",
         };
     }
 

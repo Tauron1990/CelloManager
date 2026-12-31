@@ -16,7 +16,19 @@ public sealed class InstallationTests
     [InlineData(@"C:\Cello Manager\Versionen\2.10.0", "x", 0)]
     [InlineData(@"C:\Cello Manager\Versionen\2.10.0", "-3", 0)]
     public void ProgramInAVersionFolderIsAnInstallation(string directory, string? startScript, int expected)
-        => Assert.Equal(new Installation(@"C:\Cello Manager", "2.10.0", expected), Installation.Detect(directory, startScript));
+    {
+        Assert.SkipUnless(OperatingSystem.IsWindows(), "Paths of Windows");
+        Assert.Equal(new Installation(@"C:\Cello Manager", "2.10.0", expected), Installation.Detect(directory, startScript));
+    }
+
+    [Theory]
+    [InlineData("/home/karl/Cello Manager/Versionen/2.10.0/", "1", 1)]
+    [InlineData("/home/karl/Cello Manager/Versionen/2.10.0", null, 0)]
+    public void ProgramInAVersionFolderOfLinuxIsAnInstallation(string directory, string? startScript, int expected)
+    {
+        Assert.SkipUnless(OperatingSystem.IsLinux(), "Paths of Linux");
+        Assert.Equal(new Installation("/home/karl/Cello Manager", "2.10.0", expected), Installation.Detect(directory, startScript));
+    }
 
     [Theory]
     [InlineData(@"C:\Cello\bin\Debug\net11.0\")]

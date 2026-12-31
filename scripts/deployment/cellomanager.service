@@ -1,0 +1,15 @@
+# Template for a service of the user who installed CelloManager. LIESMICH.txt describes how to set it up.
+# %h is the home folder of this user. If CelloManager is in another folder, change the path in ExecStart.
+[Unit]
+Description=CelloManager
+
+[Service]
+ExecStart=/bin/sh "%h/CelloManager/cellomanager-starten.sh"
+Environment=CELLOMANAGER_DIENST=1
+# The script passes the signal on and ends after the server has stored everything.
+KillMode=mixed
+TimeoutStopSec=90
+Restart=no
+
+[Install]
+WantedBy=default.target

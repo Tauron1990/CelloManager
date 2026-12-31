@@ -25,10 +25,11 @@ public static class SpoolManagerApi
                         api.MapPost("/validate", ValidateName);
                         api.MapPost("/validate-modify", ValidateModifyName);
                         api.MapPost("/create", CreateSpool);
-                        api.MapPost("/update", UpdateSpool);
+                        // Not PUT: the update books the difference of the amount, so repeating it changes the result.
+                        api.MapPatch("/update", UpdateSpool);
                         api.MapPost("/import", ImportFromJson);
                         api.MapPost("/legacy-import", ImportFromLegacy);
-                        api.MapPost("/delete", Delete);
+                        api.MapDelete("/delete/{spool}", Delete);
                         api.MapPost("/decrement", RunDecrement);
                         api.MapPost("/increment", RunIncrement);
                     });
@@ -129,15 +130,8 @@ public static class SpoolManagerApi
     private static Results<Ok, UnprocessableEntity<ErrorMessage>> ToResult(ErrorMessage? error)
         => error is null ? TypedResults.Ok() : TypedResults.UnprocessableEntity(error);
 
-    private static async Task<Results<Ok<bool>, ProblemHttpResult>> Delete([FromServices] ISpoolManager manager, [FromBody] SpoolData model)
-    {
-        if(!IsComplete(model))
-        {
-            return IncompleteSpool();
-        }
-
-        return TypedResults.Ok(await manager.Delete(model).ConfigureAwait(false));
-    }
+    private static async Task<bool> Delete([FromServices] ISpoolManager manager, [FromRoute] EntityId spool)
+        => await manager.Delete(spool).ConfigureAwait(false);
 
     private static async Task<Results<Ok, ProblemHttpResult>> RunDecrement([FromServices] ISpoolManager manager, [FromBody] SpoolData model)
     {

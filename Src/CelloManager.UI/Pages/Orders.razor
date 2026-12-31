@@ -3,6 +3,25 @@
 
 <InAppPageTitle Title="Bestellungen"/>
 
+@if(ViewModel is not null)
+{
+    <FlareStack Row Justify="FlareJustifyContent.Center" MarginBlockEnd="FlareSpacing.Large" Wrap>
+        <CommandHelper Command="@ViewModel.OpenCustomOrderCommand" Context="cParam">
+            <FlareButton Variant="ButtonVariant.Filled" OnClick="cParam.OnExecute" Disabled="cParam.IsDisabled">
+                Eigene Bestellung
+            </FlareButton>
+        </CommandHelper>
+        @if(ViewModel.Orders.Count > 0)
+        {
+            <CommandHelper Command="@ViewModel.PdfDownload.DownloadOrdersCommand" Context="cParam">
+                <FlareButton Variant="ButtonVariant.Outlined" OnClick="cParam.OnExecute" Disabled="cParam.IsDisabled">
+                    Alle als PDF
+                </FlareButton>
+            </CommandHelper>
+        }
+    </FlareStack>
+}
+
 @if(ViewModel is { Orders.Count: > 0 })
 {
     <FlareStack Gap="FlareSpacing.Large" Justify="FlareJustifyContent.Center" Align="FlareAlignItems.Start" Wrap Row>
@@ -36,6 +55,11 @@
                                      OnClick="cParam.OnExecute" Disabled="cParam.IsDisabled">E-Mail
                         </FlareButton>
                     </CommandHelper>
+                    <CommandHelper Command="@ViewModel.PdfDownload.DownloadOrderCommand" CommandParameter="order.Order.Id" Context="cParam">
+                        <FlareButton Variant="ButtonVariant.Text" AriaLabel="@($"{order.Title} als PDF herunterladen")"
+                                     OnClick="cParam.OnExecute" Disabled="cParam.IsDisabled">PDF
+                        </FlareButton>
+                    </CommandHelper>
                 </FlareCardActions>
             </FlareCard>
         }
@@ -44,10 +68,12 @@
 else
 {
     <FlareEmptyState Title="Keine offenen Bestellungen"
-                     Description="Neue Bestellungen werden auf der Seite „Folien“ mit „Bestellen“ angelegt."/>
+                     Description="Neue Bestellungen werden auf der Seite „Folien“ mit „Bestellen“ oder hier mit „Eigene Bestellung“ angelegt."/>
 }
 
 <OrderMailDialog/>
+
+<CustomOrderDialog ViewModel="ViewModel"/>
 
 @if(ViewModel is not null)
 {

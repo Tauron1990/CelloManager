@@ -53,6 +53,48 @@ internal sealed class FakeOrderManager : IOrderManager, IDisposable
         return Task.FromResult<Maybe<PendingOrder>>(PlaceOrderResult ? PlacedOrder : Unit.Default);
     }
 
+    /// <summary>The positions of every custom order that was placed.</summary>
+    public List<ImmutableList<OrderPosition>> CustomOrders { get; } = [];
+
+    /// <summary>Keeps custom orders open until the test finishes them.</summary>
+    public TaskCompletionSource? CustomOrderGate { get; set; }
+
+    /// <summary>The answer of the server to the question what is missing.</summary>
+    public ImmutableList<OrderPosition> Missing { get; set; } = [];
+
+    /// <summary>Keeps the answer about the missing positions open until the test finishes it.</summary>
+    public TaskCompletionSource? MissingGate { get; set; }
+
+    public async Task<PendingOrder> PlaceCustomOrder(ImmutableList<OrderPosition> positions)
+    {
+        if(CustomOrderGate is not null)
+        {
+            await CustomOrderGate.Task;
+        }
+
+        if(RequestError is not null)
+        {
+            throw RequestError;
+        }
+
+        CustomOrders.Add(positions);
+        PendingOrder order = PendingOrder.New(
+            positions.Select(position => SpoolData.New(position.Name, position.Category, position.Amount, SpoolAmount.NotSet)),
+            spool => spool.Amount);
+        Pending.AddOrUpdate(order);
+        return order;
+    }
+
+    public async Task<ImmutableList<OrderPosition>> GetMissingPositions()
+    {
+        if(MissingGate is not null)
+        {
+            await MissingGate.Task;
+        }
+
+        return RequestError is not null ? throw RequestError : Missing;
+    }
+
     public async Task<bool> CompledOrder(PendingOrder order, bool skipApplying, ImmutableList<DeliveredSpool>? delivered = null)
     {
         if(CompletionGate is not null)

@@ -7,6 +7,7 @@ using Bunit;
 using CelloManager.UI.Pages;
 using ColloManager.Services;
 using ColloManager.Services.Data;
+using ColloManager.Services.Logic.Foil.Documents;
 using ColloManager.Services.Logic.Foil.ImportFiles;
 using ColloManager.Services.Logic.Foil.Orders;
 using ColloManager.Services.Logic.Foil.SpoolManager;
@@ -40,7 +41,9 @@ public abstract class EditorTestContext : BunitContext
         Services.AddSingleton<ISpoolPriceManager>(Prices);
         Services.AddSingleton<IServerLogManager>(ServerLog);
         Services.AddSingleton<IImportFileManager>(ImportFiles);
+        Services.AddSingleton<IOrderManager>(Orders);
         Services.AddSingleton<IOrderMailManager>(Mails);
+        Services.AddSingleton<IDocumentManager>(new FakeDocumentManager());
         Services.AddSingleton<IUpdateManager>(Updates);
         CelloManagerUI.Register(Services);
         Services.AddSingleton<IPageReloader>(Reloader);
@@ -53,6 +56,8 @@ public abstract class EditorTestContext : BunitContext
     private protected FakeServerLogManager ServerLog { get; } = new();
 
     private protected FakeImportFileManager ImportFiles { get; } = new();
+
+    private protected FakeOrderManager Orders { get; } = new();
 
     private protected FakeOrderMailManager Mails { get; } = new();
 
@@ -68,6 +73,7 @@ public abstract class EditorTestContext : BunitContext
         Spools.Dispose();
         Prices.Dispose();
         ServerLog.Dispose();
+        Orders.Dispose();
         Mails.Dispose();
         Updates.Dispose();
         CultureInfo.CurrentCulture = _previousCulture;

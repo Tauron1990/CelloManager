@@ -12,14 +12,15 @@ on:
         default: true
 
 permissions:
-  contents: write
+  contents: read
 
 concurrency:
   group: release
   cancel-in-progress: false
 
+# Each ZIP is checked on its own system. Only the last job can write, and it runs only if both checks have passed.
 jobs:
-  release:
+  build:
     # A fork only gets a read-only token, so its pull requests need the manual start.
     if: >-
       github.event_name == 'workflow_dispatch' ||
@@ -27,6 +28,11 @@ jobs:
       github.event.pull_request.head.repo.full_name == github.repository)
     runs-on: windows-latest
     timeout-minutes: 30
+    outputs:
+      build: ${{ steps.version.outputs.build }}
+      upload: ${{ steps.version.outputs.upload }}
+      commit: ${{ steps.version.outputs.commit }}
+      version: ${{ steps.version.outputs.version }}
     steps:
       # The release script only accepts an up-to-date master, not the merge ref of the event.
       - uses: actions/checkout@v7
@@ -37,26 +43,90 @@ jobs:
       - name: 'Check for a new version'
         id: version
         shell: powershell
+        env:
+          IS_MANUAL: ${{ github.event_name == 'workflow_dispatch' }}
+          UPLOAD: ${{ github.event_name != 'workflow_dispatch' || inputs.upload }}
         run: |
           [xml]$props = Get-Content -LiteralPath Directory.Build.props -Raw
-          $tag = "v$("$($props.Project.PropertyGroup.Version)".Trim())"
-          $isNew = -not (git tag --list $tag)
-          "new=$("$isNew".ToLowerInvariant())" | Out-File -FilePath $env:GITHUB_OUTPUT -Encoding utf8 -Append
-          if (-not $isNew) { Write-Host "::notice::$tag is already released." }
+          $version = "$($props.Project.PropertyGroup.Version)".Trim()
+          $isNew = -not (git tag --list "v$version")
+          $build = "$($isNew -or $env:IS_MANUAL -eq 'true')".ToLowerInvariant()
+          "build=$build", "upload=$env:UPLOAD", "commit=$(git rev-parse HEAD)", "version=$version" |
+            Out-File -FilePath $env:GITHUB_OUTPUT -Encoding utf8 -Append
+          if (-not $isNew) { Write-Host "::notice::v$version is already released." }
       - name: 'Setup .NET SDK'
-        if: github.event_name == 'workflow_dispatch' || steps.version.outputs.new == 'true'
+        if: steps.version.outputs.build == 'true'
         uses: actions/setup-dotnet@v6
         with:
           global-json-file: global.json
-      - name: 'Build and test without upload'
-        if: github.event_name == 'workflow_dispatch' && !inputs.upload
-        shell: powershell
-        run: .\scripts\New-Release.ps1
-      - name: 'Build, test and publish the release'
-        if: >-
-          (github.event_name == 'workflow_dispatch' && inputs.upload) ||
-          (github.event_name != 'workflow_dispatch' && steps.version.outputs.new == 'true')
+      - name: 'Build both ZIPs and check the one for Windows'
+        if: steps.version.outputs.build == 'true'
         shell: powershell
         env:
           GH_TOKEN: ${{ github.token }}
-        run: .\scripts\New-Release.ps1 -Upload
+        run: .\scripts\New-Release.ps1 -Phase Build -Upload:$${{ steps.version.outputs.upload }}
+      - name: 'Keep the release for the next jobs'
+        if: steps.version.outputs.build == 'true'
+        uses: actions/upload-artifact@v7
+        with:
+          name: release
+          path: |
+            artifacts/release/v${{ steps.version.outputs.version }}/*.zip
+            artifacts/release/v${{ steps.version.outputs.version }}/*.checked
+            artifacts/release/v${{ steps.version.outputs.version }}/notes.md
+            artifacts/release/v${{ steps.version.outputs.version }}/commit.txt
+          if-no-files-found: error
+
+  linux:
+    needs: build
+    if: needs.build.outputs.build == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      VERSION: ${{ needs.build.outputs.version }}
+    steps:
+      # Exactly the commit of the ZIPs, even if master has moved in the meantime.
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ needs.build.outputs.commit }}
+      - name: 'Setup .NET SDK'
+        uses: actions/setup-dotnet@v6
+        with:
+          global-json-file: global.json
+      - name: 'Test on Linux'
+        run: dotnet test --project ./Src/CelloManager.Core.Tests/CelloManager.Core.Tests.csproj
+      - uses: actions/download-artifact@v8
+        with:
+          name: release
+          path: artifacts/release/v${{ needs.build.outputs.version }}
+      - name: 'Check the ZIP for Linux'
+        run: sh scripts/Test-LinuxRelease.sh "artifacts/release/v$VERSION/CelloManager-$VERSION-linux-x64.zip" "$VERSION"
+      - name: 'Keep the proof for the upload'
+        uses: actions/upload-artifact@v7
+        with:
+          name: linux-proof
+          path: artifacts/release/v${{ needs.build.outputs.version }}/CelloManager-${{ needs.build.outputs.version }}-linux-x64.zip.checked
+          if-no-files-found: error
+
+  # Skipped if one of the other jobs was skipped or has failed.
+  publish:
+    needs: [build, linux]
+    if: needs.build.outputs.upload == 'true'
+    runs-on: windows-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: master
+          fetch-depth: 0
+      - uses: actions/download-artifact@v8
+        with:
+          path: artifacts/release/v${{ needs.build.outputs.version }}
+          merge-multiple: true
+      - name: 'Publish both ZIPs'
+        shell: powershell
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: .\scripts\New-Release.ps1 -Phase Publish -Upload

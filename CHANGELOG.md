@@ -4,6 +4,28 @@ Die Änderungen bis Version 1.7 stehen in den [GitHub-Releases](https://github.c
 
 ## [Unveröffentlicht]
 
+## [3.1.0] - 2026-12-31
+
+### Wichtige Änderungen
+
+- CelloManager steht jetzt unter der GNU Affero General Public License, Version 3 (AGPL-3.0). Für die Benutzung ändert sich dadurch nichts. Der Lizenztext liegt dem Programm bei, der Tab „Allgemein“ in den Optionen nennt die Lizenz und führt zum Quellcode.
+
+### Neu
+
+- Auf der Seite „Bestellungen“ legt „Eigene Bestellung“ eine Bestellung mit frei gewählten Folien und Mengen an, auch für Folien, die es noch nicht gibt. „Bedarf übernehmen“ ergänzt darin die fehlenden Rollen.
+- Die neue Karte „PDF-Download“ auf dem Dashboard speichert den Folienbestand, eine Zählliste für die Inventur und alle offenen Bestellungen als PDF. Auf der Seite „Bestellungen“ speichert „PDF“ eine einzelne Bestellung und „Alle als PDF“ alle. Den Folienbestand gibt es auch in der Folienansicht über „Bestand als PDF“. Die Schrift dafür bringt CelloManager selbst mit.
+- CelloManager läuft jetzt auch unter Linux (64-Bit-Prozessor von Intel oder AMD), im Terminal oder als Dienst. Das Update mit einem Klick funktioniert dort ebenso. Die Einrichtung beschreibt `LIESMICH.txt` im Abschnitt „Linux“.
+- Die automatische Aktualisierung lässt sich mit der Einstellung `Update:Enabled` auf dem Server abschalten, zum Beispiel für den Betrieb in Docker. Hinweise dazu stehen in `LIESMICH.txt` im Abschnitt „Docker“.
+
+### Verbessert
+
+- Der erste Aufruf in einem Browser und der erste nach einem Update zeigen die Oberfläche deutlich früher, vor allem über WLAN. Die Oberfläche läuft dabei zunächst auf dem Server, während der Browser die Programmdateien im Hintergrund lädt. Ab dem nächsten Aufruf läuft sie wie bisher im Browser.
+
+### Behoben
+
+- Wird eine Folie umbenannt oder in eine andere Kategorie verschoben, ändern sich offene Bestellungen mit. Bisher ließ sich der Bedarf doppelt bestellen, und die Lieferung legte die Folie unter dem alten Namen wieder an.
+- Auf dem Server-PC speichert der Browser die Programmoberfläche jetzt wie vorgesehen zwischen. Bisher schlug das wegen einer fehlenden Datei unbemerkt fehl.
+
 ## [3.0.0] - 2026-12-31
 
 ### Wichtige Änderungen

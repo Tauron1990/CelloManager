@@ -185,7 +185,7 @@ public async Task<bool> Delete(EntityId id)
   - deliver the current state at once to every new subscriber, because each browser connection subscribes separately and there is no other initial load;
   - never fail or complete: an error in one stream ends the whole event connection, including the streams of all other services;
   - contain no per-client state.
-- Log completed and rejected operations with a stable `EventId`. Used ranges: 100 spool repository, 1000 database, 2000 spools, 3000 orders, 4000 request protection, 5000 import folders, 6000 order mail, 7000 automatic update. A new service takes the next free block of 1000.
+- Log completed and rejected operations with a stable `EventId`. Used ranges: 100 spool repository, 1000 database, 2000 spools, 3000 orders, 4000 request protection, 5000 import folders, 6000 order mail, 7000 automatic update, 8000 PDF documents. A new service takes the next free block of 1000.
 
 ## 7. Endpoints
 
@@ -205,8 +205,8 @@ public static class SampleManagerApi
                     api =>
                     {
                         api.MapGet("/find/{name}", Find);
-                        api.MapPost("/save", Save);
-                        api.MapPost("/delete/{id}", Delete);
+                        api.MapPut("/save", Save);
+                        api.MapDelete("/delete/{id}", Delete);
                     });
             });
     }
@@ -232,7 +232,7 @@ public static class SampleManagerApi
 ```
 
 - Base path `/api/<feature>-manager` and all sub-routes in kebab case.
-- `GET` only reads; everything that changes state is `POST`. The cross-site protection does not check `GET`.
+- `GET` only reads, because the cross-site protection does not check it; `POST` creates, triggers an action or checks a request body; `PUT` replaces a whole record and must be idempotent; `PATCH` changes a record in any other way, for example by a difference; `DELETE` deletes and takes the id from the route, without a body.
 - Check every property of a body before using it, including nested ones: reference types for `null`, value object structs with `IsInitialized()`. Predefined instances such as `NotSet` (-1) pass deserialization, so exclude them where they are not allowed.
 - Files are accepted only as paths resolved through `ImportFileResolver`.
 
@@ -267,10 +267,10 @@ public interface ISampleManagerApi
     [Get("/find/{name}")]
     Task<SampleData?> Find(SampleName name);
 
-    [Post("/save")]
+    [Put("/save")]
     Task Save([Body] SampleData sample);
 
-    [Post("/delete/{id}")]
+    [Delete("/delete/{id}")]
     Task Delete(EntityId id);
 }
 ```
@@ -323,6 +323,7 @@ collection.AddScoped<ISampleManager, SampleManagerApi>();
 ## 11. Use in the view model
 
 - Inject the contract, never the proxy, the REST interface or `IEventApi`.
+- Pass every stream through `ObserveOnUserInterface()` first: on the first visit the view model runs on the server, where the shared manager sends from any thread.
 - Bind streams with `ToProperty` and dispose them through `CompositeDisposable`. Provide an initial value, because the first event arrives after the first rendering.
 - Commands **must** catch exceptions and pass them to `ErrorDispatcher.Send`; `MainLayout` shows them as a snackbar. An exception that escapes a command ends in Blazor's unhandled error UI.
 - Show expected outcomes (`false`, `ErrorMessage`) next to the action as a message of the view model.
@@ -338,7 +339,7 @@ collection.AddScoped<ISampleManager, SampleManagerApi>();
 | Exception in manager or repository | Server log, 500 -> `ApiException` -> `ErrorDispatcher` of the client -> snackbar |
 | Event stream | `EventApi` -> `ErrorDispatcher` of the client -> snackbar |
 
-Server and client each have their own `ErrorDispatcher`. Nothing subscribes to the one on the server: `Send` there does **not** reach a browser. Errors that users should see must be part of the response.
+Every user interface has its own `ErrorDispatcher`, also while it runs on the server (see "Website architecture" in `AGENTS.md`). The back end has another one with the key `BackEndExtensions.ServiceKey`. Nothing subscribes to that one: `Send` there does **not** reach a browser. Errors that users should see must be part of the response.
 
 Everything the server logs as warning or error also appears in the options of every browser, without the stack trace (`LogCollectorProvider`, see [message-log.md](features/message-log.md)). This helps to find a cause later and does not replace the response. Never log secrets or personal data.
 

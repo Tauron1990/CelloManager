@@ -16,9 +16,11 @@ public static class CelloManagerUI
     {
         collection.AddSingleton(SetupReactiveUI());
         collection.AddSingleton(sp => sp.GetRequiredService<IReactiveUIInstance>().MainThreadScheduler!);
-        collection.AddSingleton<LayoutData>();
-        collection.AddSingleton<ClientMessageLog>();
-        collection.AddSingleton<InventoryImportSignal>();
+
+        // The host runs the user interfaces of many browsers, so whatever belongs to one of them must be scoped.
+        collection.AddScoped<LayoutData>();
+        collection.AddScoped<ClientMessageLog>();
+        collection.AddScoped<InventoryImportSignal>();
 
         collection.AddCascadingValue(sp => new CascadingValueSource<LayoutData>(sp.GetRequiredService<LayoutData>(), true));
 
@@ -32,6 +34,7 @@ public static class CelloManagerUI
         collection.AddScoped<OrdersViewModel>();
         collection.AddScoped<OrderMailViewModel>();
         collection.AddScoped<OrderMailSettingsViewModel>();
+        collection.AddScoped<PdfDownloadViewModel>();
         collection.AddScoped<OptionsViewModel>();
         collection.AddScoped<ThemeViewModel>();
         collection.AddScoped<MessagesViewModel>();
@@ -44,6 +47,6 @@ public static class CelloManagerUI
     {
         ReactiveUIBuilder builder = RxAppBuilder.CreateReactiveUIBuilder();
 
-        return builder.WithBlazorWasm().BuildApp();
+        return (OperatingSystem.IsBrowser() ? builder.WithBlazorWasm() : builder.WithBlazor()).BuildApp();
     }
 }

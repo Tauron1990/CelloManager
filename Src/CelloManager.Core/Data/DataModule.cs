@@ -37,7 +37,7 @@ public static class DataModule
         services.AddSingleton<DataOperationManager>();
         services.AddSingleton<SpoolRepository>();
         services.AddSingleton<OptionsRepository>();
-        services.AddSingleton<ErrorDispatcher>();
+        services.AddKeyedSingleton<ErrorDispatcher>(BackEndExtensions.ServiceKey);
     }
 
     private static DataModuleConfiguration? CreateConfiguration(string? databaseDirectory)

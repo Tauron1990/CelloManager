@@ -22,18 +22,21 @@ public sealed partial class FoilsViewerViewModel : ViewModelBase
         IOrderManager orderManager,
         IOrderMailManager orderMailManager,
         OrderMailViewModel orderMail,
+        PdfDownloadViewModel pdfDownload,
         ISnackbarService snackbarService)
         : base(errorDispatcher)
     {
         _orderManager = orderManager;
         _orderMail = orderMail;
+        PdfDownload = pdfDownload;
         _snackbarService = snackbarService;
         _ = PlaceOrderCommand.DisposeWith(CompositeDisposable);
-        orderMailManager.Settings.Subscribe(settings => _openMailOnOrder = settings.OpenOnOrder).DisposeWith(CompositeDisposable);
+        orderMailManager.Settings.ObserveOnUserInterface().Subscribe(settings => _openMailOnOrder = settings.OpenOnOrder).DisposeWith(CompositeDisposable);
 
         // The inline update keeps the view model whose command is still running when its own booking arrives.
         _categoriesHelper = spoolManager
                            .CurrentSpools
+                           .ObserveOnUserInterface()
                            .TransformWithInlineUpdate(model => new FoilViewModel(model, errorDispatcher), (foil, model) => foil.Update(model))
                            .DisposeMany()
                            .ToCollection()
@@ -41,6 +44,9 @@ public sealed partial class FoilsViewerViewModel : ViewModelBase
                            .ToProperty(this, t => t.Categories, [])
                            .DisposeWith(CompositeDisposable);
     }
+
+    /// <summary>Shared with the dashboard and the orders page, so that all buttons for PDFs are locked together.</summary>
+    public PdfDownloadViewModel PdfDownload { get; }
 
     [ObservableAsProperty]
     public partial IReadOnlyList<FoilCategoryModel> Categories { get; }
@@ -73,7 +79,7 @@ public sealed partial class FoilsViewerViewModel : ViewModelBase
         }
     }
 
-    private IObservable<bool> CanPlaceOrder() => _orderManager.CanOrder.StartWith(false);
+    private IObservable<bool> CanPlaceOrder() => _orderManager.CanOrder.ObserveOnUserInterface().StartWith(false);
 
     private static IReadOnlyList<FoilCategoryModel> GroupByCategory(IReadOnlyCollection<FoilViewModel> foils)
         =>

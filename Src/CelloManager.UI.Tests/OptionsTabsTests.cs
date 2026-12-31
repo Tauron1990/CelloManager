@@ -18,6 +18,18 @@ public sealed class OptionsTabsTests : EditorTestContext
         Assert.Equal(["Allgemein", "Cello Manager", "Theme", "Aktualisierung", "Meldungen"], page.FindAll("[role=tab]").Select(tab => tab.TextContent.Trim()));
     }
 
+    [Fact]
+    public void GeneralNamesTheLicenseAndLinksToTheSourceCode()
+    {
+        IRenderedComponent<Options> page = Render<Options>();
+
+        string text = page.Find("[role=tabpanel]").TextContent;
+        Assert.Contains("Über CelloManager", text, StringComparison.Ordinal);
+        Assert.Contains("GNU Affero General Public License, Version 3", text, StringComparison.Ordinal);
+        Assert.Contains("ohne jede Gewährleistung", text, StringComparison.Ordinal);
+        Assert.Equal("Quellcode", page.Find("a[href='https://github.com/Tauron1990/CelloManager']").TextContent.Trim());
+    }
+
     [Theory]
     [InlineData("theme", "Theme")]
     [InlineData("update", "Aktualisierung")]
