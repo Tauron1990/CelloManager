@@ -1,0 +1,70 @@
+# Oberfläche, Dashboard und Optionen
+
+**Status:** implemented
+
+## Ziel
+
+Alle Funktionen sind von jeder Seite aus erreichbar, und die Startseite zeigt die wichtigsten Kennzahlen.
+
+## Verhalten
+
+Jede Seite hat denselben Rahmen: oben die Kopfzeile, links das Menü, daneben der Inhalt. Das Menü lässt sich über den Button in der Kopfzeile schließen und öffnen.
+
+| Menüpunkt | Adresse | Beschreibung |
+| --- | --- | --- |
+| Dashboard | Startseite | dieses Dokument |
+| Cello Manager: Folien | `cellomanager` | [Folienansicht](foil-viewer.md) |
+| Cello Manager: Editor | `editor` | [Folien-Editor](foil-editor.md), [Preise](foil-prices.md), [Import und Export](data-transfer.md) |
+| Cello Manager: Bestellungen | `Orders` | [Bestellungen](orders.md) |
+| Optionen | `options` | dieses Dokument |
+
+Das Dashboard zeigt eine Karte mit der Anzahl der Folien und ihrem Gesamtwert. „Anzeigen“ führt zur Folienansicht, der Button mit den drei Punkten zum Tab „Cello Manager“ der Optionen.
+
+## Anforderungen
+
+### Rahmen
+
+- **R1:** Die Kopfzeile zeigt links „Cello Manager“, den Titel der Seite und den [Gesamtwert](foil-prices.md), rechts „By Dr. Pixel“.
+- **R2:** Beim Öffnen ist das Menü offen. In schmalen Fenstern liegt es über dem Inhalt.
+- **R3:** „Optionen“ ist der letzte Menüpunkt und gehört zu keiner Gruppe.
+- **R4:** Tabs stehen immer zentriert.
+- **R5:** Fehler und Warnungen erscheinen 15 Sekunden als Einblendung und werden unter [Meldungen](message-log.md) gesammelt.
+- **R6:** Zahlen und Zeiten folgen der Sprache des Browsers, die Texte sind immer deutsch.
+- **R7:** Beim ersten Laden zeigt ein Balken den Fortschritt.
+
+### Dashboard
+
+- **R8:** „Anzahl Folien“ zählt die angelegten Folien, nicht die Rollen. „Wert“ ist der Gesamtwert.
+- **R9:** Beide Werte aktualisieren sich ohne Neuladen. Solange ein Wert nicht vorliegt, steht dort „–“.
+
+### Optionen
+
+- **R10:** Die Tabs sind in dieser Reihenfolge direkt erreichbar:
+
+  | Tab | Adresse | Inhalt |
+  | --- | --- | --- |
+  | Allgemein | `options/general` | noch leer, nur ein Hinweis |
+  | Cello Manager | `options/cellomanager` | [Bestell-E-Mail](order-mail.md) |
+  | Theme | `options/theme` | [Theme-Auswahl](theme-selection.md) |
+  | Aktualisierung | `options/update` | [Automatische Aktualisierung](auto-update.md) |
+  | Meldungen | `options/messages` | [Meldungen](message-log.md) |
+
+- **R11:** Ohne Angabe oder mit unbekanntem Namen öffnet sich „Allgemein“. Groß- und Kleinschreibung ist unerheblich.
+- **R12:** Ein Tabwechsel passt die Adresse an, ohne einen Eintrag im Browserverlauf anzulegen. Ungespeicherte Eingaben in den anderen Tabs bleiben erhalten.
+
+## Fehler- und Grenzfälle
+
+| Fall | Erwartetes Verhalten |
+| --- | --- |
+| Die Adresse gibt es nicht | Seite „Nichts gefunden“ im normalen Rahmen |
+| Ein unerwarteter Fehler beendet die Oberfläche | Leiste am unteren Rand mit „Neu laden“ |
+| Die Seite wird gewechselt | Ungespeicherte Eingaben gehen ohne Rückfrage verloren |
+| Sehr schmales Fenster (etwa 400 Pixel) | „By Dr. Pixel“ kann aus dem sichtbaren Bereich fallen |
+
+## Abgrenzung
+
+Keine Anmeldung und keine Benutzerrollen, keine Übersetzungen, kein anpassbares Dashboard und keine Verläufe oder Diagramme. Als App installieren lässt sich die Anwendung nur am Server-PC über `localhost`, weil Browser dafür sonst HTTPS verlangen.
+
+## Offene Fragen
+
+Keine

@@ -1,0 +1,60 @@
+# Serverbetrieb und Zugriff
+
+**Status:** implemented
+
+## Ziel
+
+CelloManager läuft ohne Administratorrechte auf einem PC und ist im ganzen Intranet per Browser erreichbar. Fremde Webseiten können es dabei nicht über den Browser eines Benutzers bedienen.
+
+## Verhalten
+
+Ein Doppelklick auf `CelloManager starten.cmd` öffnet ein Fenster mit den Adressen für diesen PC und für andere Rechner. Solange das Fenster offen ist, läuft der Server; wird es geschlossen, endet er. Installation, Autostart, Firewall und Datensicherung beschreibt die Anleitung `LIESMICH.txt`, Versionen und Updates die [Automatische Aktualisierung](auto-update.md).
+
+## Anforderungen
+
+### Starten und Beenden
+
+- **R1:** Das Startskript macht den Server auf Port 5000 im ganzen Netzwerk erreichbar. Direkt gestartet ist er ohne `--urls` nur am selben PC erreichbar.
+- **R2:** Läuft CelloManager bereits, startet das Skript keinen zweiten Server, sondern nennt die Adresse.
+- **R3:** Fehlt das Programm oder endet es unerwartet, bleibt das Fenster mit einer verständlichen Meldung offen.
+- **R4:** Zusätzliche Argumente des Skripts gehen an den Server.
+- **R5:** Beim Beenden speichert der Server alle bereits angenommenen Änderungen.
+
+### Zugriff
+
+- **R6:** Alle Funktionen arbeiten über einfaches HTTP von anderen Rechnern, ohne Zertifikat.
+- **R7:** Der Server antwortet nur unter IP-Adressen, `localhost`, dem Rechnernamen und `<Rechnername>.local`. Weitere Namen werden in `TrustedHosts` eingetragen, ohne `http://`, Port oder Platzhalter; ein ungültiger Eintrag verhindert den Start.
+- **R8:** Ändernde Anfragen von fremden Webseiten werden abgelehnt. Ein anderer Port gilt als fremd. Lesende Aufrufe ändern nie etwas.
+- **R9:** Andere Webseiten können die Anwendung verlinken, aber nicht einbetten.
+- **R10:** Hinter einem Reverse Proxy kann die Anwendung unter einem Unterpfad laufen (`PathBase`).
+- **R11:** `/health` meldet, ob der Server läuft.
+
+### Daten und Protokoll
+
+- **R12:** Die Daten liegen unter `%APPDATA%\Tauron\CelloManager` des Benutzers, der den Server startet. `DatabaseDirectory` wählt einen anderen Ordner, der bei Bedarf angelegt wird.
+- **R13:** Ältere Datenbanken werden beim Start automatisch auf das aktuelle Schema gebracht.
+- **R14:** Einmal im Jahr verkleinert der Server seine Datenbankdateien. Ein verpasster Lauf wird nachgeholt.
+- **R15:** Der Ordner `Log` enthält eine Datei je Tag; die letzten drei bleiben erhalten.
+
+## Fehler- und Grenzfälle
+
+| Fall | Erwartetes Verhalten |
+| --- | --- |
+| Aufruf unter einem nicht eingetragenen Namen | Abweisung mit Status 400 und Hinweis auf `TrustedHosts`; Warnung in den [Meldungen](message-log.md) |
+| Ändernde Anfrage einer fremden Webseite | Abweisung mit Status 403 und Warnung in den Meldungen |
+| Port 5000 ist belegt | Der Start scheitert; das Fenster nennt den Port als mögliche Ursache |
+| Ein anderer Windows-Benutzer startet den Server | Er sieht einen eigenen, zunächst leeren Bestand |
+| Unbekannte Adresse unter `/api` | Status 404 statt der Oberfläche |
+
+## Abgrenzung
+
+Keine Anmeldung: Jeder im Netzwerk, der die Adresse kennt, kann alles sehen und ändern. Der Schutz vor fremden Webseiten ist keine Zugriffskontrolle; andere Programme können die Schnittstelle direkt nutzen. Kein HTTPS, kein Betrieb im Internet, kein Windows-Dienst und nicht mehrere Server mit denselben Daten.
+
+## Entscheidungen
+
+- Gewählt: einfaches HTTP. Verworfen: HTTPS. Grund: Im Intranet ist kein Zertifikat erhältlich.
+- Gewählt: Startskript als Batchdatei. Verworfen: PowerShell. Grund: Bitdefender hat eine frühere PowerShell-Fassung in Quarantäne verschoben.
+
+## Offene Fragen
+
+Keine
