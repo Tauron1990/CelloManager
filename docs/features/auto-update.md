@@ -69,6 +69,10 @@ Alle Anforderungen gelten unter Linux ebenso, sofern hier nichts anderes steht. 
 - **R34:** Braucht eine Version nur auf einem der beiden Systeme ein neueres Startskript (R21), bleibt das Einspielen per Klick auf dem anderen möglich.
 - **R35:** `LIESMICH.txt` beschreibt für Linux Installation, Start, Einrichtung des Dienstes, Datensicherung und Update.
 
+### Abschalten
+
+- **R36:** Die Einstellung `Update:Enabled` mit dem Wert `false` schaltet die Aktualisierung auf dem Server ab, über die `appsettings.json` neben dem Startskript, eine Umgebungsvariable oder ein Argument des Startskripts. Ohne diese Angabe ist sie eingeschaltet. Abgeschaltet fragt der Server nie bei GitHub nach, auch nicht über „Jetzt prüfen“, und lehnt das Einspielen ab. Der Tab „Aktualisierung“ nennt den Grund und zeigt weiterhin das Ergebnis des letzten Updates.
+
 ## Fehler- und Grenzfälle
 
 | Fall | Erwartetes Verhalten |
@@ -88,6 +92,8 @@ Alle Anforderungen gelten unter Linux ebenso, sofern hier nichts anderes steht. 
 | Linux: Der Dienst wird während des ersten Starts einer neuen Version angehalten | Das Update bleibt offen und geht beim nächsten Start weiter |
 | Linux: Der Programmordner gehört einem anderen Benutzer | Abbruch vor dem Neustart mit Meldung zu den Schreibrechten |
 | Linux: Beide Versionen starten nicht | Der Dienst gilt als fehlgeschlagen und startet nicht von selbst neu |
+| Die Aktualisierung wird abgeschaltet, während ein Update auf den Neustart wartet | Der nächste Start schließt dieses Update noch ab; danach gibt es keine weiteren |
+| `Update:Enabled` hat einen ungültigen Wert, zum Beispiel `nein` | Der Server startet nicht, damit Updates nicht unbemerkt eingeschaltet bleiben |
 
 ## Daten
 
@@ -103,7 +109,7 @@ Alle Anforderungen gelten unter Linux ebenso, sofern hier nichts anderes steht. 
 - Keine Teil-Downloads, keine Vorabversionen, keine Proxy-Einstellungen, kein Hochladen eines ZIP.
 - Version 2.1.0 kann sich nicht selbst aktualisieren; der Umstieg erfolgt einmal von Hand.
 - Die Prüfsumme schützt vor beschädigten Downloads, nicht vor einem übernommenen GitHub-Konto. Eine Signatur ist nicht vorgesehen.
-- Linux: kein arm64, kein Paket für eine Distribution (deb, rpm, Snap), kein Container, kein macOS.
+- Linux: kein arm64, kein Paket für eine Distribution (deb, rpm, Snap), kein fertiges Docker-Image, kein macOS. `LIESMICH.txt` enthält nur Hinweise für ein eigenes Image.
 - Kein Umzug der Daten zwischen Windows und Linux durch das Programm.
 
 ## Entscheidungen
@@ -120,6 +126,7 @@ Alle Anforderungen gelten unter Linux ebenso, sofern hier nichts anderes steht. 
 - Gewählt: Skript und wahlweise systemd. Verworfen: nur das Skript. Grund: Ein Linux-Server soll nach dem Hochfahren ohne Anmeldung laufen.
 - Gewählt: Dienst des Benutzers. Verworfen: systemweiter Dienst. Grund: Programm und Daten gehören diesem Benutzer, und das Update kommt ohne Administratorrechte aus.
 - Gewählt: Der Dienst startet nach einem Fehler nicht von selbst neu. Verworfen: automatischer Neustart. Grund: Unter Windows geschieht das auch nicht, und eine Neustart-Schleife ist ausgeschlossen.
+- Gewählt: Abschalten nur auf dem Server, die Oberfläche bleibt unverändert. Folge: „Jetzt prüfen“ bleibt sichtbar und bewirkt nichts, der Grund erscheint als Fehlermeldung. Verworfen: Tab ausblenden. Grund: Das bräuchte eine Änderung am Client.
 
 ## Offene Fragen
 

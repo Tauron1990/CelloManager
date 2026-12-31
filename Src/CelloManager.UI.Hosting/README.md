@@ -83,6 +83,21 @@ The host asks GitHub for the latest release 15 seconds after the start and then 
 Backups are in `Sicherungen` inside the database directory, one folder per update; the last three stay. After a successful
 start only the running and the previous version stay in `Versionen`.
 
+### Disable the update
+
+Set `Update:Enabled` to `false` if versions are exchanged in another way, for example with a container image:
+
+- `appsettings.json` beside the start script: `{ "Update": { "Enabled": false } }`
+- environment variable: `Update__Enabled=false`
+- argument of the start script: `--Update:Enabled=false`
+
+The host then never contacts GitHub and rejects the installation. The tab `options/update` stays and shows the reason; its
+button `Jetzt prüfen` has no effect. An update that is already pending is still completed at the next start. A value that is
+neither `true` nor `false` prevents the start.
+
+The backup before an update is part of the built-in update. Whoever exchanges versions in another way must back up the
+databases first, because a new version may migrate them.
+
 ### Contract between versions
 
 Older and newer versions read these, so they must stay compatible:

@@ -5,6 +5,7 @@ using System.Reactive.Linq;
 using System.Reflection;
 using System.Text.Json;
 using System.Text.Json.Serialization.Metadata;
+using CelloManager.Core.Logic.Updates;
 using CelloManager.UI.Hosting.Client.Core;
 using ColloManager_Services;
 using ColloManager.Services;
@@ -13,7 +14,11 @@ using ColloManager.Services.Logic.Foil.SpoolManager;
 using ColloManager.Services.Logic.Updates;
 using ColloManager.Services.Serialization;
 using DynamicData;
+using Microsoft.AspNetCore.Hosting;
+using Microsoft.AspNetCore.Mvc.Testing;
+using Microsoft.AspNetCore.TestHost;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Options;
 using Observables.RestAPI;
 using Xunit;
@@ -39,7 +44,7 @@ public sealed class UpdateApiTests
         Assert.Equal(typeof(Program).Assembly.GetName().Version!.ToString(3), first.InstalledVersion);
         Assert.Null(first.Available);
 
-        await CreateProxy(factory).Check();
+        await CreateProxy(factory.Server).Check();
 
         UpdateStatus second = await Next(reader, status => status.Available is not null);
         Assert.Equal(("99.10.0", UpdateObstacle.NotStartedByScript), (second.Available!.Version, second.Obstacle));
@@ -51,12 +56,60 @@ public sealed class UpdateApiTests
     public async Task RejectedInstallationReachesTheClientWithItsReason()
     {
         await using IsolatedHostFactory factory = CreateFactory(new FakeReleaseSource(FakeReleaseSource.Release("99.10.0")));
-        IUpdateManager updates = CreateProxy(factory);
+        IUpdateManager updates = CreateProxy(factory.Server);
         await updates.Check();
 
         ErrorMessage? error = await updates.Install();
 
         Assert.Contains("CelloManager starten.cmd", error?.Message, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task DisabledUpdatesSendNoRequestAndReachTheClientWithTheReason()
+    {
+        FakeReleaseSource releases = new(FakeReleaseSource.Release("99.10.0"));
+        await using IsolatedHostFactory isolated = CreateFactory(releases);
+        await using WebApplicationFactory<Program> factory = Configure(isolated, "false");
+        using HttpClient client = factory.CreateClient();
+        IUpdateManager updates = CreateProxy(factory.Server);
+
+        await updates.Check();
+        ErrorMessage? error = await updates.Install();
+
+        using HttpResponseMessage response = await client.GetAsync("/api/Events", HttpCompletionOption.ResponseHeadersRead, TestContext.Current.CancellationToken)
+                                                         .WaitAsync(Limit, TestContext.Current.CancellationToken);
+        using StreamReader reader = new(await response.Content.ReadAsStreamAsync(TestContext.Current.CancellationToken));
+        UpdateStatus status = await Next(reader, _ => true);
+        Assert.Contains("abgeschaltet", error?.Message, StringComparison.Ordinal);
+        Assert.Equal((error?.Message, null, null), (status.InstallError, status.Available, status.LastCheck));
+        Assert.Equal(0, releases.Requests);
+    }
+
+    [Theory]
+    [InlineData(null, true)]
+    [InlineData("true", true)]
+    [InlineData("false", false)]
+    public async Task RegularCheckRunsOnlyIfUpdatesAreEnabled(string? enabled, bool isExpected)
+    {
+        await using IsolatedHostFactory isolated = CreateFactory(new FakeReleaseSource());
+        await using WebApplicationFactory<Program> factory = Configure(isolated, enabled);
+
+        Assert.Equal(isExpected, factory.Services.GetServices<IHostedService>().OfType<UpdateCheckService>().Any());
+
+        // Confirms the first start of an update that was started before.
+        Assert.Contains(factory.Services.GetServices<IHostedService>(), service => service is InstallationStartUp);
+    }
+
+    // Otherwise a typing error would leave the updates enabled without a notice.
+    [Fact]
+    public async Task InvalidSettingPreventsTheStart()
+    {
+        await using IsolatedHostFactory isolated = CreateFactory(new FakeReleaseSource());
+        await using WebApplicationFactory<Program> factory = Configure(isolated, "nein");
+
+        Exception error = Assert.ThrowsAny<Exception>(() => factory.Services);
+
+        Assert.Contains("Update:Enabled", error.ToString(), StringComparison.Ordinal);
     }
 
     [Theory]
@@ -112,16 +165,16 @@ public sealed class UpdateApiTests
     }
 
     // Uses the real registration, so that the base path of the client is covered as well.
-    private static IUpdateManager CreateProxy(IsolatedHostFactory factory)
+    private static IUpdateManager CreateProxy(TestServer server)
     {
         ServiceCollection services = new();
         services.AddLogging();
         services.Configure<JsonSerializerOptions>(ConfigureClientOptions);
-        ClientCoreConfig.Config(services, factory.Server.BaseAddress.AbsoluteUri);
+        ClientCoreConfig.Config(services, server.BaseAddress.AbsoluteUri);
         services.AddTransient(provider => new RestApiSettings
                                           {
                                               ContentSerializer = new SystemTextJsonContentSerializer(provider.GetRequiredService<IOptions<JsonSerializerOptions>>().Value),
-                                              HttpMessageHandlerFactory = factory.Server.CreateHandler,
+                                              HttpMessageHandlerFactory = server.CreateHandler,
                                           });
         services.AddSingleton<IEventApi>(_ => null!);
         return services.BuildServiceProvider().GetRequiredService<IUpdateManager>();
@@ -135,6 +188,12 @@ public sealed class UpdateApiTests
         options.Converters.Add(new VogenTypesFactory());
         options.Converters.Add(new ChangeJsonConverterFactory());
     }
+
+    private static WebApplicationFactory<Program> Configure(IsolatedHostFactory factory, string? enabled)
+        => factory.WithWebHostBuilder(builder =>
+                                      {
+                                          if(enabled is not null) builder.UseSetting("Update:Enabled", enabled);
+                                      });
 
     private static IsolatedHostFactory CreateFactory(FakeReleaseSource releases) => new(DispatchProxy.Create<ISpoolManager, SilentSpoolManager>(), releases: releases);
 

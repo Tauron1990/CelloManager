@@ -46,7 +46,8 @@ UpdateModule.Config(
     typeof(Program).Assembly.GetName().Version!,
     installation,
     mode == StartMode.FirstStart,
-    DataModule.GetDirectory(builder.Configuration["DatabaseDirectory"]));
+    DataModule.GetDirectory(builder.Configuration["DatabaseDirectory"]),
+    builder.Configuration.GetValue("Update:Enabled", true));
 
 builder.Services.AddClientApplication();
 builder.Services.AddSingleton<EventsApiHelper>();

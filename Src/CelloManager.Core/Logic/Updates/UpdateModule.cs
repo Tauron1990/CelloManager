@@ -11,7 +11,8 @@ public static class UpdateModule
     /// <param name="installation">The installation of the running program, or null outside of one.</param>
     /// <param name="isFirstStart">Whether the supervisor waits for the confirmation of this version.</param>
     /// <param name="databaseDirectory">Folder of the databases.</param>
-    public static void Config(IServiceCollection services, Version appVersion, Installation? installation, bool isFirstStart, string databaseDirectory)
+    /// <param name="isEnabled">Whether this server may ask for releases and install them.</param>
+    public static void Config(IServiceCollection services, Version appVersion, Installation? installation, bool isFirstStart, string databaseDirectory, bool isEnabled)
     {
         services.AddSingleton(TimeProvider.System)
                 .AddSingleton<IReleaseSource>(_ => new GitHubReleaseSource(new HttpClient { Timeout = Timeout.InfiniteTimeSpan }, ServerPlatform.Current)) // The source has its own limits.
@@ -27,9 +28,12 @@ public static class UpdateModule
                                                   provider.GetRequiredService<IUpdateInstaller>(),
                                                   provider.GetRequiredService<IServerRestart>(),
                                                   provider.GetRequiredService<TimeProvider>(),
-                                                  provider.GetRequiredService<ILogger<UpdateManager>>()))
-                .AddSingleton<IUpdateManager>(provider => provider.GetRequiredService<UpdateManager>())
-                .AddHostedService<UpdateCheckService>();
+                                                  provider.GetRequiredService<ILogger<UpdateManager>>(),
+                                                  isEnabled))
+                .AddSingleton<IUpdateManager>(provider => provider.GetRequiredService<UpdateManager>());
+        if(isEnabled) services.AddHostedService<UpdateCheckService>();
+
+        // Also without updates, because it confirms an update that was started before.
         services.AddSingleton(provider => new InstallationStartUp(
                                   installation,
                                   isFirstStart,
