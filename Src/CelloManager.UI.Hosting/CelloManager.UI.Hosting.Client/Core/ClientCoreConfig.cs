@@ -1,6 +1,7 @@
 ﻿using System.Diagnostics.CodeAnalysis;
 using System.Text.Json;
 using ColloManager.Services;
+using ColloManager.Services.Logic.Foil.Documents;
 using ColloManager.Services.Logic.Foil.ImportFiles;
 using ColloManager.Services.Logic.Foil.Orders;
 using ColloManager.Services.Logic.Foil.SpoolManager;
@@ -35,6 +36,7 @@ public static class ClientCoreConfig
         collection.AddScoped<ISpoolPriceManager, SpoolPriceManagerApi>();
         collection.AddScoped<IOrderManager, OrderManagerApi>();
         collection.AddScoped<IOrderMailManager, OrderMailManagerApi>();
+        collection.AddScoped<IDocumentManager, DocumentManagerApi>();
         collection.AddScoped<IImportFileManager, ImportFileManagerApi>();
         collection.AddScoped<IServerLogManager, ServerLogManagerApi>();
         collection.AddScoped<IUpdateManager, UpdateManagerApi>();

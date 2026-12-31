@@ -5,6 +5,7 @@ using System.Reactive.Threading.Tasks;
 using AngleSharp.Dom;
 using Bunit;
 using ColloManager.Services;
+using ColloManager.Services.Logic.Foil.Documents;
 using ColloManager.Services.Logic.Foil.Orders;
 using ColloManager.Services.Logic.Foil.SpoolManager;
 using ColloManager.Services.Logic.Foil.SpoolPriceManager;
@@ -36,6 +37,7 @@ public abstract class OrderTestContext : BunitContext
         Services.AddSingleton<ISpoolPriceManager>(_prices);
         Services.AddSingleton<IOrderManager>(Orders);
         Services.AddSingleton<IOrderMailManager>(Mails);
+        Services.AddSingleton<IDocumentManager>(Documents);
         Services.AddSingleton<IUpdateManager>(_updates);
         CelloManagerUI.Register(Services);
         Services.AddSingleton<IPageReloader>(new FakePageReloader());
@@ -46,6 +48,8 @@ public abstract class OrderTestContext : BunitContext
     private protected FakeOrderManager Orders { get; } = new();
 
     private protected FakeOrderMailManager Mails { get; } = new();
+
+    private protected FakeDocumentManager Documents { get; } = new();
 
     protected override void Dispose(bool disposing)
     {
