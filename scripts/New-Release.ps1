@@ -1,6 +1,6 @@
 <#
 .SYNOPSIS
-Tests, publishes, zips and smoke-tests a release; uploads it as a GitHub draft only with -Upload.
+Tests, publishes, zips and smoke-tests a release; publishes it on GitHub only with -Upload.
 #>
 param([switch]$Upload)
 
@@ -251,12 +251,12 @@ function Test-App([string]$ZipPath, [string]$LogDirectory) {
     }
 }
 
-function New-Draft([string]$Version, [string]$ZipPath, [string]$NotesPath) {
+function Publish-Release([string]$Version, [string]$ZipPath, [string]$NotesPath) {
     $commit = Assert-CleanAndPushed
     $tag = "v$Version"
-    gh release create $tag $zipPath --draft --target $commit --title "Version $version" --notes-file $notesPath
+    gh release create $tag $zipPath --target $commit --title "Version $version" --notes-file $notesPath
     Assert-ExitCode 'gh release create'
-    Write-Host "Draft $tag created. Publish it on GitHub."
+    Write-Host "Release $tag published."
 }
 
 function Invoke-Release {
@@ -278,7 +278,7 @@ function Invoke-Release {
     Test-App $zipPath $releaseDirectory
 
     if ($Upload) {
-        New-Draft $version $zipPath $notesPath
+        Publish-Release $version $zipPath $notesPath
         return
     }
 

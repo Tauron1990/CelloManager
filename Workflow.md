@@ -1,6 +1,6 @@
 # Development workflow
 
-How a change gets from the first idea to the finished commit, and which skills and plugins help at each point. [Plan.md](Plan.md) is the template for writing and structuring a plan; `AGENTS.md` holds the rules for architecture, UI, deployment and data safety.
+How a change gets from the first idea to the merged pull request, and which skills and plugins help at each point. [Plan.md](Plan.md) is the template for writing and structuring a plan; `AGENTS.md` holds the rules for architecture, UI, deployment and data safety.
 
 ## Overview
 
@@ -10,23 +10,36 @@ How a change gets from the first idea to the finished commit, and which skills a
 | 1 Brainstorm and specify | Main session with the user; a session of its own if a specification is needed | Approved specification, if one is needed | `superpowers:brainstorming`, `frontend-design:frontend-design` |
 | 2 Investigate and design | Planning subagent with a specification, otherwise main session | Decided design, recommended implementer | `rider-skills:navigating-code`, `flare-blazor`, Context7, EF Core skills |
 | 3 Write acceptance tests | Same as phase 2 | Failing tests on the task branch | `superpowers:test-driven-development`, `rider-skills:finding-tests` |
-| 4 Write the plan | Same as phase 2; the main session presents the plan | Committed plan with status `ready` | `superpowers:writing-plans` |
+| 4 Write the plan | Same as phase 2; the main session checks the plan | Committed plan with status `ready` | `superpowers:writing-plans` |
 | 5 Implement | A new subagent | Uncommitted changes and a report | `superpowers:test-driven-development`, `flare-blazor`, `rider-skills:refactoring-code`, `superpowers:systematic-debugging`, `superpowers:verification-before-completion` |
-| 6 Review and complete | Main session | Commit and merge | `code-review`, `security-review`, `superpowers:receiving-code-review`, `superpowers:verification-before-completion` |
-| 7 User review | User | Confirmed UI or a new change | Playwright, `rider-skills:dottrace-capture` |
+| 6 Review and complete | Main session | Commit on the task branch | `code-review`, `security-review`, `superpowers:receiving-code-review`, `superpowers:verification-before-completion` |
+| 7 Check the UI | Main session | Checked UI, list of what could not be checked | Browser tools, Playwright, `rider-skills:dottrace-capture` |
+| 8 Deliver | Main session; the user merges | Pull request, after the merge a published release and no task branch | `gh`, `scripts\New-Release.ps1` |
 
 - **With a plan:** go through all phases in order. Skip the specification or the acceptance tests only where their sections allow it.
-- **Without a plan:** go from phase 0 to 5 and 6. The main session implements the change itself, without a subagent.
-- **With a specification:** if phase 1 produced or extended a specification, phase 1 ends its session, and a new session starts at phase 2; see "Separate brainstorming session". There a planning subagent carries out phases 2 to 4; see "Plan with a subagent".
+- **Without a plan:** go from phase 0 to 5, then through 6 to 8. The main session implements the change itself and may use subagents.
+- **With a specification:** if phase 1 produced or extended a specification, phase 1 ends its session, and that session starts a new one at phase 2; see "Separate brainstorming session". There a planning subagent carries out phases 2 to 4; see "Plan with a subagent".
 - **As the planning subagent:** follow only phases 2 to 4, `Plan.md` and the specification.
 - **As the subagent that implements a plan:** follow only phase 5 and the plan.
+
+## What the user does
+
+The user states the request, answers questions that only the user can decide, approves a specification in the conversation, and merges the pull request. The agent does everything else without waiting for a go-ahead, including commits, pushing the task branch, opening the pull request, preparing the release and cleaning up. This section is the user's standing request for these steps.
+
+- Do not ask for approval of a plan, a commit, a push or a pull request. If the user asks to see something first, wait for the answer.
+- Never merge a pull request, enable auto-merge or push to `master`. The merge is the user's approval of the whole change, including its release.
+- Stop and ask only if a decision about behavior belongs to the user, if real user data could be affected, or if a check keeps failing and the cause is not in the change.
 
 ## Using skills and subagents
 
 - Order of precedence: the user, then `AGENTS.md`, this file and `Plan.md`, then skills. Skills supply the method; storage locations, approvals, tests and commits follow the project rules. The phases name the known deviations.
 - Load a skill when its phase or step begins, and only if it fits the task.
 - If a skill, plugin or tool is unavailable, for example in another agent, follow the phase without it.
-- This workflow is the user's standing request for at most two subagents per change: one that plans in phases 2 to 4 if there is a specification, and one that implements the plan in phase 5. Start any other subagent only when the user explicitly asks, even if a skill calls for one.
+- This workflow is the user's standing request to use subagents: every model, including a planning or implementing subagent, may start them in any phase whenever it considers them appropriate, without asking. The planning subagent and the implementing subagent described below are the default for changes with a specification or a plan.
+  - Subagents are worth it for broad searches, independent questions that can be answered in parallel, extensive output that would fill the context, and a review with fresh eyes. Do small tasks directly, because every subagent has to read the context again.
+  - Give each one a complete assignment: goal, files or area, limits and the required report. It does not know the conversation.
+  - Only one agent at a time changes files or builds in a working directory. Subagents that run in parallel only read.
+  - Additional subagents do not commit, push, merge or ask the user. Whoever starts one checks its result before relying on it.
 - `superpowers:executing-plans` and `superpowers:subagent-driven-development` are not used: the first implements in the current session, the second starts an implementer and a reviewer for every task and commits each one. Phase 5 replaces both.
 - `superpowers:using-git-worktrees`, `superpowers:finishing-a-development-branch` and `feature-dev:feature-dev` are not part of this workflow. Use them only when the user asks.
 
@@ -56,7 +69,16 @@ Write a plan when at least one of these applies, even if the diff is small:
 - design decisions are open or the user wants to approve the solution first;
 - Sonnet is to implement a change that is not trivial.
 
-In between, describe the intended change to the user in a few sentences before starting. If the cause of a bug is unknown, investigate it first and then decide.
+In between, describe the intended change to the user in a few sentences and start without waiting for an answer. If the cause of a bug is unknown, investigate it first and then decide.
+
+### Task branch
+
+Every change, including documentation, is made on a local branch `task/<topic>` and reaches `master` only through a pull request.
+
+1. First clean up after merged pull requests; see "After the merge" in phase 8.
+2. Create the branch before the first commit of the change, at the latest before the first edit in phase 5: `git fetch origin`, then `git switch --no-track -c task/<topic> origin/master`. The base branch is `master` unless the user names another one.
+3. If the task branch of the same change already exists, continue on it.
+4. If the folder holds another unfinished change, leave it alone and work in a separate Git worktree. Remove that worktree during the cleanup.
 
 **Done when** the path is clear and, for a bug, the cause is known.
 
@@ -69,7 +91,7 @@ In between, describe the intended change to the user in a few sentences before s
 - `superpowers:brainstorming`: for questions, approaches and approval. Deviations:
   - Write the result to `docs/features/` as described below, not to `docs/superpowers/specs`. Record the approaches under "Entscheidungen".
   - If no specification is needed, the user's agreement in the conversation is enough; do not write a design document.
-  - Do the builder check yourself instead of starting a subagent.
+  - A subagent for the builder check is optional.
   - Do not continue with `superpowers:writing-plans`. With a specification, stop as described under "Separate brainstorming session"; otherwise continue with phase 2 or, without a plan, with phase 5.
 - `frontend-design:frontend-design`: only when the appearance of a new UI is open. The result must be feasible with Flare components.
 
@@ -79,10 +101,10 @@ Brainstorming that leads to a specification gets a session of its own, so that i
 
 1. The brainstorming session carries out only phases 0 and 1. It does not start the planning subagent, even after the approval.
 2. The specification is the only handover. Before the session ends, everything a later session needs is in it: decisions and rejected alternatives under "Entscheidungen", undecided points under "Offene Fragen".
-3. When the specification is approved and committed, stop and give the user the sentence that starts the next session, for example: "Setze `docs/features/<name>.md` um." For an extension, name the requirements as well.
+3. When the specification is approved and committed on the task branch, start the next session yourself, if a tool for starting sessions is available. Its assignment is one sentence with the branch, for example: "Setze `docs/features/<name>.md` auf dem Branch `task/<topic>` um." For an extension, name the requirements as well. It works in the same folder and starts fresh, without this conversation; from then on the brainstorming session changes no files. Without such a tool, continue in the same session at phase 2.
 4. If the user pauses before the approval, leave the specification at `draft` and uncommitted, and tell the user its path.
 5. Each later revision starts in a new session that reads the existing specification first.
-6. The new session starts at phase 2 when the user asks to implement an approved specification. If the specification or an affected requirement is still a `draft`, it says so and does not plan.
+6. The new session starts at phase 2 when it is asked to implement an approved specification. If the specification or an affected requirement is still a `draft`, it says so and does not plan.
 
 The user can ask to continue in the same session instead.
 
@@ -100,7 +122,7 @@ A feature specification describes what a feature does and why; the plan describe
 - The plan names the specification and the requirements it covers, and copies those requirements, translated into English without changing their meaning, into its acceptance criteria so that the implementer needs only the plan. The specification does not link to plans, because their path changes on completion.
 - If planning or implementation shows that the specification is wrong or incomplete, ask the user and correct the specification first, then the plan.
 
-**Done when** the user has approved the specification, it is committed and the user has the sentence for the next session, or the user has agreed to the approach if no specification is needed.
+**Done when** the user has approved the specification, it is committed and the implementation has been started, or the user has agreed to the approach if no specification is needed.
 
 ## Phase 2: Investigate and design
 
@@ -124,13 +146,13 @@ If phase 1 produced or extended a specification, one subagent carries out phases
    - the path of the specification, the requirements to plan and the current branch;
    - the instruction to read `AGENTS.md`, this file, `Plan.md` and the specification first, and to follow phases 2 to 4 with their skills;
    - an implementer named by the user, if there is one;
-   - the instruction to commit only the acceptance tests with their stubs and the finished plan, not to implement the change, not to change the specification, and not to start subagents;
+   - the instruction to commit only the acceptance tests with their stubs and the finished plan, not to push, not to implement the change and not to change the specification;
    - the required report: path and status of the plan, branch and commits, recommended implementer with the reason, result of the checks before handoff, assumptions and open questions.
 
    It does not contain the course of the conversation. If the subagent would need something from it, the specification is incomplete: complete it with the user's approval first.
 3. The main session does not change any files in the meantime.
 4. The subagent cannot ask the user. If a decision belongs to the user or the specification is wrong or incomplete, it stops, leaves the plan at `draft` and reports the question. The main session asks the user, corrects and commits the specification if necessary, and continues the same subagent with `SendMessage`. If the question needs a longer discussion, it goes back to a brainstorming session instead.
-5. The main session reads the finished plan and the acceptance tests and checks that they cover the specification. It sends problems to the same subagent and then presents the plan to the user.
+5. The main session reads the finished plan and the acceptance tests and checks that they cover the specification. It sends problems to the same subagent. Then it tells the user in a few sentences what will be built and by which model, and continues with phase 5 without waiting.
 
 Without a subagent tool, the main session carries out phases 2 to 4 itself.
 
@@ -155,7 +177,7 @@ Recommend Sonnet if it can implement the whole plan reliably, otherwise Opus. Do
 - When in doubt, recommend Opus.
 - An Opus topic may go to Sonnet only if the plan contains the critical code and the planner has compiled and tested it.
 - Give the reason in one sentence that names the deciding step or risk. If Sonnet would become suitable through a small change to the plan, make that change instead of only mentioning it.
-- The recommendation is advice: the user decides. If the user chooses a weaker model than recommended, add the missing detail before handing over the plan.
+- The main session uses the recommended model unless the user names another one. If the user chooses a weaker model than recommended, add the missing detail before handing over the plan.
 
 **Done when** no decision is open and the implementer is chosen.
 
@@ -172,15 +194,15 @@ Recommend Sonnet if it can implement the whole plan reliably, otherwise Opus. Do
 
 For every change in behavior, the planner writes the acceptance tests before handing over the plan. The implementer makes them pass and never edits them. Documentation, purely visual changes and refactorings without a change in behavior need none; state the reason in the plan and name the existing tests that must stay green.
 
-1. Create the local branch `task/<topic>` from the current branch and record both names in the plan.
+1. Make sure that the task branch from phase 0 is checked out and record its name and the base branch in the plan.
 2. Write the tests in the existing test projects, in files of their own. Cover every automatable acceptance criterion, including failure and boundary cases, so that code written only to satisfy one example does not pass. Test observable behavior, not implementation details the plan does not prescribe.
 3. If the tests need types or members that do not exist yet, add stubs with the final signatures whose bodies throw `NotImplementedException`. Update all implementers of a changed interface so that the affected projects compile. Do not add any other production code.
 4. Run the tests. Each must fail at the expected assertion or stub, not because of its setup. Mark a test that already passes as a regression guard in the plan. All tests that existed before must give their baseline result.
-5. Commit only the tests and stubs locally and record the full commit hash and the protected test files in the plan. Do not push or merge this commit before the implementation is complete.
+5. Commit only the tests and stubs locally and record the full commit hash and the protected test files in the plan. Do not push this commit before the implementation is complete.
 
 If a test turns out to be wrong, only the planner or reviewer corrects it, in a new commit, and updates the hash in the plan.
 
-The change counts as implemented when all acceptance tests pass unchanged, the existing tests still give their baseline result, and the diff review succeeds. Passing tests alone are not enough. Manual UI checks are separate; see phase 7.
+The change counts as implemented when all acceptance tests pass unchanged, the existing tests still give their baseline result, and the diff review succeeds. Passing tests alone are not enough. UI checks are separate; see phase 7.
 
 **Done when** the tests and stubs are committed on the task branch and fail for the expected reason, or the reason for having none is known.
 
@@ -201,7 +223,7 @@ Save every implementation plan as a Markdown file in the repository-root folder 
 
 Name the file `YYYY-MM-DD-<short-kebab-case-topic>.md`, using the creation date and an English topic, for example `plans/open/2026-12-29-prevent-duplicate-orders.md`. Use one file per task and update it when the plan changes instead of adding a copy. Move it to `plans/done/` with its name unchanged once the work is complete. Create missing folders as needed.
 
-Plans are tracked in Git. The planner commits a `ready` plan in a commit of its own: on the task branch after the acceptance tests, because the plan records their commit hash, or on the current branch if there is no task branch. The commit that completes the work also contains the plan with its ticked steps and its move to `plans/done/`. Do not put secrets or personal data into a plan. If a tool requires its own plan location, copy the final plan to `plans/open/`.
+Plans are tracked in Git. The planner commits a `ready` plan in a commit of its own on the task branch, after the acceptance tests, because the plan records their commit hash. The commit that completes the work also contains the plan with its ticked steps and its move to `plans/done/`. Do not put secrets or personal data into a plan. If a tool requires its own plan location, copy the final plan to `plans/open/`.
 
 The tracked files in `.junie/plans` predate this rule; leave them in place and do not add new plans there.
 
@@ -214,12 +236,12 @@ The planner checks the finished plan before setting it to `ready`. A full trial 
 3. Run the check commands against the unchanged code where they already apply, and confirm the baseline results stated in the plan.
 4. Confirm that the acceptance tests and stubs are committed (the plan follows in its own commit once it is `ready`), that the affected projects compile and that each test fails for the expected reason.
 5. Only if the plan contains critical code, such as locking, transactions or migrations: compile that part and run its acceptance tests against it in a separate temporary Git worktree, then remove the worktree.
-6. Confirm that every acceptance criterion maps to an acceptance test, another automated check or a manual UI check for the user and that no step requires a decision or further investigation.
+6. Confirm that every acceptance criterion maps to an acceptance test, another automated check or a UI check for phase 7 and that no step requires a decision or further investigation.
 7. Confirm that the recommended implementer still fits the finished steps and that its reason is stated.
 
 If a required check is not possible, for example in plan mode, keep the plan at `draft`, state what is unchecked and complete the check before handing it over.
 
-**Done when** the plan is `ready` and committed, and the user has seen it with the recommended implementer and approved the start.
+**Done when** the plan is `ready` and committed, and the main session has checked it.
 
 ## Phase 5: Implement
 
@@ -235,11 +257,11 @@ If a required check is not possible, for example in plan mode, keep the plan at 
 
 ### Implement a plan with a subagent
 
-1. The main session checks that the plan is `ready` and committed, that the user has approved the start and that the task branch, if there is one, is checked out.
+1. The main session checks that the plan is `ready` and committed and that the task branch is checked out.
 2. It starts one new subagent (Agent tool, type `general-purpose`, not a fork, never the planning subagent) and sets `model` to the implementer named in the plan (`sonnet` or `opus`). The assignment contains:
    - the path of the plan, the branch and the instruction to read `AGENTS.md` and the plan first;
    - the skills from the list above that the plan needs;
-   - the instruction to follow the stop rules in the plan, not to commit, merge or move the plan, and not to start subagents;
+   - the instruction to follow the stop rules in the plan, and not to commit, push, merge or move the plan;
    - the required report: changed files, result of every check, deviations and open points.
 
    It does not contain the course of the conversation. If the subagent would need something from it, the plan is incomplete: add it to the plan.
@@ -254,7 +276,7 @@ Without a subagent tool, the recommended model implements the plan in a new sess
 
 ## Phase 6: Review and complete
 
-**Goal:** a verified commit. The main session does not rely on the subagent's report; it inspects the diff and runs the tests itself.
+**Goal:** a verified commit on the task branch. The main session does not rely on the subagent's report; it inspects the diff and runs the tests itself.
 
 **Skills**
 
@@ -287,25 +309,55 @@ Whoever reviews and commits a completed change (the user, a stronger model, or t
    ```
 
 3. Inspect the complete diff against the task or plan. Check that no `NotImplementedException` stub from the plan remains, that the code does not merely special-case the test data, and that any other new tests fail without the fix.
-4. Run the acceptance tests and the other relevant tests in the repository. Name any problem to the user before continuing.
+4. Run the acceptance tests and the other relevant tests in the repository. Fix problems before continuing and mention them in the report.
 5. If the change completes a feature specified in `docs/features/`, check that the specification matches the result and set its status to `implemented`, or remove the marks from the completed requirements of an extension; keep `approved` while requirements are still missing. Include it in the commit.
-6. Move a completed plan to `plans/done/` and commit it together with the changes according to "Commits". If the plan used a task branch, then merge it into the base branch named in the plan and delete the local task branch with `git branch -d`, never with `-D`; if Git refuses, keep the branch and report it. Stage only explicit paths, including the old and new path of the plan. If a copy of the plan exists outside `plans/`, for example in the repository root, check that it contains nothing that is missing from the moved plan, then delete it and remove it from the Git index. Never commit that copy.
-7. List the plan's manual UI checks in the report. The user performs them and starts a new plan if changes are needed; they do not block the previous steps.
+6. Move a completed plan to `plans/done/` and commit it together with the changes according to "Commits". Do not merge the task branch locally. Stage only explicit paths, including the old and new path of the plan. If a copy of the plan exists outside `plans/`, for example in the repository root, check that it contains nothing that is missing from the moved plan, then delete it and remove it from the Git index. Never commit that copy.
+7. Continue with phase 7 if the change affects the UI, otherwise with phase 8.
 
-**Done when** the change is committed, a task branch is merged and deleted, and the user has the report.
+**Done when** the change is committed on the task branch.
 
-## Phase 7: User review
+## Phase 7: Check the UI
 
-**Goal:** the user confirms the parts that tests cannot cover.
+**Goal:** the agent checks the parts that tests cannot cover. Skip this phase if the change does not affect the UI.
 
 **Skills and tools**
 
-- Playwright: optional preliminary check by the agent; it does not replace the user's review. Start the host only with `--DatabaseDirectory=C:\Temp\cello`. A successful test on `localhost` does not prove that a browser feature works over HTTP in the intranet; see "Deployment constraints" in `AGENTS.md`.
+- The browser tools of the agent or Playwright.
 - `rider-skills:dottrace-capture`: when the user reports slow behavior.
 
-The user works through the manual UI checks from the report. Requested changes start again at phase 0.
+1. Start the host only with `--DatabaseDirectory=C:\Temp\cello`; see "Data safety" in `AGENTS.md`.
+2. Work through the UI checks of the plan or, without a plan, through the changed pages: navigation, interactions, relevant states, keyboard use and a narrow and a wide window.
+3. If a feature depends on the browser context, check it through a non-`localhost` HTTP address. A successful test on `localhost` does not prove that it works in the intranet; see "Deployment constraints" in `AGENTS.md`.
+4. Stop the host that you started.
+5. Fix the problems you find and repeat phase 6 for the correction.
+6. Note what could not be checked, for example printing, a second computer or matters of taste. It goes into the pull request and does not block it.
 
-**Done when** the user has confirmed the checks or requested a new change.
+**Done when** every check has passed or is noted as not checked.
+
+## Phase 8: Deliver
+
+**Goal:** a pull request that the user only has to merge.
+
+1. *Release:* if `Unveröffentlicht` in `CHANGELOG.md` has entries, prepare the release on the task branch as described under "Releases". A change without entries gets no new version and publishes nothing.
+2. *Push:* `git push -u origin task/<topic>`.
+3. *Pull request:* open it against `master` with `gh pr create`; for an existing one use `gh pr edit`. Write title and description in German from the diff and the changelog: a short summary, the visible changes, what users must do, the version that the merge publishes, the checks that were run and what could not be checked. No secrets or personal data.
+4. *Checks:* if the pull request has checks, fix failures that the change causes and push again. Resolve conflicts by merging `origin/master` into the task branch, never by rewriting pushed commits. If the version has been released in the meantime, choose the next one.
+5. *Report:* give the user the link, the version and the points that could not be checked. Then the user merges.
+
+If the user asks for changes before the merge, make them on the same task branch, starting at phase 0, and update the pull request.
+
+### After the merge
+
+The task branch is no longer needed after the merge. Clean up as soon as you learn of the merge, at the latest at the start of the next change:
+
+1. Confirm with `gh pr view <number> --json state,headRefOid` that the state is `MERGED` and that the local task branch has no commit after `headRefOid`. If the pull request was closed without a merge, or there are later commits, keep the branch and tell the user.
+2. Run `git switch master`, `git pull --ff-only` and `git fetch --prune --tags`. If uncommitted changes prevent the switch, leave everything as it is and report it.
+3. Delete the local branch with `git branch -d task/<topic>`, never with `-D`; if Git refuses, keep the branch and report it. If the branch still exists on GitHub, delete it with `git push origin --delete task/<topic>`.
+4. If the merge publishes a version, check the result of the "Release" run and that the release is published. If it failed, see "Releases".
+
+Delete only the task branches of merged pull requests, no other branches.
+
+**Done when** the pull request is open, its checks are green and the user has the link; after the merge, when the branch is deleted locally and on GitHub and the release is published.
 
 ## Commits
 
@@ -314,17 +366,16 @@ The user works through the manual UI checks from the report. Requested changes s
 - In all other cases, models commit completed and verified changes directly, without waiting for a separate request. Include only files that belong to the task; leave unrelated user changes, including already staged ones, out of the commit.
 - Exception for planners, including the planning subagent: commit acceptance tests that still fail, together with their stubs, only on the local task branch described under "Acceptance tests". Say in the commit message that the implementation is pending. Commit the finished plan separately as described under "Where plans are stored".
 - The commit message must describe the changes and note which AI made them, including the model, for example as a trailer: `Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>`.
-- Do not push unless the user asks.
+- Push only task branches, as described in phase 8, and never with force. `master` changes only through merged pull requests.
 
 ## Releases
 
 [CHANGELOG.md](CHANGELOG.md) is written in German for end users. Add every user-visible change to its `Unveröffentlicht` section in the same commit as the change; internal changes get no entry.
 
-For a release:
+Merging a pull request into `master` publishes the version that it contains:
 
-1. *Larger release:* every pull request merged into `master` starts `.github/workflows/release.yml`. Local merges of task branches and direct pushes do not.
-2. *Preparation on the branch*, by the agent at the user's request: choose the version (major if users must act, minor for new features, patch for fixes only), rename `Unveröffentlicht` to `[<version>] - <yyyy-MM-dd>` and add a new empty `Unveröffentlicht` section above it, raise `Version` in `Directory.Build.props`, commit both files, and run `scripts\New-Release.ps1` without `-Upload`, which tests, publishes, zips and smoke-tests.
-3. *Pull request:* after the user's request, the agent pushes the branch and opens the pull request with `gh pr create`. It writes title and description itself, in German, from the diff against `master` and the changelog: a short summary, the visible changes, what users must do, the checks that were run and the open manual checks. No secrets or personal data. For an existing pull request it uses `gh pr edit`. The user merges.
-4. *Result:* a draft release on GitHub with the changelog section as text. The user checks and publishes it; the marker `<!-- Startskript: N -->` at the end of the text must stay, because the automatic update reads it. Then run `git fetch --tags`.
-5. *Failure:* if the version was not raised, the run stops with "already exists". Correct version and changelog on `master` and start the release by hand.
-6. *By hand:* GitHub, Actions, "Release", "Run workflow", or `gh workflow run release.yml`; add `-f upload=false` for a trial run. `scripts\New-Release.ps1 -Upload` still works locally.
+1. *Preparation on the task branch*, by the agent in phase 8: choose the version (major if users must act, minor for new features, patch for fixes only), rename `Unveröffentlicht` to `[<version>] - <yyyy-MM-dd>` and add a new empty `Unveröffentlicht` section above it, raise `Version` in `Directory.Build.props`, commit both files, and run `scripts\New-Release.ps1` without `-Upload`, which tests, publishes, zips and smoke-tests.
+2. *Release:* every pull request merged into `master` starts `.github/workflows/release.yml`. If the tag of the version already exists, the run ends without a release. Otherwise it tests again and publishes the release on GitHub with the changelog section as text. Installations then offer the version to their users, so everything must be checked before the merge.
+3. *Release text:* the marker `<!-- Startskript: N -->` at the end must stay when the text is edited, because the automatic update reads it.
+4. *Failure:* nothing is published. Find the cause in the log. Start the run again by hand if the cause was temporary; otherwise correct it in a new change with its own pull request.
+5. *By hand:* GitHub, Actions, "Release", "Run workflow", or `gh workflow run release.yml`; add `-f upload=false` for a trial run. `scripts\New-Release.ps1 -Upload` still works locally.

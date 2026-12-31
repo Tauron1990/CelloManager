@@ -13,7 +13,7 @@ Recommend one implementer for the whole plan as described under "Recommended imp
 Start with:
 
 - **Status:** `draft` or `ready`.
-- **Recommended implementer:** `Sonnet` or `Opus` for the whole plan, followed by the reason in one sentence. If the user named the implementer, say so instead of giving a reason. Repeat the recommendation when presenting the plan to the user.
+- **Recommended implementer:** `Sonnet` or `Opus` for the whole plan, followed by the reason in one sentence. If the user named the implementer, say so instead of giving a reason. Repeat the recommendation when reporting the plan.
 - **Goal:** one or two sentences describing the user-visible result.
 - **Specification:** path of the feature specification and the numbers of the requirements covered, if one exists.
 - **Acceptance criteria:** observable outcomes, including relevant failure and boundary cases.
@@ -85,7 +85,7 @@ When relevant, specify the route or entry point, component hierarchy, layout and
 ## Verification and handoff
 
 - Give the exact commands and expected results for the acceptance tests and the existing tests. For a bug, an acceptance test must reproduce it before the fix when practical.
-- The user performs the UI review. List manual UI checks for the user when applicable, separate from the implementer's steps: navigation, interactions, relevant states, keyboard use and representative viewport sizes. State the expected result for each check. The implementer reports them as open; they do not block the commit or moving the plan to `plans/done/`. If the review leads to changes, the user starts a new plan.
+- The main session checks the UI in phase 7 of [Workflow.md](Workflow.md). List the UI checks when applicable, separate from the implementer's steps: navigation, interactions, relevant states, keyboard use and representative viewport sizes. State the expected result for each check. Mark those that an agent cannot perform; they are listed in the pull request. The implementer reports all of them as open; they do not block the commit or moving the plan to `plans/done/`.
 - List prerequisites and known build or environment blockers. Do not present guesses as facts: verify every command, dependency and design detail before marking the plan `ready`.
-- End every plan with a handover instead of a commit, whatever the implementer: leave the changes uncommitted, report the changed files and check results, and stop. The reviewer completes the change as described in phase 6 of [Workflow.md](Workflow.md). Give the reviewer the full commit message, including a trailer naming the implementing model.
+- End every plan with a handover instead of a commit, whatever the implementer: leave the changes uncommitted, report the changed files and check results, and stop. The reviewer completes the change as described in phases 6 to 8 of [Workflow.md](Workflow.md). Give the reviewer the full commit message, including a trailer naming the implementing model.
 - Finish with a completion checklist mapping the acceptance criteria to checks. Report anything that could not be verified and why; documentation-only changes do not need a build.
