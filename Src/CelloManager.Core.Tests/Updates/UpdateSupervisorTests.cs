@@ -114,6 +114,7 @@ public sealed class UpdateSupervisorTests : IDisposable
     [Fact]
     public async Task WithoutABackupTheNewVersionIsNotStarted()
     {
+        Assert.SkipUnless(OperatingSystem.IsWindows(), "SQLite respects the lock of the test on Windows only");
         FakeLauncher launcher = new(_ => { });
         using (new FileStream(Path.Combine(_directory.Databases, "spools.db"), FileMode.Open, FileAccess.ReadWrite, FileShare.None))
         {
@@ -246,6 +247,10 @@ public sealed class UpdateSupervisorTests : IDisposable
         public Task<int> Exit => _exit.Task;
 
         public void End(int code) => _exit.TrySetResult(code);
+
+        public void Stop()
+        {
+        }
 
         public void Kill()
         {

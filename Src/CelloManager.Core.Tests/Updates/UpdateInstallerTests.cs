@@ -104,6 +104,7 @@ public sealed class UpdateInstallerTests : IDisposable
     [InlineData("..\\..\\..\\..\\ausserhalb.txt")]
     public async Task EntryOutsideOfTheTargetFolderIsRejected(string entry)
     {
+        Assert.SkipUnless(OperatingSystem.IsWindows() || !entry.Contains('\\'), "On Linux a backslash is part of the name");
         await AssertRejected(Package((entry, "böse")));
 
         Assert.Empty(Directory.GetFiles(Path.GetDirectoryName(_directory.Root)!, "ausserhalb.txt", SearchOption.AllDirectories));
@@ -247,7 +248,7 @@ public sealed class UpdateInstallerTests : IDisposable
     }
 
     private UpdateInstaller Installer(string version = "2.9.0")
-        => new(_directory.Installation(version), _directory.Databases, _source, _ => _freeSpace, new FixedTime(), NullLogger<UpdateInstaller>.Instance);
+        => new(_directory.Installation(version), ServerPlatform.Windows, _directory.Databases, _source, _ => new FolderSpace("C", _freeSpace), new FixedTime(), NullLogger<UpdateInstaller>.Instance);
 
     private static byte[] Package((string Name, string Content)? extra = null, string? without = null, int startScript = 1)
     {

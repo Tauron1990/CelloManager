@@ -14,7 +14,7 @@ public static class UpdateModule
     public static void Config(IServiceCollection services, Version appVersion, Installation? installation, bool isFirstStart, string databaseDirectory)
     {
         services.AddSingleton(TimeProvider.System)
-                .AddSingleton<IReleaseSource>(_ => new GitHubReleaseSource(new HttpClient { Timeout = Timeout.InfiniteTimeSpan })) // The source has its own limits.
+                .AddSingleton<IReleaseSource>(_ => new GitHubReleaseSource(new HttpClient { Timeout = Timeout.InfiniteTimeSpan }, ServerPlatform.Current)) // The source has its own limits.
                 .AddSingleton<ServerRestart>()
                 .AddSingleton<IServerRestart>(provider => provider.GetRequiredService<ServerRestart>());
         AddInstaller(services, installation, databaseDirectory);
@@ -22,6 +22,7 @@ public static class UpdateModule
         services.AddSingleton(provider => new UpdateManager(
                                                   appVersion,
                                                   installation,
+                                                  ServerPlatform.Current,
                                                   provider.GetRequiredService<IReleaseSource>(),
                                                   provider.GetRequiredService<IUpdateInstaller>(),
                                                   provider.GetRequiredService<IServerRestart>(),
@@ -49,18 +50,12 @@ public static class UpdateModule
 
         services.AddSingleton(provider => new UpdateInstaller(
                                   installation,
+                                  ServerPlatform.Current,
                                   databaseDirectory,
                                   provider.GetRequiredService<IReleaseSource>(),
-                                  GetFreeSpace,
+                                  FolderSpace.Measure,
                                   provider.GetRequiredService<TimeProvider>(),
                                   provider.GetRequiredService<ILogger<UpdateInstaller>>()))
                 .AddSingleton<IUpdateInstaller>(provider => provider.GetRequiredService<UpdateInstaller>());
-    }
-
-    // Windows does not tell the free space of a network path this way.
-    private static long GetFreeSpace(string directory)
-    {
-        string root = Path.GetPathRoot(Path.GetFullPath(directory)) ?? string.Empty;
-        return root.Length == 0 || root.StartsWith(@"\\", StringComparison.Ordinal) ? long.MaxValue : new DriveInfo(root).AvailableFreeSpace;
     }
 }

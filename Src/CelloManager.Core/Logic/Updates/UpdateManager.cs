@@ -9,6 +9,7 @@ namespace CelloManager.Core.Logic.Updates;
 
 /// <param name="appVersion">Version of the running program.</param>
 /// <param name="installation">The installation of the running program, or null outside of one.</param>
+/// <param name="platform">System of the server.</param>
 /// <param name="source">Provides the releases.</param>
 /// <param name="installer">Installs a release.</param>
 /// <param name="restart">Restarts the server.</param>
@@ -17,6 +18,7 @@ namespace CelloManager.Core.Logic.Updates;
 public sealed class UpdateManager(
     Version appVersion,
     Installation? installation,
+    ServerPlatform platform,
     IReleaseSource source,
     IUpdateInstaller installer,
     IServerRestart restart,
@@ -31,7 +33,7 @@ public sealed class UpdateManager(
     private readonly Lock _lock = new();
     private readonly SemaphoreSlim _checkGate = new(1, 1);
     private readonly BehaviorSubject<UpdateStatus> _status = new(
-        new UpdateStatus(appVersion.ToString(3), Obstacle: GetObstacle(installation, null), LastUpdate: installer.LastUpdate));
+        new UpdateStatus(appVersion.ToString(3), Obstacle: GetObstacle(installation, null), LastUpdate: installer.LastUpdate, StartScriptName: platform.StartScriptName));
 
     private DateTimeOffset? _lastCheck;
     private ReleaseInfo? _release;
@@ -92,7 +94,7 @@ public sealed class UpdateManager(
         {
             UpdateObstacle.None => null,
             UpdateObstacle.StartScriptOutdated => "Die neue Version braucht ein neueres Startskript und muss von Hand installiert werden.",
-            _ => $"CelloManager wurde nicht mit „{Installation.StartScriptName}“ gestartet und kann sich deshalb nicht selbst aktualisieren.",
+            _ => $"CelloManager wurde nicht mit „{platform.StartScriptName}“ gestartet und kann sich deshalb nicht selbst aktualisieren.",
         };
     }
 

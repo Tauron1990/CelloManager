@@ -42,6 +42,10 @@ public sealed class UpdateSupervisorReplacedStateTests
 
         public Task<int> Exit => Result.Task;
 
+        public void Stop()
+        {
+        }
+
         public void Kill() => Result.TrySetResult(-1);
 
         public void Dispose()

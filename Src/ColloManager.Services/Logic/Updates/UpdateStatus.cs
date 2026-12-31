@@ -9,6 +9,9 @@ namespace ColloManager.Services.Logic.Updates;
 /// <param name="Progress">Percentage of the download.</param>
 /// <param name="InstallError">Why the last installation was cancelled before the restart.</param>
 /// <param name="LastUpdate">Result of the last update that reached the restart.</param>
+/// <param name="StartScriptName">
+///     Name of the start script on the system of the server. Versions that do not send it only run on Windows.
+/// </param>
 public sealed record UpdateStatus(
     string InstalledVersion,
     UpdateRelease? Available = null,
@@ -18,4 +21,5 @@ public sealed record UpdateStatus(
     UpdateStep Step = UpdateStep.None,
     int Progress = 0,
     string? InstallError = null,
-    UpdateResult? LastUpdate = null);
+    UpdateResult? LastUpdate = null,
+    string StartScriptName = "CelloManager starten.cmd");

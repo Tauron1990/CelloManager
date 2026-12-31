@@ -42,5 +42,5 @@ public sealed class UpdateInstallerSafetyTests
     }
 
     private static UpdateInstaller Installer(UpdateTestDirectory directory, string version, FakeReleaseSource source, long freeSpace)
-        => new(directory.Installation(version), directory.Databases, source, _ => freeSpace, TimeProvider.System, NullLogger<UpdateInstaller>.Instance);
+        => new(directory.Installation(version), ServerPlatform.Windows, directory.Databases, source, _ => new FolderSpace("C", freeSpace), TimeProvider.System, NullLogger<UpdateInstaller>.Instance);
 }

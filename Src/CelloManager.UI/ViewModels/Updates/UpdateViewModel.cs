@@ -76,7 +76,7 @@ public sealed partial class UpdateViewModel : ViewModelBase
         ? null
         : Status.Obstacle switch
         {
-            UpdateObstacle.NotStartedByScript => "CelloManager kann sich nicht selbst aktualisieren, weil es nicht mit „CelloManager starten.cmd“ gestartet wurde. "
+            UpdateObstacle.NotStartedByScript => $"CelloManager kann sich nicht selbst aktualisieren, weil es nicht mit „{Status.StartScriptName}“ gestartet wurde. "
                                                + "Bitte CelloManager damit neu starten oder die neue Version von Hand installieren.",
             UpdateObstacle.StartScriptOutdated => "Diese Version braucht ein neueres Startskript und muss deshalb von Hand installiert werden. Die Schritte stehen in der Datei LIESMICH.txt.",
             _ => null,

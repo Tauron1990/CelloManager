@@ -268,7 +268,7 @@ public sealed class UpdateManagerTests : IDisposable
 
     private UpdateManager Create(string installed, Installation? installation)
     {
-        UpdateManager manager = new(Version.Parse(installed), installation, _source, _installer, _restart, _time, NullLogger<UpdateManager>.Instance);
+        UpdateManager manager = new(Version.Parse(installed), installation, ServerPlatform.Windows, _source, _installer, _restart, _time, NullLogger<UpdateManager>.Instance);
         _subscription = manager.Status.Subscribe(status => { lock (_received) _received.Add(status); });
         return manager;
     }

@@ -10,6 +10,8 @@ using ColloManager.Services.Serialization;
 using Microsoft.AspNetCore.Hosting.StaticWebAssets;
 using Microsoft.AspNetCore.Mvc;
 
+using StopSignals signals = new();
+
 Installation? installation = Installation.Detect(AppContext.BaseDirectory, Environment.GetEnvironmentVariable(Installation.StartScriptVariable));
 
 // The working directory is the folder of the start script, but the web files belong to the version.
@@ -21,7 +23,7 @@ if(installation is not null)
 
 // Must come before the services: registering them already uses the database folder.
 StartMode mode = UpdateStartup.Decide(installation, installation is null ? null : new InstallationStateFile(installation.RootDirectory).Read(), Environment.GetEnvironmentVariable(Installation.FirstStartVariable));
-if(await UpdateStart.Run(mode, installation, builder.Configuration["DatabaseDirectory"], args).ConfigureAwait(false) is { } exitCode)
+if(await UpdateStart.Run(mode, installation, builder.Configuration["DatabaseDirectory"], args, signals.Token).ConfigureAwait(false) is { } exitCode)
 {
     return exitCode;
 }
@@ -104,6 +106,16 @@ app.UseHealthChecks("/health");
 
 app.UseClientApplication();
 
-await app.RunAsync().ConfigureAwait(false);
+// Kept, because the application is disposed before the end of the start is handled.
+IHostApplicationLifetime lifetime = app.Lifetime;
+using CancellationTokenRegistration stopping = signals.Token.Register(lifetime.StopApplication);
+try
+{
+    await app.RunAsync().ConfigureAwait(false);
+}
+catch (OperationCanceledException) when (lifetime.ApplicationStopping.IsCancellationRequested)
+{
+    // Ended before the web server was listening, so nothing was accepted yet.
+}
 
 return restart.IsRequested ? UpdateStartup.RestartExitCode : 0;

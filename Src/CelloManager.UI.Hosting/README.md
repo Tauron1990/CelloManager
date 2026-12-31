@@ -28,16 +28,22 @@ configure an equivalent same-origin reverse proxy.
 
 ## Run a release ZIP
 
-The release ZIP on GitHub contains the self-contained host for `win-x64`; no .NET installation is needed. Extract it and
-double-click `CelloManager starten.cmd`. It starts the server on port 5000 for the whole intranet without administrator
-rights and passes its arguments to the host; for tests, always pass `--DatabaseDirectory`, otherwise it opens the real
-databases. The German user guide, including the start at logon and the firewall rule, is the `README.md` in the repository
-root, shipped as `LIESMICH.txt`.
+Every release on GitHub contains two ZIPs with the self-contained host, one for `win-x64` and one for `linux-x64`; no .NET
+installation is needed. Extract the one for your system and start it:
+
+- Windows: double-click `CelloManager starten.cmd`. The program is `CelloManager.UI.Hosting.exe`.
+- Linux: run `sh cellomanager-starten.sh`, or set up the systemd user service from the template `cellomanager.service`. The
+  program is `CelloManager.UI.Hosting` and needs the system library `libicu`.
+
+Both scripts start the server on port 5000 for the whole intranet without administrator rights and pass their arguments to
+the host; for tests, always pass `--DatabaseDirectory`, otherwise it opens the real databases. The German user guide,
+including the start at logon, the service and the firewall rule, is the `README.md` in the repository root, shipped as
+`LIESMICH.txt`.
 
 ### Folder structure
 
 ```text
-CelloManager starten.cmd
+CelloManager starten.cmd    Linux: cellomanager-starten.sh and cellomanager.service
 LIESMICH.txt
 appsettings.json            optional, own settings for all versions
 Log\                        log files and update.txt with the messages of failed updates
@@ -50,7 +56,7 @@ Versionen\<number>\         one self-contained host per version
 Settings are applied in this order, the later ones win: bundled `appsettings.json` of the version, `appsettings.json`
 beside the start script, environment variables, arguments. Updates never change the file beside the start script.
 
-To start `Versionen\<number>\CelloManager.UI.Hosting.exe` directly, for example for tests, pass `--DatabaseDirectory`. It
+To start the program in `Versionen\<number>` directly, for example for tests, pass `--DatabaseDirectory`. It
 finds its web files, settings and log folder by its own location. Without the start script it cannot update itself, and it
 refuses to start while an update is pending.
 
@@ -86,23 +92,32 @@ Older and newer versions read these, so they must stay compatible:
 - Exit code 10: the start script starts the active version again. 0 ends it silently, everything else shows an error.
 - `CELLOMANAGER_STARTSKRIPT`: set by the start script to its own number.
 - `CELLOMANAGER_ERSTSTART`: set by the old version to the number of the version that it starts for the first time.
+- `CELLOMANAGER_DIENST`: set by the service template for Linux. A start while CelloManager is already running then ends with
+  1 instead of 0, because the service would otherwise look as if it ran the server.
+- SIGTERM on Linux: the request for an orderly end. The start script answers SIGINT, SIGTERM, SIGHUP and SIGQUIT by sending
+  SIGTERM to the server and waits for its end; the old version passes the request on to the version that it started.
 
 ### Number of the start script
 
 An update never replaces the start script. Raise its number only if a new version cannot run with an older copy of the
-script. `New-Release.ps1` writes the number as `<!-- Startskript: N -->` to the end of the release text; installations with
-a lower number then offer the installation by hand instead of the update.
+script. Installations with a lower number then offer the installation by hand instead of the update. Each system has its own
+number, so a newer script on one system does not block the update on the other. `New-Release.ps1` publishes the numbers:
+
+- Windows: as `<!-- Startskript: N -->` at the end of the release text.
+- Linux: in the label of the ZIP on GitHub, `CelloManager-X-linux-x64.zip (Startskript N)`. Installed Windows versions
+  remove only their own marker from the release text and would show a second one to their users.
 
 ## Database location
 
-By default the host stores `spools.db` and `tasks.db` in `%APPDATA%\Tauron\CelloManager`. Set `DatabaseDirectory` (for
-example, `--DatabaseDirectory=C:\Temp\cello`) to use another directory; it is created if missing.
+By default the host stores `spools.db` and `tasks.db` in `%APPDATA%\Tauron\CelloManager`, on Linux in
+`~/.config/Tauron/CelloManager` (`XDG_CONFIG_HOME` replaces `~/.config`). Set `DatabaseDirectory` (for example,
+`--DatabaseDirectory=C:\Temp\cello`) to use another directory; it is created if missing.
 
 ## Import directories
 
 Path-based imports (`/api/spool-manager/import` and `/api/spool-manager/legacy-import`) only open files below permitted
-directories. By default this is `Documents\CelloManager\Import` of the account running the host; the directory is not
-created automatically. Configure `Import:AllowedDirectories` to use other directories:
+directories. By default this is `Documents\CelloManager\Import` of the account running the host, on Linux
+usually `~/Documents/CelloManager/Import`; the directory is not created automatically. Configure `Import:AllowedDirectories` to use other directories:
 
 ```json
 {

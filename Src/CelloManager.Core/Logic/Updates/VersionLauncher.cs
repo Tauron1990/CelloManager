@@ -1,4 +1,5 @@
 using System.Diagnostics;
+using System.Runtime.InteropServices;
 
 namespace CelloManager.Core.Logic.Updates;
 
@@ -7,7 +8,7 @@ public sealed class VersionLauncher(Installation installation) : IVersionLaunche
 {
     public IVersionProcess Start(string version, IReadOnlyList<string> arguments)
     {
-        ProcessStartInfo info = new(Path.Combine(installation.GetVersionDirectory(version), Installation.ExecutableName), arguments)
+        ProcessStartInfo info = new(Path.Combine(installation.GetVersionDirectory(version), ServerPlatform.Current.ExecutableName), arguments)
                                 {
                                     UseShellExecute = false,
                                     KillOnParentExit = true,
@@ -27,6 +28,21 @@ public sealed class VersionLauncher(Installation installation) : IVersionLaunche
         }
 
         public Task<int> Exit { get; }
+
+        public void Stop()
+        {
+            // Windows informs all programs of the window itself.
+            if(OperatingSystem.IsWindows()) return;
+
+            try
+            {
+                _process.Signal(PosixSignal.SIGTERM);
+            }
+            catch (InvalidOperationException)
+            {
+                // The program has already ended.
+            }
+        }
 
         public void Kill() => _process.Kill(true);
 

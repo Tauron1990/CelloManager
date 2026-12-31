@@ -21,7 +21,7 @@ public sealed class ImportFileResolver
     {
         get
         {
-            string documents = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments);
+            string documents = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments, Environment.SpecialFolderOption.DoNotVerify);
             return string.IsNullOrEmpty(documents) ? null : Path.Combine(documents, "CelloManager", "Import");
         }
     }

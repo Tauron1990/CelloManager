@@ -64,7 +64,9 @@ public sealed class UpdateSupervisor(InstallationStateFile file, DatabaseBackup 
             return (0, $"Die neue Version konnte nicht gestartet werden: {exception.Message}");
         }
 
+        // Passes on a stop, even one that arrived while the version was started.
         using (process)
+        using (stopping.Register(process.Stop))
         {
             return await Watch(process, update, stopping).ConfigureAwait(false);
         }
