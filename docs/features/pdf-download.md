@@ -10,7 +10,8 @@ Folienbestand und offene Bestellungen lassen sich als PDF speichern, um sie abzu
 
 1. Das Dashboard hat neben der Folienkarte eine Karte „PDF-Download“. Sie nennt die Zahl der offenen Bestellungen und hat die Knöpfe „Bestandsliste“, „Inventurliste“ und „Bestellungen“.
 2. Auf der Seite „Bestellungen“ hat jede Karte einen Knopf „PDF“. Neben „Eigene Bestellung“ steht „Alle als PDF“.
-3. Ein Klick erstellt das PDF auf dem Server, danach speichert der Browser es als Datei. Eine Erfolgsmeldung gibt es nicht.
+3. Die [Folienansicht](foil-viewer.md) hat neben „Bestellen“ den Knopf „Bestand als PDF“. Er speichert die Bestandsliste mit den Folien aller Kategorien.
+4. Ein Klick erstellt das PDF auf dem Server, danach speichert der Browser es als Datei. Eine Erfolgsmeldung gibt es nicht.
 
 ```text
 ┌ PDF-Download ────────────┐    Bestandsliste            Inventurliste
@@ -25,7 +26,7 @@ Folienbestand und offene Bestellungen lassen sich als PDF speichern, um sie abzu
 
 ### Knöpfe
 
-- **R1:** „Bestandsliste“ und „Inventurliste“ sind nur aktiv, wenn es mindestens eine Folie gibt, „Bestellungen“ nur, wenn mindestens eine Bestellung offen ist. „Alle als PDF“ erscheint nur, wenn mindestens eine Bestellung offen ist. Die Zahl der offenen Bestellungen aktualisiert sich ohne Neuladen; solange sie nicht vorliegt, steht dort „0“.
+- **R1:** „Bestandsliste“ und „Inventurliste“ sind nur aktiv, wenn es mindestens eine Folie gibt, „Bestellungen“ nur, wenn mindestens eine Bestellung offen ist. „Alle als PDF“ erscheint nur, wenn mindestens eine Bestellung offen ist, „Bestand als PDF“ nur, wenn die Folienansicht Folien zeigt. Die Zahl der offenen Bestellungen aktualisiert sich ohne Neuladen; solange sie nicht vorliegt, steht dort „0“.
 - **R2:** Während ein PDF erstellt wird, sind alle Knöpfe für PDFs in diesem Browser gesperrt. Danach sind sie wieder nutzbar, auch nach einem Fehler.
 
 ### Folienlisten

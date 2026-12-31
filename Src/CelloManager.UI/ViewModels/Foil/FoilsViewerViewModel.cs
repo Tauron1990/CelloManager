@@ -22,11 +22,13 @@ public sealed partial class FoilsViewerViewModel : ViewModelBase
         IOrderManager orderManager,
         IOrderMailManager orderMailManager,
         OrderMailViewModel orderMail,
+        PdfDownloadViewModel pdfDownload,
         ISnackbarService snackbarService)
         : base(errorDispatcher)
     {
         _orderManager = orderManager;
         _orderMail = orderMail;
+        PdfDownload = pdfDownload;
         _snackbarService = snackbarService;
         _ = PlaceOrderCommand.DisposeWith(CompositeDisposable);
         orderMailManager.Settings.ObserveOnUserInterface().Subscribe(settings => _openMailOnOrder = settings.OpenOnOrder).DisposeWith(CompositeDisposable);
@@ -42,6 +44,9 @@ public sealed partial class FoilsViewerViewModel : ViewModelBase
                            .ToProperty(this, t => t.Categories, [])
                            .DisposeWith(CompositeDisposable);
     }
+
+    /// <summary>Shared with the dashboard and the orders page, so that all buttons for PDFs are locked together.</summary>
+    public PdfDownloadViewModel PdfDownload { get; }
 
     [ObservableAsProperty]
     public partial IReadOnlyList<FoilCategoryModel> Categories { get; }
