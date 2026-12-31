@@ -29,6 +29,7 @@
 - ReactiveUI connects view and view model. Views inherit from `ReactiveInjectableComponentBase<TViewModel>`; view models derive from `ViewModelBase`, expose state as reactive properties (`[Reactive]`, `[ObservableAsProperty]`) and actions as `[ReactiveCommand]`, and dispose their subscriptions through `CompositeDisposable`. Register new view models in `CelloManagerUI.Register`.
 - Bind commands through the `CommandHelper` component. Pass its `IsDisabled` context value to `Disabled` and `OnExecute` to `OnClick`.
 - Use the dashboard as the reference implementation: `Pages\Dashboard.razor` and `ViewModels\DashboardViewModel.cs` in `Src\CelloManager.UI`.
+- Sort `Components` and `ViewModels` into the areas of the server (`Foil`, `Logging`, `Updates`); `Theme` exists only in the UI. The namespace follows the folder. Whatever belongs to no single area, such as `ViewModelBase`, `CommandHelper` and the view models of the dashboard and the options page, stays at the top level. Add a new area to `_Imports.razor`; otherwise Razor renders its components as unknown elements with only the warning RZ10012.
 
 ## Deployment constraints
 

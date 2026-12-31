@@ -80,7 +80,7 @@ Views bind to a ReactiveUI view model. Flare's own samples use `@code` blocks, `
 
 Use a nullable `TValue` so that an empty field is not silently `0`.
 
-**Dialog.** Bind `Visible` to the view model and put the buttons into `ActionsContent`. See the delete dialog in `Components/FoilEditorPanel.razor`. Setting `Visible` to `false` from the view model bypasses `BeforeClose` and close guards.
+**Dialog.** Bind `Visible` to the view model and put the buttons into `ActionsContent`. See the delete dialog in `Components/Foil/FoilEditorPanel.razor`. Setting `Visible` to `false` from the view model bypasses `BeforeClose` and close guards.
 
 **Notification.** `ISnackbarService.Show(text, SnackbarSeverity.Success)`. Errors go through `ErrorDispatcher`; `MainLayout` already shows them as snackbars, so do not show them twice.
 

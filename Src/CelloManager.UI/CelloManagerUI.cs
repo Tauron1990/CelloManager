@@ -1,5 +1,9 @@
 ﻿using CelloManager.UI.Layout;
 using CelloManager.UI.ViewModels;
+using CelloManager.UI.ViewModels.Foil;
+using CelloManager.UI.ViewModels.Logging;
+using CelloManager.UI.ViewModels.Theme;
+using CelloManager.UI.ViewModels.Updates;
 using Microsoft.AspNetCore.Components;
 using Microsoft.Extensions.DependencyInjection;
 using ReactiveUI.Reactive.Builder;
