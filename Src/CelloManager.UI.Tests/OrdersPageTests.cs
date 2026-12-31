@@ -205,6 +205,26 @@ public sealed class OrdersPageTests : OrderTestContext
     }
 
     [Fact]
+    public async Task OrderChangedElsewhereIsReportedInTheDialogAndCanBeOpenedAgain()
+    {
+        PendingOrder order = AddOrder(Time, Matt50);
+        IRenderedComponent<OrdersPage> page = await OpenDialog();
+        PendingOrder changed = PendingOrder.New([Gloss60], _ => 3) with { Id = order.Id, Time = Time };
+        Orders.Pending.AddOrUpdate(changed);
+        page.WaitForAssertion(() => Assert.Contains("60: 3", Assert.Single(Cards(page)), StringComparison.Ordinal));
+
+        await Button(page, Book).ClickAsync();
+
+        page.WaitForAssertion(() => Assert.Contains("Die Bestellung wurde inzwischen geändert.", page.Find(Dialog).TextContent, StringComparison.Ordinal));
+        Assert.Empty(Orders.Completed);
+        await Button(page, "Abbrechen").ClickAsync();
+        page.WaitForAssertion(() => Assert.Empty(page.FindAll(Dialog)));
+        await OpenDialog(page);
+        await Button(page, Book).ClickAsync();
+        AssertBooked(changed, (Gloss60, 3));
+    }
+
+    [Fact]
     public async Task FailedBookingKeepsTheInputAndCanBeRepeated()
     {
         PendingOrder order = AddOrder(Time, Matt50);

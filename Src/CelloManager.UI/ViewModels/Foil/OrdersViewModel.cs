@@ -11,6 +11,7 @@ namespace CelloManager.UI.ViewModels.Foil;
 public sealed partial class OrdersViewModel : ViewModelBase
 {
     private const string ClosedMessage = "Die Bestellung ist nicht mehr offen. Sie wurde vermutlich bereits abgeschlossen.";
+    private const string ChangedMessage = "Die Bestellung wurde inzwischen geändert. Bitte abbrechen und erneut „Abschließen“ wählen.";
 
     private readonly SerialDisposable _currentDelivery = new();
     private readonly IOrderManager _orderManager;
@@ -66,6 +67,12 @@ public sealed partial class OrdersViewModel : ViewModelBase
     private async Task Book(DeliveryViewModel delivery)
     {
         delivery.Message = null;
+        if(IsOutdated(delivery))
+        {
+            delivery.Message = ChangedMessage;
+            return;
+        }
+
         try
         {
             if(!await _orderManager.CompledOrder(delivery.Order, false, delivery.ToDelivered()).ConfigureAwait(true))
@@ -86,6 +93,19 @@ public sealed partial class OrdersViewModel : ViewModelBase
         {
             ErrorDispatcher.Send(error);
         }
+    }
+
+    // Renaming a foil also changes its open orders. An order that is missing here is left to the server.
+    private bool IsOutdated(DeliveryViewModel delivery)
+    {
+        OrderModel? current = Orders.FirstOrDefault(model => model.Order.Id == delivery.Order.Id);
+
+        return current is not null
+            && !current.Order.Spools
+                       .SelectMany(list => list.Spools)
+                       .Select(spool => spool.SpoolId)
+                       .ToHashSet()
+                       .SetEquals(delivery.Positions.Select(position => position.SpoolId));
     }
 
     private static IReadOnlyList<OrderModel> SortByTime(IReadOnlyCollection<OrderModel> orders)
