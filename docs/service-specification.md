@@ -323,6 +323,7 @@ collection.AddScoped<ISampleManager, SampleManagerApi>();
 ## 11. Use in the view model
 
 - Inject the contract, never the proxy, the REST interface or `IEventApi`.
+- Pass every stream through `ObserveOnUserInterface()` first: on the first visit the view model runs on the server, where the shared manager sends from any thread.
 - Bind streams with `ToProperty` and dispose them through `CompositeDisposable`. Provide an initial value, because the first event arrives after the first rendering.
 - Commands **must** catch exceptions and pass them to `ErrorDispatcher.Send`; `MainLayout` shows them as a snackbar. An exception that escapes a command ends in Blazor's unhandled error UI.
 - Show expected outcomes (`false`, `ErrorMessage`) next to the action as a message of the view model.
@@ -338,7 +339,7 @@ collection.AddScoped<ISampleManager, SampleManagerApi>();
 | Exception in manager or repository | Server log, 500 -> `ApiException` -> `ErrorDispatcher` of the client -> snackbar |
 | Event stream | `EventApi` -> `ErrorDispatcher` of the client -> snackbar |
 
-Server and client each have their own `ErrorDispatcher`. Nothing subscribes to the one on the server: `Send` there does **not** reach a browser. Errors that users should see must be part of the response.
+Every user interface has its own `ErrorDispatcher`, also while it runs on the server (see "Website architecture" in `AGENTS.md`). The back end has another one with the key `BackEndExtensions.ServiceKey`. Nothing subscribes to that one: `Send` there does **not** reach a browser. Errors that users should see must be part of the response.
 
 Everything the server logs as warning or error also appears in the options of every browser, without the stack trace (`LogCollectorProvider`, see [message-log.md](features/message-log.md)). This helps to find a cause later and does not replace the response. Never log secrets or personal data.
 

@@ -20,11 +20,13 @@ public sealed partial class UpdateNoticeViewModel : ViewModelBase
         _reloader = reloader;
         _snackbarService = snackbarService;
         _statusHelper = updateManager.Status
+                                     .ObserveOnUserInterface()
                                      .ToProperty(this, t => t.Status)
                                      .DisposeWith(CompositeDisposable);
 
         _ = ReloadCommand.DisposeWith(CompositeDisposable);
         updateManager.Status
+                     .ObserveOnUserInterface()
                      .Select(status => status.InstalledVersion)
                      .DistinctUntilChanged(StringComparer.Ordinal)
                      .Select(version => Observable.FromAsync(() => TryCompare(version)))

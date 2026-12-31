@@ -44,7 +44,7 @@ public sealed class SpaFallbackMethodTests
         string html = await response.Content.ReadAsStringAsync(TestContext.Current.CancellationToken);
 
         int placeholder = html.IndexOf("Object.defineProperty(globalThis.crypto, 'subtle'", StringComparison.Ordinal);
-        int runtime = html.IndexOf("_framework/blazor.webassembly.js", StringComparison.Ordinal);
+        int runtime = html.IndexOf("_framework/blazor.web.js", StringComparison.Ordinal);
         Assert.InRange(placeholder, 0, runtime);
     }
 

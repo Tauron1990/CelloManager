@@ -27,7 +27,7 @@ public sealed class CrossSiteProtectionMiddleware(
 
         // The framework's own middleware only covers endpoints with antiforgery metadata, which the API does not have.
         CsrfProtectionResult result = await csrfProtection.ValidateAsync(context).ConfigureAwait(false);
-        if(!result.IsAllowed)
+        if(!result.IsAllowed || IsForeignWebSocket(context.Request))
         {
             logger.LogWarning(new EventId(4001, "CrossOriginRequestRejected"), "Cross-origin {Method} request from {Origin} rejected", context.Request.Method, context.Request.Headers.Origin.ToString());
             await Reject(context, StatusCodes.Status403Forbidden, "Cross-origin requests are not allowed.").ConfigureAwait(false);
@@ -36,6 +36,12 @@ public sealed class CrossSiteProtectionMiddleware(
 
         await next(context).ConfigureAwait(false);
     }
+
+    // A WebSocket starts with a GET request, which the check above always allows, and browsers let every website open one.
+    private static bool IsForeignWebSocket(HttpRequest request)
+        => request.Headers.Upgrade.Contains("websocket", StringComparer.OrdinalIgnoreCase)
+        && request.Headers.Origin is [{ } origin, ..]
+        && !(Uri.TryCreate(origin, UriKind.Absolute, out Uri? uri) && string.Equals(uri.Authority, request.Host.Value, StringComparison.OrdinalIgnoreCase));
 
     private static Task Reject(HttpContext context, int statusCode, string message)
     {

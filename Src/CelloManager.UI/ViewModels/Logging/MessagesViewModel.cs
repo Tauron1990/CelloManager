@@ -14,6 +14,7 @@ public sealed partial class MessagesViewModel : ViewModelBase
                          .Entries
                          .Transform(entry => MessageModel.Create(entry, "Browser"))
                          .Merge(serverLog.Entries.Transform(entry => MessageModel.Create(entry, "Server")))
+                         .ObserveOnUserInterface()
                          .ToCollection()
                          .Select(SortByTime)
                          .ToProperty(this, t => t.Messages, [])

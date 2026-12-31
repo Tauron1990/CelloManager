@@ -37,7 +37,7 @@ public sealed partial class OrderMailSettingsViewModel : ViewModelBase
                                    .DisposeWith(CompositeDisposable);
 
         _ = SaveCommand.DisposeWith(CompositeDisposable);
-        orderMailManager.Settings.Subscribe(Receive).DisposeWith(CompositeDisposable);
+        orderMailManager.Settings.ObserveOnUserInterface().Subscribe(Receive).DisposeWith(CompositeDisposable);
     }
 
     [Reactive]

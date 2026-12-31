@@ -7,10 +7,11 @@ using ColloManager.Services;
 using ColloManager.Services.Data;
 using DynamicData;
 using DynamicData.Kernel;
+using Microsoft.Extensions.DependencyInjection;
 
 namespace CelloManager.Core.Data;
 
-public sealed class OptionsRepository(ErrorDispatcher errorDispatcher, DataOperationManager manager)
+public sealed class OptionsRepository([FromKeyedServices(BackEndExtensions.ServiceKey)] ErrorDispatcher errorDispatcher, DataOperationManager manager)
 {
     private readonly IOperatorProvider<OptionEntry> _operations =
         manager.CreateOperations<OptionEntry, OptionEntryDb>(

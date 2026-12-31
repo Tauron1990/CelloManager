@@ -4,6 +4,7 @@ using EverTask.Abstractions;
 using EverTask.Storage.Sqlite;
 using JetBrains.Annotations;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
 
 namespace CelloManager.Core.Tasks;
 
@@ -11,7 +12,7 @@ namespace CelloManager.Core.Tasks;
 public class CleanUpDatabaseTaskhandler(
     SpoolDataBase dataBase,
     SqliteTaskStoreContext taskstore,
-    ErrorDispatcher errorDispatcher) : EverTaskHandler<CleanUpDatabaseTask>
+    [FromKeyedServices(BackEndExtensions.ServiceKey)] ErrorDispatcher errorDispatcher) : EverTaskHandler<CleanUpDatabaseTask>
 {
     public override async Task Handle(CleanUpDatabaseTask backgroundTask, CancellationToken cancellationToken)
     {

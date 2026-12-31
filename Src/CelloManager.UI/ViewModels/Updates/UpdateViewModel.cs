@@ -15,6 +15,7 @@ public sealed partial class UpdateViewModel : ViewModelBase
     {
         _updateManager = updateManager;
         _statusHelper = updateManager.Status
+                                     .ObserveOnUserInterface()
                                      .ToProperty(this, t => t.Status)
                                      .DisposeWith(CompositeDisposable);
 

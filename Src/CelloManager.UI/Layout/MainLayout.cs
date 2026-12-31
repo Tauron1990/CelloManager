@@ -24,6 +24,7 @@ public partial class MainLayout
     {
         _subscription = ErrorDispatcher
                        .Errors
+                       .ObserveOnUserInterface()
                        .Subscribe(ShowError);
         base.OnInitialized();
     }

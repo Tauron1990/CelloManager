@@ -3,7 +3,7 @@
 ## Repository map
 
 - `Src\CelloManager.UI` contains shared Blazor components, pages and layout using Flare UI.
-- `Src\CelloManager.UI.Hosting\CelloManager.UI.Hosting.Client` is the Blazor WebAssembly client; `CelloManager.UI.Hosting` in the same directory is the ASP.NET Core web/API host.
+- `Src\CelloManager.UI.Hosting\CelloManager.UI.Hosting.Client` is the Blazor WebAssembly client; `CelloManager.UI.Hosting` in the same directory is the ASP.NET Core web/API host, which also runs the user interface on the first visit.
 - `Src\ColloManager.Services` defines shared domain models, service contracts and serialization; preserve the `ColloManager` spelling in paths and namespaces.
 - `Src\CelloManager.Data` contains the EF Core database model and the active migrations.
 - `Src\CelloManager.Core` implements backend logic, repositories, database setup and background tasks.
@@ -13,12 +13,17 @@
 ## Website architecture
 
 - The active host serves the WebAssembly client and API from the same origin. Server startup is in `CelloManager.UI.Hosting\Program.cs`; client startup and routing are in `CelloManager.UI.Hosting.Client\Program.cs` and `Routes.razor`. The latter discovers pages from `CelloManager.UI` and applies `MainLayout`.
+- The render mode is `InteractiveAuto` without prerendering: until a browser has the WebAssembly files of the current version, the user interface runs on the server over a SignalR circuit; after the next page load it runs in the browser. `ClientApplication.cs` in the host sets this up, `Components\App.razor` is the page. Everything in `CelloManager.UI` must therefore work in both places:
+  - On the server one process serves many browsers. State of a user interface must be scoped, never singleton or static.
+  - There the managers are the shared back-end singletons, which send from any thread. View models must pass every stream of a manager through `ObserveOnUserInterface()` before using it.
+  - `ErrorDispatcher` is scoped in the host. The back end uses its own, registered with the key `BackEndExtensions.ServiceKey`.
+  - Do not use browser APIs outside JavaScript interop, and do not assume that the local time is that of the browser.
 - Tabs are always displayed centered. The global rule in the client's `wwwroot\client.css` does this for every horizontal `FlareTabs`; do not add per-page styles or left-aligned tabs.
 - Client `ClientCoreConfig` wires scoped manager proxies and `HttpClient`, plus the singleton event API and error dispatcher. Server `AddBackEndServices` composes data, logic and compatibility modules; manager implementations and repositories are singletons, and `RepositoryStartUp` initializes repositories and drains database work on shutdown. Check lifetimes before changing registrations.
 - The host exposes `/api/spool-manager`, `/api/spool-price-manager`, `/api/order-manager`, `/api/order-mail-manager`, `/api/import-file-manager`, `/api/update-manager`, `/api/Events` (SSE) and `/health`. Keep shared contracts, client proxies, server endpoints, JSON converters and event streams consistent when changing an API.
 - Repositories use DynamicData caches and queued database operations; preserve persistence/cache ordering, error handling, subscription disposal and thread safety. UI components should follow nearby Blazor/Flare patterns and dispose subscriptions they own.
-- `CrossSiteProtectionMiddleware` runs before everything else and rejects cross-origin writes and unknown host names (setting `TrustedHosts`). It only checks unsafe HTTP methods for their origin, so `GET` endpoints must never change state.
-- Unmatched non-API routes fall back to the client shell for GET and HEAD and return 405 for other methods; unknown API/health routes return 404. The host rewrites the base element of the client `index.html` to match `PathBase`; keep that element active and its exact text unchanged. In-app navigation must use base-relative targets (`page`, not `/page`).
+- `CrossSiteProtectionMiddleware` runs before everything else and rejects cross-origin writes and unknown host names (setting `TrustedHosts`). It checks unsafe HTTP methods and WebSocket connections for their origin, so other `GET` endpoints must never change state.
+- Unmatched non-API routes return the page from `App.razor` for GET and HEAD and 405 for other methods; unknown API/health routes return 404. The base element of the page follows `PathBase`. The client's `index.html` is only the offline shell of the service worker and the page of a standalone client; it repeats the elements of `App.razor`, so change both together. In-app navigation must use base-relative targets (`page`, not `/page`).
 - The published PWA caches the static shell, not API/health requests; data and live events require the backend. Installation/service workers require HTTPS or localhost, so they are unavailable in the intranet deployment (see "Deployment constraints"). See `Src\CelloManager.UI.Hosting\README.md` for publishing and deployment details.
 
 ## UI development
@@ -37,7 +42,7 @@ This application runs exclusively on an intranet and cannot obtain an HTTPS cert
 
 - Every feature must work over plain HTTP from another machine. Do not add `UseHttpsRedirection`, HSTS, `Secure`-only cookies or anything else that requires TLS, and do not propose HTTPS as the solution to a problem.
 - Browsers treat such an origin as an insecure context: service workers, PWA installation, `navigator.clipboard`, `crypto.subtle`, `crypto.randomUUID`, web push and camera access are unavailable. Do not depend on them; where one is a useful extra, detect it and provide a working fallback.
-- The .NET runtime refuses to start without `crypto.subtle`, so the client's `index.html` defines an empty placeholder for it. Keep it before the Blazor script, do not enable `BlazorWebAssemblyInterpreterPgo`, and do not detect cryptography by the existence of `crypto.subtle`; use `isSecureContext`.
+- The .NET runtime refuses to start without `crypto.subtle`, so `App.razor` and the client's `index.html` define an empty placeholder for it. Keep it before the Blazor script, do not enable `BlazorWebAssemblyInterpreterPgo`, and do not detect cryptography by the existence of `crypto.subtle`; use `isSecureContext`.
 - `localhost` counts as a secure context, so a successful test there does not prove that a browser feature works in deployment. Check such features through a non-`localhost` HTTP address.
 - Browsers omit `Sec-Fetch-*` headers and do not use HTTP/2 over plain HTTP. Security checks must not rely on those headers alone, and each open SSE stream takes one of the few HTTP/1.1 connections per host.
 - Traffic is unencrypted and the intranet is not a substitute for security: keep the cross-site protection, input validation and path restrictions, do not send secrets to or from the client, and do not design features that assume public internet exposure.

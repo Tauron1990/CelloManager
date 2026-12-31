@@ -29,8 +29,8 @@ Das Dashboard zeigt eine Karte mit der Anzahl der Folien und ihrem Gesamtwert. �
 - **R3:** „Optionen“ ist der letzte Menüpunkt und gehört zu keiner Gruppe.
 - **R4:** Tabs stehen immer zentriert.
 - **R5:** Fehler und Warnungen erscheinen 15 Sekunden als Einblendung und werden unter [Meldungen](message-log.md) gesammelt.
-- **R6:** Zahlen und Zeiten folgen der Sprache des Browsers, die Texte sind immer deutsch.
-- **R7:** Beim ersten Laden zeigt ein Balken den Fortschritt.
+- **R6:** Zahlen und Zeiten folgen der Sprache des Browsers, die Texte sind immer deutsch. Solange die Oberfläche auf dem Server läuft, gelten dessen Uhrzeit und Zeitzone; siehe [Serverbetrieb](server-operation.md), R16.
+- **R7:** Bis die Oberfläche bereit ist, bedeckt eine Ladeanzeige die Seite. Lädt der Browser dafür die Programmdateien, zeigt ihr Balken den Fortschritt.
 
 ### Dashboard
 

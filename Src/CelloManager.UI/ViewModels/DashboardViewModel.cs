@@ -22,6 +22,7 @@ public sealed partial class DashboardViewModel : ViewModelBase
 
         _amountTextHelper = spoolManager
                            .Count
+                           .ObserveOnUserInterface()
                            .Select(FormatAmount)
                            .DistinctUntilChanged()
                            .ToProperty(this, t => t.AmountText, NoValueText)
@@ -29,6 +30,7 @@ public sealed partial class DashboardViewModel : ViewModelBase
 
         _priceTextHelper = spoolPriceManager
                           .CompledPrice
+                          .ObserveOnUserInterface()
                           .Select(FormatPrice)
                           .DistinctUntilChanged()
                           .ToProperty(this, t => t.PriceText, NoValueText)

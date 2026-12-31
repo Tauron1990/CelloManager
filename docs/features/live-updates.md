@@ -8,7 +8,7 @@ Alle Benutzer sehen denselben aktuellen Stand, ohne die Seite neu zu laden, auch
 
 ## Verhalten
 
-Jede geöffnete Anwendung hält eine Verbindung zum Server. Ändert jemand etwas, erscheint das sofort in allen Browsern. Reißt die Verbindung ab, erscheint eine Warnung; der letzte Stand bleibt sichtbar. Die Anwendung verbindet sich selbst wieder und zeigt danach den aktuellen Stand.
+Jede geöffnete Anwendung hält eine Verbindung zum Server. Ändert jemand etwas, erscheint das sofort in allen Browsern. Reißt die Verbindung ab, erscheint eine Warnung; der letzte Stand bleibt sichtbar. Die Anwendung verbindet sich selbst wieder und zeigt danach den aktuellen Stand. Beim ersten Aufruf läuft die Oberfläche noch auf dem Server ([Serverbetrieb](server-operation.md), R16); dann gelten R9 und R10.
 
 ## Anforderungen
 
@@ -20,6 +20,8 @@ Jede geöffnete Anwendung hält eine Verbindung zum Server. Ändert jemand etwas
 - **R6:** Je Unterbrechung gibt es genau eine Warnung, auch wenn viele Versuche scheitern. Die Wiederherstellung wird nicht gemeldet.
 - **R7:** Während der Unterbrechung bleiben die Daten sichtbar. Mit der neuen Verbindung werden sie ersetzt; inzwischen Gelöschtes verschwindet dann.
 - **R8:** Die Verbindung funktioniert über einfaches HTTP von anderen Rechnern.
+- **R9:** Läuft die Oberfläche auf dem Server, sperrt ein Dialog bei einer Unterbrechung die Bedienung und nennt die Zeit bis zum nächsten Versuch. Er ersetzt die Warnung aus R6 und erscheint nicht unter „Meldungen“. Die Daten dahinter bleiben sichtbar, die Versuche folgen R5; der erste kommt sofort.
+- **R10:** Kennt der Server die Oberfläche nach der Unterbrechung noch, geht es ohne Verlust von Eingaben weiter. Andernfalls, etwa nach einem Neustart, lädt sich die Seite selbst neu; nicht gespeicherte Eingaben entfallen.
 
 ## Fehler- und Grenzfälle
 
