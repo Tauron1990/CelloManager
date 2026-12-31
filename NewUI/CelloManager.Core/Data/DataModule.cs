@@ -13,6 +13,10 @@ public static class DataModule
     public static void Config(IServiceCollection services, string? databaseDirectory = null)
         => Config(services, CreateConfiguration(databaseDirectory));
 
+    /// <summary>Returns the folder of all databases; the user's production folder if none is configured.</summary>
+    public static string GetDirectory(string? databaseDirectory)
+        => string.IsNullOrWhiteSpace(databaseDirectory) ? DataOperationManager.DatabaseDic : Path.GetFullPath(databaseDirectory);
+
     internal static void Config(IServiceCollection services, DataModuleConfiguration? configuration)
     {
         string spoolDatabasePath = configuration?.SpoolDatabasePath ?? Path.Combine(DataOperationManager.DatabaseDic, "spools.db");

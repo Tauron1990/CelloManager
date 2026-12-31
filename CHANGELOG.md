@@ -4,6 +4,16 @@ Die Änderungen bis Version 1.7 stehen in den [GitHub-Releases](https://github.c
 
 ## [Unveröffentlicht]
 
+### Wichtige Änderungen
+
+- Der Programmordner ist neu aufgebaut: Jede Version liegt in einem eigenen Ordner unter `Versionen`. Der Umstieg von Version 2.1.0 oder älter erfolgt einmal von Hand: Daten sichern, den Inhalt des Programmordners löschen und das neue ZIP in denselben Ordner entpacken. Die Schritte stehen in `LIESMICH.txt` unter „Aktualisieren“.
+- Eine eigene `appsettings.json` gehört jetzt neben `CelloManager starten.cmd`. Dort gilt sie für alle Versionen und bleibt bei Updates erhalten.
+
+### Neu
+
+- CelloManager meldet neue Versionen in jedem Browser und spielt sie nach einem Klick ein. Der neue Tab „Aktualisierung“ in den Optionen zeigt die Änderungen und den Fortschritt.
+- Vor jedem Update werden die Daten automatisch gesichert. Startet die neue Version nicht, läuft wieder die vorherige mit den Daten von vor dem Update.
+
 ## [2.1.0] - 2026-12-31
 
 ### Neu

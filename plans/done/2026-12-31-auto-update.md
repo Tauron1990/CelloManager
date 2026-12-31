@@ -142,13 +142,13 @@ Data: the installation folder holds the versions, the active one and the last re
 
 All projects compile after every step. The numbers of failing tests were measured by replaying these steps.
 
-### [ ] Step 1: Transport the status
+### [x] Step 1: Transport the status
 
 - **Files:** `NewUI/ColloManager.Services/SerializerContext.cs` (modify)
 - **Change:** add `[JsonSerializable(typeof(UpdateStatus))]` after the entry for `OrderMail`, with `using ColloManager.Services.Logic.Updates;`.
 - **Run:** Services tests. **Expected:** 37 passed.
 
-### [ ] Step 2: Store and evaluate the state of the installation
+### [x] Step 2: Store and evaluate the state of the installation
 
 - **Files:** `Installation.cs`, `InstallationStateFile.cs`, `UpdateStartup.cs` (modify), `FileRetry.cs` (create), all in `NewUI/CelloManager.Core/Logic/Updates/`
 - **Read first:** `InstallationTests.cs`, `UpdateStartupTests.cs`, `InstallationState.cs`, `PendingUpdate.cs`
@@ -185,7 +185,7 @@ All projects compile after every step. The numbers of failing tests were measure
 - **Do not:** write the new version into the first line when an update becomes pending. The script would start it without backup and supervisor.
 - **Run:** Core tests. **Expected:** 88 failed, none of them in `InstallationTests` or `UpdateStartupTests`.
 
-### [ ] Step 3: Save and restore the databases
+### [x] Step 3: Save and restore the databases
 
 - **Files:** `DatabaseBackup.cs` (modify)
 - **Read first:** `DatabaseBackupTests.cs`
@@ -227,7 +227,7 @@ All projects compile after every step. The numbers of failing tests were measure
 - **Do not:** use `File.Copy` for the backup: SQLite runs in WAL mode, and a killed server leaves committed bookings in the `-wal` file. Do not keep pooling on: open handles would block the restore.
 - **Run:** Core tests. **Expected:** 79 failed, none in `DatabaseBackupTests`.
 
-### [ ] Step 4: Supervise the first start
+### [x] Step 4: Supervise the first start
 
 - **Files:** `UpdateSupervisor.cs` (modify), `VersionLauncher.cs` (create)
 - **Read first:** `UpdateSupervisorTests.cs`, `IVersionLauncher.cs`, `IVersionProcess.cs`
@@ -281,7 +281,7 @@ All projects compile after every step. The numbers of failing tests were measure
 - **Do not:** join the arguments to one text (folders contain spaces); restore before `Failure` is stored (an interruption would start the failed version again); return 10 when the way back failed (endless loop in the script).
 - **Run:** Core tests. **Expected:** 66 failed, none in `UpdateSupervisorTests`.
 
-### [ ] Step 5: Read releases from GitHub
+### [x] Step 5: Read releases from GitHub
 
 - **Files:** `GitHubReleaseSource.cs` (modify)
 - **Read first:** `GitHubReleaseSourceTests.cs`, `ReleaseInfo.cs`
@@ -293,7 +293,7 @@ All projects compile after every step. The numbers of failing tests were measure
   - `Download`: `ResponseHeadersRead`, limit of 60 seconds without new data (renewed after each read), reports each percentage once. More or fewer bytes than `release.Size` throw `HttpRequestException`; stop as soon as there are more.
 - **Run:** Core tests. **Expected:** 42 failed, none in `GitHubReleaseSourceTests`.
 
-### [ ] Step 6: Install a release and clean up
+### [x] Step 6: Install a release and clean up
 
 - **Files:** `UpdateInstaller.cs` (modify)
 - **Read first:** `UpdateInstallerTests.cs`, `IUpdateInstaller.cs`, `UpdateException.cs`
@@ -318,7 +318,7 @@ All projects compile after every step. The numbers of failing tests were measure
 - **Do not:** copy the start script, `LIESMICH.txt` or `aktiv.txt` from the ZIP.
 - **Run:** Core tests. **Expected:** 21 failed, all in `UpdateManagerTests`.
 
-### [ ] Step 7: Manage checks and updates in the server
+### [x] Step 7: Manage checks and updates in the server
 
 - **Files:** `UpdateManager.cs`, `UpdateCheckService.cs` (modify), `ServerRestart.cs`, `InstallationStartUp.cs`, `UnavailableInstaller.cs`, `UpdateModule.cs` (create), all in `Logic/Updates`; `NewUI/CelloManager.Core/Data/DataModule.cs` (modify); `NewUI/CelloManager.Core.Tests/Updates/InstallationStartUpTests.cs` (create)
 - **Read first:** `UpdateManagerTests.cs`, `NewUI/CelloManager.Core/RepositoryStartUp.cs`
@@ -356,14 +356,14 @@ All projects compile after every step. The numbers of failing tests were measure
   ```
 - **Run:** Core tests. **Expected:** 275 passed.
 
-### [ ] Step 8: Connect the client
+### [x] Step 8: Connect the client
 
 - **Files:** `EventApi.cs`, `UpdateManagerApi.cs`, `ClientCoreConfig.cs` (modify) in `NewUI/CelloManager.UI.Hosting/CelloManager.UI.Hosting.Client/Core/`
 - **Follow the pattern in:** `OrderMailSettings` in `EventApi`; `OrderMailManagerApi`
 - **Change:** `EventApi` reads `connection.UpdateStatus` with `ReadValue` into a `ReplaySubject<UpdateStatus>(1)`. `UpdateManagerApi` forwards `Status`, `Check` and `Install`; status 422 becomes the returned `ErrorMessage`, other errors escape. Register `IUpdateManagerApi` for `api/update-manager` and `IUpdateManager` as scoped.
 - **Run:** Hosting tests. **Expected:** 13 failed: 5 in `StartScriptTests`, 8 in `UpdateApiTests`.
 
-### [ ] Step 9: Connect host and start script
+### [x] Step 9: Connect host and start script
 
 - **Files:** `Program.cs`, `Logging.cs`, `Services/EventsApiHelper.cs`, `CelloManager.UI.Hosting.csproj` (modify), `UpdateStart.cs`, `Services/UpdateManagerApi.cs` (create) in the host project; `scripts/deployment/CelloManager starten.cmd` (modify)
 - **Read first:** `StartScriptTests.cs`, `UpdateApiTests.cs`, `Services/OrderMailManagerApi.cs`
@@ -464,7 +464,7 @@ All projects compile after every step. The numbers of failing tests were measure
 - **Do not:** use `ProcessPath` or the working directory to find the version; put non-ASCII characters into the script; move the `Supervise` decision behind `AddBackEndServices`, which already uses the database folder.
 - **Run:** Hosting tests. **Expected:** 192 passed, 0 skipped. Afterwards `Get-Process CelloManager.UI.Hosting -ErrorAction SilentlyContinue` prints nothing.
 
-### [ ] Step 10: Build the user interface
+### [x] Step 10: Build the user interface
 
 - **Files:** all files of `NewUI/CelloManager.UI/` named in the scope
 - **Read first:** `UpdatePanelTests.cs`, `UpdateNoticeTests.cs`, `Components/OrderMailSettingsPanel.razor`, the delete dialog in `Components/FoilEditorPanel.razor`, `IPageReloader.cs`
@@ -536,7 +536,7 @@ All projects compile after every step. The numbers of failing tests were measure
 - **Do not:** render the notes as `MarkupString`; reload when `Remember` returned false.
 - **Run:** UI tests, then `dotnet build .\NewUI\CelloManager.UI.Hosting\CelloManager.UI.Hosting\CelloManager.UI.Hosting.csproj`. **Expected:** 221 passed; build without errors and without `RZ10012`.
 
-### [ ] Step 11: Release script and documentation
+### [x] Step 11: Release script and documentation
 
 - **Files:** `scripts/New-Release.ps1`, `README.md`, `NewUI/CelloManager.UI.Hosting/README.md`, `CHANGELOG.md`, `AGENTS.md`, `Workflow.md`, `docs/service-specification.md` (modify)
 - **Change, `New-Release.ps1`** (plain ASCII, Windows PowerShell 5.1):
@@ -569,7 +569,7 @@ All projects compile after every step. The numbers of failing tests were measure
 - **Run:** `powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\New-Release.ps1` (several minutes; never with `-Upload`)
 - **Expected:** exit code 0, `Smoke test passed.`, `Nothing was uploaded.`; `artifacts\release\v2.1.0\app` contains exactly `CelloManager starten.cmd`, `LIESMICH.txt` and `Versionen` with `2.1.0` and `aktiv.txt`; `notes.md` ends with the marker; no `CelloManager.UI.Hosting` process is left.
 
-### [ ] Step 12: Final check and handover
+### [x] Step 12: Final check and handover
 
 - **Run:** the four test commands; `git diff 856263517e3ce41e72f102403e52389140aa2d2f -- <protected files>`; search for `NotImplementedException` in `NewUI/CelloManager.Core/Logic/Updates` and the client `Core` folder; `git status --short`.
 - **Expected:** Services 37, Core 275, UI 221, Hosting 192 passed, none skipped; no difference; no match; only files of the scope and this plan are changed.
@@ -609,10 +609,21 @@ If another model implements the plan, name that model in the trailer.
 
 ## Completion checklist
 
-- [ ] R1 to R9, R20, R21: Core, UI and Hosting tests
-- [ ] R10 to R13, R15 to R18 and the failure cases: Core tests and `StartScriptTests` without skipped tests
-- [ ] R14: `New-Release.ps1` without `-Upload`
+- [x] R1 to R9, R20, R21: Core, UI and Hosting tests
+- [x] R10 to R13, R15 to R18 and the failure cases: Core tests and `StartScriptTests` without skipped tests
+- [x] R14: `New-Release.ps1` without `-Upload`
 - [ ] R19: UI and Hosting tests; real browsers manually
 - [ ] R22: port by `StartScriptTests`; firewall, autostart and rights manually
-- [ ] R23: `README.md` reviewed against step 11
-- [ ] Protected tests unchanged, no stub left, nothing outside the scope changed
+- [x] R23: `README.md` reviewed against step 11
+- [x] Protected tests unchanged, no stub left, nothing outside the scope changed
+
+## Result of the review
+
+The protected tests are unchanged. The review corrected four problems that the acceptance tests did not cover, each with a new test (Core now has 280 tests):
+
+- The supervisor remembers the confirmation; replacing `aktiv.txt` by hand while the confirmed version runs restores nothing any more (`UpdateSupervisorReplacedStateTests`).
+- Only the active version removes old versions (`UpdateInstallerSafetyTests`).
+- The space check includes the second copy of the databases that the way back needs (`UpdateInstallerSafetyTests`).
+- The tab shows the result of the update that was just confirmed instead of the one before (`InstallationStartUpTests`).
+
+Closing the window was measured with a disposable installation. Windows ends the server and the supervisor at once, as it did with a single server before this change. During the first start the update stays pending and continues at the next start with the same backup.

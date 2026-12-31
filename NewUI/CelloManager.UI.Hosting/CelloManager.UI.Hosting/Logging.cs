@@ -6,13 +6,13 @@ namespace CelloManager.UI.Hosting;
 
 public static class Logging
 {
-    public static void ConfigurateLogger(ILoggingBuilder builder)
+    public static void ConfigurateLogger(ILoggingBuilder builder, string logDirectory)
     {
         LoggerConfiguration config = new();
 
         config.Enrich.WithExceptionDetails();
         config.WriteTo.Async(c => c.File(
-                                 "Log/log.txt",
+                                 Path.Combine(logDirectory, "log.txt"),
                                  LogEventLevel.Information,
                                  rollingInterval: RollingInterval.Day,
                                  retainedFileCountLimit: 3,

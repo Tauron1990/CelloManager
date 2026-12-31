@@ -6,6 +6,7 @@ using ColloManager.Services.Logic.Foil.Orders;
 using ColloManager.Services.Logic.Foil.SpoolManager;
 using ColloManager.Services.Logic.Foil.SpoolPriceManager;
 using ColloManager.Services.Logic.Logging;
+using ColloManager.Services.Logic.Updates;
 using Microsoft.Extensions.Options;
 using Observables.RestAPI;
 using Observables.Sse;
@@ -26,6 +27,7 @@ public static class ClientCoreConfig
         collection.AddTransient(GetRestService<IOrderManagerApi>(baseUri, "api/order-manager"));
         collection.AddTransient(GetRestService<IOrderMailManagerApi>(baseUri, "api/order-mail-manager"));
         collection.AddTransient(GetRestService<IImportFileManagerApi>(baseUri, "api/import-file-manager"));
+        collection.AddTransient(GetRestService<IUpdateManagerApi>(baseUri, "api/update-manager"));
 
         collection.AddSingleton<ErrorDispatcher>();
         collection.AddSingleton<IEventApi, EventApi>();
@@ -35,6 +37,7 @@ public static class ClientCoreConfig
         collection.AddScoped<IOrderMailManager, OrderMailManagerApi>();
         collection.AddScoped<IImportFileManager, ImportFileManagerApi>();
         collection.AddScoped<IServerLogManager, ServerLogManagerApi>();
+        collection.AddScoped<IUpdateManager, UpdateManagerApi>();
     }
 
     private static Func<IServiceProvider, TService> GetRestService<[DynamicallyAccessedMembers(

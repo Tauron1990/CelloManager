@@ -1,0 +1,83 @@
+@inherits ReactiveInjectableComponentBase<UpdateViewModel>
+
+@if(ViewModel is not null)
+{
+    <FlareStack MaxWidth="40rem" Style="margin-inline: auto">
+        <FlareText Typo="TypographyScale.TitleMedium">Aktualisierung</FlareText>
+        <FlareStack Gap="FlareSpacing.XSmall">
+            <FlareText>@ViewModel.InstalledText</FlareText>
+            <FlareText>@ViewModel.LastCheckText</FlareText>
+        </FlareStack>
+        @if(ViewModel.LastUpdateText is not null)
+        {
+            <FlareAlert Severity="@(ViewModel.IsLastUpdateFailed ? AlertSeverity.Error : AlertSeverity.Success)">@ViewModel.LastUpdateText</FlareAlert>
+        }
+        @if(ViewModel.CheckErrorText is not null)
+        {
+            <FlareAlert Severity="AlertSeverity.Warning">@ViewModel.CheckErrorText</FlareAlert>
+        }
+        @if(ViewModel.IsUpToDate)
+        {
+            <FlareText>CelloManager ist auf dem neuesten Stand.</FlareText>
+        }
+        @if(ViewModel.StepText is not null)
+        {
+            <FlareText>@ViewModel.StepText</FlareText>
+            <FlareProgressLinear Value="ViewModel.StepProgress" aria-label="Fortschritt der Aktualisierung"/>
+        }
+        @if(ViewModel.InstallErrorText is not null)
+        {
+            <FlareAlert Severity="AlertSeverity.Error">@ViewModel.InstallErrorText</FlareAlert>
+        }
+        @if(ViewModel.AvailableText is not null)
+        {
+            <FlareText Typo="TypographyScale.TitleSmall">@ViewModel.AvailableText</FlareText>
+            @if(ViewModel.ObstacleText is not null)
+            {
+                <FlareAlert Severity="AlertSeverity.Warning">@ViewModel.ObstacleText</FlareAlert>
+            }
+            @* Foreign text: it must never be rendered as HTML. *@
+            <FlareText Style="white-space: pre-line; overflow-wrap: anywhere">@ViewModel.Notes</FlareText>
+        }
+        <FlareStack Row Wrap>
+            <CommandHelper Command="@ViewModel.CheckCommand" Context="cParam">
+                <FlareButton Variant="ButtonVariant.Outlined" OnClick="cParam.OnExecute" Disabled="cParam.IsDisabled">
+                    Jetzt prüfen
+                </FlareButton>
+            </CommandHelper>
+            @if(ViewModel.CanInstall)
+            {
+                <CommandHelper Command="@ViewModel.AskCommand" Context="cParam">
+                    <FlareButton Variant="ButtonVariant.Filled" OnClick="cParam.OnExecute" Disabled="cParam.IsDisabled">
+                        Jetzt aktualisieren
+                    </FlareButton>
+                </CommandHelper>
+            }
+            @if(ViewModel.DownloadPage is not null)
+            {
+                <FlareButton Variant="ButtonVariant.Filled" Href="@ViewModel.DownloadPage" Target="_blank">Zum Download</FlareButton>
+            }
+        </FlareStack>
+    </FlareStack>
+
+    <FlareDialog Title="CelloManager aktualisieren?" CloseOnEsc @bind-Visible="ViewModel.IsConfirmationOpen">
+        <ChildContent>
+            <FlareText>
+                CelloManager ist während der Aktualisierung für alle kurz nicht erreichbar.
+                Eingaben, die noch nicht gespeichert sind, gehen in allen Browsern verloren.
+            </FlareText>
+        </ChildContent>
+        <ActionsContent>
+            <CommandHelper Command="@ViewModel.CancelCommand" Context="cParam">
+                <FlareButton Variant="ButtonVariant.Text" OnClick="cParam.OnExecute" Disabled="cParam.IsDisabled">
+                    Abbrechen
+                </FlareButton>
+            </CommandHelper>
+            <CommandHelper Command="@ViewModel.ConfirmCommand" Context="cParam">
+                <FlareButton Variant="ButtonVariant.Filled" OnClick="cParam.OnExecute" Disabled="cParam.IsDisabled">
+                    Aktualisieren
+                </FlareButton>
+            </CommandHelper>
+        </ActionsContent>
+    </FlareDialog>
+}

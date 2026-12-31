@@ -1,0 +1,26 @@
+@inherits ReactiveInjectableComponentBase<UpdateNoticeViewModel>
+
+@if(ViewModel?.NeedsReload == true)
+{
+    <FlareAlert Severity="AlertSeverity.Warning">
+        <FlareStack Row Wrap Align="FlareAlignItems.Center">
+            <FlareText Inherit Element="span">CelloManager wurde aktualisiert. Bitte diese Seite neu laden; nicht gespeicherte Eingaben gehen dabei verloren.</FlareText>
+            <CommandHelper Command="@ViewModel.ReloadCommand" Context="cParam">
+                <FlareButton Variant="ButtonVariant.Filled" OnClick="cParam.OnExecute" Disabled="cParam.IsDisabled">Neu laden</FlareButton>
+            </CommandHelper>
+        </FlareStack>
+    </FlareAlert>
+}
+else if(ViewModel?.StepText is not null)
+{
+    <FlareAlert Severity="AlertSeverity.Info">@ViewModel.StepText</FlareAlert>
+}
+else if(ViewModel?.AvailableText is not null)
+{
+    <FlareAlert Severity="AlertSeverity.Info">
+        <FlareStack Row Wrap Align="FlareAlignItems.Center">
+            <FlareText Inherit Element="span">@ViewModel.AvailableText</FlareText>
+            <FlareButton Variant="ButtonVariant.Filled" Href="options/update">Zur Aktualisierung</FlareButton>
+        </FlareStack>
+    </FlareAlert>
+}

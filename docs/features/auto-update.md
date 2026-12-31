@@ -1,6 +1,6 @@
 # Automatische Aktualisierung
 
-**Status:** approved
+**Status:** implemented
 
 ## Ziel
 

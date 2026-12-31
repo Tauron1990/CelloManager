@@ -9,5 +9,21 @@ public sealed class UpdateCheckService(IUpdateManager manager, TimeProvider time
     public static readonly TimeSpan FirstCheck = TimeSpan.FromSeconds(15);
     public static readonly TimeSpan Interval = TimeSpan.FromHours(24);
 
-    protected override Task ExecuteAsync(CancellationToken stoppingToken) => throw new NotImplementedException();
+    protected override async Task ExecuteAsync(CancellationToken stoppingToken)
+    {
+        await Task.Delay(FirstCheck, timeProvider, stoppingToken).ConfigureAwait(false);
+        while (!stoppingToken.IsCancellationRequested)
+        {
+            try
+            {
+                await manager.Check().ConfigureAwait(false);
+            }
+            catch (Exception)
+            {
+                // The manager reports failures itself; the next check follows as usual.
+            }
+
+            await Task.Delay(Interval, timeProvider, stoppingToken).ConfigureAwait(false);
+        }
+    }
 }

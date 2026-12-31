@@ -33,14 +33,64 @@ rights and passes its arguments to the host; for tests, always pass `--DatabaseD
 databases. The German user guide, including the start at logon and the firewall rule, is the `README.md` in the repository
 root, shipped as `LIESMICH.txt`.
 
-To start `CelloManager.UI.Hosting.exe` directly, do so from its own folder, because the content root and the log file
-depend on the working directory.
+### Folder structure
+
+```text
+CelloManager starten.cmd
+LIESMICH.txt
+appsettings.json            optional, own settings for all versions
+Log\                        log files and update.txt with the messages of failed updates
+Versionen\aktiv.txt         active version and state of the last update
+Versionen\<number>\         one self-contained host per version
+```
+
+`scripts\New-Release.ps1` creates this structure; `dotnet publish` alone only creates the content of a version folder.
+
+Settings are applied in this order, the later ones win: bundled `appsettings.json` of the version, `appsettings.json`
+beside the start script, environment variables, arguments. Updates never change the file beside the start script.
+
+To start `Versionen\<number>\CelloManager.UI.Hosting.exe` directly, for example for tests, pass `--DatabaseDirectory`. It
+finds its web files, settings and log folder by its own location. Without the start script it cannot update itself, and it
+refuses to start while an update is pending.
 
 - Without `--urls` the host only listens on `localhost`. For access from other machines on the intranet, start it with,
   for example, `--urls=http://0.0.0.0:5000`.
 - Data is stored as described under "Database location"; back it up before replacing an older version.
 - To open the application under another host name, set `TrustedHosts`; see
   [Protection against foreign websites](#protection-against-foreign-websites).
+
+## Automatic update
+
+The host asks GitHub for the latest release 15 seconds after the start and then daily. After a click in the tab
+`options/update` it downloads the ZIP, compares the SHA-256 checksum and unpacks the version into its own folder. Then:
+
+1. It stores the version as pending in `aktiv.txt` and ends with exit code 10. The start script starts the active version
+   again, which is still the old one.
+2. The old version sees the pending update before it opens any database. It saves `spools.db` and `tasks.db`, starts the
+   new version as a child process and waits at most two minutes.
+3. The new version answers requests with 503 until its web server listens and it has made itself the active version. From
+   then on nothing is ever restored automatically. The old process stays as the parent and passes on the exit code, so two
+   processes are visible until the next start of the script.
+4. If the new version does not get ready, the old one restores the databases, records the failure and starts again.
+
+Backups are in `Sicherungen` inside the database directory, one folder per update; the last three stay. After a successful
+start only the running and the previous version stay in `Versionen`.
+
+### Contract between versions
+
+Older and newer versions read these, so they must stay compatible:
+
+- `Versionen\aktiv.txt`: the first line is the version that the start script starts, the second line the state as JSON
+  (`Active`, `Previous`, `Pending`, `LastUpdate`). The first line wins. Line ends are CR LF, without a byte order mark.
+- Exit code 10: the start script starts the active version again. 0 ends it silently, everything else shows an error.
+- `CELLOMANAGER_STARTSKRIPT`: set by the start script to its own number.
+- `CELLOMANAGER_ERSTSTART`: set by the old version to the number of the version that it starts for the first time.
+
+### Number of the start script
+
+An update never replaces the start script. Raise its number only if a new version cannot run with an older copy of the
+script. `New-Release.ps1` writes the number as `<!-- Startskript: N -->` to the end of the release text; installations with
+a lower number then offer the installation by hand instead of the update.
 
 ## Database location
 

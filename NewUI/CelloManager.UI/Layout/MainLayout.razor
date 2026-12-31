@@ -35,9 +35,12 @@
         <FlareNavLink Href="options">Optionen</FlareNavLink>
     </FlareLayoutDrawer>
     <FlareLayoutContent FillHeight>
-        <FlarePaper Elevation="5" Padding="FlareSpacing.Large" FillHeight>
-            @Body
-        </FlarePaper>
+        <FlareStack FillHeight>
+            <UpdateNotice/>
+            <FlarePaper Elevation="5" Padding="FlareSpacing.Large" FillHeight>
+                @Body
+            </FlarePaper>
+        </FlareStack>
     </FlareLayoutContent>
 </SequentialFlareLayout>
 
