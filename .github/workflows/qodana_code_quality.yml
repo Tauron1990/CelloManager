@@ -27,7 +27,7 @@ jobs:
       - name: 'Create Qodana solution'
         run: |
           dotnet new sln --name Qodana --format slnx
-          dotnet sln Qodana.slnx add --in-root --include-references NewUI/CelloManager.UI.Hosting/CelloManager.UI.Hosting/CelloManager.UI.Hosting.csproj
+          dotnet sln Qodana.slnx add --in-root --include-references Src/CelloManager.UI.Hosting/CelloManager.UI.Hosting/CelloManager.UI.Hosting.csproj
       - name: 'Qodana Scan'
         uses: JetBrains/qodana-action@v2026.3
         with:

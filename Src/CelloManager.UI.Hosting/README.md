@@ -5,11 +5,11 @@
 Publish the Blazor WebAssembly client to produce static files that can be served by any static web host:
 
 ```powershell
-dotnet publish .\NewUI\CelloManager.UI.Hosting\CelloManager.UI.Hosting.Client\CelloManager.UI.Hosting.Client.csproj -c Release
+dotnet publish .\Src\CelloManager.UI.Hosting\CelloManager.UI.Hosting.Client\CelloManager.UI.Hosting.Client.csproj -c Release
 ```
 
 The published site is in
-`NewUI\CelloManager.UI.Hosting\CelloManager.UI.Hosting.Client\bin\Release\net11.0\publish\wwwroot`. It contains the
+`Src\CelloManager.UI.Hosting\CelloManager.UI.Hosting.Client\bin\Release\net11.0\publish\wwwroot`. It contains the
 WebAssembly runtime, app shell, web manifest, icons, and published service worker; it does not contain the API server.
 
 ## Host the client with its API
@@ -17,7 +17,7 @@ WebAssembly runtime, app shell, web manifest, icons, and published service worke
 To publish the server and its bundled WebAssembly client together, run:
 
 ```powershell
-dotnet publish .\NewUI\CelloManager.UI.Hosting\CelloManager.UI.Hosting\CelloManager.UI.Hosting.csproj -c Release
+dotnet publish .\Src\CelloManager.UI.Hosting\CelloManager.UI.Hosting\CelloManager.UI.Hosting.csproj -c Release
 ```
 
 The hosting app serves the client shell and its API/SSE endpoints from the same origin. For a reverse-proxy subpath,

@@ -16,7 +16,7 @@ If no Rider tool is available or a call cannot reach the IDE, use text search, n
 
 ## Know these traps first
 
-1. **Rider only sees projects in `CelloManager.slnx`.** All active projects under `NewUI`, including the four test projects, `Reimpl/CelloManager.Data` and `Test/ConsoleApp1` are included. Other projects under `Reimpl` are not: usage search and refactorings ignore them, so search them as text before you rename or delete. `get_solution_projects` shows the current list.
+1. **Rider only sees projects in `CelloManager.slnx`.** It contains all projects under `Src`, including the four test projects. Usage search and refactorings ignore a project that is missing there. `get_solution_projects` shows the current list.
 2. **Some run configurations open production data.** `CelloManager.UI.Hosting: http` uses the launch profile, which sets `DatabaseDirectory` to `C:\Temp\cello`, and is safe while `launchSettings.json` contains that argument; check it before starting. `NewUI` starts the host without arguments and opens the real databases. Run configurations are local to each machine and `get_run_configurations` does not show the arguments, so do not start any other host configuration, with or without the debugger, unless the user has agreed.
 3. **Do not use Rider's database tools** (`execute_sql_query`, `preview_table_data`, `create_database_connection`, ...) on the user's databases.
 4. **The Rider plugin skills may describe another Rider version.** Skills such as `rider-skills:navigating-code` use options and tools (`--exact`, `--kind`, `find_derived_types`) that the Rider version checked here refuses. Use the syntax in this file for `execute_tool`.
@@ -36,7 +36,7 @@ Rules for `command`:
 
 - Every flag needs a value: `--preview true`, not `--preview`.
 - Name every argument; positional values are not reliable.
-- Pass lists as a JSON array in single quotes, even for one entry: `--paths '["NewUI/CelloManager.Core/**"]'`.
+- Pass lists as a JSON array in single quotes, even for one entry: `--paths '["Src/CelloManager.Core/**"]'`.
 - Use paths relative to the repository root, with `/`.
 
 Tool names and flags differ between Rider versions. If a call is refused, trust the error message and the live schema over this file, and correct the call once instead of guessing repeatedly.
@@ -55,7 +55,7 @@ Tool names and flags differ between Rider versions. If a call is refused, trust 
 Get the declaring file from `search_symbol` first. `"more": true` means the list was cut: raise `--limit` or narrow `--paths`. To search only the tests:
 
 ```text
-search_text --q ImportFileResolver --paths '["NewUI/CelloManager.Core.Tests/**","NewUI/ColloManager.Services.Tests/**","NewUI/CelloManager.UI.Hosting/CelloManager.UI.Hosting.Tests/**"]' --limit 50
+search_text --q ImportFileResolver --paths '["Src/CelloManager.Core.Tests/**","Src/ColloManager.Services.Tests/**","Src/CelloManager.UI.Hosting/CelloManager.UI.Hosting.Tests/**"]' --limit 50
 ```
 
 ## Refactor

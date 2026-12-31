@@ -31,14 +31,14 @@ A command returns only its outcome. The changed state arrives through the event 
 
 ## Layers
 
-Paths are relative to `NewUI`, except for the database project. `Client` and `Host` are the projects `CelloManager.UI.Hosting.Client` and `CelloManager.UI.Hosting` below `CelloManager.UI.Hosting`.
+Paths are relative to `Src`. `Client` and `Host` are the projects `CelloManager.UI.Hosting.Client` and `CelloManager.UI.Hosting` below `CelloManager.UI.Hosting`.
 
 | # | Layer | Location | Responsibility |
 |---|---|---|---|
 | 1 | Domain types | `ColloManager.Services/Data` | Value objects and records with their validation |
 | 2 | Contract | `ColloManager.Services/Logic/<Area>` | Interface, request and result types |
 | 3 | Serialization | `ColloManager.Services/SerializerContext.cs`, `SSEventNames.cs` | JSON metadata, event names |
-| 4 | Database | `../Reimpl/CelloManager.Data` | EF entity, `DbSet`, migration |
+| 4 | Database | `CelloManager.Data` | EF entity, `DbSet`, migration |
 | 5 | Repository | `CelloManager.Core/Data` | Cache, persistence, atomic changes |
 | 6 | Manager | `CelloManager.Core/Logic/<Area>` | Business rules, logging |
 | 7 | Endpoints | `Host/Services` | Routes, request validation, status codes |
@@ -124,7 +124,7 @@ If an action has several parameters, add a `sealed record` such as `SampleAction
 
 1. Add `SampleDataDb` with primitive properties: `[Key]`, the id as a string with `[MaxLength(36)]`, further strings with a suitable `[MaxLength]`.
 2. Add the `DbSet` to `SpoolDataBase`.
-3. Create the migration in `Reimpl/CelloManager.Data`. The design-time factory uses an in-memory database, so this does not touch user data:
+3. Create the migration in `Src/CelloManager.Data`. The design-time factory uses an in-memory database, so this does not touch user data:
 
    ```powershell
    dotnet restore

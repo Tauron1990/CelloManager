@@ -2,12 +2,13 @@
 
 ## Repository map
 
-- `NewUI\CelloManager.UI` contains shared Blazor components, pages and layout using Flare UI.
-- `NewUI\CelloManager.UI.Hosting\CelloManager.UI.Hosting.Client` is the Blazor WebAssembly client; `CelloManager.UI.Hosting` in the same directory is the ASP.NET Core web/API host.
-- `NewUI\ColloManager.Services` defines shared domain models, service contracts and serialization; preserve the `ColloManager` spelling in paths and namespaces.
-- `NewUI\CelloManager.Core` implements backend logic, repositories, database setup and background tasks. `Reimpl\CelloManager.legacy.zip` contains legacy application material.
+- `Src\CelloManager.UI` contains shared Blazor components, pages and layout using Flare UI.
+- `Src\CelloManager.UI.Hosting\CelloManager.UI.Hosting.Client` is the Blazor WebAssembly client; `CelloManager.UI.Hosting` in the same directory is the ASP.NET Core web/API host.
+- `Src\ColloManager.Services` defines shared domain models, service contracts and serialization; preserve the `ColloManager` spelling in paths and namespaces.
+- `Src\CelloManager.Data` contains the EF Core database model and the active migrations.
+- `Src\CelloManager.Core` implements backend logic, repositories, database setup and background tasks.
 - `scripts\deployment` contains the start script. `scripts\New-Release.ps1` copies it to the top of the release ZIP, beside `Versionen\<number>` with the host; `dotnet publish` does not include it. Keep it a plain ASCII batch file: Bitdefender quarantined an earlier PowerShell version. The root `README.md` is the German user guide, which the release script copies as `LIESMICH.txt`, so keep it readable as plain text (no tables, no HTML).
-- `CelloManager.slnx` is the current solution; it includes the xUnit test projects for Core, Services, UI (`NewUI\CelloManager.UI.Tests`, view models and components with bUnit) and Hosting.
+- `CelloManager.slnx` is the current solution; it includes the xUnit test projects for Core, Services, UI (`Src\CelloManager.UI.Tests`, view models and components with bUnit) and Hosting.
 
 ## Website architecture
 
@@ -18,7 +19,7 @@
 - Repositories use DynamicData caches and queued database operations; preserve persistence/cache ordering, error handling, subscription disposal and thread safety. UI components should follow nearby Blazor/Flare patterns and dispose subscriptions they own.
 - `CrossSiteProtectionMiddleware` runs before everything else and rejects cross-origin writes and unknown host names (setting `TrustedHosts`). It only checks unsafe HTTP methods for their origin, so `GET` endpoints must never change state.
 - Unmatched non-API routes fall back to the client shell for GET and HEAD and return 405 for other methods; unknown API/health routes return 404. The host rewrites the base element of the client `index.html` to match `PathBase`; keep that element active and its exact text unchanged. In-app navigation must use base-relative targets (`page`, not `/page`).
-- The published PWA caches the static shell, not API/health requests; data and live events require the backend. Installation/service workers require HTTPS or localhost, so they are unavailable in the intranet deployment (see "Deployment constraints"). See `NewUI\CelloManager.UI.Hosting\README.md` for publishing and deployment details.
+- The published PWA caches the static shell, not API/health requests; data and live events require the backend. Installation/service workers require HTTPS or localhost, so they are unavailable in the intranet deployment (see "Deployment constraints"). See `Src\CelloManager.UI.Hosting\README.md` for publishing and deployment details.
 
 ## UI development
 
@@ -27,7 +28,7 @@
 - Follow MVVM: validation and client-side data preparation (filtering, sorting, grouping, formatting, derived values) belong in the view model, not in `.razor` files or their code-behind. Views only render state, bind input and trigger commands. Client-side validation does not replace validation on the server.
 - ReactiveUI connects view and view model. Views inherit from `ReactiveInjectableComponentBase<TViewModel>`; view models derive from `ViewModelBase`, expose state as reactive properties (`[Reactive]`, `[ObservableAsProperty]`) and actions as `[ReactiveCommand]`, and dispose their subscriptions through `CompositeDisposable`. Register new view models in `CelloManagerUI.Register`.
 - Bind commands through the `CommandHelper` component. Pass its `IsDisabled` context value to `Disabled` and `OnExecute` to `OnClick`.
-- Use the dashboard as the reference implementation: `Pages\Dashboard.razor` and `ViewModels\DashboardViewModel.cs` in `NewUI\CelloManager.UI`.
+- Use the dashboard as the reference implementation: `Pages\Dashboard.razor` and `ViewModels\DashboardViewModel.cs` in `Src\CelloManager.UI`.
 
 ## Deployment constraints
 
@@ -44,7 +45,7 @@ This application runs exclusively on an intranet and cannot obtain an HTTPS cert
 
 - `DataModule` configures SQLite `spools.db` and EverTask `tasks.db` under `DataOperationManager.DatabaseDic`. The host setting `DatabaseDirectory` (for example `--DatabaseDirectory=C:\Temp\cello`) redirects both. Host tests must use `IsolatedHostFactory`, which sets it to a temporary directory; never start the host from a plain `WebApplicationFactory`. `StartScriptTests` start the real script and real hosts in disposable folders with an explicit `--DatabaseDirectory`; they are skipped while another CelloManager runs. Legacy compatibility code also refers to `%LOCALAPPDATA%\Tauron\CelloManager\App.db`; treat all user databases as production data.
 - Clients may import files by path. Resolve every such path through `ImportFileResolver` (setting `Import:AllowedDirectories`, default `Documents\CelloManager\Import`) before touching the file system.
-- Do not open, replace, delete or migrate a real user database during development/tests unless explicitly required and safely backed up. Use disposable databases for persistence tests and preserve EF migration history: the active migrations are in `Reimpl\CelloManager.Data\Migrations`, those in `NewUI\CelloManager.Core\Migrations` belong to the legacy database.
+- Do not open, replace, delete or migrate a real user database during development/tests unless explicitly required and safely backed up. Use disposable databases for persistence tests and preserve EF migration history: the active migrations are in `Src\CelloManager.Data\Migrations`, those in `Src\CelloManager.Core\Migrations` belong to the legacy database.
 - The launch profile of the host sets `DatabaseDirectory` to `C:\Temp\cello`. Arguments after `--` replace the arguments of the profile, and `--no-launch-profile` or starting the built program bypasses it; the host then opens the real databases. Always pass `--DatabaseDirectory` explicitly. The same applies to `scripts\deployment\CelloManager starten.cmd`, which passes its arguments to the host.
 
 ## SDK and useful commands
@@ -54,16 +55,16 @@ This application runs exclusively on an intranet and cannot obtain an HTTPS cert
 ```powershell
 dotnet --info
 dotnet build .\CelloManager.slnx
-dotnet build .\NewUI\CelloManager.UI.Hosting\CelloManager.UI.Hosting\CelloManager.UI.Hosting.csproj
-dotnet run --project .\NewUI\CelloManager.UI.Hosting\CelloManager.UI.Hosting\CelloManager.UI.Hosting.csproj -- --DatabaseDirectory=C:\Temp\cello
-dotnet test .\NewUI\ColloManager.Services.Tests\ColloManager.Services.Tests.csproj
-dotnet test .\NewUI\CelloManager.Core.Tests\CelloManager.Core.Tests.csproj
-dotnet test .\NewUI\CelloManager.UI.Tests\CelloManager.UI.Tests.csproj
-dotnet test .\NewUI\CelloManager.UI.Hosting\CelloManager.UI.Hosting.Tests\CelloManager.UI.Hosting.Tests.csproj
+dotnet build .\Src\CelloManager.UI.Hosting\CelloManager.UI.Hosting\CelloManager.UI.Hosting.csproj
+dotnet run --project .\Src\CelloManager.UI.Hosting\CelloManager.UI.Hosting\CelloManager.UI.Hosting.csproj -- --DatabaseDirectory=C:\Temp\cello
+dotnet test .\Src\ColloManager.Services.Tests\ColloManager.Services.Tests.csproj
+dotnet test .\Src\CelloManager.Core.Tests\CelloManager.Core.Tests.csproj
+dotnet test .\Src\CelloManager.UI.Tests\CelloManager.UI.Tests.csproj
+dotnet test .\Src\CelloManager.UI.Hosting\CelloManager.UI.Hosting.Tests\CelloManager.UI.Hosting.Tests.csproj
 powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\New-Release.ps1
 ```
 
-The solution and Core project reference `Reimpl\CelloManager.Data\CelloManager.Data.csproj`, which is present and builds; it is an active dependency despite its location.
+The solution and Core project reference `Src\CelloManager.Data\CelloManager.Data.csproj`.
 
 ## Change guidance
 

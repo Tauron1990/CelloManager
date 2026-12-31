@@ -6,12 +6,12 @@ param([switch]$Upload)
 
 $ErrorActionPreference = 'Stop'
 $root = Split-Path -Parent $PSScriptRoot
-$hostProject = Join-Path $root 'NewUI\CelloManager.UI.Hosting\CelloManager.UI.Hosting\CelloManager.UI.Hosting.csproj'
+$hostProject = Join-Path $root 'Src\CelloManager.UI.Hosting\CelloManager.UI.Hosting\CelloManager.UI.Hosting.csproj'
 $testProjects = @(
-    'NewUI\ColloManager.Services.Tests\ColloManager.Services.Tests.csproj',
-    'NewUI\CelloManager.Core.Tests\CelloManager.Core.Tests.csproj',
-    'NewUI\CelloManager.UI.Tests\CelloManager.UI.Tests.csproj',
-    'NewUI\CelloManager.UI.Hosting\CelloManager.UI.Hosting.Tests\CelloManager.UI.Hosting.Tests.csproj'
+    'Src\ColloManager.Services.Tests\ColloManager.Services.Tests.csproj',
+    'Src\CelloManager.Core.Tests\CelloManager.Core.Tests.csproj',
+    'Src\CelloManager.UI.Tests\CelloManager.UI.Tests.csproj',
+    'Src\CelloManager.UI.Hosting\CelloManager.UI.Hosting.Tests\CelloManager.UI.Hosting.Tests.csproj'
 )
 $startScriptName = 'CelloManager starten.cmd'
 

@@ -1,11 +1,11 @@
 ---
 name: flare-blazor
-description: Build and change CelloManager UI with the Flare.Blazor component library (FlareStack, FlareCard, FlareButton, FlareTextField, FlareDataGrid, FlareDialog, snackbars, themes, icons). Use whenever a task creates, edits, reviews or debugs .razor files or view models in NewUI/CelloManager.UI or the hosting client, mentions a Flare component, theme, palette or icon, or needs a component parameter looked up - even if the user only says "page", "dialog", "table" or "layout". Flare is young and changes fast, so do not write its API from memory.
+description: Build and change CelloManager UI with the Flare.Blazor component library (FlareStack, FlareCard, FlareButton, FlareTextField, FlareDataGrid, FlareDialog, snackbars, themes, icons). Use whenever a task creates, edits, reviews or debugs .razor files or view models in Src/CelloManager.UI or the hosting client, mentions a Flare component, theme, palette or icon, or needs a component parameter looked up - even if the user only says "page", "dialog", "table" or "layout". Flare is young and changes fast, so do not write its API from memory.
 ---
 
 # Flare.Blazor in CelloManager
 
-Checked against Flare **0.75.0** (`NewUI/CelloManager.UI/CelloManager.UI.csproj`). If the project references another version, look parameters up as described below instead of trusting this skill.
+Checked against Flare **0.75.0** (`Src/CelloManager.UI/CelloManager.UI.csproj`). If the project references another version, look parameters up as described below instead of trusting this skill.
 
 `AGENTS.md` ("UI development", "Deployment constraints") applies first. This skill adds what is specific to Flare.
 
@@ -13,7 +13,7 @@ Checked against Flare **0.75.0** (`NewUI/CelloManager.UI/CelloManager.UI.csproj`
 
 Razor compiles an unknown parameter without an error: most components forward unmatched attributes to the HTML element, so a misspelled or invented parameter silently does nothing. Check every parameter that is not already used in this repository or listed in [references/api.md](references/api.md).
 
-1. **Existing usage**: search `NewUI/CelloManager.UI` for the component.
+1. **Existing usage**: search `Src/CelloManager.UI` for the component.
 2. **[references/api.md](references/api.md)**: common components, enums, icons and services.
 3. **Full generated reference** for exactly this version, with types and defaults; the name is lower case:
 
@@ -114,7 +114,7 @@ Use a nullable `TValue` so that an empty field is not silently `0`.
 ## Verify
 
 1. Build the hosting project and look for `RZ10012` (unknown component). The build does not find wrong parameters; compare those with the reference.
-2. Component tests use bUnit; run them with `dotnet run --project NewUI/CelloManager.UI.Tests`. Set `JSInterop.Mode = JSRuntimeMode.Loose` and register `AddFlare` with a theme; `EditorTestContext.cs` shows the setup.
+2. Component tests use bUnit; run them with `dotnet run --project Src/CelloManager.UI.Tests`. Set `JSInterop.Mode = JSRuntimeMode.Loose` and register `AddFlare` with a theme; `EditorTestContext.cs` shows the setup.
 
 ## After a Flare update
 

@@ -134,7 +134,7 @@ A feature specification describes what a feature does and why; the plan describe
 - [docs/service-specification.md](docs/service-specification.md): for every new or changed service.
 - `flare-blazor`: for every change to the UI; do not write the Flare API from memory.
 - Context7: for the API, options or version of any other library you are not sure about.
-- `entity-framework-core` and `optimizing-ef-core-queries` in `Reimpl/CelloManager.Data/.agents/skills`: for entities, migrations and queries. Read their `SKILL.md` directly.
+- `entity-framework-core` and `optimizing-ef-core-queries` in `Src/CelloManager.Data/.agents/skills`: for entities, migrations and queries. Read their `SKILL.md` directly.
 - `smooth-ux:smooth-ux` and `frontend-ui-engineering:frontend-ui-engineering`: written for React. Use only their principles for feedback and accessibility. Do not adopt optimistic list updates: changed state reaches the view models only through the event stream.
 
 ### Plan with a subagent
