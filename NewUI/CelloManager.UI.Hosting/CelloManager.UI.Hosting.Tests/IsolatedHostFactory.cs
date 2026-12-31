@@ -1,5 +1,6 @@
 // ReSharper disable All
 using CelloManager.Core;
+using CelloManager.Core.Logic.Updates;
 using CelloManager.UI.Hosting.Services;
 using ColloManager.Services.Logic.Foil.SpoolManager;
 using Microsoft.AspNetCore.Hosting;
@@ -16,7 +17,7 @@ namespace CelloManager.UI.Hosting.Tests;
 ///     Starts the host with databases in a disposable directory. Host tests must use this factory instead of a plain
 ///     <see cref="WebApplicationFactory{TEntryPoint}" />, which would open the user's production databases.
 /// </summary>
-internal sealed class IsolatedHostFactory(ISpoolManager manager, string? pathBase = null) : WebApplicationFactory<Program>
+internal sealed class IsolatedHostFactory(ISpoolManager manager, string? pathBase = null, IReleaseSource? releases = null) : WebApplicationFactory<Program>
 {
     public string DatabaseDirectory { get; } = Directory.CreateTempSubdirectory("CelloManager.Tests-").FullName;
 
@@ -48,6 +49,9 @@ internal sealed class IsolatedHostFactory(ISpoolManager manager, string? pathBas
     {
         services.RemoveAll<ISpoolManager>();
         services.AddSingleton(manager);
+        // Tests must never send requests to GitHub.
+        services.RemoveAll<IReleaseSource>();
+        services.AddSingleton(releases ?? new FakeReleaseSource());
         services.RemoveAll<EventsApiHelper>();
         services.AddScoped<EventsApiHelper>();
         ServiceDescriptor? repositoryStartup = services.FirstOrDefault(service =>

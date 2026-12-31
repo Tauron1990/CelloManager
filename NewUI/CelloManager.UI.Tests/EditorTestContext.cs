@@ -12,6 +12,7 @@ using ColloManager.Services.Logic.Foil.Orders;
 using ColloManager.Services.Logic.Foil.SpoolManager;
 using ColloManager.Services.Logic.Foil.SpoolPriceManager;
 using ColloManager.Services.Logic.Logging;
+using ColloManager.Services.Logic.Updates;
 using DynamicData;
 using Flare.Extensions;
 using Flare.Theme.MaterialDesign3Expressive;
@@ -40,7 +41,9 @@ public abstract class EditorTestContext : BunitContext
         Services.AddSingleton<IServerLogManager>(ServerLog);
         Services.AddSingleton<IImportFileManager>(ImportFiles);
         Services.AddSingleton<IOrderMailManager>(Mails);
+        Services.AddSingleton<IUpdateManager>(Updates);
         CelloManagerUI.Register(Services);
+        Services.AddSingleton<IPageReloader>(Reloader);
     }
 
     private protected FakeSpoolManager Spools { get; } = new();
@@ -53,6 +56,10 @@ public abstract class EditorTestContext : BunitContext
 
     private protected FakeOrderMailManager Mails { get; } = new();
 
+    private protected FakeUpdateManager Updates { get; } = new();
+
+    private protected FakePageReloader Reloader { get; } = new();
+
     protected ErrorDispatcher Dispatcher => Services.GetRequiredService<ErrorDispatcher>();
 
     protected override void Dispose(bool disposing)
@@ -62,6 +69,7 @@ public abstract class EditorTestContext : BunitContext
         Prices.Dispose();
         ServerLog.Dispose();
         Mails.Dispose();
+        Updates.Dispose();
         CultureInfo.CurrentCulture = _previousCulture;
     }
 

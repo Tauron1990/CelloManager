@@ -11,15 +11,16 @@ namespace CelloManager.UI.Tests;
 public sealed class OptionsTabsTests : EditorTestContext
 {
     [Fact]
-    public void ThemeAndMessagesAreTheLastTabs()
+    public void UpdateIsDirectlyBeforeTheMessages()
     {
         IRenderedComponent<Options> page = Render<Options>();
 
-        Assert.Equal(["Allgemein", "Cello Manager", "Theme", "Meldungen"], page.FindAll("[role=tab]").Select(tab => tab.TextContent.Trim()));
+        Assert.Equal(["Allgemein", "Cello Manager", "Theme", "Aktualisierung", "Meldungen"], page.FindAll("[role=tab]").Select(tab => tab.TextContent.Trim()));
     }
 
     [Theory]
     [InlineData("theme", "Theme")]
+    [InlineData("update", "Aktualisierung")]
     [InlineData("messages", "Meldungen")]
     public void AddressAndTabBelongTogether(string address, string label)
     {

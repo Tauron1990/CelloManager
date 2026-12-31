@@ -13,6 +13,7 @@ $testProjects = @(
     'NewUI\CelloManager.UI.Tests\CelloManager.UI.Tests.csproj',
     'NewUI\CelloManager.UI.Hosting\CelloManager.UI.Hosting.Tests\CelloManager.UI.Hosting.Tests.csproj'
 )
+$startScriptName = 'CelloManager starten.cmd'
 
 function Assert-ExitCode([string]$Command) {
     if ($LASTEXITCODE -ne 0) {
@@ -39,6 +40,16 @@ function Get-ReleaseNotes([string]$Version) {
     }
 
     return $match.Groups[1].Value.Trim()
+}
+
+function Get-StartScriptNumber {
+    $script = Get-Content -LiteralPath (Join-Path $root "scripts\deployment\$startScriptName") -Raw
+    $match = [regex]::Match($script, '(?m)^set "CELLOMANAGER_STARTSKRIPT=(\d+)"\r?$')
+    if (-not $match.Success) {
+        throw "$startScriptName has no number."
+    }
+
+    return $match.Groups[1].Value
 }
 
 function Assert-CleanAndPushed {
@@ -122,30 +133,37 @@ function Invoke-Tests([string]$LogDirectory) {
     }
 }
 
+function Assert-AppContent([string]$VersionDirectory, [string]$Version) {
+    foreach ($file in @('CelloManager.UI.Hosting.exe', 'wwwroot\index.html', 'appsettings.json')) {
+        if (-not (Test-Path -LiteralPath (Join-Path $VersionDirectory $file))) {
+            throw "The published application lacks $file."
+        }
+    }
+
+    $productVersion = (Get-Item -LiteralPath (Join-Path $VersionDirectory 'CelloManager.UI.Hosting.exe')).VersionInfo.ProductVersion
+    if (-not "$productVersion".StartsWith($Version)) {
+        throw "The published exe has version '$productVersion' instead of $Version."
+    }
+
+    if (Get-ChildItem -LiteralPath $VersionDirectory -Recurse -Filter '*.db') {
+        throw 'The published application contains database files.'
+    }
+}
+
 function Publish-App([string]$ReleaseDirectory, [string]$AppDirectory, [string]$Version) {
     if (Test-Path -LiteralPath $ReleaseDirectory) {
         Remove-Item -LiteralPath $ReleaseDirectory -Recurse -Force
     }
 
-    dotnet publish $hostProject -c Release -r win-x64 --self-contained true -o $appDirectory | Out-Host
+    $versionDirectory = Join-Path $AppDirectory "Versionen\$Version"
+    dotnet publish $hostProject -c Release -r win-x64 --self-contained true -o $versionDirectory | Out-Host
     Assert-ExitCode 'dotnet publish'
+    Assert-AppContent $versionDirectory $Version
 
-    $requiredFiles = @('CelloManager.UI.Hosting.exe', 'wwwroot\index.html', 'LIESMICH.txt')
-    $requiredFiles += Get-ChildItem -LiteralPath (Join-Path $root 'scripts\deployment') -File | ForEach-Object { $_.Name }
-    foreach ($file in $requiredFiles) {
-        if (-not (Test-Path -LiteralPath (Join-Path $AppDirectory $file))) {
-            throw "The published application lacks $file."
-        }
-    }
-
-    $productVersion = (Get-Item -LiteralPath (Join-Path $AppDirectory 'CelloManager.UI.Hosting.exe')).VersionInfo.ProductVersion
-    if (-not "$productVersion".StartsWith($Version)) {
-        throw "The published exe has version '$productVersion' instead of $Version."
-    }
-
-    if (Get-ChildItem -LiteralPath $AppDirectory -Recurse -Filter '*.db') {
-        throw 'The published application contains database files.'
-    }
+    Copy-Item -LiteralPath (Join-Path $root "scripts\deployment\$startScriptName") -Destination $AppDirectory
+    Copy-Item -LiteralPath (Join-Path $root 'README.md') -Destination (Join-Path $AppDirectory 'LIESMICH.txt')
+    # Without a byte order mark, because the start script reads the first line.
+    [IO.File]::WriteAllText((Join-Path $AppDirectory 'Versionen\aktiv.txt'), "$Version`r`n")
 }
 
 function New-Package([string]$AppDirectory, [string]$ZipPath, [string]$NotesPath, [string]$Notes) {
@@ -188,27 +206,48 @@ function Wait-ForApp([Diagnostics.Process]$Process, [string]$BaseUrl) {
     throw "The published application did not answer within 60 seconds at $BaseUrl."
 }
 
-function Test-App([string]$AppDirectory, [string]$LogDirectory) {
-    $databaseDirectory = Join-Path ([IO.Path]::GetTempPath()) "cello-release-$([Guid]::NewGuid().ToString('N'))"
-    $null = New-Item -ItemType Directory $databaseDirectory
+function Remove-TestDirectory([string]$Path) {
+    # Ended processes release their files with a short delay.
+    for ($attempt = 1; Test-Path -LiteralPath $Path; $attempt++) {
+        try {
+            Remove-Item -LiteralPath $Path -Recurse -Force
+        }
+        catch {
+            if ($attempt -ge 20) {
+                throw
+            }
+
+            Start-Sleep -Milliseconds 250
+        }
+    }
+}
+
+function Test-App([string]$ZipPath, [string]$LogDirectory) {
+    if (Get-Process 'CelloManager.UI.Hosting' -ErrorAction SilentlyContinue) {
+        throw 'The smoke test needs the start script, which refuses to run while another CelloManager is running.'
+    }
+
+    $testDirectory = Join-Path ([IO.Path]::GetTempPath()) "cello release $([Guid]::NewGuid().ToString('N'))"
+    $databaseDirectory = Join-Path $testDirectory 'Daten'
     $process = $null
     try {
+        [IO.Compression.ZipFile]::ExtractToDirectory($ZipPath, $testDirectory)
         $port = Get-FreePort
-        $arguments = @("--DatabaseDirectory=`"$databaseDirectory`"", "--urls=http://127.0.0.1:$port")
-        $process = Start-Process (Join-Path $AppDirectory 'CelloManager.UI.Hosting.exe') -ArgumentList $arguments `
-            -WorkingDirectory $AppDirectory -PassThru -NoNewWindow `
+        $command = "/d /s /c `"`"$testDirectory\$startScriptName`" --DatabaseDirectory=`"$databaseDirectory`" --urls=http://127.0.0.1:$port`""
+        $process = Start-Process "$env:SystemRoot\System32\cmd.exe" -ArgumentList $command -PassThru -NoNewWindow `
             -RedirectStandardOutput (Join-Path $LogDirectory 'smoke.log') `
             -RedirectStandardError (Join-Path $LogDirectory 'smoke.err.log')
+        $null = $process.Handle
         Wait-ForApp $process "http://127.0.0.1:$port"
         Write-Host 'Smoke test passed.'
     }
     finally {
         if ($process -and -not $process.HasExited) {
-            Stop-Process -InputObject $process -Force
+            & "$env:SystemRoot\System32\taskkill.exe" /pid $process.Id /t /f | Out-Null
             $process.WaitForExit()
         }
 
-        Remove-Item -LiteralPath $databaseDirectory -Recurse -Force
+        Remove-TestDirectory $testDirectory
     }
 }
 
@@ -223,7 +262,7 @@ function New-Draft([string]$Version, [string]$ZipPath, [string]$NotesPath) {
 function Invoke-Release {
     $version = Get-ReleaseVersion
     $tag = "v$version"
-    $notes = Get-ReleaseNotes $version
+    $notes = "$(Get-ReleaseNotes $version)`n`n<!-- Startskript: $(Get-StartScriptNumber) -->`n"
     if ($Upload) {
         Assert-UploadAllowed $tag
     }
@@ -236,7 +275,7 @@ function Invoke-Release {
     Invoke-Tests (Join-Path $root "artifacts\release\$tag-tests")
     Publish-App $releaseDirectory $appDirectory $version
     New-Package $appDirectory $zipPath $notesPath $notes
-    Test-App $appDirectory $releaseDirectory
+    Test-App $zipPath $releaseDirectory
 
     if ($Upload) {
         New-Draft $version $zipPath $notesPath

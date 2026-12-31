@@ -30,6 +30,9 @@ public interface IEventApiConnection
     [SseEvent(SsEventNames.OrderMailSettings)]
     IObservable<string> OrderMailSettings { get; }
 
+    [SseEvent(SsEventNames.UpdateStatus)]
+    IObservable<string> UpdateStatus { get; }
+
     [SseEvent(nameof(EventTick))]
     IObservable<string> EventTick { get; }
 }

@@ -10,6 +10,7 @@ using ColloManager.Services.Data;
 using ColloManager.Services.Logic.Foil.Orders;
 using ColloManager.Services.Logic.Foil.SpoolManager;
 using ColloManager.Services.Logic.Logging;
+using ColloManager.Services.Logic.Updates;
 using DynamicData;
 using Microsoft.Extensions.Options;
 using ReflectionIT.DisposeGenerator.Attributes;
@@ -28,6 +29,7 @@ public sealed partial class EventApi : IEventApi
     private readonly ReplaySubject<SpoolPrice> _compledPrice = new(1);
     private readonly ReplaySubject<SpoolAmount> _spoolAmount = new(1);
     private readonly ReplaySubject<OrderMailSettings> _orderMailSettings = new(1);
+    private readonly ReplaySubject<UpdateStatus> _updateStatus = new(1);
     private readonly JsonSerializerOptions _json;
     private readonly IScheduler _scheduler;
     private int _failedAttempts;
@@ -55,6 +57,7 @@ public sealed partial class EventApi : IEventApi
             ReadChanges(connection.PendingOrders, _pendingOrders),
             ReadChanges(connection.ServerLog, _serverLog),
             ReadValue(connection.OrderMailSettings, _orderMailSettings),
+            ReadValue(connection.UpdateStatus, _updateStatus),
             connection.EventTick.Select(_ => (Action)(() => { })),
         ];
 
@@ -79,6 +82,8 @@ public sealed partial class EventApi : IEventApi
     public IObservable<IChangeSet<LogEntry, EntityId>> ServerLog => _serverLog.Connect();
 
     public IObservable<OrderMailSettings> OrderMailSettings => _orderMailSettings.AsObservable();
+
+    public IObservable<UpdateStatus> UpdateStatus => _updateStatus.AsObservable();
 
     private void ClearCollections()
     {

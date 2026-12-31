@@ -1,6 +1,7 @@
 ﻿using ColloManager.Services.Data;
 using ColloManager.Services.Logic.Foil.Orders;
 using ColloManager.Services.Logic.Logging;
+using ColloManager.Services.Logic.Updates;
 using DynamicData;
 
 namespace CelloManager.UI.Hosting.Client.Core;
@@ -22,4 +23,6 @@ public interface IEventApi
     IObservable<IChangeSet<LogEntry, EntityId>> ServerLog { get; }
 
     IObservable<OrderMailSettings> OrderMailSettings { get; }
+
+    IObservable<UpdateStatus> UpdateStatus { get; }
 }

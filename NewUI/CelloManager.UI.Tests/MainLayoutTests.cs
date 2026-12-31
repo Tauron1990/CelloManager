@@ -6,6 +6,7 @@ using ColloManager.Services;
 using ColloManager.Services.Data;
 using ColloManager.Services.Logic.Foil.SpoolManager;
 using ColloManager.Services.Logic.Foil.SpoolPriceManager;
+using ColloManager.Services.Logic.Updates;
 using Flare.Extensions;
 using Flare.Theme.MaterialDesign3Expressive;
 using Microsoft.AspNetCore.Components.Web;
@@ -23,6 +24,7 @@ public sealed class MainLayoutTests : BunitContext
     private readonly CultureInfo _previousCulture = CultureInfo.CurrentCulture;
     private readonly FakeSpoolPriceManager _prices = new();
     private readonly FakeSpoolManager _spools = new();
+    private readonly FakeUpdateManager _updates = new();
 
     public MainLayoutTests()
     {
@@ -33,7 +35,9 @@ public sealed class MainLayoutTests : BunitContext
         Services.AddSingleton<ErrorDispatcher>();
         Services.AddSingleton<ISpoolManager>(_spools);
         Services.AddSingleton<ISpoolPriceManager>(_prices);
+        Services.AddSingleton<IUpdateManager>(_updates);
         CelloManagerUI.Register(Services);
+        Services.AddSingleton<IPageReloader>(new FakePageReloader());
         Services.GetRequiredService<LayoutData>().PageTitle = "Cello Folien";
     }
 
@@ -120,6 +124,7 @@ public sealed class MainLayoutTests : BunitContext
         base.Dispose(disposing);
         _spools.Dispose();
         _prices.Dispose();
+        _updates.Dispose();
         CultureInfo.CurrentCulture = _previousCulture;
     }
 

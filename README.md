@@ -19,6 +19,8 @@ Weitere Programme sind nicht nötig. Administratorrechte brauchen Sie nur an ein
 4. Klicken Sie die Datei wieder mit der rechten Maustaste an und wählen Sie "Alle extrahieren".
 5. Wählen Sie als Ziel einen Ordner, der dauerhaft dort bleibt, zum Beispiel `C:\Users\IhrName\CelloManager`. Ungeeignet sind "Programme", "Downloads" und OneDrive-Ordner.
 
+Der entpackte Ordner enthält `CelloManager starten.cmd`, diese Anleitung als `LIESMICH.txt` und den Ordner `Versionen` mit dem Programm. Ändern Sie im Ordner `Versionen` nichts von Hand.
+
 Haben Sie bereits mit einer älteren Version gearbeitet? CelloManager verwendet die vorhandenen Daten weiter. Legen Sie vor dem ersten Start eine Sicherung an (siehe "Daten sichern").
 
 Hinweis: Version 2.0.0 enthält die Datei zum Starten per Doppelklick noch nicht. Sie brauchen eine neuere Version.
@@ -81,6 +83,8 @@ Windows blockiert Zugriffe von anderen Rechnern, bis sie erlaubt werden. Einen P
 7. Geben Sie als Namen `CelloManager` ein und klicken Sie auf "Fertig stellen".
 8. Suchen Sie in der Liste "Eingehende Regeln" nach Einträgen namens `CelloManager.UI.Hosting` mit einem roten Verbotszeichen und löschen Sie diese. Windows legt sie an, wenn die Firewall-Meldung abgebrochen wurde. Sie haben Vorrang vor der neuen Regel.
 
+Die Regel gilt für den Port und bleibt deshalb auch nach Updates gültig. Kommen andere Rechner nach einem Update nicht mehr auf CelloManager, wiederholen Sie Schritt 8 und löschen Sie neue Einträge namens `CelloManager.UI.Hosting` mit Verbotszeichen.
+
 Die Regel gilt nur, wenn das Netzwerk in Windows als "Privates Netzwerk" eingestellt ist oder der PC zu einer Firmendomäne gehört. Prüfen können Sie das in den Windows-Einstellungen unter "Netzwerk und Internet" bei den Eigenschaften der Verbindung.
 
 Die Schritte 1 bis 7 erledigt auch dieser Befehl in einer PowerShell, die als Administrator gestartet wurde:
@@ -102,18 +106,52 @@ Die Daten gehören zu dem Windows-Benutzer, der CelloManager startet. Starten Si
 
 ## 8. Aktualisieren
 
-1. Beenden Sie CelloManager und sichern Sie die Daten.
+### Mit einem Klick
+
+CelloManager sucht einmal am Tag selbst nach einer neuen Version. Gibt es eine, erscheint in jedem Browser oben ein Hinweis.
+
+1. Klicken Sie im Hinweis auf "Zur Aktualisierung". Sie finden die Seite auch unter "Optionen" im Tab "Aktualisierung". Dort stehen die Änderungen der neuen Version.
+2. Bitten Sie alle, ihre Eingaben zu speichern. Nicht gespeicherte Eingaben gehen verloren.
+3. Klicken Sie auf "Jetzt aktualisieren" und bestätigen Sie die Rückfrage mit "Aktualisieren".
+4. Warten Sie. CelloManager lädt die neue Version herunter und startet sich dann selbst neu. In dieser Zeit ist es kurz nicht erreichbar. Danach laden die Browser die neue Oberfläche von selbst.
+
+Lassen Sie das Fenster von CelloManager am Server-PC währenddessen geöffnet. Es bleibt beim Neustart offen, Sie müssen dort nichts tun. Haben Sie es doch geschlossen, starten Sie CelloManager einfach wieder; das Update wird dann fortgesetzt.
+
+Vor dem Wechsel sichert CelloManager die Daten von selbst. Die Sicherungen liegen neben den Daten im Ordner `Sicherungen`, normalerweise unter `%APPDATA%\Tauron\CelloManager\Sicherungen`. Die letzten drei bleiben erhalten. Sie ersetzen keine eigene Sicherung auf einem anderen Datenträger.
+
+Startet die neue Version nicht, läuft nach spätestens einigen Minuten wieder die vorherige Version mit den Daten von vor dem Update. Der Tab "Aktualisierung" nennt dann den Grund. Einen neuen Versuch gibt es nur, wenn Sie noch einmal auf "Jetzt aktualisieren" klicken.
+
+Das Update funktioniert nur, wenn CelloManager mit `CelloManager starten.cmd` gestartet wurde. Sonst zeigt der Tab stattdessen einen Link zum Download. Dasselbe gilt, wenn eine Version ein neueres Startskript braucht. Installieren Sie die neue Version dann von Hand.
+
+### Einmaliger Umstieg von Version 2.1.0 oder älter
+
+Diese Versionen können sich noch nicht selbst aktualisieren, und der Programmordner ist jetzt anders aufgebaut. Gehen Sie deshalb einmal so vor:
+
+1. Beenden Sie CelloManager und sichern Sie die Daten (siehe "Daten sichern").
 2. Laden Sie die neue Version herunter, wie unter "Installieren" beschrieben.
 3. Hat jemand für Sie die Datei `appsettings.json` angepasst? Dann heben Sie eine Kopie davon auf.
-4. Löschen Sie den Inhalt des Programmordners und entpacken Sie die neue Version in denselben Ordner. Ihre Daten liegen an einem anderen Ort und bleiben erhalten.
-5. Starten Sie CelloManager.
+4. Löschen Sie den Inhalt des Programmordners und entpacken Sie das neue ZIP in denselben Ordner. Ihre Daten liegen an einem anderen Ort und bleiben erhalten.
+5. Haben Sie in Schritt 3 eine Kopie aufgehoben, legen Sie diese `appsettings.json` direkt neben `CelloManager starten.cmd`, nicht in den Ordner `Versionen`. Dort gilt sie auch für alle späteren Versionen.
+6. Starten Sie CelloManager.
 
 Bleibt der Ordner derselbe, funktionieren Autostart und Firewall-Freigabe weiter.
 
+### Von Hand
+
+So geht es auch ohne den Klick, zum Beispiel wenn der Server-PC keinen Zugang zum Internet hat:
+
+1. Beenden Sie CelloManager und sichern Sie die Daten. Bei diesem Weg legt CelloManager keine automatische Sicherung an.
+2. Laden Sie die neue Version herunter, wie unter "Installieren" beschrieben.
+3. Entpacken Sie das ZIP in den vorhandenen Programmordner und wählen Sie "Dateien im Ziel ersetzen". Eine eigene `appsettings.json` neben `CelloManager starten.cmd` bleibt erhalten.
+4. Starten Sie CelloManager.
+
 ## Hilfe bei Problemen
 
-**"Die Datei CelloManager.UI.Hosting.exe fehlt in diesem Ordner"**
-Meist wurde das ZIP nur geöffnet, aber nicht entpackt. Wiederholen Sie Schritt 4 unter "Installieren". Fehlt die Datei danach wieder, hat sie vermutlich der Virenschutz entfernt.
+**"Das Programm fehlt im Ordner "Versionen""**
+Meist wurde das ZIP nur geöffnet, aber nicht entpackt. Wiederholen Sie Schritt 4 unter "Installieren". Erscheint die Meldung danach wieder, hat vermutlich der Virenschutz Dateien entfernt.
+
+**Ein Update ist fehlgeschlagen**
+Den Grund nennt der Tab "Aktualisierung" in den Optionen. CelloManager läuft dann mit der vorherigen Version und den Daten von vor dem Update weiter. Prüfen Sie die Internetverbindung und den freien Speicherplatz und versuchen Sie es noch einmal. Bleibt der Fehler, geben Sie die Datei `update.txt` und die neueste andere Datei aus dem Ordner `Log` an Ihre IT-Betreuung weiter.
 
 **"CelloManager wurde unerwartet beendet"**
 Starten Sie den PC neu und versuchen Sie es noch einmal. Bleibt die Meldung, wenden Sie sich an Ihre IT-Betreuung.
@@ -129,6 +167,7 @@ Im Programmordner liegt der Ordner `Log`. Geben Sie die neueste Datei daraus an 
 
 ## Für IT-Betreuung und Entwicklung
 
-- Technische Einstellungen (weitere Hostnamen, Importordner, Datenbankpfad): im ZIP die Datei `README.md`, im Quellcode `NewUI/CelloManager.UI.Hosting/README.md`
+- Technische Einstellungen (weitere Hostnamen, Importordner, Datenbankpfad): im ZIP die Datei `README.md` im Ordner `Versionen\<Nummer>`, im Quellcode `NewUI/CelloManager.UI.Hosting/README.md`
+- Automatische Sicherung von Hand zurückholen: CelloManager beenden und die aktuellen Daten sichern. Im Datenordner `spools.db-wal`, `spools.db-shm`, `tasks.db-wal` und `tasks.db-shm` löschen, falls vorhanden. Dann `spools.db` und `tasks.db` aus dem gewünschten Unterordner von `Sicherungen` in den Datenordner kopieren, vorhandene Dateien ersetzen und CelloManager starten. Alles, was nach der Sicherung gebucht wurde, geht dabei verloren.
 - Entwicklung: `AGENTS.md` und `Workflow.md` im Quellcode
 - Änderungen je Version: `CHANGELOG.md` im Quellcode

@@ -31,6 +31,9 @@ public static class CelloManagerUI
         collection.AddScoped<OptionsViewModel>();
         collection.AddScoped<ThemeViewModel>();
         collection.AddScoped<MessagesViewModel>();
+        collection.AddScoped<UpdateViewModel>();
+        collection.AddScoped<UpdateNoticeViewModel>();
+        collection.AddScoped<IPageReloader, PageReloader>();
     }
 
     private static IReactiveUIInstance SetupReactiveUI()
