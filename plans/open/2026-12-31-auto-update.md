@@ -55,7 +55,7 @@ Failure cases:
 | Virus scanner removes files | The start fails and R16 applies | `BrokenVersionIsReplacedByThePreviousOne`, `ProgramThatCannotBeStartedIsReplaced` |
 | Two users click at once | One update, both see the progress | `SecondInstallationJoinsTheRunningOne` |
 | Browser closed during the update | Loads the new interface when opened again | `BrowserAsksForChangedFiles`, `OtherServerVersionReloadsThePageOnce` |
-| The failed version is still the latest | The tab names the failure; a new attempt only by hand | `FailedUpdateStaysVisibleAndCanBeRepeatedByHand` |
+| The failed version is still the latest | The tab names the failure; a new attempt only by a click, never automatically | `FailedUpdateStaysVisibleAndCanBeRepeatedByHand` |
 | The previous version does not start either | The window shows the error and the place of the backup; no loop | `IfNoVersionStartsTheWindowShowsTheErrorAndEnds`, `FailedWayBackStopsAndCanBeContinuedLater` |
 
 Data: the installation folder holds the versions, the active one and the last result; the database folder holds the backups in `Sicherungen`. The database schema does not change. GitHub receives only the query with a general program name (`OnlyTheGeneralProgramNameIsSent`).
@@ -73,7 +73,7 @@ Data: the installation folder holds the versions, the active one and the last re
 ## Assumptions and blockers
 
 - **Confirmed:** GitHub returns `digest`, `state` and `size` for the asset of the published release 2.1.0; `ProcessStartInfo.KillOnParentExit` exists in .NET 11.0.1; a trial implementation of all steps passes all tests, and `New-Release.ps1` runs with it without `-Upload`.
-- **Assumption, to be confirmed by the user with the plan:** "ein neuer Versuch ist nur von Hand möglich" means "only by a click of a user, never automatically". The button therefore stays available after a failed update.
+- **Confirmed by the user:** after a failed update a new attempt starts only by a click of a user, never automatically. The button therefore stays available.
 - **Not verifiable here:** whether Windows shows its firewall dialog again for the new program path. The port rule from the guide is independent of the path. See the manual checks.
 - A ZIP extracted by hand over an existing installation overwrites `aktiv.txt`; there is no automatic backup then. The guide says to save the data first.
 - **Blockers:** none.

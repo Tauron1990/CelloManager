@@ -64,7 +64,7 @@ Eine neue Version einzuspielen erfordert bisher viele Handgriffe am Server-PC. C
 | Virenschutz entfernt Dateien der neuen Version | Der Start scheitert und R16 greift |
 | Zwei Benutzer klicken gleichzeitig | Ein Update läuft, beide sehen den Fortschritt |
 | Browser war während des Updates geschlossen | Er lädt beim nächsten Öffnen die neue Oberfläche |
-| Die gescheiterte Version ist weiterhin die neueste | Der Tab nennt den Fehlschlag; ein neuer Versuch ist nur von Hand möglich |
+| Die gescheiterte Version ist weiterhin die neueste | Der Tab nennt den Fehlschlag; ein neuer Versuch beginnt nur durch einen Klick, nie automatisch |
 | Auch die vorherige Version startet nicht | Das Startfenster zeigt den Fehler und den Ort der Sicherung; es gibt keine Neustart-Schleife |
 
 ## Daten
