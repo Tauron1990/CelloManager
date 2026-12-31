@@ -38,12 +38,14 @@ builder.Services.ConfigureHttpJsonOptions(jo =>
 builder.Services.AddBackEndServices(
     builder.Configuration["DatabaseDirectory"],
     builder.Configuration.GetSection("Import:AllowedDirectories").Get<string[]>());
+
 UpdateModule.Config(
     builder.Services,
     typeof(Program).Assembly.GetName().Version!,
     installation,
     mode == StartMode.FirstStart,
     DataModule.GetDirectory(builder.Configuration["DatabaseDirectory"]));
+
 builder.Services.AddClientApplication();
 builder.Services.AddSingleton<EventsApiHelper>();
 builder.Services.AddSingleton(new TrustedHosts(builder.Configuration.GetSection("TrustedHosts").Get<string[]>()));
