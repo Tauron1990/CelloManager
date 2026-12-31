@@ -134,7 +134,7 @@ function Invoke-Tests([string]$LogDirectory) {
 }
 
 function Assert-AppContent([string]$VersionDirectory, [string]$Version) {
-    foreach ($file in @('CelloManager.UI.Hosting.exe', 'wwwroot\index.html', 'appsettings.json', 'LICENSE')) {
+    foreach ($file in @('CelloManager.UI.Hosting.exe', 'wwwroot\index.html', 'appsettings.json', 'LICENSE', 'LICENSE-LiberationSans.txt')) {
         if (-not (Test-Path -LiteralPath (Join-Path $VersionDirectory $file))) {
             throw "The published application lacks $file."
         }

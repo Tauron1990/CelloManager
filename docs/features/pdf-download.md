@@ -46,6 +46,7 @@ Folienbestand und offene Bestellungen lassen sich als PDF speichern, um sie abzu
 - **R9:** Die Dateien heißen `Folienbestand-JJJJ-MM-TT.pdf`, `Inventurliste-JJJJ-MM-TT.pdf`, `Bestellungen-JJJJ-MM-TT.pdf` (Tag der Erstellung) und `Bestellung-JJJJ-MM-TT-HHmm.pdf` (Zeitpunkt der Bestellung).
 - **R10:** Datum und Uhrzeit sind die Ortszeit des Servers. Zahlen, Daten und Texte sind immer deutsch formatiert, unabhängig von der Sprache des Browsers.
 - **R11:** Alle Zahlen einer Datei stammen aus demselben Stand. Das Erstellen ändert keine Daten.
+- **R12:** Das Erstellen funktioniert auf einem Server mit Windows oder Linux, ohne dass dort Schriften installiert sind. Die PDFs sehen überall gleich aus.
 
 ## Fehler- und Grenzfälle
 
@@ -73,6 +74,7 @@ Keine abgeschlossenen Bestellungen (sie werden gelöscht, siehe [Bestellungen](o
 - Gewählt: Der Server erstellt das PDF. Verworfen: Erstellen im Browser. Grund: Es würde den ersten Aufruf vergrößern, und im Browser fehlen die Schriften.
 - Gewählt: Die Oberfläche fordert die Datei an und speichert sie. Verworfen: ein einfacher Link auf die Datei. Grund: Ein Fehler erschiene sonst als kaputter Download statt als verständliche Meldung.
 - Gewählt: PDFsharp/MigraDoc. Verworfen: QuestPDF. Grund: QuestPDF ist nur unter Bedingungen kostenlos, die vom Umsatz und der Art des Betriebs abhängen. CelloManager steht dafür unter der AGPL-3.0.
+- Gewählt: Die Schrift Liberation Sans ist im Programm enthalten. Verworfen: Schriften des Servers. Grund: Unter Linux fehlt Arial meist, dann ließe sich kein PDF erstellen. Liberation Sans hat dieselben Zeichenbreiten wie Arial und darf unter der SIL Open Font License 1.1 weitergegeben werden.
 
 ## Offene Fragen
 

@@ -34,6 +34,10 @@
     </ItemGroup>
 
     <ItemGroup>
+        <EmbeddedResource Include="Logic\Foil\Documents\Fonts\*.ttf" LogicalName="%(Filename)%(Extension)"/>
+    </ItemGroup>
+
+    <ItemGroup>
         <ProjectReference Include="..\CelloManager.Data\CelloManager.Data.csproj"/>
         <ProjectReference Include="..\ColloManager.Services\ColloManager.Services.csproj"/>
     </ItemGroup>

@@ -15,7 +15,7 @@ public static class PdfRenderer
     static PdfRenderer()
     {
         PdfSharpLicense.SetAgplLicense();
-        GlobalFontSettings.UseWindowsFontsUnderWindows = true;
+        GlobalFontSettings.FontResolver = new EmbeddedFontResolver();
     }
 
     public static async Task<byte[]> Render(Document document)
