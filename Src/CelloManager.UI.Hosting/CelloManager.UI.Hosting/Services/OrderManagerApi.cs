@@ -20,12 +20,29 @@ public static class OrderManagerApi
                     {
                         b.MapPost("/place-order", PlaceOrder);
                         b.MapPost("/compled", CompledOrder);
+                        b.MapPost("/place-custom-order", PlaceCustomOrder);
+                        b.MapGet("/missing-positions", GetMissingPositions);
                     });
             });
     }
 
     private static async Task<PendingOrder?> PlaceOrder([FromServices] IOrderManager orderManager)
         => await orderManager.PlaceOrder().ConfigureAwait(false) is PendingOrder order ? order : null;
+
+    private static async Task<Results<Ok<PendingOrder>, ProblemHttpResult>> PlaceCustomOrder(
+        [FromServices] IOrderManager orderManager,
+        [FromBody] PlaceCustomOrderRequest request)
+    {
+        if(!OrderPosition.AreValid(request.Positions))
+        {
+            return TypedResults.Problem("Positions with name, category and a valid amount are required, each foil once.", statusCode: 400);
+        }
+
+        return TypedResults.Ok(await orderManager.PlaceCustomOrder(request.Positions).ConfigureAwait(false));
+    }
+
+    private static Task<ImmutableList<OrderPosition>> GetMissingPositions([FromServices] IOrderManager orderManager)
+        => orderManager.GetMissingPositions();
 
     private static async Task<Results<Ok, NotFound, ProblemHttpResult>> CompledOrder(
         [FromServices] IOrderManager orderManager,

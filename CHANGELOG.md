@@ -4,6 +4,10 @@ Die Änderungen bis Version 1.7 stehen in den [GitHub-Releases](https://github.c
 
 ## [Unveröffentlicht]
 
+### Neu
+
+- Auf der Seite „Bestellungen“ legt „Eigene Bestellung“ eine Bestellung mit frei gewählten Folien und Mengen an, auch für Folien, die es noch nicht gibt. „Bedarf übernehmen“ ergänzt darin die fehlenden Rollen.
+
 ### Verbessert
 
 - Der erste Aufruf in einem Browser und der erste nach einem Update zeigen die Oberfläche deutlich früher, vor allem über WLAN. Die Oberfläche läuft dabei zunächst auf dem Server, während der Browser die Programmdateien im Hintergrund lädt. Ab dem nächsten Aufruf läuft sie wie bisher im Browser.

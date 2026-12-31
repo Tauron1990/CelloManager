@@ -101,7 +101,7 @@ There are no regression guards among them. The planner made all of them pass wit
 
 ## Steps
 
-### [ ] Step 1: Complete the contract
+### [x] Step 1: Complete the contract
 
 - **Files:** `Src/ColloManager.Services/Logic/Foil/Orders/OrderPosition.cs` (modify), `Src/ColloManager.Services/SerializerContext.cs` (modify)
 - **Change:** Give the record a body with `public const int MaxAmount = short.MaxValue - 1;` and `public static bool AreValid([NotNullWhen(true)] IReadOnlyCollection<OrderPosition?>? positions)`. It returns true only if the collection is not null and not empty, no entry is null, `Name?.Value` and `Category?.Value` of every entry are neither null nor empty, `Amount.IsInitialized()` holds and the value is between 1 and `MaxAmount`, and all ids from `SpoolData.CreateId(Name, Category)` are different. `NotNullWhen` needs `using System.Diagnostics.CodeAnalysis;`. Add a comment that missing JSON properties and the instances `Empty` and `NotSet` pass the deserialization. Register `PlaceCustomOrderRequest` and `ImmutableList<OrderPosition>` in `SerializerContext`, after `PendingOrder`.
@@ -109,7 +109,7 @@ There are no regression guards among them. The planner made all of them pass wit
 - **Run:** `dotnet test --project Src/ColloManager.Services.Tests/ColloManager.Services.Tests.csproj`
 - **Expected:** 39 passed. Core, Api and UI acceptance tests still fail.
 
-### [ ] Step 2: Place custom orders and determine the need
+### [x] Step 2: Place custom orders and determine the need
 
 - **Files:** `Src/CelloManager.Core/Data/SpoolRepository.cs` (modify), `Src/CelloManager.Core/Logic/Foil/OrderManager.cs` (modify)
 - **Read first:** `SpoolRepository.TryAddOrder`, `SpoolRepository.AddOrder`, `PendingOrder.New`
@@ -137,7 +137,7 @@ There are no regression guards among them. The planner made all of them pass wit
 - **Run:** `dotnet test --project Src/CelloManager.Core.Tests/CelloManager.Core.Tests.csproj`
 - **Expected:** 306 passed. Api and UI acceptance tests still fail.
 
-### [ ] Step 3: Connect server and client
+### [x] Step 3: Connect server and client
 
 - **Files:** `Src/CelloManager.UI.Hosting/CelloManager.UI.Hosting/Services/OrderManagerApi.cs`, `Src/CelloManager.UI.Hosting/CelloManager.UI.Hosting.Client/Core/IOrderManagerApi.cs`, `Src/CelloManager.UI.Hosting/CelloManager.UI.Hosting.Client/Core/OrderManagerApi.cs` (modify)
 - **Change in the host:** `MapPost("/place-custom-order", PlaceCustomOrder)` and `MapGet("/missing-positions", GetMissingPositions)`. `PlaceCustomOrder` takes `[FromServices] IOrderManager` and `[FromBody] PlaceCustomOrderRequest` and returns `Task<Results<Ok<PendingOrder>, ProblemHttpResult>>`: 400 through `TypedResults.Problem` with an English text if `OrderPosition.AreValid(request.Positions)` is false, otherwise the placed order. `GetMissingPositions` returns the list of the manager.
@@ -146,7 +146,7 @@ There are no regression guards among them. The planner made all of them pass wit
 - **Run:** `dotnet test --project Src/CelloManager.UI.Hosting/CelloManager.UI.Hosting.Tests/CelloManager.UI.Hosting.Tests.csproj`
 - **Expected:** 241 passed. UI acceptance tests still fail.
 
-### [ ] Step 4: Create the view models of the dialog
+### [x] Step 4: Create the view models of the dialog
 
 - **Files:** in `Src/CelloManager.UI/ViewModels/Foil`: `FoilInput.cs`, `FoilOption.cs`, `CustomOrderPositionViewModel.cs`, `CustomOrderViewModel.cs` (create), `FoilEditorViewModel.cs` (modify)
 - **Read first:** `DeliveryViewModel.cs`, `DeliveryPositionViewModel.cs`, `FoilEditorViewModel.cs`, `FoilsViewerViewModel.cs`, `Src/ColloManager.Services/ReadySpoolSorter.cs`
@@ -185,7 +185,7 @@ There are no regression guards among them. The planner made all of them pass wit
 - **Run:** `dotnet test --project Src/CelloManager.UI.Tests/CelloManager.UI.Tests.csproj`
 - **Expected:** builds; still exactly the 36 UI acceptance tests fail and `FoilEditorTests` pass.
 
-### [ ] Step 5: Show the dialog on the orders page
+### [x] Step 5: Show the dialog on the orders page
 
 - **Files:** `Src/CelloManager.UI/ViewModels/Foil/OrdersViewModel.cs`, `Src/CelloManager.UI/Pages/Orders.razor` (modify); in `Src/CelloManager.UI/Components/Foil`: `CustomOrderDialog.razor`, `CustomOrderForm.razor`, `CustomOrderPositionField.razor` (create)
 - **Read first:** `.claude/skills/flare-blazor/SKILL.md`, `Components/Foil/DeliveryForm.razor`, `DeliveryPositionField.razor`, `FoilEditorPanel.razor`, `FoilsViewerViewModel.PlaceOrder`
@@ -216,7 +216,7 @@ There are no regression guards among them. The planner made all of them pass wit
 - **Run:** `dotnet test --project Src/CelloManager.UI.Tests/CelloManager.UI.Tests.csproj`, then `dotnet build Src/CelloManager.UI.Hosting/CelloManager.UI.Hosting/CelloManager.UI.Hosting.csproj`
 - **Expected:** 265 passed; build without errors and without `RZ10012`.
 
-### [ ] Step 6: Update the documentation
+### [x] Step 6: Update the documentation
 
 - **Files:** `docs/features/orders.md`, `docs/features/order-mail.md`, `CHANGELOG.md` (modify), all in German
 - **Change in `orders.md`:**
@@ -230,7 +230,7 @@ There are no regression guards among them. The planner made all of them pass wit
 - **Run:** `git diff --stat -- docs CHANGELOG.md`
 - **Expected:** the three files and the user's `docs/ideas.md`, which is unchanged compared to the preflight.
 
-### [ ] Step 7: Verify everything
+### [x] Step 7: Verify everything
 
 - **Run:** the four test commands, `git diff c1146904cf6d60fc1bdb318b2e946cb24afdc433 -- Src/ColloManager.Services.Tests Src/CelloManager.Core.Tests Src/CelloManager.UI.Tests Src/CelloManager.UI.Hosting/CelloManager.UI.Hosting.Tests` and `git grep -n NotImplementedException -- Src/CelloManager.Core/Logic/Foil/OrderManager.cs Src/CelloManager.UI.Hosting/CelloManager.UI.Hosting.Client/Core/OrderManagerApi.cs`
 - **Expected:** 39, 306, 265 and 241 passed; the other two commands print nothing.
@@ -276,8 +276,13 @@ Co-Authored-By: Claude Sonnet 5.6 <noreply@anthropic.com>
 
 ## Completion checklist
 
-- [ ] R4, R14 to R21, mail R9 and the error cases: acceptance tests pass unchanged (steps 1 to 5)
-- [ ] Existing behavior: all other tests give their baseline result (step 7)
-- [ ] No stub left, no `RZ10012` (steps 5 and 7)
-- [ ] Specifications and changelog updated, marks left to the reviewer (step 6)
-- [ ] UI checks reported as open
+- [x] R4, R14 to R21, mail R9 and the error cases: acceptance tests pass unchanged (steps 1 to 5)
+- [x] Existing behavior: all other tests give their baseline result (step 7)
+- [x] No stub left, no `RZ10012` (steps 5 and 7)
+- [x] Specifications and changelog updated, marks left to the reviewer (step 6)
+- [x] UI checks reported as open by the implementer and done by the reviewer, see "Review"
+
+## Review
+
+- The UI check found that `FlareSelect` keeps its search text after a choice, so that the search for the next foil found nothing. `CustomOrderViewModel.InputNumber` is the key of the select and changes whenever the input is cleared. The reviewer added the test `SearchTextIsDiscardedWithTheInput` (two cases) to `CustomOrderTests`, so the UI project now has 267 tests.
+- UI checks 1 to 6 passed over `http://<host name>`, ordering on the server and in WebAssembly, the others in WebAssembly only. Not checked: the text in a real mail program.

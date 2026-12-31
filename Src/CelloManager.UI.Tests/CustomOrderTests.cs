@@ -80,6 +80,24 @@ public sealed class CustomOrderTests : OrderTestContext
         page.WaitForAssertion(() => Assert.Equal(["Glanz 60"], Options(page)));
     }
 
+    /// <summary>The select keeps its search text, so that the text for the next foil would be appended to it.</summary>
+    [Theory]
+    [InlineData(Add)]
+    [InlineData(Clear)]
+    public async Task SearchTextIsDiscardedWithTheInput(string button)
+    {
+        IRenderedComponent<OrdersPage> page = await OpenDialog();
+        await Choices(page);
+        await FoilBox(page).InputAsync("glanz");
+        page.WaitForAssertion(() => Assert.Equal(["Glanz 60"], Options(page)));
+        await page.Find("[role=option]").ClickAsync();
+        await Input(page, "Menge", "1");
+
+        await Click(page, button);
+
+        Assert.Equal(["Glanz 60", "Matt 70", "Matt 50"], await Choices(page));
+    }
+
     [Fact]
     public async Task KnownAndNewFoilsAreOrderedAsEntered()
     {
