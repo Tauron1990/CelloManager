@@ -55,8 +55,8 @@ public sealed class SpoolPriceApiTests
         await factory.Services.GetRequiredService<SpoolRepository>().UpdateSpool(SpoolData.New("50", "Matt", 1, 5));
         IObservable<SpoolPrice> total = factory.Services.GetRequiredService<ISpoolPriceManager>().CompledPrice;
 
-        await PostPrice(client, Guid.CreateVersion7(), 3);
-        await PostPrice(client, Guid.CreateVersion7(), 4);
+        await PutPrice(client, Guid.CreateVersion7(), 3);
+        await PutPrice(client, Guid.CreateVersion7(), 4);
 
         // 50 cm * 10 m * 1 spool * 4
         SpoolPrice result = await total.FirstAsync(price => price.Value == 20).ToTask(TestContext.Current.CancellationToken)
@@ -73,7 +73,7 @@ public sealed class SpoolPriceApiTests
         await using IsolatedHostFactory factory = CreateFactory();
         using HttpClient client = factory.CreateClient();
 
-        await Task.WhenAll(Enumerable.Range(1, 8).Select(price => PostPrice(client, Guid.CreateVersion7(), price)));
+        await Task.WhenAll(Enumerable.Range(1, 8).Select(price => PutPrice(client, Guid.CreateVersion7(), price)));
     }
 
     [Theory]
@@ -88,21 +88,21 @@ public sealed class SpoolPriceApiTests
         await using IsolatedHostFactory factory = CreateFactory();
         using HttpClient client = factory.CreateClient();
 
-        using HttpResponseMessage response = await Post(client, json);
+        using HttpResponseMessage response = await Put(client, json);
 
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
     }
 
-    private static async Task PostPrice(HttpClient client, Guid id, int price)
+    private static async Task PutPrice(HttpClient client, Guid id, int price)
     {
-        using HttpResponseMessage response = await Post(client, $$"""{"id":"{{id}}","name":"Matt","price":{{price}},"lenght":10}""");
+        using HttpResponseMessage response = await Put(client, $$"""{"id":"{{id}}","name":"Matt","price":{{price}},"lenght":10}""");
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
     }
 
-    private static async Task<HttpResponseMessage> Post(HttpClient client, string json)
+    private static async Task<HttpResponseMessage> Put(HttpClient client, string json)
     {
         using StringContent content = new(json, Encoding.UTF8, "application/json");
-        return await client.PostAsync($"{BasePath}/update", content, TestContext.Current.CancellationToken);
+        return await client.PutAsync($"{BasePath}/update", content, TestContext.Current.CancellationToken);
     }
 
     // Mirrors the client's Program.cs and ClientCoreConfig.

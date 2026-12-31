@@ -45,7 +45,7 @@ public sealed class SpoolRequestValidationTests
     [InlineData("validate-modify", $$"""{"old":{{Spool}}}""", nameof(ISpoolManager.ValidateModifyName))]
     public async Task CompleteRequest_ReturnsTheResultOfTheManager(string route, string json, string expectedCall)
     {
-        (HttpStatusCode status, string body, RecordingSpoolManager manager) = await Post(route, json);
+        (HttpStatusCode status, string body, RecordingSpoolManager manager) = await Send(route, json);
 
         Assert.Equal(HttpStatusCode.OK, status);
         Assert.Equal("true", body);
@@ -55,7 +55,7 @@ public sealed class SpoolRequestValidationTests
     [Fact]
     public async Task Increment_ReadsTheSpoolFromTheBody()
     {
-        (HttpStatusCode status, _, RecordingSpoolManager manager) = await Post("increment", Spool);
+        (HttpStatusCode status, _, RecordingSpoolManager manager) = await Send("increment", Spool);
 
         Assert.Equal(HttpStatusCode.OK, status);
         (string method, object?[] arguments) = Assert.Single(manager.Calls);
@@ -65,20 +65,22 @@ public sealed class SpoolRequestValidationTests
 
     private static async Task AssertRejected(string route, string json)
     {
-        (HttpStatusCode status, _, RecordingSpoolManager manager) = await Post(route, json);
+        (HttpStatusCode status, _, RecordingSpoolManager manager) = await Send(route, json);
 
         Assert.Equal(HttpStatusCode.BadRequest, status);
         Assert.Empty(manager.Calls);
     }
 
-    private static async Task<(HttpStatusCode Status, string Body, RecordingSpoolManager Manager)> Post(string route, string json)
+    private static async Task<(HttpStatusCode Status, string Body, RecordingSpoolManager Manager)> Send(string route, string json)
     {
         ISpoolManager manager = DispatchProxy.Create<ISpoolManager, RecordingSpoolManager>();
         await using IsolatedHostFactory factory = new(manager);
         using HttpClient client = factory.CreateClient();
-        using StringContent content = new(json, Encoding.UTF8, "application/json");
+        HttpMethod method = route == "update" ? HttpMethod.Patch : HttpMethod.Post;
+        using HttpRequestMessage request = new(method, $"/api/spool-manager/{route}");
+        request.Content = new StringContent(json, Encoding.UTF8, "application/json");
 
-        using HttpResponseMessage response = await client.PostAsync($"/api/spool-manager/{route}", content, TestContext.Current.CancellationToken);
+        using HttpResponseMessage response = await client.SendAsync(request, TestContext.Current.CancellationToken);
 
         return (response.StatusCode, await response.Content.ReadAsStringAsync(TestContext.Current.CancellationToken), (RecordingSpoolManager)manager);
     }

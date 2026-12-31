@@ -17,7 +17,7 @@ public interface ISpoolManager
     Task<ExportResult> ExportToJson();
     Task<ErrorMessage?> ImportFromJson(string data);
     Task<ErrorMessage?> ImportFromLegacy(string data);
-    Task<bool> Delete(SpoolData model);
+    Task<bool> Delete(EntityId spool);
 
     Task RunDecrement(SpoolData model);
 

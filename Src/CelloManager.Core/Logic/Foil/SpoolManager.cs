@@ -190,9 +190,9 @@ public sealed class SpoolManager : ISpoolManager
         }
     }
 
-    public async Task<bool> Delete(SpoolData model)
+    public async Task<bool> Delete(EntityId spool)
     {
-        bool result = await _repository.Delete(model).ConfigureAwait(false);
+        bool result = await _repository.Delete(spool).ConfigureAwait(false);
 
         if(result)
         {

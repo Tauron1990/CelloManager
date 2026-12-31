@@ -69,7 +69,7 @@ public sealed class SpoolRenameOrderTests
     public Task RenamingToAnotherOrderedNameMergesThePositions() => WithContext(async context =>
     {
         PendingOrder order = await context.PlaceOrder(Matt50, Matt70);
-        Assert.True(await context.Spools.Delete(Matt70));
+        Assert.True(await context.Spools.Delete(Matt70.Id));
 
         Assert.True(await context.Spools.UpdateSpool(Matt50, "70", "Matt", 0, 5));
 

@@ -19,7 +19,7 @@ public static class OrderMailManagerApi
                     api =>
                     {
                         api.MapGet("/create/{orderId}", CreateMail);
-                        api.MapPost("/settings", SaveSettings);
+                        api.MapPut("/settings", SaveSettings);
                     });
             });
     }

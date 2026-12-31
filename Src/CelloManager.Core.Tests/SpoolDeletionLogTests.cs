@@ -36,14 +36,14 @@ public sealed class SpoolDeletionLogTests
             SpoolManager manager = new(repository, new ImportFileResolver(), logger);
             SpoolData spool = SpoolData.New("50", "Matt", 2, 5);
 
-            Assert.False(await manager.Delete(spool));
+            Assert.False(await manager.Delete(spool.Id));
             Assert.DoesNotContain(Removed, logger.Messages);
 
             await repository.UpdateSpool(spool);
-            Assert.True(await manager.Delete(spool));
+            Assert.True(await manager.Delete(spool.Id));
             Assert.Single(logger.Messages, Removed);
 
-            Assert.False(await manager.Delete(spool));
+            Assert.False(await manager.Delete(spool.Id));
             Assert.Single(logger.Messages, Removed);
         }
         finally

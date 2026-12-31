@@ -69,7 +69,7 @@ Confirmed: `Observables.RestAPI` 1.0.0 has `PutAttribute`, `PatchAttribute` and 
 - `git branch --show-current` prints `task/http-methods`; `git status --short` prints nothing.
 - Baseline: Services 37, Core 287 and UI 222 tests pass; Hosting has 209 tests, of which exactly the 13 cases above fail.
 
-### [ ] Step 1: Delete a spool by its id
+### [x] Step 1: Delete a spool by its id
 
 - **Files (modify):** `ISpoolManager.cs`, `SpoolRepository.cs`, Core `SpoolManager.cs`, host `SpoolManagerApi.cs`, client `ISpoolManagerApi.cs` and `SpoolManagerApi.cs`, `FoilEditorViewModel.cs`, `Src/CelloManager.UI.Tests/FakeSpoolManager.cs`, `Src/CelloManager.Core.Tests/JsonImportValidationTests.cs`, `SpoolDeletionLogTests.cs`, `SpoolRenameOrderTests.cs`, `SpoolUpdateTests.cs` in the same folder, `SpoolManagerContractTests.cs` and `CrossSiteProtectionTests.cs` in `Src/CelloManager.UI.Hosting/CelloManager.UI.Hosting.Tests`
 - **Change:**
@@ -87,7 +87,7 @@ Confirmed: `Observables.RestAPI` 1.0.0 has `PutAttribute`, `PatchAttribute` and 
 - **Run:** `dotnet test .\Src\CelloManager.UI.Hosting\CelloManager.UI.Hosting.Tests\CelloManager.UI.Hosting.Tests.csproj`
 - **Expected:** both deletion tests and the deletion case of `FormerPost_IsNotAllowed` pass; nine cases of `HttpMethodTests` still fail; nothing else fails.
 
-### [ ] Step 2: Change with PATCH and PUT
+### [x] Step 2: Change with PATCH and PUT
 
 - **Files (modify):** host `SpoolManagerApi.cs`, `SpoolPriceManagerApi.cs`, `OrderMailManagerApi.cs`; client `ISpoolManagerApi.cs`, `ISpoolPriceManagerApi.cs`, `IOrderMailManagerApi.cs`; in the Hosting tests `SpoolManagerContractTests.cs`, `SpoolRequestResultTests.cs`, `SpoolRequestValidationTests.cs`, `SpoolPriceApiTests.cs`, `OrderMailApiTests.cs`
 - **Change:**
@@ -98,7 +98,7 @@ Confirmed: `Observables.RestAPI` 1.0.0 has `PutAttribute`, `PatchAttribute` and 
 - **Run:** the command of step 1
 - **Expected:** all tests pass.
 
-### [ ] Step 3: Documentation
+### [x] Step 3: Documentation
 
 - **Files (modify):** `docs/service-specification.md`
 - **Change:**
@@ -107,7 +107,7 @@ Confirmed: `Observables.RestAPI` 1.0.0 has `PutAttribute`, `PatchAttribute` and 
 - **Run:** `git diff --check`
 - **Expected:** no output.
 
-### [ ] Step 4: All tests
+### [x] Step 4: All tests
 
 - **Run:** `dotnet build .\CelloManager.slnx`, then in parallel with `--no-build` the test projects `ColloManager.Services.Tests`, `CelloManager.Core.Tests`, `CelloManager.UI.Tests` and `CelloManager.UI.Hosting.Tests`
 - **Expected:** no build error and no new warning; no failing test; Services 37, Core 287 and UI 222 tests.
@@ -141,6 +141,6 @@ Co-Authored-By: Claude Sonnet <noreply@anthropic.com>
 
 ## Completion checklist
 
-- [ ] Criteria 1 to 4: `HttpMethodTests`
-- [ ] Criterion 5: `SpoolManagerContractTests`, `SpoolPriceApiTests`, `OrderMailApiTests`
-- [ ] Criterion 6: step 4
+- [x] Criteria 1 to 4: `HttpMethodTests`
+- [x] Criterion 5: `SpoolManagerContractTests`, `SpoolPriceApiTests`, `OrderMailApiTests`
+- [x] Criterion 6: step 4

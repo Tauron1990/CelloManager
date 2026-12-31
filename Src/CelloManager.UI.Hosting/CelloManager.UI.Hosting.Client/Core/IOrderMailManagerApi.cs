@@ -10,6 +10,6 @@ public interface IOrderMailManagerApi
     [Get("/create/{orderId}")]
     Task<OrderMail> CreateMail(EntityId orderId);
 
-    [Post("/settings")]
+    [Put("/settings")]
     Task SaveSettings([Body] OrderMailSettings settings);
 }

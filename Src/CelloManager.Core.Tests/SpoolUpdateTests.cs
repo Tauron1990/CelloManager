@@ -156,7 +156,7 @@ public sealed class SpoolUpdateTests
     private static async Task StoreAndDelete(SpoolManager manager, SpoolRepository repository)
     {
         await repository.UpdateSpool(Spool);
-        Assert.True(await manager.Delete(Spool));
+        Assert.True(await manager.Delete(Spool.Id));
     }
 
     // The callback returns the expected spools, which must match the cache and a repository reloaded from the database.

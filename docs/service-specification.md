@@ -205,8 +205,8 @@ public static class SampleManagerApi
                     api =>
                     {
                         api.MapGet("/find/{name}", Find);
-                        api.MapPost("/save", Save);
-                        api.MapPost("/delete/{id}", Delete);
+                        api.MapPut("/save", Save);
+                        api.MapDelete("/delete/{id}", Delete);
                     });
             });
     }
@@ -232,7 +232,7 @@ public static class SampleManagerApi
 ```
 
 - Base path `/api/<feature>-manager` and all sub-routes in kebab case.
-- `GET` only reads; everything that changes state is `POST`. The cross-site protection does not check `GET`.
+- `GET` only reads, because the cross-site protection does not check it; `POST` creates, triggers an action or checks a request body; `PUT` replaces a whole record and must be idempotent; `PATCH` changes a record in any other way, for example by a difference; `DELETE` deletes and takes the id from the route, without a body.
 - Check every property of a body before using it, including nested ones: reference types for `null`, value object structs with `IsInitialized()`. Predefined instances such as `NotSet` (-1) pass deserialization, so exclude them where they are not allowed.
 - Files are accepted only as paths resolved through `ImportFileResolver`.
 
@@ -267,10 +267,10 @@ public interface ISampleManagerApi
     [Get("/find/{name}")]
     Task<SampleData?> Find(SampleName name);
 
-    [Post("/save")]
+    [Put("/save")]
     Task Save([Body] SampleData sample);
 
-    [Post("/delete/{id}")]
+    [Delete("/delete/{id}")]
     Task Delete(EntityId id);
 }
 ```

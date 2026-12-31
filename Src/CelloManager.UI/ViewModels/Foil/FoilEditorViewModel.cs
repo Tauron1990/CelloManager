@@ -154,7 +154,7 @@ public sealed partial class FoilEditorViewModel : ViewModelBase
     {
         IsDeleteDialogOpen = false;
         return _original is { } original
-            ? Submit(async () => await _spoolManager.Delete(original).ConfigureAwait(true) ? null : RejectedMessage)
+            ? Submit(async () => await _spoolManager.Delete(original.Id).ConfigureAwait(true) ? null : RejectedMessage)
             : Task.CompletedTask;
     }
 

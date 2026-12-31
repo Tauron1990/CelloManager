@@ -70,7 +70,7 @@ public sealed class OrderMailApiTests
         using HttpClient client = factory.CreateClient();
         using StringContent content = new(json, Encoding.UTF8, "application/json");
 
-        using HttpResponseMessage response = await client.PostAsync("/api/order-mail-manager/settings", content, TestContext.Current.CancellationToken);
+        using HttpResponseMessage response = await client.PutAsync("/api/order-mail-manager/settings", content, TestContext.Current.CancellationToken);
 
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
     }
