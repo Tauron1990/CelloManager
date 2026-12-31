@@ -162,6 +162,20 @@ public sealed class UpdatePanelTests : EditorTestContext
         Assert.Single(Buttons(page, InstallButton));
     }
 
+    // The server sends this state if its setting Update:Enabled is false.
+    [Fact]
+    public void DisabledUpdatesAreExplainedWithoutAnOffer()
+    {
+        const string reason = "Die Aktualisierung ist auf diesem Server abgeschaltet.";
+        Updates.Change(status => status with { InstallError = reason });
+
+        IRenderedComponent<Options> page = OpenPage();
+
+        AssertText(page, reason, "Noch nicht geprüft");
+        Assert.DoesNotContain("neuesten Stand", Text(page), StringComparison.Ordinal);
+        Assert.Empty(Buttons(page, InstallButton));
+    }
+
     [Theory]
     [InlineData(UpdateObstacle.NotStartedByScript, "CelloManager starten.cmd")]
     [InlineData(UpdateObstacle.StartScriptOutdated, "von Hand")]
