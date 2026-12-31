@@ -171,3 +171,11 @@ Im Programmordner liegt der Ordner `Log`. Geben Sie die neueste Datei daraus an 
 - Automatische Sicherung von Hand zurückholen: CelloManager beenden und die aktuellen Daten sichern. Im Datenordner `spools.db-wal`, `spools.db-shm`, `tasks.db-wal` und `tasks.db-shm` löschen, falls vorhanden. Dann `spools.db` und `tasks.db` aus dem gewünschten Unterordner von `Sicherungen` in den Datenordner kopieren, vorhandene Dateien ersetzen und CelloManager starten. Alles, was nach der Sicherung gebucht wurde, geht dabei verloren.
 - Entwicklung: `AGENTS.md` und `Workflow.md` im Quellcode
 - Änderungen je Version: `CHANGELOG.md` im Quellcode
+
+## Lizenz
+
+Copyright (C) Tauron1990
+
+CelloManager ist freie Software. Sie dürfen das Programm unter den Bedingungen der GNU Affero General Public License, Version 3 (AGPL-3.0), nutzen, ändern und weitergeben. Es wird ohne jede Gewährleistung bereitgestellt, soweit das Gesetz es zulässt.
+
+Den vollständigen Lizenztext enthält die Datei `LICENSE`, im ZIP im Ordner `Versionen\<Nummer>`. Der Quellcode steht unter https://github.com/Tauron1990/CelloManager.
