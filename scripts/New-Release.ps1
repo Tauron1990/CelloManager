@@ -206,6 +206,22 @@ function Wait-ForApp([Diagnostics.Process]$Process, [string]$BaseUrl) {
     throw "The published application did not answer within 60 seconds at $BaseUrl."
 }
 
+# The service worker caches all of its files or none, so a single missing one prevents its installation.
+function Assert-ServiceWorkerAssets([string]$BaseUrl) {
+    $manifest = (Invoke-WebRequest -Uri "$BaseUrl/service-worker-assets.js" -UseBasicParsing -TimeoutSec 5).Content
+    $json = $manifest.Substring($manifest.IndexOf('{')).TrimEnd().TrimEnd(';')
+    # Source maps are not published; service-worker.published.js skips them as well.
+    $urls = @(($json | ConvertFrom-Json).assets | ForEach-Object { $_.url } | Where-Object { $_ -notlike '*.map' })
+    if ($urls.Count -eq 0) {
+        throw 'The service worker has no files to cache.'
+    }
+
+    $missing = @($urls | Where-Object { -not (Test-Url "$BaseUrl/$_") })
+    if ($missing.Count -gt 0) {
+        throw "The service worker cannot be installed, because these files are missing: $($missing -join ', ')."
+    }
+}
+
 function Remove-TestDirectory([string]$Path) {
     # Ended processes release their files with a short delay.
     for ($attempt = 1; Test-Path -LiteralPath $Path; $attempt++) {
@@ -239,6 +255,7 @@ function Test-App([string]$ZipPath, [string]$LogDirectory) {
             -RedirectStandardError (Join-Path $LogDirectory 'smoke.err.log')
         $null = $process.Handle
         Wait-ForApp $process "http://127.0.0.1:$port"
+        Assert-ServiceWorkerAssets "http://127.0.0.1:$port"
         Write-Host 'Smoke test passed.'
     }
     finally {

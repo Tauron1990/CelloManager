@@ -7,6 +7,7 @@ Die Änderungen bis Version 1.7 stehen in den [GitHub-Releases](https://github.c
 ### Behoben
 
 - Wird eine Folie umbenannt oder in eine andere Kategorie verschoben, ändern sich offene Bestellungen mit. Bisher ließ sich der Bedarf doppelt bestellen, und die Lieferung legte die Folie unter dem alten Namen wieder an.
+- Auf dem Server-PC speichert der Browser die Programmoberfläche jetzt wie vorgesehen zwischen. Bisher schlug das wegen einer fehlenden Datei unbemerkt fehl.
 
 ## [3.0.0] - 2026-12-31
 
