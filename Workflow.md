@@ -349,7 +349,7 @@ Whoever reviews and commits a completed change (the user, a stronger model, or t
 3. *Merge:* only when the relevant tests are green and the working tree has no uncommitted changes of the task: `git switch develop`, `git pull --ff-only`, then `git merge --no-ff task/<topic>`.
 4. *Push:* `git push origin develop`, never with force. If the push is rejected because `origin/develop` has moved, run `git fetch origin`, merge `origin/develop` into `develop`, repeat the relevant tests and push again.
 5. *Clean up:* delete the branch with `git branch -d task/<topic>`, never with `-D`; if Git refuses, keep the branch and report it. If the branch exists on GitHub, delete it with `git push origin --delete task/<topic>`. Delete no other branches, in particular never `develop`.
-6. *Report:* tell the user what was merged and what could not be checked. Qodana does not analyze pushes to `develop`, only pull requests and `master`; correct a problem that it reports there in a new change.
+6. *Report:* tell the user what was merged and what could not be checked. Qodana analyzes `develop` only after the push; if it reports a problem that the change caused, correct it in a new change.
 
 If the user wants to see the change before the merge, wait for the answer.
 
