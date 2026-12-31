@@ -7,7 +7,8 @@ Contents: [Shared](#shared-parameters) - [Layout](#layout) - [Text and buttons](
 ## Shared parameters
 
 - All components: `Class`, `Style` and unmatched HTML attributes.
-- Box components (`FlareStack`, `FlareCard`, `FlarePaper`, ...): `Padding`, `Margin` and their `BlockStart/BlockEnd/InlineStart/InlineEnd` variants (`FlareSpacing?`), `Width`, `Height`, `Min*`/`Max*` (CSS strings), `FillHeight`, `FlexGrow`, `FlexBasis`, `Overflow`, `Background`, `Foreground` (`FlareColor`), `Sticky`, `StickyTop`, `Relative`.
+- Box components (`FlareStack`, `FlareCard`, `FlareGrid`, ...): `Padding`, `Margin` and their `BlockStart/BlockEnd/InlineStart/InlineEnd` variants (`FlareSpacing?`), `Width`, `Height`, `Min*`/`Max*` (CSS strings), `FillHeight`, `FlexGrow`, `FlexBasis`, `Overflow`, `Background`, `Foreground` (`FlareColor`), `Sticky`, `StickyTop`, `Relative`.
+- `FlarePaper` is not a box component: it has only `Padding`, `PaddingValue` and `FillHeight` of these. `Width`, `MaxWidth` or `Margin` end up as HTML attributes without effect; use `Style`.
 
 ## Layout
 
