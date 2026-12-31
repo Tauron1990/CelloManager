@@ -1,6 +1,5 @@
 using MigraDoc.DocumentObjectModel;
 using MigraDoc.Rendering;
-using PdfSharp;
 using PdfSharp.Fonts;
 
 namespace CelloManager.Core.Logic.Foil.Documents;
@@ -11,12 +10,8 @@ public static class PdfRenderer
     // The library promises no thread safety, so only one document is rendered at a time in the whole process.
     private static readonly SemaphoreSlim Gate = new(1, 1);
 
-    // The library requires both settings before its first use, and both apply to the whole process.
-    static PdfRenderer()
-    {
-        PdfSharpLicense.SetAgplLicense();
-        GlobalFontSettings.FontResolver = new EmbeddedFontResolver();
-    }
+    // The library requires this setting before its first use, and it applies to the whole process.
+    static PdfRenderer() => GlobalFontSettings.FontResolver = new EmbeddedFontResolver();
 
     public static async Task<byte[]> Render(Document document)
     {

@@ -73,7 +73,8 @@ Keine abgeschlossenen Bestellungen (sie werden gelöscht, siehe [Bestellungen](o
 - Gewählt: eigene Karte im Dashboard. Verworfen: Knöpfe auf der Folienkarte. Grund: Alle Downloads stehen an einer Stelle, und die Folienkarte bleibt übersichtlich.
 - Gewählt: Der Server erstellt das PDF. Verworfen: Erstellen im Browser. Grund: Es würde den ersten Aufruf vergrößern, und im Browser fehlen die Schriften.
 - Gewählt: Die Oberfläche fordert die Datei an und speichert sie. Verworfen: ein einfacher Link auf die Datei. Grund: Ein Fehler erschiene sonst als kaputter Download statt als verständliche Meldung.
-- Gewählt: PDFsharp/MigraDoc. Verworfen: QuestPDF. Grund: QuestPDF ist nur unter Bedingungen kostenlos, die vom Umsatz und der Art des Betriebs abhängen. CelloManager steht dafür unter der AGPL-3.0.
+- Gewählt: PDFsharp/MigraDoc. Verworfen: QuestPDF. Grund: QuestPDF ist nur unter Bedingungen kostenlos, die vom Umsatz und der Art des Betriebs abhängen.
+- Gewählt: PDFsharp/MigraDoc 6.2.4 (MIT). Verworfen: Version 6.5. Grund: Sie benötigt das Paket `empira.License`, dessen Lizenztext keine Erlaubnis zur Weitergabe enthält.
 - Gewählt: Die Schrift Liberation Sans ist im Programm enthalten. Verworfen: Schriften des Servers. Grund: Unter Linux fehlt Arial meist, dann ließe sich kein PDF erstellen. Liberation Sans hat dieselben Zeichenbreiten wie Arial und darf unter der SIL Open Font License 1.1 weitergegeben werden.
 
 ## Offene Fragen
