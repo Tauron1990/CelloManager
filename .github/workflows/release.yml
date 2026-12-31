@@ -7,7 +7,7 @@ on:
   workflow_dispatch:
     inputs:
       upload:
-        description: 'Entwurf auf GitHub anlegen (aus = nur bauen und testen)'
+        description: 'Release auf GitHub veröffentlichen (aus = nur bauen und testen)'
         type: boolean
         default: true
 
@@ -33,7 +33,18 @@ jobs:
         with:
           ref: master
           fetch-depth: 0
+      # Merged changes without a new version, such as documentation, publish nothing.
+      - name: 'Check for a new version'
+        id: version
+        shell: powershell
+        run: |
+          [xml]$props = Get-Content -LiteralPath Directory.Build.props -Raw
+          $tag = "v$("$($props.Project.PropertyGroup.Version)".Trim())"
+          $isNew = -not (git tag --list $tag)
+          "new=$("$isNew".ToLowerInvariant())" | Out-File -FilePath $env:GITHUB_OUTPUT -Encoding utf8 -Append
+          if (-not $isNew) { Write-Host "::notice::$tag is already released." }
       - name: 'Setup .NET SDK'
+        if: github.event_name == 'workflow_dispatch' || steps.version.outputs.new == 'true'
         uses: actions/setup-dotnet@v6
         with:
           global-json-file: global.json
@@ -41,8 +52,10 @@ jobs:
         if: github.event_name == 'workflow_dispatch' && !inputs.upload
         shell: powershell
         run: .\scripts\New-Release.ps1
-      - name: 'Build, test and create the draft'
-        if: github.event_name != 'workflow_dispatch' || inputs.upload
+      - name: 'Build, test and publish the release'
+        if: >-
+          (github.event_name == 'workflow_dispatch' && inputs.upload) ||
+          (github.event_name != 'workflow_dispatch' && steps.version.outputs.new == 'true')
         shell: powershell
         env:
           GH_TOKEN: ${{ github.token }}
