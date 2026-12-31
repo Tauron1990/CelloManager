@@ -4,6 +4,8 @@ Die Änderungen bis Version 1.7 stehen in den [GitHub-Releases](https://github.c
 
 ## [Unveröffentlicht]
 
+## [3.1.0] - 2026-12-31
+
 ### Wichtige Änderungen
 
 - CelloManager steht jetzt unter der GNU Affero General Public License, Version 3 (AGPL-3.0). Für die Benutzung ändert sich dadurch nichts. Der Lizenztext liegt dem Programm bei, der Tab „Allgemein“ in den Optionen nennt die Lizenz und führt zum Quellcode.
