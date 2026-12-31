@@ -2,7 +2,10 @@
 
 const cachePrefix = 'cellomanager-pwa-';
 const cacheName = `${cachePrefix}${self.assetsManifest.version}`;
-const assetUrls = self.assetsManifest.assets.map(asset => new URL(asset.url, self.registration.scope).href);
+// The manifest lists source maps that are not published. A single missing file would make cache.addAll fail.
+const assetUrls = self.assetsManifest.assets
+    .filter(asset => !asset.url.endsWith('.map'))
+    .map(asset => new URL(asset.url, self.registration.scope).href);
 
 self.addEventListener('install', event => {
     event.waitUntil(
