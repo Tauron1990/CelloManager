@@ -26,26 +26,7 @@ When an idea is removed, renumber the list. Remove it from the "needs" of other 
 
 ## List
 
-1. Feedback (medium): colleagues report errors and wishes in the application instead of telling the user. In the
-   interface it is called "Rückmeldungen", because "Meldungen" is already the message log. The user decided:
-   - A simple form without an account. Every report goes to the user first. GitHub is not involved.
-   - Everybody sees the list with the state (new, accepted, done or rejected) and a short answer of the user.
-   - State and answer can only be changed in a browser on the computer that runs the server. The server checks this
-     itself, in the API and while the interface runs on the server. No password, because the traffic is not encrypted.
-   - The user can show the text of a report in large print, to take a photo of it with the Claude app, or copy it. The
-     text can be shortened before, which does not change the report, and never contains the name of the colleague.
-   - The menu shows the number of new reports in all browsers.
-   - Done and rejected reports are deleted automatically after a period that can be set in the options, by default 2
-     years after they were closed. Open ones are never deleted.
-   - No screenshots for now.
-   - Recurring work uses EverTask: one daily task deletes everything that has expired, later also completed jobs of job
-     planning. It reads the periods on every run and deletes through the repositories, so that open browsers follow.
-
-   Proposed, not confirmed: the form can be opened from every page; the name is optional; version, page, browser and the
-   last messages are stored with the report in short form and shown to the colleague before sending; only the computer
-   of the server can show the text, delete reports and change the period; reports and jobs have separate periods. In a
-   container or behind a proxy that computer cannot be recognized reliably, so changes stay locked there.
-2. Job planning (large, group of 6 steps): plan the jobs for applying the film, which are on paper today. The user
+1. Job planning (large, group of 6 steps): plan the jobs for applying the film, which are on paper today. The user
    decided:
    - A job has a number or name, a customer, a delivery date and an urgency, shown like the colored sleeves of the paper
      slips and as a word: white is normal, yellow is quick and red is urgent. Date and urgency apply to the
@@ -63,8 +44,8 @@ When an idea is removed, renumber the list. Remove it from the "needs" of other 
       - Required: number or name and delivery date of the job; foil, sheet format and number of sheets of each part. The
         customer is optional.
       - Completed jobs move to a tab of their own, where a completion can be undone. They are deleted automatically after a
-        period that can be set in the options, by default 2 years after the last part was completed. Use the task
-        for deleting of the idea Feedback, if it exists already.
+        period that can be set in the options, by default 2 years after the last part was completed. Use the daily
+        task for deleting from `docs/features/feedback.md`, with a period of their own.
       - A foil can be deleted although an open job needs it. The part keeps the name and is marked until another foil is
         selected.
       - Proposed, not confirmed: parts follow a renamed foil, as orders do; only open parts are marked when their foil is
@@ -80,14 +61,14 @@ When an idea is removed, renumber the list. Remove it from the "needs" of other 
    5. Check stock (medium, needs Show consumption): warn when the rolls will probably not be enough for all open parts,
       taking open orders into account.
    6. Plan as PDF (small, needs Manual order): print the list in its order.
-3. AI foundation (medium): connect an AI service. It must be possible to turn it off, because its use needs a permission
+2. AI foundation (medium): connect an AI service. It must be possible to turn it off, because its use needs a permission
    for compliance reasons. Get that permission before starting on this idea or one that needs it.
-4. Delivery note scanning (large, needs the AI foundation): read foils and amounts from a photo or scan with AI and
+3. Delivery note scanning (large, needs the AI foundation): read foils and amounts from a photo or scan with AI and
    prefill the delivery.
-5. Job slip scanning (medium, needs delivery note scanning and the step Jobs with parts of job planning): read the paper
+4. Job slip scanning (medium, needs delivery note scanning and the step Jobs with parts of job planning): read the paper
    slip of a job from a photo or scan in the same way and prefill a new job with its parts. The user checks and completes
    the data before saving. The slips contain names of customers, so the permission for the AI service must cover them.
    Open: whether the slips are printed or written by hand, and whether they always look the same.
-6. Demand forecast (large, needs the AI foundation): suggest needed amounts with AI.
-7. AI help for job planning (large, needs job planning and the AI foundation): support the user in planning the
+5. Demand forecast (large, needs the AI foundation): suggest needed amounts with AI.
+6. AI help for job planning (large, needs job planning and the AI foundation): support the user in planning the
    jobs.
