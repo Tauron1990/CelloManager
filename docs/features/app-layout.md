@@ -50,6 +50,7 @@ Das Dashboard zeigt eine Karte mit der Anzahl der Folien und ihrem Gesamtwert. �
   | Aktualisierung | `options/update` | [Automatische Aktualisierung](auto-update.md) |
   | Meldungen | `options/messages` | [Meldungen](message-log.md) |
 
+- **R10 (approved):** Der Tab „Cello Manager“ enthält zusätzlich die [Zeit für Rücknahmen](stock-history.md#zeit-für-rücknahmen-einstellen).
 - **R11:** Ohne Angabe oder mit unbekanntem Namen öffnet sich „Allgemein“. Groß- und Kleinschreibung ist unerheblich.
 - **R12:** Ein Tabwechsel passt die Adresse an, ohne einen Eintrag im Browserverlauf anzulegen. Ungespeicherte Eingaben in den anderen Tabs bleiben erhalten.
 

@@ -22,6 +22,8 @@ Ohne Folien steht dort „Keine Folien vorhanden“ mit einem Button zum Editor.
 - **R6:** Import, Editor und Lieferung dürfen 1000 überschreiten. Ein höherer Bestand bleibt erhalten, nur „+“ ist dann gesperrt.
 - **R7:** Während einer Buchung ist der jeweilige Button gesperrt.
 - **R8:** Änderungen aus anderen Browsern erscheinen ohne Neuladen. Die gewählte Kategorie bleibt dabei erhalten.
+- **R9 (approved):** Neben „Bestellen“ und „Bestand als PDF“ öffnet „Bestand korrigieren“ die gleichnamige Seite, siehe [Bestandsverlauf und Korrekturen](stock-history.md). Jede Buchung wird dort aufgezeichnet.
+- **R10 (approved):** Jede Karte hat zusätzlich den Button „Rückgabe“ für eine entnommene, aber nicht gebrauchte Rolle, siehe [Rückgabe buchen](stock-history.md#rückgabe-buchen).
 
 ## Fehler- und Grenzfälle
 
