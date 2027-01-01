@@ -1,5 +1,6 @@
 using System.Collections.Immutable;
 using System.Globalization;
+using ColloManager.Services;
 using ColloManager.Services.Logic.Foil.Orders;
 using ColloManager.Services.Logic.Foil.SpoolManager;
 using ColloManager.Services.Logic.Mails;
@@ -13,7 +14,7 @@ public static class MailTemplateRenderer
 {
     private const string ErrorName = "E-Mail";
 
-    private static readonly CultureInfo German = CultureInfo.GetCultureInfo("de-DE");
+    private static readonly CultureInfo German = GermanCulture.Culture;
 
     /// <summary>Returns the mail, or an error with a reason for the user.</summary>
     public static OrderMailResult Render(MailTemplate template, MailInput input, DateOnly today)

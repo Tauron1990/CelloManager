@@ -11,6 +11,8 @@ using ColloManager.Services.Serialization;
 using Microsoft.AspNetCore.Components.Web;
 using Microsoft.AspNetCore.Components.WebAssembly.Hosting;
 
+GermanCulture.UseEverywhere();
+
 WebAssemblyHostBuilder builder = WebAssemblyHostBuilder.CreateDefault(args);
 
 // The page of the server names its components itself; only the offline shell in index.html has a place for them.

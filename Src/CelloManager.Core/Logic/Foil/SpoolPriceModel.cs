@@ -1,5 +1,6 @@
 ﻿using System.Globalization;
 using System.Reactive.Linq;
+using ColloManager.Services;
 using ColloManager.Services.Data;
 using DynamicData;
 using DynamicData.Aggregation;
@@ -35,7 +36,7 @@ public sealed class SpoolPriceModel
         ReadOnlySpan<char> str = name.AsSpan();
         int largeCount = name.Count(char.IsDigit) + name.Count(c => c == ',');
 
-        if(double.TryParse(str[..largeCount], NumberStyles.Any, CultureInfo.GetCultureInfo("de"), out double number))
+        if(double.TryParse(str[..largeCount], NumberStyles.Any, GermanCulture.Culture, out double number))
         {
             return number;
         }
