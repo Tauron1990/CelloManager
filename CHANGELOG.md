@@ -16,6 +16,7 @@ Die Änderungen bis Version 1.7 stehen in den [GitHub-Releases](https://github.c
 
 - In den Optionen sind die Rahmen nur noch so breit wie nötig und in allen Tabs möglichst gleich breit. Nur „Meldungen“ wird breiter, wenn die Tabelle den Platz braucht.
 - Zahlen, Zeiten und Sortierung sind jetzt immer deutsch, auch wenn Browser oder Server eine andere Sprache verwenden.
+- Die Hilfe zu den Texten der E-Mail-Vorlagen und der Bestell-E-Mail verlinkt für aufwendigere Vorlagen die Dokumentation von Scriban.
 
 ### Behoben
 

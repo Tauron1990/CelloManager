@@ -564,6 +564,21 @@ public sealed class MailTemplateEditorTests : MailTemplateTestContext
         page.WaitForAssertion(() => Assert.Empty(page.FindAll(Dialog)));
     }
 
+    [Theory]
+    [InlineData("Betreff")]
+    [InlineData(Line)]
+    [InlineData("Text")]
+    public async Task HelpLinksToTheDocumentationInANewTab(string text)
+    {
+        IRenderedComponent<Emails> page = await OpenEditor(Template("Büro"));
+
+        await OpenHelp(page, text);
+
+        AngleSharp.Dom.IElement link = Assert.Single(page.Find(Dialog).QuerySelectorAll("a"), link => link.TextContent.Contains("Scriban-Dokumentation", StringComparison.Ordinal));
+        Assert.Equal("https://scriban.github.io/docs/language/", link.GetAttribute("href"));
+        Assert.Equal("_blank", link.GetAttribute("target"));
+    }
+
     [Fact]
     public async Task HelpFollowsTheUnsavedFields()
     {
