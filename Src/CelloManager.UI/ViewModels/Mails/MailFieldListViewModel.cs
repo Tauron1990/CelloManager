@@ -30,6 +30,13 @@ public sealed partial class MailFieldListViewModel : ViewModelBase
     [Reactive]
     public partial ImmutableList<MailFieldViewModel> Fields { get; private set; } = [];
 
+    /// <summary>Names the removed fields that the texts still use. Set by the editor, which knows the texts.</summary>
+    [Reactive]
+    public partial string? Warning { get; set; }
+
+    /// <summary>The labels of the removed fields by their placeholders.</summary>
+    public ImmutableSortedDictionary<string, string> Removed { get; private set; } = ImmutableSortedDictionary.Create<string, string>(StringComparer.Ordinal);
+
     public ImmutableList<MailField> ToFields() => [.. Fields.Select(field => field.ToField())];
 
     public bool CanMoveUp(MailFieldViewModel field) => Fields.IndexOf(field) > 0;
@@ -41,6 +48,10 @@ public sealed partial class MailFieldListViewModel : ViewModelBase
         => Observable.Switch(
             this.WhenAnyValue(m => m.Fields)
                 .Select(fields => fields.Select(field => field.ChangedInput()).Merge().StartWith(Unit.Default)));
+
+    /// <summary>Emits when the user leaves the label or the placeholder of a field.</summary>
+    public IObservable<Unit> FinishedInput()
+        => Observable.Switch(this.WhenAnyValue(m => m.Fields).Select(fields => fields.Select(field => field.FinishInputCommand.Select(_ => Unit.Default)).Merge()));
 
     protected override void Dispose(bool disposing)
     {
@@ -62,6 +73,11 @@ public sealed partial class MailFieldListViewModel : ViewModelBase
     [ReactiveCommand]
     private void Remove(MailFieldViewModel field)
     {
+        if(field.UsedPlaceholder.Length > 0)
+        {
+            Removed = Removed.SetItem(field.UsedPlaceholder, field.Label?.Trim() ?? string.Empty);
+        }
+
         Fields = Fields.Remove(field);
         field.Dispose();
     }
