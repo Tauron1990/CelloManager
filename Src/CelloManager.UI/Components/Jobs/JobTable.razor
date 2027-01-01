@@ -50,19 +50,25 @@
                     <FlareText Class="job-text" Style="@EnteredStyle">@row.Foil</FlareText>
                     @if(row.IsFoilMissing)
                     {
-                        <FlareText Color="FlareColor.Error" Style="white-space: nowrap">gibt es nicht mehr</FlareText>
+                        <FlareText Color="FlareColor.Error">gibt es nicht mehr</FlareText>
                     }
+                    <FlareText Class="job-text" Style="white-space: nowrap">@row.SidesText</FlareText>
                 </Template>
             </FlareColumn>
-            <FlareColumn Title="Seiten">
+            <FlareColumn Title="Weiterverarbeitung">
                 <Template Context="row">
-                    <FlareText Class="job-text">@row.Part.Sides</FlareText>
+                    <FlareText Class="job-text" Style="@EnteredStyle">@row.FinishingText</FlareText>
                 </Template>
             </FlareColumn>
             <FlareColumn Title="Bogen">
                 <Template Context="row">
-                    <FlareText Class="job-text" Style="white-space: nowrap">@($"{row.Sheets} · {row.Size}")</FlareText>
-                    <JobActions ViewModel="ViewModel" Row="row" ShowMenu/>
+                    <FlareText Class="job-text"><span style="white-space: nowrap">@row.Sheets ·</span> <span style="white-space: nowrap">@row.Size</span></FlareText>
+                    <JobActions ViewModel="ViewModel" Row="row"/>
+                </Template>
+            </FlareColumn>
+            <FlareColumn>
+                <Template Context="row">
+                    <JobMenu ViewModel="ViewModel" Row="row"/>
                 </Template>
             </FlareColumn>
         </Columns>
@@ -70,7 +76,7 @@
 }
 
 @code {
-    private const string EnteredStyle = "min-width: 4.5rem; overflow-wrap: anywhere";
+    private const string EnteredStyle = "min-width: 4.25rem; overflow-wrap: anywhere";
 
     [Parameter]
     [EditorRequired]

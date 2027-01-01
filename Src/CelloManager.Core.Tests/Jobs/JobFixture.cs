@@ -153,7 +153,7 @@ internal sealed class JobFixture : IAsyncDisposable
         await Options.Init().WaitAsync(Limit, TestContext.Current.CancellationToken);
         Spools = new SpoolManager(Repository, new FixedStockHistory(), new ImportFileResolver(), _loggers.CreateLogger<SpoolManager>());
         JobRetentionStore retention = new(Options, _loggers.CreateLogger<JobRetentionStore>());
-        Manager = new JobManager(Repository, retention, Clock, _loggers.CreateLogger<JobManager>());
+        Manager = new JobManager(Repository, retention, new JobFinishingStore(Options, _loggers.CreateLogger<JobFinishingStore>()), Clock, _loggers.CreateLogger<JobManager>());
         CleanUp = new JobCleanUp(Repository, retention, Clock, _loggers.CreateLogger<JobCleanUp>());
     }
 

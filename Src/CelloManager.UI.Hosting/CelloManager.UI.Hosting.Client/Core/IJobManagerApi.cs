@@ -30,4 +30,7 @@ public interface IJobManagerApi
 
     [Put("/retention")]
     Task SaveRetention([Body] JobRetention retention);
+
+    [Put("/finishing")]
+    Task SaveFinishing([Body] FinishingList list);
 }

@@ -25,10 +25,6 @@
                 </FlareButton>
             </CommandHelper>
         }
-        @if(ShowMenu)
-        {
-            <JobMenu ViewModel="ViewModel" Row="Row"/>
-        }
     </FlareStack>
 }
 
@@ -36,7 +32,4 @@
     [Parameter]
     [EditorRequired]
     public JobRowModel Row { get; set; } = null!;
-
-    [Parameter]
-    public bool ShowMenu { get; set; }
 }

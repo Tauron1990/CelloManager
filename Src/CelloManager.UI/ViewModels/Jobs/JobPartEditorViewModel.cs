@@ -1,3 +1,4 @@
+using System.Collections.Immutable;
 using System.Reactive;
 using System.Reactive.Linq;
 using CelloManager.UI.ViewModels.Foil;
@@ -27,6 +28,7 @@ public sealed partial class JobPartEditorViewModel : ViewModelBase
             Width = part.Width;
             Length = part.Length;
             Sheets = part.Sheets;
+            Finishing = part.Finishing.Entries;
         }
 
         ExplainInput();
@@ -56,6 +58,13 @@ public sealed partial class JobPartEditorViewModel : ViewModelBase
     [Reactive]
     public partial bool IsFoilMissing { get; private set; }
 
+    /// <summary>The selected types of finishing.</summary>
+    [Reactive]
+    public partial ImmutableList<string> Finishing { get; private set; } = [];
+
+    [Reactive]
+    public partial string? FinishingNote { get; private set; }
+
     [ObservableAsProperty]
     public partial string? LabelError { get; }
 
@@ -73,7 +82,7 @@ public sealed partial class JobPartEditorViewModel : ViewModelBase
 
     /// <summary>Sends whenever an input changes.</summary>
     public IObservable<Unit> Changes
-        => this.WhenAnyValue(p => p.Label, p => p.Foil, p => p.Sides, p => p.Width, p => p.Length, p => p.Sheets, (_, _, _, _, _, _) => Unit.Default);
+        => this.WhenAnyValue(p => p.Label, p => p.Foil, p => p.Sides, p => p.Width, p => p.Length, p => p.Sheets, p => p.Finishing, (_, _, _, _, _, _, _) => Unit.Default);
 
     // Uses the input itself, because the errors are updated by separate subscriptions.
     public bool IsValid
@@ -87,6 +96,42 @@ public sealed partial class JobPartEditorViewModel : ViewModelBase
     public void CheckFoil(IReadOnlyCollection<FoilOption>? foils)
         => IsFoilMissing = !IsLocked && Foil is not null && foils is not null && !foils.Contains(Foil);
 
+    /// <summary>Explains the selection; the list is null until it is loaded.</summary>
+    public void CheckFinishing(FinishingList? list)
+    {
+        List<string> notes = [];
+        string[] missing = IsLocked || list is null ? [] : [.. Finishing.Where(entry => !list.Entries.Contains(entry))];
+        if(missing.Length > 0)
+        {
+            notes.Add($"Nicht mehr in der Liste: {string.Join(", ", missing)}");
+        }
+
+        if(!IsLocked && Finishing.Count >= FinishingList.MaxSelected)
+        {
+            notes.Add($"Mehr als {FinishingList.MaxSelected} Einträge sind nicht möglich.");
+        }
+
+        if(list is { Entries.IsEmpty: true })
+        {
+            notes.Add("Die Einträge werden in den Optionen angelegt.");
+        }
+
+        FinishingNote = notes.Count == 0 ? null : string.Join(" ", notes);
+    }
+
+    /// <summary>Takes over a selection and orders it like the list; entries that the list does not have stand behind.</summary>
+    public void SelectFinishing(IEnumerable<string> selection, FinishingList? list)
+    {
+        ImmutableList<string> selected = [.. selection];
+        if(IsLocked || selected.Count > FinishingList.MaxSelected || selected.ToHashSet(StringComparer.Ordinal).SetEquals(Finishing))
+        {
+            return;
+        }
+
+        ImmutableList<string> offered = list?.Entries ?? [];
+        Finishing = [.. offered.Where(selected.Contains), .. selected.Where(entry => !offered.Contains(entry))];
+    }
+
     public JobPart ToPart()
         => new(
             _id,
@@ -97,7 +142,10 @@ public sealed partial class JobPartEditorViewModel : ViewModelBase
             Width.GetValueOrDefault(),
             Length.GetValueOrDefault(),
             Sheets.GetValueOrDefault(),
-            _completed);
+            _completed)
+           {
+               Finishing = new FinishingList(Finishing),
+           };
 
     private void ExplainInput()
     {

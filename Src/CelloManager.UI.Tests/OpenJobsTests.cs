@@ -61,7 +61,7 @@ public sealed class OpenJobsTests : JobTestContext
         Assert.True(Contains(row, "Dringend", "15.01.2027", "4711", "Müller", "50 Matt", "2.500 · 70 × 100 cm"), Text(row));
         Assert.NotNull(row.QuerySelector(".job-urgency--urgent"));
         Assert.True(Contains(Row(page, "Offen", "Teil 2"), "800 · 48,7 × 33 cm"));
-        Assert.Contains(Rows(Open(page))[1].QuerySelectorAll("td"), cell => cell.TextContent.Trim() == "2");
+        Assert.Equal("2 Seiten", Text(Rows(Open(page))[1].QuerySelectorAll("td")[4].QuerySelectorAll(".job-text")[^1]));
         Assert.DoesNotContain("überfällig", Text(Open(page)), StringComparison.Ordinal);
         Assert.DoesNotContain("gibt es nicht mehr", Text(Open(page)), StringComparison.Ordinal);
     }

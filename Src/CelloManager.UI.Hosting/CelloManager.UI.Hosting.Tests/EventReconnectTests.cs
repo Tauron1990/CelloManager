@@ -203,6 +203,26 @@ public sealed class EventReconnectTests
         Assert.Equal([second], late);
     }
 
+    [Fact]
+    public async Task TypesOfFinishing_StayUntilTheNextListArrives()
+    {
+        using Fixture fixture = new();
+        List<FinishingList> early = [];
+        List<FinishingList> late = [];
+        using IDisposable earlySubscription = fixture.Api.JobFinishing.Subscribe(early.Add);
+        fixture.Connection.Send(SsEventNames.JobFinishing, new FinishingList(["Arbeit A", "Arbeit B"]));
+
+        await fixture.Interrupt();
+        fixture.Scheduler.AdvanceBy(TimeSpan.FromSeconds(1));
+        fixture.Connection.Send(SsEventNames.SpoolAmount, (SpoolAmount)1);
+        Assert.Single(early);
+        fixture.Connection.Send(SsEventNames.JobFinishing, FinishingList.Empty);
+        using IDisposable lateSubscription = fixture.Api.JobFinishing.Subscribe(late.Add);
+
+        Assert.Equal([["Arbeit A", "Arbeit B"], []], early.Select(list => list.Entries));
+        Assert.Empty(Assert.Single(late).Entries);
+    }
+
     /// <summary>The list stays visible during an interruption, and an empty one replaces it afterwards.</summary>
     [Fact]
     public async Task Jobs_StayUntilTheNextListArrives()
@@ -417,7 +437,7 @@ public sealed class EventReconnectTests
             SsEventNames.CurrentSpools, SsEventNames.KnownSpools, SsEventNames.SpoolAmount, SsEventNames.CompledPrice,
             SsEventNames.CanOrder, SsEventNames.Orders, SsEventNames.ServerLog, SsEventNames.OrderMailSettings, SsEventNames.OrderLevelSettings,
             SsEventNames.MailTemplates, SsEventNames.UpdateStatus, SsEventNames.StockHistoryFoils, SsEventNames.UndoSettings,
-            SsEventNames.Feedback, SsEventNames.FeedbackRetention, SsEventNames.Jobs, SsEventNames.JobRetention, SsEventNames.DatabaseCare, SsEventNames.HttpsStatus, nameof(EventTick),
+            SsEventNames.Feedback, SsEventNames.FeedbackRetention, SsEventNames.Jobs, SsEventNames.JobRetention, SsEventNames.JobFinishing, SsEventNames.DatabaseCare, SsEventNames.HttpsStatus, nameof(EventTick),
         ];
 
         private readonly HashSet<DateTimeOffset> _failures = [];
@@ -465,6 +485,8 @@ public sealed class EventReconnectTests
         public IObservable<string> Jobs => Open(SsEventNames.Jobs);
 
         public IObservable<string> JobRetention => Open(SsEventNames.JobRetention);
+
+        public IObservable<string> JobFinishing => Open(SsEventNames.JobFinishing);
 
         public IObservable<string> DatabaseCare => Open(SsEventNames.DatabaseCare);
 

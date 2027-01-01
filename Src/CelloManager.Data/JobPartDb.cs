@@ -37,6 +37,9 @@ public sealed class JobPartDb
 
     public int Sheets { get; init; }
 
+    /// <summary>The selected types of finishing, stored as a JSON array.</summary>
+    public List<string> Finishing { get; init; } = [];
+
     /// <summary>Null while the part is open.</summary>
     public DateTimeOffset? Completed { get; set; }
 }

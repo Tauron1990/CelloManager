@@ -19,7 +19,7 @@ public sealed partial class JobEditorViewModel : ViewModelBase
     // The version at the opening and those of all attempts to save, whose answers may have been lost.
     private ImmutableList<EntityId> _basedOn;
 
-    public JobEditorViewModel(ErrorDispatcher errorDispatcher, ISpoolManager spoolManager, Job? job, Func<JobEditorViewModel, Task> save)
+    public JobEditorViewModel(ErrorDispatcher errorDispatcher, ISpoolManager spoolManager, IObservable<FinishingList> finishing, Job? job, Func<JobEditorViewModel, Task> save)
         : base(errorDispatcher)
     {
         _save = save;
@@ -33,6 +33,7 @@ public sealed partial class JobEditorViewModel : ViewModelBase
            .CombineLatest(this.WhenAnyValue(m => m.Foils), (parts, foils) => (Parts: parts, Foils: foils))
            .Subscribe(state => state.Parts.ForEach(part => part.CheckFoil(state.Foils)))
            .DisposeWith(CompositeDisposable);
+        WatchFinishing(finishing);
         ExplainInput();
         DisposeCommands();
     }
@@ -63,6 +64,10 @@ public sealed partial class JobEditorViewModel : ViewModelBase
     /// <summary>Null until the foils are loaded.</summary>
     [Reactive]
     public partial IReadOnlyList<FoilOption>? Foils { get; private set; }
+
+    /// <summary>The types that can be selected; null until they are loaded.</summary>
+    [Reactive]
+    public partial FinishingList? Finishing { get; private set; }
 
     /// <summary>Why nothing was saved.</summary>
     [Reactive]
@@ -152,6 +157,15 @@ public sealed partial class JobEditorViewModel : ViewModelBase
     // Sends the parts whenever they or their input change.
     private IObservable<ImmutableList<JobPartEditorViewModel>> ChangedParts()
         => Observable.Switch(this.WhenAnyValue(m => m.Parts).Select(parts => parts.Select(part => part.Changes).Merge().Select(_ => parts)));
+
+    private void WatchFinishing(IObservable<FinishingList> finishing)
+    {
+        finishing.ObserveOnUserInterface().Subscribe(list => Finishing = list).DisposeWith(CompositeDisposable);
+        ChangedParts()
+           .CombineLatest(this.WhenAnyValue(m => m.Finishing), (parts, list) => (Parts: parts, List: list))
+           .Subscribe(state => state.Parts.ForEach(part => part.CheckFinishing(state.List)))
+           .DisposeWith(CompositeDisposable);
+    }
 
     private void ExplainInput()
     {

@@ -34,6 +34,10 @@
                         {
                             <FlareText Color="FlareColor.Error">gibt es nicht mehr</FlareText>
                         }
+                        @if(row.FinishingText.Length > 0)
+                        {
+                            <FlareText Class="job-text" Style="@EnteredStyle">Weiterverarbeitung: @row.FinishingText</FlareText>
+                        }
                         <FlareText Class="job-text">@($"{row.Sheets} Bogen · {row.Size}")</FlareText>
                         <JobActions ViewModel="ViewModel" Row="row"/>
                     </FlareStack>

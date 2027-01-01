@@ -117,6 +117,7 @@ public sealed class EventsApiHelper(
             SerializeC(feedbackRetentionStore.Retention, SsEventNames.FeedbackRetention),
             SerializeC(jobManager.Jobs, SsEventNames.Jobs),
             SerializeC(jobManager.Retention, SsEventNames.JobRetention),
+            SerializeC(jobManager.Finishing, SsEventNames.JobFinishing),
             SerializeC(databaseCareManager.Status, SsEventNames.DatabaseCare),
             SerializeC(httpsServer.Status, SsEventNames.HttpsStatus));
     }

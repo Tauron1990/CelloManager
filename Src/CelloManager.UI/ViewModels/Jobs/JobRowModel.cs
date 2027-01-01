@@ -31,6 +31,8 @@ public sealed record JobRowModel(Job Job, JobPart Part, string PartName)
 
     public string SidesText => Part.Sides == 1 ? "1 Seite" : $"{Part.Sides} Seiten";
 
+    public string FinishingText => string.Join(", ", Part.Finishing.Entries);
+
     public string Description => $"{Job.Name}, {PartName}";
 
     internal static string GetDefaultName(int index) => $"Teil {index + 1}";

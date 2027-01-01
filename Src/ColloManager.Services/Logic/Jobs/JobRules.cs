@@ -30,6 +30,8 @@ public static class JobRules
 
     public static string? CheckLabel(string? label) => CheckLength(label, MaxLabelLength);
 
+    public static string? CheckFinishing(string? entry) => CheckLength(entry, FinishingList.MaxEntryLength);
+
     /// <summary>Checks the width or length of a sheet in centimeters.</summary>
     public static string? CheckSize(decimal size)
     {
@@ -66,7 +68,8 @@ public static class JobRules
         ?? (part.Sides is 1 or 2 ? null : "Es werden eine oder zwei Seiten kaschiert.")
         ?? CheckSize(part.Width)
         ?? CheckSize(part.Length)
-        ?? CheckSheets(part.Sheets);
+        ?? CheckSheets(part.Sheets)
+        ?? part.Finishing.FindSelectionProblem();
 
     private static string? CheckLength(string? text, int limit)
         => text is null || text.Trim().Length <= limit ? null : $"Es sind höchstens {limit.ToString("N0", GermanCulture.Culture)} Zeichen erlaubt.";

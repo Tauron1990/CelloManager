@@ -63,6 +63,7 @@ namespace ColloManager.Services;
 [JsonSerializable(typeof(SaveJobRequest))]
 [JsonSerializable(typeof(JobResult))]
 [JsonSerializable(typeof(JobRetention))]
+[JsonSerializable(typeof(FinishingList))]
 [JsonSerializable(typeof(UpdateStatus))]
 [JsonSerializable(typeof(HttpsStatus))]
 [JsonSerializable(typeof(HttpsInput))]

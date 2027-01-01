@@ -31,7 +31,7 @@ public sealed record Job(
         && Version.IsInitialized()
         && Name is not null
         && Parts is not null
-        && Parts.TrueForAll(part => part is not null && part.Id.IsInitialized() && part.FoilName is not null && part.FoilCategory is not null);
+        && Parts.TrueForAll(part => part is not null && part.Id.IsInitialized() && part.FoilName is not null && part.FoilCategory is not null && part.Finishing.IsComplete());
 
     /// <summary>Removes surrounding spaces and turns empty optional texts into null.</summary>
     public Job Normalize()
@@ -39,7 +39,7 @@ public sealed record Job(
         {
             Name = Name.Trim(),
             Customer = JobRules.Normalize(Customer),
-            Parts = Parts.ConvertAll(part => part with { Label = JobRules.Normalize(part.Label) }),
+            Parts = Parts.ConvertAll(part => part with { Label = JobRules.Normalize(part.Label), Finishing = part.Finishing.Normalize() }),
         };
 
     /// <summary>Returns the reason for the user why the input must not be used, or null if it is valid. It never contains the input.</summary>

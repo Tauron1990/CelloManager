@@ -7,11 +7,18 @@ using Microsoft.Extensions.Logging;
 namespace CelloManager.Core.Logic.Jobs;
 
 /// <summary>Checks the input. Numbers, names, customers and labels are never logged.</summary>
-public sealed class JobManager(SpoolRepository repository, JobRetentionStore retentionStore, TimeProvider timeProvider, ILogger<JobManager> logger) : IJobManager
+public sealed class JobManager(
+    SpoolRepository repository,
+    JobRetentionStore retentionStore,
+    JobFinishingStore finishingStore,
+    TimeProvider timeProvider,
+    ILogger<JobManager> logger) : IJobManager
 {
     public IObservable<JobList> Jobs => repository.Jobs.Jobs;
 
     public IObservable<JobRetention> Retention => retentionStore.Retention;
+
+    public IObservable<FinishingList> Finishing => finishingStore.Finishing;
 
     public Task<JobResult> Create(SaveJobRequest request) => Save(request, repository.Jobs.Create);
 
@@ -56,6 +63,23 @@ public sealed class JobManager(SpoolRepository repository, JobRetentionStore ret
         return null;
     }
 
+    public async Task<ErrorMessage?> SaveFinishing(FinishingList list)
+    {
+        if(!list.IsComplete())
+        {
+            return RejectFinishing("Die Liste ist unvollständig.");
+        }
+
+        FinishingList normalized = list.Normalize();
+        if(normalized.FindProblem() is { } problem)
+        {
+            return RejectFinishing(problem);
+        }
+
+        await finishingStore.Save(normalized).ConfigureAwait(false);
+        return null;
+    }
+
     public async Task<int> CountExpiring(JobRetention retention)
     {
         if(retention.FindProblem() is not null)
@@ -92,6 +116,12 @@ public sealed class JobManager(SpoolRepository repository, JobRetentionStore ret
     {
         LogRejection(reason);
         return JobResult.Invalid(reason);
+    }
+
+    private ErrorMessage RejectFinishing(string reason)
+    {
+        LogRejection(reason);
+        return new ErrorMessage("Weiterverarbeitung", reason);
     }
 
     private void LogRejection(string reason)

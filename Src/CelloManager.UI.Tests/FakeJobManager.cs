@@ -1,6 +1,7 @@
 // ReSharper disable All
 
 using System.Collections.Immutable;
+using System.Reactive.Linq;
 using System.Reactive.Subjects;
 using ColloManager.Services.Data;
 using ColloManager.Services.Logic.Foil.SpoolManager;
@@ -13,11 +14,26 @@ internal sealed class FakeJobManager : IJobManager, IDisposable
 {
     private readonly ReplaySubject<JobList> _list = new(1);
 
-    public FakeJobManager() => Current.OnNext(JobRetention.Default);
+    public FakeJobManager()
+    {
+        Current.OnNext(JobRetention.Default);
+        CurrentFinishing.OnNext(FinishingList.Empty);
+    }
 
     public ImmutableList<Job> Stored { get; private set; } = [];
 
     public ReplaySubject<JobRetention> Current { get; } = new(1);
+
+    /// <summary>The types of finishing; a new value is like a change by another browser.</summary>
+    public ReplaySubject<FinishingList> CurrentFinishing { get; } = new(1);
+
+    /// <summary>False before the server has sent the types of finishing.</summary>
+    public bool SendsFinishing { get; set; } = true;
+
+    /// <summary>Lets saving the types of finishing fail like invalid input.</summary>
+    public ErrorMessage? FinishingRejection { get; set; }
+
+    public List<FinishingList> SavedFinishing { get; } = [];
 
     /// <summary>Lets every request fail like an unreachable server.</summary>
     public Exception? RequestError { get; set; }
@@ -49,10 +65,13 @@ internal sealed class FakeJobManager : IJobManager, IDisposable
 
     public IObservable<JobRetention> Retention => Current;
 
+    public IObservable<FinishingList> Finishing => SendsFinishing ? CurrentFinishing : Observable.Never<FinishingList>();
+
     public void Dispose()
     {
         _list.Dispose();
         Current.Dispose();
+        CurrentFinishing.Dispose();
     }
 
     /// <summary>Replaces all jobs like a change by another browser.</summary>
@@ -104,6 +123,23 @@ internal sealed class FakeJobManager : IJobManager, IDisposable
 
         Saved.Add(retention);
         Current.OnNext(retention);
+        return Task.FromResult<ErrorMessage?>(null);
+    }
+
+    public Task<ErrorMessage?> SaveFinishing(FinishingList list)
+    {
+        if(RequestError is not null)
+        {
+            return Task.FromException<ErrorMessage?>(RequestError);
+        }
+
+        if(FinishingRejection is not null)
+        {
+            return Task.FromResult<ErrorMessage?>(FinishingRejection);
+        }
+
+        SavedFinishing.Add(list);
+        CurrentFinishing.OnNext(list);
         return Task.FromResult<ErrorMessage?>(null);
     }
 

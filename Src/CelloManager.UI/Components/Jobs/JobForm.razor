@@ -34,7 +34,7 @@
                             </FlareButton>
                         </CommandHelper>
                     </FlareStack>
-                    <JobPartForm ViewModel="part" Foils="@(ViewModel.Foils ?? [])"/>
+                    <JobPartForm ViewModel="part" Foils="@(ViewModel.Foils ?? [])" Finishing="ViewModel.Finishing"/>
                 </FlareStack>
             </FlarePaper>
         }

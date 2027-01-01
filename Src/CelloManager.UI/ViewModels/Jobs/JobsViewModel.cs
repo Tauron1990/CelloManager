@@ -154,7 +154,7 @@ public sealed partial class JobsViewModel : ViewModelBase
 
     private void OpenEditor(Job? job)
     {
-        JobEditorViewModel editor = new(ErrorDispatcher, _spoolManager, job, Save);
+        JobEditorViewModel editor = new(ErrorDispatcher, _spoolManager, _jobManager.Finishing, job, Save);
         Editor = editor;
         _currentEditor.Disposable = editor;
         IsEditorOpen = true;

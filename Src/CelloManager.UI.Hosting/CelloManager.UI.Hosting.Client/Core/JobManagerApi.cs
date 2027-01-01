@@ -12,6 +12,8 @@ public sealed class JobManagerApi(IEventApi events, IJobManagerApi api) : IJobMa
 
     public IObservable<JobRetention> Retention => events.JobRetention;
 
+    public IObservable<FinishingList> Finishing => events.JobFinishing;
+
     public Task<JobResult> Create(SaveJobRequest request) => Send(() => api.Create(request));
 
     public Task<JobResult> Update(SaveJobRequest request) => Send(() => api.Update(request));
@@ -35,18 +37,9 @@ public sealed class JobManagerApi(IEventApi events, IJobManagerApi api) : IJobMa
 
     public Task<CompletedJobs> GetCompleted(int count) => api.GetCompleted(count);
 
-    public async Task<ErrorMessage?> SaveRetention(JobRetention retention)
-    {
-        try
-        {
-            await api.SaveRetention(retention).ConfigureAwait(false);
-            return null;
-        }
-        catch (ApiException e) when (e.StatusCode == HttpStatusCode.UnprocessableEntity)
-        {
-            return await ReadError(e).ConfigureAwait(false);
-        }
-    }
+    public Task<ErrorMessage?> SaveRetention(JobRetention retention) => SendSetting(() => api.SaveRetention(retention));
+
+    public Task<ErrorMessage?> SaveFinishing(FinishingList list) => SendSetting(() => api.SaveFinishing(list));
 
     public Task<int> CountExpiring(JobRetention retention) => api.CountExpiring(retention.Months);
 
@@ -67,6 +60,19 @@ public sealed class JobManagerApi(IEventApi events, IJobManagerApi api) : IJobMa
         catch (ApiException e) when (e.StatusCode == HttpStatusCode.UnprocessableEntity)
         {
             return JobResult.Invalid((await ReadError(e).ConfigureAwait(false)).Message);
+        }
+    }
+
+    private static async Task<ErrorMessage?> SendSetting(Func<Task> save)
+    {
+        try
+        {
+            await save().ConfigureAwait(false);
+            return null;
+        }
+        catch (ApiException e) when (e.StatusCode == HttpStatusCode.UnprocessableEntity)
+        {
+            return await ReadError(e).ConfigureAwait(false);
         }
     }
 
