@@ -62,6 +62,7 @@ Facts marked with *verified* were observed by the planner with EverTask 4.0.0, S
 - **1 MB is 1 000 000 bytes**, as in the messages of the updater.
 - **A shortage of space** after a click is only shown to the user; at night it is a warning in the log.
 - **Assumptions:** SQLite writes the temporary copy for `VACUUM` into the folder for temporary files, which can be on another drive. Only the drive of the database is checked, as specified; a shortage there makes `VACUUM` fail with `SQLITE_FULL` (13), leaves the database unchanged and is reported. This was not provoked. EverTask can log that a missed run was planned twice at the start and ignored once; the unchanged version does so as well.
+- The main session changed `End` in `DatabaseCareManager` after the trial implementation: the end of the work and the status are now one step. Only the acceptance tests of step 3 have to confirm this part.
 - There are no blockers.
 
 ## Rules for this task
@@ -398,27 +399,30 @@ Facts marked with *verified* were observed by the planner with EverTask 4.0.0, S
       public async Task RunNightly()
       {
           bool isAlone = backgroundWork.TryBeginAlone(BackgroundWorkKind.DatabaseCare, out IDisposable? work, out BackgroundWorkKind obstacle);
-          using (work)
+          foreach (ServerDatabase database in _databases)
           {
-              foreach (ServerDatabase database in _databases)
-              {
-                  await Optimize(database).ConfigureAwait(false);
-              }
-
-              if(!isAlone)
-              {
-                  logger.LogInformation(new EventId(14003, "CompactionPostponed"), "The databases are not compacted tonight because of other background work ({Obstacle})", obstacle);
-                  return;
-              }
-
-              foreach (ServerDatabase database in _databases)
-              {
-                  await CompactIfUseful(database).ConfigureAwait(false);
-              }
+              await Optimize(database).ConfigureAwait(false);
           }
 
-          // After the end of the work, because this enables the button again.
-          await MeasureAll(status => status with { IsCompacting = false }).ConfigureAwait(false);
+          if(!isAlone)
+          {
+              logger.LogInformation(new EventId(14003, "CompactionPostponed"), "The databases are not compacted tonight because of other background work ({Obstacle})", obstacle);
+              return;
+          }
+
+          foreach (ServerDatabase database in _databases)
+          {
+              await CompactIfUseful(database).ConfigureAwait(false);
+          }
+
+          await MeasureAll(status => End(status, work!)).ConfigureAwait(false);
+      }
+
+      // Called inside the lock of Change: a compaction that starts now can only report its start afterwards.
+      private static DatabaseCareStatus End(DatabaseCareStatus status, IDisposable work)
+      {
+          work.Dispose();
+          return status with { IsCompacting = false };
       }
 
       private static string Describe(BackgroundWorkKind obstacle)
@@ -451,9 +455,7 @@ Facts marked with *verified* were observed by the planner with EverTask 4.0.0, S
               }
           }
 
-          // Before the button is enabled again.
-          work.Dispose();
-          await MeasureAll(status => status with { IsCompacting = false, LastCompaction = new CompactionResult(runId, gain, failures) }).ConfigureAwait(false);
+          await MeasureAll(status => End(status, work) with { LastCompaction = new CompactionResult(runId, gain, failures) }).ConfigureAwait(false);
       }
 
       private async Task CompactIfUseful(ServerDatabase database)
