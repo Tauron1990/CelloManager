@@ -116,7 +116,7 @@ Paths are relative to `Src`. `Host` is `CelloManager.UI.Hosting/CelloManager.UI.
 
 ## Steps
 
-### [ ] Step 1: Complete the contract
+### [x] Step 1: Complete the contract
 
 - **Files:** the six stubs in `Src/ColloManager.Services/Logic/Mails`, `Src/ColloManager.Services/SerializerContext.cs` (modify)
 - **Read first:** `Src/ColloManager.Services/Logic/Foil/Orders/OrderLevelSettings.cs`
@@ -182,7 +182,7 @@ Paths are relative to `Src`. `Host` is `CelloManager.UI.Hosting/CelloManager.UI.
 - **Run:** `dotnet test --project Src/ColloManager.Services.Tests/ColloManager.Services.Tests.csproj`
 - **Expected:** 205 passed. New tests of the other projects still fail.
 
-### [ ] Step 2: Share the rendering of the order mail
+### [x] Step 2: Share the rendering of the order mail
 
 - **Files:** in `Src/CelloManager.Core/Logic`: `Mails/TemplateTextException.cs`, `Mails/TemplateText.cs`, `Mails/MailLink.cs` (create), `Foil/OrderMailRenderer.cs`, `Foil/OrderMailManager.cs` (modify)
 - **Change:** a refactoring without any change of behavior. The order mail and the templates then use the same limits and links.
@@ -196,7 +196,7 @@ Paths are relative to `Src`. `Host` is `CelloManager.UI.Hosting/CelloManager.UI.
 - **Run:** `dotnet test --project Src/CelloManager.Core.Tests/CelloManager.Core.Tests.csproj`
 - **Expected:** all `OrderMailRendererTests` and `OrderMailManagerTests` pass; only tests of `MailTemplateRendererTests` and `MailTemplateManagerTests` fail.
 
-### [ ] Step 3: Render the templates
+### [x] Step 3: Render the templates
 
 - **Files:** in `Src/CelloManager.Core/Logic/Mails`: `MailSample.cs` (create), `MailTemplateRenderer.cs` (modify)
 - **Change:**
@@ -260,7 +260,7 @@ Paths are relative to `Src`. `Host` is `CelloManager.UI.Hosting/CelloManager.UI.
 - **Run:** the command of step 2
 - **Expected:** all `MailTemplateRendererTests` pass; only `MailTemplateManagerTests` fail.
 
-### [ ] Step 4: Store the templates
+### [x] Step 4: Store the templates
 
 - **Files:** `Src/CelloManager.Core/Logic/Mails/MailTemplateManager.cs`, `Src/CelloManager.Core/Logic/LogicModule.cs` (modify)
 - **Read first:** `Src/CelloManager.Core/Logic/Foil/OrderMailManager.cs`
@@ -314,7 +314,7 @@ Paths are relative to `Src`. `Host` is `CelloManager.UI.Hosting/CelloManager.UI.
 - **Run:** the command of step 2
 - **Expected:** 525 tests, 519 passed, 6 skipped.
 
-### [ ] Step 5: Connect server and client
+### [x] Step 5: Connect server and client
 
 - **Files:** `Host/Services/MailTemplateManagerApi.cs` (create), `Host/Services/EventsApiHelper.cs`, `Host/Program.cs`, `Client/Core/MailTemplateManagerApi.cs`, `Client/Core/EventApi.cs`, `Client/Core/ClientCoreConfig.cs` (modify); `Host` and `Client` as under "Scope"
 - **Change in the host:**
@@ -337,7 +337,7 @@ Paths are relative to `Src`. `Host` is `CelloManager.UI.Hosting/CelloManager.UI.
 - **Run:** `dotnet test --project Src/CelloManager.UI.Hosting/CelloManager.UI.Hosting.Tests/CelloManager.UI.Hosting.Tests.csproj`
 - **Expected:** 292 passed. UI tests still fail.
 
-### [ ] Step 6: Create the view models
+### [x] Step 6: Create the view models
 
 - **Files:** the seven view models in `Src/CelloManager.UI/ViewModels/Mails` (create), `Src/CelloManager.UI/ViewModels/Foil/OrderMailViewModel.cs`, `Src/CelloManager.UI/CelloManagerUI.cs` (modify)
 - **Read first:** in `Src/CelloManager.UI/ViewModels/Foil`: `CustomOrderViewModel.cs`, `OrderLevelSettingsViewModel.cs`, `OrderLevelViewModel.cs`
@@ -416,7 +416,7 @@ Paths are relative to `Src`. `Host` is `CelloManager.UI.Hosting/CelloManager.UI.
 - **Run:** `dotnet build Src/CelloManager.UI/CelloManager.UI.csproj`, then `dotnet test --project Src/CelloManager.UI.Tests/CelloManager.UI.Tests.csproj`
 - **Expected:** the build has no errors; the same 64 tests fail as before.
 
-### [ ] Step 7: Create the page
+### [x] Step 7: Create the page
 
 - **Files:** the seven components in `Src/CelloManager.UI/Components/Mails` (create); in `Src/CelloManager.UI`: `Pages/Emails.razor`, `Pages/Emails.razor.cs`, `_Imports.razor`, `Layout/MainLayout.razor`, `Components/Foil/OrderMailDialog.razor` (modify)
 - **Read first:** `.claude/skills/flare-blazor/SKILL.md`; in `Src/CelloManager.UI`: `Pages/Orders.razor`, `Components/Foil/CustomOrderDialog.razor`, `Components/Foil/OrderLevelRow.razor`, `Components/Foil/OrderLevelSettingsPanel.razor`, `Components/Foil/FoilEditorPanel.razor` (delete dialog)
@@ -448,7 +448,7 @@ Paths are relative to `Src`. `Host` is `CelloManager.UI.Hosting/CelloManager.UI.
 - **Run:** `dotnet test --project Src/CelloManager.UI.Tests/CelloManager.UI.Tests.csproj` and `dotnet build Src/CelloManager.UI.Hosting/CelloManager.UI.Hosting/CelloManager.UI.Hosting.csproj`
 - **Expected:** 374 passed; no error and no warning `RZ10012`.
 
-### [ ] Step 8: Update the documentation
+### [x] Step 8: Update the documentation
 
 - **Files:** `AGENTS.md`, `CHANGELOG.md`, `docs/service-specification.md`, `docs/features/app-layout.md`, `docs/features/live-updates.md` (modify)
 - **Change:**
@@ -461,7 +461,7 @@ Paths are relative to `Src`. `Host` is `CelloManager.UI.Hosting/CelloManager.UI.
 - **Run:** `git diff --stat -- AGENTS.md CHANGELOG.md docs`
 - **Expected:** exactly these five files.
 
-### [ ] Step 9: Verify everything
+### [x] Step 9: Verify everything
 
 - **Run:** the four test commands, `git diff 28e68b3424c78b935a03cf7a3d1881abeed9bcb5 -- Src/ColloManager.Services.Tests Src/CelloManager.Core.Tests Src/CelloManager.UI.Tests Src/CelloManager.UI.Hosting/CelloManager.UI.Hosting.Tests` and `git grep -n -e NotImplementedException -- Src/ColloManager.Services Src/CelloManager.Core/Logic Src/CelloManager.UI Src/CelloManager.UI.Hosting/CelloManager.UI.Hosting.Client`
 - **Expected:** 205, 519 (6 skipped), 374 and 292 passed; the other two commands print nothing.
@@ -509,8 +509,8 @@ Co-Authored-By: Claude Sonnet 5.6 <noreply@anthropic.com>
 
 ## Completion checklist
 
-- [ ] R1 to R20, the error cases and the storage: acceptance tests pass unchanged (steps 1 to 7)
-- [ ] Order mail and other existing behavior: all other tests give their baseline result (steps 2 and 9)
-- [ ] No stub left, no `RZ10012` (steps 7 and 9)
-- [ ] Changelog and documentation updated, status left to the reviewer (step 8)
-- [ ] UI checks reported as open
+- [x] R1 to R20, the error cases and the storage: acceptance tests pass unchanged (steps 1 to 7)
+- [x] Order mail and other existing behavior: all other tests give their baseline result (steps 2 and 9)
+- [x] No stub left, no `RZ10012` (steps 7 and 9)
+- [x] Changelog and documentation updated, status left to the reviewer (step 8)
+- [x] UI checks reported as open

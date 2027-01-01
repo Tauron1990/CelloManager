@@ -19,8 +19,26 @@ public sealed record MailField(string Label, string Placeholder, MailFieldKind K
     public const string No = "Nein";
 
     /// <summary>False if a property was missing in the JSON, which makes it null in spite of its type.</summary>
-    public bool IsComplete() => throw new NotImplementedException();
+    public bool IsComplete()
+        => Label is not null && Placeholder is not null && DefaultValue is not null && Options is not null && Options.TrueForAll(option => option is not null);
 
     /// <summary>Returns the reason for the user why the field must not be used, or null if it is valid. Duplicate placeholders are found by the template.</summary>
-    public string? FindProblem() => throw new NotImplementedException();
+    public string? FindProblem()
+        => MailRules.CheckLabel(Label)
+        ?? MailRules.CheckPlaceholder(Placeholder)
+        ?? (Enum.IsDefined(Kind) ? null : "Die Art ist unbekannt.")
+        ?? MailRules.CheckOptions(Kind, Options)
+        ?? MailRules.CheckDefault(this);
+
+    // The generated equality would compare only the references of the lists.
+    public bool Equals(MailField? other)
+        => other is not null
+        && string.Equals(Label, other.Label, StringComparison.Ordinal)
+        && string.Equals(Placeholder, other.Placeholder, StringComparison.Ordinal)
+        && Kind == other.Kind
+        && IsRequired == other.IsRequired
+        && string.Equals(DefaultValue, other.DefaultValue, StringComparison.Ordinal)
+        && Options.SequenceEqual(other.Options, StringComparer.Ordinal);
+
+    public override int GetHashCode() => HashCode.Combine(Label, Placeholder, Kind, IsRequired, DefaultValue, Options.Count);
 }

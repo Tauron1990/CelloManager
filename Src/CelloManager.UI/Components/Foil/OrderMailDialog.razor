@@ -2,7 +2,7 @@
 
 @if(ViewModel is not null)
 {
-    <FlareDialog Title="Bestell-E-Mail" @bind-Visible="ViewModel.IsDialogOpen">
+    <FlareDialog Title="@Title" @bind-Visible="ViewModel.IsDialogOpen">
         <ChildContent>
             @if(ViewModel.Mail is not null)
             {
@@ -26,4 +26,9 @@
             }
         </ActionsContent>
     </FlareDialog>
+}
+
+@code {
+    [Parameter]
+    public string Title { get; set; } = "Bestell-E-Mail";
 }

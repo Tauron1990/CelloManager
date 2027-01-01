@@ -1,6 +1,6 @@
 # E-Mail-Vorlagen
 
-**Status:** approved
+**Status:** implemented
 
 ## Ziel
 

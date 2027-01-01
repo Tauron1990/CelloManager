@@ -1,0 +1,56 @@
+<FlareAccordion>
+    <FlareAccordionPanel Header="Platzhalter und Beispiele">
+        <FlareStack>
+            <div style="overflow-x: auto">
+                <FlareTable TItem="object">
+                    <ChildContent>
+                        <thead>
+                        <tr>
+                            <th>Platzhalter</th>
+                            <th>Inhalt</th>
+                            <th>Erlaubt in</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr>
+                            <td>datum</td>
+                            <td>heutiges Datum als TT.MM.JJJJ</td>
+                            <td>Betreff, Zeile je Position, Text</td>
+                        </tr>
+                        <tr>
+                            <td>allgemeine Felder</td>
+                            <td>Wert des Feldes</td>
+                            <td>Betreff, Zeile je Position, Text</td>
+                        </tr>
+                        <tr>
+                            <td>Felder je Position</td>
+                            <td>Wert in dieser Position</td>
+                            <td>Zeile je Position</td>
+                        </tr>
+                        <tr>
+                            <td>positionen</td>
+                            <td>die Zeilen aller Positionen untereinander</td>
+                            <td>Text</td>
+                        </tr>
+                        <tr>
+                            <td>positionsliste</td>
+                            <td>Liste der Positionen für eigene Schleifen; jede enthält ihre Felder</td>
+                            <td>Text</td>
+                        </tr>
+                        </tbody>
+                    </ChildContent>
+                </FlareTable>
+            </div>
+            <FlareText>Alle Werte sind Texte. Beispiele:</FlareText>
+            <FlareText Mono>@YesNoExample</FlareText>
+            <FlareText Mono>@OptionalExample</FlareText>
+            <FlareText Mono>@LoopExample</FlareText>
+        </FlareStack>
+    </FlareAccordionPanel>
+</FlareAccordion>
+
+@code {
+    private const string YesNoExample = """{{ if express == "Ja" }}...{{ end }}""";
+    private const string OptionalExample = """{{ if hinweis != "" }}...{{ end }}""";
+    private const string LoopExample = "{{ for position in positionsliste }}{{ position.menge }} x {{ position.produkt }}{{ end }}";
+}

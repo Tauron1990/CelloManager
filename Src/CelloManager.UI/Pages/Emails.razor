@@ -1,1 +1,15 @@
-@* Not implemented yet *@
+@page "/emails"
+@inherits ReactiveInjectableComponentBase<MailTemplatesViewModel>
+
+<InAppPageTitle Title="E-Mails"/>
+
+@if(ViewModel is { Editor: { } editor })
+{
+    <MailTemplateEditor @key="editor" ViewModel="editor"/>
+}
+else if(ViewModel is not null)
+{
+    <MailTemplateCards ViewModel="ViewModel"/>
+}
+
+<OrderMailDialog Title="E-Mail"/>

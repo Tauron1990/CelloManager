@@ -8,6 +8,7 @@ using ColloManager.Services.Logic.Foil.ImportFiles;
 using ColloManager.Services.Logic.Foil.Orders;
 using ColloManager.Services.Logic.Foil.SpoolManager;
 using ColloManager.Services.Logic.Logging;
+using ColloManager.Services.Logic.Mails;
 using ColloManager.Services.Logic.Updates;
 using ColloManager.Services.Serialization;
 using DynamicData;
@@ -35,6 +36,11 @@ namespace ColloManager.Services;
 [JsonSerializable(typeof(OrderMailSettings))]
 [JsonSerializable(typeof(OrderLevelSettings))]
 [JsonSerializable(typeof(OrderMail))]
+[JsonSerializable(typeof(StoredMailTemplates))]
+[JsonSerializable(typeof(MailTemplateList))]
+[JsonSerializable(typeof(MailTemplate))]
+[JsonSerializable(typeof(CreateMailRequest))]
+[JsonSerializable(typeof(MailPreview))]
 [JsonSerializable(typeof(PdfFile))]
 [JsonSerializable(typeof(UpdateStatus))]
 [JsonSerializable(typeof(Change<SpoolData, EntityId>[]))]

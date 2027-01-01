@@ -8,4 +8,9 @@ namespace ColloManager.Services.Logic.Mails;
 public sealed record MailTemplateList(ImmutableList<MailTemplate> Templates, bool IsReadable)
 {
     public const int MaxTemplates = 100;
+
+    // The generated equality would compare only the references of the lists.
+    public bool Equals(MailTemplateList? other) => other is not null && IsReadable == other.IsReadable && Templates.SequenceEqual(other.Templates);
+
+    public override int GetHashCode() => Templates.Aggregate(IsReadable.GetHashCode(), HashCode.Combine);
 }

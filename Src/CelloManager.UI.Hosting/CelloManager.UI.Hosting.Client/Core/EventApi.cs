@@ -31,6 +31,7 @@ public sealed partial class EventApi : IEventApi
     private readonly ReplaySubject<SpoolAmount> _spoolAmount = new(1);
     private readonly ReplaySubject<OrderMailSettings> _orderMailSettings = new(1);
     private readonly ReplaySubject<OrderLevelSettings> _orderLevelSettings = new(1);
+    private readonly ReplaySubject<MailTemplateList> _mailTemplates = new(1);
     private readonly ReplaySubject<UpdateStatus> _updateStatus = new(1);
     private readonly JsonSerializerOptions _json;
     private readonly IScheduler _scheduler;
@@ -60,6 +61,7 @@ public sealed partial class EventApi : IEventApi
             ReadChanges(connection.ServerLog, _serverLog),
             ReadValue(connection.OrderMailSettings, _orderMailSettings),
             ReadValue(connection.OrderLevelSettings, _orderLevelSettings),
+            ReadValue(connection.MailTemplates, _mailTemplates),
             ReadValue(connection.UpdateStatus, _updateStatus),
             connection.EventTick.Select(_ => (Action)(() => { })),
         ];
@@ -88,7 +90,7 @@ public sealed partial class EventApi : IEventApi
 
     public IObservable<OrderLevelSettings> OrderLevelSettings => _orderLevelSettings.AsObservable();
 
-    public IObservable<MailTemplateList> MailTemplates => throw new NotImplementedException();
+    public IObservable<MailTemplateList> MailTemplates => _mailTemplates.AsObservable();
 
     public IObservable<UpdateStatus> UpdateStatus => _updateStatus.AsObservable();
 

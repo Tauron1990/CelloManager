@@ -7,6 +7,7 @@ using ColloManager.Services.Logic.Foil.Orders;
 using ColloManager.Services.Logic.Foil.SpoolManager;
 using ColloManager.Services.Logic.Foil.SpoolPriceManager;
 using ColloManager.Services.Logic.Logging;
+using ColloManager.Services.Logic.Mails;
 using ColloManager.Services.Logic.Updates;
 using Microsoft.Extensions.Options;
 using Observables.RestAPI;
@@ -28,6 +29,7 @@ public static class ClientCoreConfig
         collection.AddTransient(GetRestService<IOrderManagerApi>(baseUri, "api/order-manager"));
         collection.AddTransient(GetRestService<IOrderMailManagerApi>(baseUri, "api/order-mail-manager"));
         collection.AddTransient(GetRestService<IOrderLevelManagerApi>(baseUri, "api/order-level-manager"));
+        collection.AddTransient(GetRestService<IMailTemplateManagerApi>(baseUri, "api/mail-template-manager"));
         collection.AddTransient(GetRestService<IDocumentManagerApi>(baseUri, "api/document-manager"));
         collection.AddTransient(GetRestService<IImportFileManagerApi>(baseUri, "api/import-file-manager"));
         collection.AddTransient(GetRestService<IUpdateManagerApi>(baseUri, "api/update-manager"));
@@ -39,6 +41,7 @@ public static class ClientCoreConfig
         collection.AddScoped<IOrderManager, OrderManagerApi>();
         collection.AddScoped<IOrderMailManager, OrderMailManagerApi>();
         collection.AddScoped<IOrderLevelManager, OrderLevelManagerApi>();
+        collection.AddScoped<IMailTemplateManager, MailTemplateManagerApi>();
         collection.AddScoped<IDocumentManager, DocumentManagerApi>();
         collection.AddScoped<IImportFileManager, ImportFileManagerApi>();
         collection.AddScoped<IServerLogManager, ServerLogManagerApi>();

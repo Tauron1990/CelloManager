@@ -36,12 +36,8 @@ public sealed partial class OrderMailViewModel : ViewModelBase
         {
             switch (await _orderMailManager.CreateMail(orderId).ConfigureAwait(true))
             {
-                case OrderMail { IsBodyInLink: true } mail:
-                    _navigationManager.NavigateTo(mail.Link);
-                    break;
                 case OrderMail mail:
-                    Mail = mail;
-                    IsDialogOpen = true;
+                    Show(mail);
                     break;
                 case ErrorMessage error:
                     ErrorDispatcher.Send(error);
@@ -52,6 +48,19 @@ public sealed partial class OrderMailViewModel : ViewModelBase
         {
             ErrorDispatcher.Send(error);
         }
+    }
+
+    /// <summary>Opens the link of the mail, or the dialog if the text does not fit into it.</summary>
+    public void Show(OrderMail mail)
+    {
+        if(mail.IsBodyInLink)
+        {
+            _navigationManager.NavigateTo(mail.Link);
+            return;
+        }
+
+        Mail = mail;
+        IsDialogOpen = true;
     }
 
     [ReactiveCommand]

@@ -7,6 +7,7 @@ Die Änderungen bis Version 1.7 stehen in den [GitHub-Releases](https://github.c
 ### Neu
 
 - In den Optionen legen im Tab „Cello Manager“ die „Bestellstufen“ fest, ab wie vielen fehlenden Rollen eine Folie je nach benötigter Menge bestellt wird. Sie gelten für alle Folien und Browser; ohne Änderung wird wie bisher bestellt.
+- Die neue Seite „E-Mails“ erstellt E-Mails aus eigenen Vorlagen, zum Beispiel um andere Verbrauchsmaterialien zu bestellen. Eine Vorlage hat eigene Felder und beliebig viele Positionen; „Verwenden“ öffnet ein Formular und danach das Mailprogramm. Die Vorlagen gelten für alle Browser.
 
 ### Verbessert
 
