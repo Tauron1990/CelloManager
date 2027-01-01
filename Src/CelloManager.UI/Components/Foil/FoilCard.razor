@@ -21,5 +21,14 @@
                                  Disabled="cParam.IsDisabled"/>
             </CommandHelper>
         </FlareCardActions>
+        <FlareCardActions Style="justify-content: center">
+            <CommandHelper Command="@ViewModel.ReturnCommand" Context="cParam">
+                <FlareButton Variant="ButtonVariant.Text" Tooltip="Nicht gebrauchte Rolle zurückgeben"
+                             AriaLabel="@($"Rückgabe einer Rolle von {ViewModel.Name}")" OnClick="cParam.OnExecute"
+                             Disabled="cParam.IsDisabled">
+                    Rückgabe
+                </FlareButton>
+            </CommandHelper>
+        </FlareCardActions>
     </FlareCard>
 }

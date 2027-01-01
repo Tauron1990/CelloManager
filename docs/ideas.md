@@ -27,6 +27,6 @@ When an idea is removed, renumber the list. Remove it from the "needs" of other 
    for compliance reasons. Get that permission before starting on this idea or one that needs it.
 3. Delivery note scanning (large, needs the AI foundation): read foils and amounts from a photo or scan with AI and
    prefill the delivery.
-4. Demand forecast (large, needs the consumption history and the AI foundation): suggest needed amounts with AI.
+4. Demand forecast (large, needs the AI foundation): suggest needed amounts with AI.
 5. AI help for job planning (large, needs job planning and the AI foundation): support the user in planning the
    jobs.

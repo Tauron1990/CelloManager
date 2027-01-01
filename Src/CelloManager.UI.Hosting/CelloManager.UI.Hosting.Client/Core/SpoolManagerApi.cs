@@ -52,9 +52,9 @@ public sealed class SpoolManagerApi(IEventApi eventApiConnection, ISpoolManagerA
 
     public Task RunIncrement(SpoolData model) => spoolManagerApi.RunIncrement(model);
 
-    public Task RunReturn(SpoolData model) => throw new NotImplementedException();
+    public Task RunReturn(SpoolData model) => spoolManagerApi.RunReturn(model);
 
-    public Task<bool> CorrectStock(ImmutableList<StockCorrection> corrections) => throw new NotImplementedException();
+    public Task<bool> CorrectStock(ImmutableList<StockCorrection> corrections) => spoolManagerApi.CorrectStock(corrections);
 
     private static async Task<ErrorMessage?> RunImport(Task import)
     {

@@ -1,5 +1,6 @@
 ﻿using ColloManager.Services.Data;
 using ColloManager.Services.Logic.Foil.Orders;
+using ColloManager.Services.Logic.Foil.StockHistory;
 using ColloManager.Services.Logic.Logging;
 using ColloManager.Services.Logic.Mails;
 using ColloManager.Services.Logic.Updates;
@@ -26,6 +27,10 @@ public interface IEventApi
     IObservable<OrderMailSettings> OrderMailSettings { get; }
 
     IObservable<OrderLevelSettings> OrderLevelSettings { get; }
+
+    IObservable<IChangeSet<StockHistoryFoil, EntityId>> StockHistoryFoils { get; }
+
+    IObservable<UndoSettings> UndoSettings { get; }
 
     IObservable<MailTemplateList> MailTemplates { get; }
 

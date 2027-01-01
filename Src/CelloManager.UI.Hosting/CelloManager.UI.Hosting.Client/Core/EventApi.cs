@@ -9,6 +9,7 @@ using ColloManager.Services;
 using ColloManager.Services.Data;
 using ColloManager.Services.Logic.Foil.Orders;
 using ColloManager.Services.Logic.Foil.SpoolManager;
+using ColloManager.Services.Logic.Foil.StockHistory;
 using ColloManager.Services.Logic.Logging;
 using ColloManager.Services.Logic.Mails;
 using ColloManager.Services.Logic.Updates;
@@ -31,6 +32,7 @@ public sealed partial class EventApi : IEventApi
     private readonly ReplaySubject<SpoolAmount> _spoolAmount = new(1);
     private readonly ReplaySubject<OrderMailSettings> _orderMailSettings = new(1);
     private readonly ReplaySubject<OrderLevelSettings> _orderLevelSettings = new(1);
+    private readonly ReplaySubject<UndoSettings> _undoSettings = new(1);
     private readonly ReplaySubject<MailTemplateList> _mailTemplates = new(1);
     private readonly ReplaySubject<UpdateStatus> _updateStatus = new(1);
     private readonly JsonSerializerOptions _json;
@@ -41,6 +43,7 @@ public sealed partial class EventApi : IEventApi
     private readonly IntermediateCache<PendingOrder, EntityId> _pendingOrders = new();
     private readonly IntermediateCache<SpoolData, EntityId> _readySpools = new();
     private readonly IntermediateCache<LogEntry, EntityId> _serverLog = new();
+    private readonly IntermediateCache<StockHistoryFoil, EntityId> _stockHistoryFoils = new();
 
     [Dispose] private readonly CompositeDisposable _subscriptions = new();
 
@@ -61,6 +64,8 @@ public sealed partial class EventApi : IEventApi
             ReadChanges(connection.ServerLog, _serverLog),
             ReadValue(connection.OrderMailSettings, _orderMailSettings),
             ReadValue(connection.OrderLevelSettings, _orderLevelSettings),
+            ReadChanges(connection.StockHistoryFoils, _stockHistoryFoils),
+            ReadValue(connection.UndoSettings, _undoSettings),
             ReadValue(connection.MailTemplates, _mailTemplates),
             ReadValue(connection.UpdateStatus, _updateStatus),
             connection.EventTick.Select(_ => (Action)(() => { })),
@@ -90,6 +95,10 @@ public sealed partial class EventApi : IEventApi
 
     public IObservable<OrderLevelSettings> OrderLevelSettings => _orderLevelSettings.AsObservable();
 
+    public IObservable<IChangeSet<StockHistoryFoil, EntityId>> StockHistoryFoils => _stockHistoryFoils.Connect();
+
+    public IObservable<UndoSettings> UndoSettings => _undoSettings.AsObservable();
+
     public IObservable<MailTemplateList> MailTemplates => _mailTemplates.AsObservable();
 
     public IObservable<UpdateStatus> UpdateStatus => _updateStatus.AsObservable();
@@ -100,6 +109,7 @@ public sealed partial class EventApi : IEventApi
         _knowenCategorys.Clear();
         _pendingOrders.Clear();
         _serverLog.Clear();
+        _stockHistoryFoils.Clear();
     }
 
     /// <summary>

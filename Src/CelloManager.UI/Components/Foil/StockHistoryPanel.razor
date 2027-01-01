@@ -1,0 +1,57 @@
+﻿@using ColloManager.Services.Logic.Foil.StockHistory
+@inherits ReactiveInjectableComponentBase<StockHistoryViewModel>
+
+@if(ViewModel is not null)
+{
+    <FlareStack>
+        <FlareStack Row Wrap StretchItems>
+            <FlareSelect TValue="StockHistoryFoilOption" Label="Folie" NullOption="Alle" Searchable NoResultsText="Keine Folie gefunden"
+                         Items="ViewModel.Foils" ItemLabel="@(foil => foil.Label)" @bind-Value="ViewModel.SelectedFoil"/>
+            <FlareSelect TValue="StockMovementGroup?" Label="Anzeigen" NullOption="@StockHistoryViewModel.GetName(null)"
+                         Items="StockHistoryViewModel.Groups" ItemLabel="@(group => StockHistoryViewModel.GetName(group))" @bind-Value="ViewModel.SelectedGroup"/>
+        </FlareStack>
+        @if(ViewModel.Movements.Count > 0)
+        {
+            <FlareDataGrid Items="ViewModel.Movements" RowKey="@(movement => movement.Number)" TableAriaLabel="Verlauf" Dense>
+                <Columns>
+                    <FlareColumn Title="Zeit" Field="@(movement => movement.TimeText)"/>
+                    <FlareColumn Title="Folie" Field="@(movement => movement.Foil)"/>
+                    <FlareColumn Title="Art" Field="@(movement => movement.Kind)"/>
+                    <FlareColumn Title="Menge" Field="@(movement => movement.AmountText)" Align="ColumnAlign.End"/>
+                    <FlareColumn Title="Bestand" Field="@(movement => movement.Stock)" Align="ColumnAlign.End"/>
+                </Columns>
+            </FlareDataGrid>
+        }
+        else if(ViewModel.IsLoaded)
+        {
+            <FlareEmptyState Title="Keine Bewegungen vorhanden"/>
+        }
+        @if(ViewModel.HasOlder)
+        {
+            <FlareStack Row Justify="FlareJustifyContent.Center">
+                <CommandHelper Command="@ViewModel.ShowOlderCommand" Context="cParam">
+                    <FlareButton Variant="ButtonVariant.Tonal" OnClick="cParam.OnExecute" Disabled="cParam.IsDisabled">
+                        Ältere anzeigen
+                    </FlareButton>
+                </CommandHelper>
+            </FlareStack>
+        }
+    </FlareStack>
+}
+
+@code {
+    private IDisposable? _session;
+
+    protected override void OnInitialized()
+    {
+        _session = ViewModel?.Open();
+        base.OnInitialized();
+    }
+
+    protected override void Dispose(bool disposing)
+    {
+        // The view model outlives the page and must not load movements that nobody sees.
+        if(disposing) _session?.Dispose();
+        base.Dispose(disposing);
+    }
+}

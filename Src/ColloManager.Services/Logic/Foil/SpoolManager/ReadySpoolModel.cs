@@ -29,4 +29,7 @@ public sealed class ReadySpoolModel(SpoolData data, ISpoolManager spools)
 
     public IObservable<Unit> RunIncrement()
         => spools.RunIncrement(Data).ToObservable();
+
+    public IObservable<Unit> RunReturn()
+        => spools.RunReturn(Data).ToObservable();
 }

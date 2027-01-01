@@ -10,5 +10,6 @@ public sealed record UndoSettings([property: JsonRequired] int Minutes)
     public static UndoSettings Default { get; } = new(5);
 
     /// <summary>Returns the reason for the user why the value must not be used, or null if it is valid.</summary>
-    public string? FindProblem() => throw new NotImplementedException();
+    public string? FindProblem()
+        => Minutes is >= 0 and <= MaxMinutes ? null : $"Der Wert muss zwischen 0 und {MaxMinutes} liegen.";
 }

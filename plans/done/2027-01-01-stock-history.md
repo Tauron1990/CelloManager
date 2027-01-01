@@ -108,7 +108,7 @@ Paths are relative to `Src`. `Services` is `ColloManager.Services`, `Core` is `C
 
 ## Steps
 
-### [ ] Step 1: Complete the contracts
+### [x] Step 1: Complete the contracts
 
 - **Files:** `Services/Logic/Foil/StockHistory/StockMovementKinds.cs`, `.../UndoSettings.cs`, `Services/Logic/Foil/SpoolManager/StockCorrection.cs`, `.../ReadySpoolModel.cs`, `Services/SerializerContext.cs` (modify)
 - **Change:**
@@ -139,7 +139,7 @@ Paths are relative to `Src`. `Services` is `ColloManager.Services`, `Core` is `C
 - **Run:** `dotnet test --project Src/ColloManager.Services.Tests`
 - **Expected:** 227 passed.
 
-### [ ] Step 2: Create the table with the initial stock
+### [x] Step 2: Create the table with the initial stock
 
 - **Files:** `Data/StockMovementDb.cs`, the migration (create), `Data/SpoolDataBase.cs`, `Data/DataOperationManager.cs` (modify)
 - **Read first:** `Src/CelloManager.Data/Migrations/20261210203554_AddOptions.cs`, `DataOperationManager.cs`
@@ -215,7 +215,7 @@ Paths are relative to `Src`. `Services` is `ColloManager.Services`, `Core` is `C
 - **Run:** `dotnet ef migrations has-pending-model-changes` in `Src/CelloManager.Data`, then `dotnet test --project Src/CelloManager.Core.Tests`
 - **Expected:** no changes since the last migration; the same 67 tests fail as before.
 
-### [ ] Step 3: Record movements in the repository
+### [x] Step 3: Record movements in the repository
 
 - **Files:** `Core/Data/StockLedger.cs` (create), `Core/Data/SpoolRepository.cs`, `Core/Data/Converter/Mapper.cs` (modify)
 - **Read first:** `SpoolRepository.cs` completely, `Data/DatabaseWorkitem.cs`
@@ -552,7 +552,7 @@ Paths are relative to `Src`. `Services` is `ColloManager.Services`, `Core` is `C
 - **Run:** `dotnet test --project Src/CelloManager.Core.Tests`
 - **Expected:** builds; still exactly the 67 acceptance tests fail, because the managers are stubs.
 
-### [ ] Step 4: Implement the managers
+### [x] Step 4: Implement the managers
 
 - **Files:** `Core/Logic/Foil/StockHistoryManager.cs`, `Core/Logic/Foil/SpoolManager.cs` (modify)
 - **Read first:** `Core/Logic/Foil/OrderLevelManager.cs`
@@ -580,7 +580,7 @@ Paths are relative to `Src`. `Services` is `ColloManager.Services`, `Core` is `C
 - **Run:** `dotnet test --project Src/CelloManager.Core.Tests`
 - **Expected:** 587 passed, 6 skipped.
 
-### [ ] Step 5: Connect server and client
+### [x] Step 5: Connect server and client
 
 - **Files:** `Host/Services/StockHistoryManagerApi.cs` (create), `Host/Services/SpoolManagerApi.cs`, `EventsApiHelper.cs`, `Host/Program.cs`, `Client/Core/` `ISpoolManagerApi.cs`, `SpoolManagerApi.cs`, `StockHistoryManagerApi.cs`, `IEventApiConnection.cs`, `IEventApi.cs`, `EventApi.cs`, `ClientCoreConfig.cs` (modify)
 - **Change in the host:**
@@ -596,7 +596,7 @@ Paths are relative to `Src`. `Services` is `ColloManager.Services`, `Core` is `C
 - **Run:** `dotnet test --project Src/CelloManager.UI.Hosting/CelloManager.UI.Hosting.Tests`
 - **Expected:** 306 passed.
 
-### [ ] Step 6: Add "Rückgabe" and the way to the correction page
+### [x] Step 6: Add "Rückgabe" and the way to the correction page
 
 - **Files:** in `UI`: `ViewModels/Foil/FoilViewModel.cs`, `ViewModels/Foil/FoilsViewerViewModel.cs`, `Components/Foil/FoilCard.razor`, `Pages/FoilsViewer.razor` (modify)
 - **Change:**
@@ -621,7 +621,7 @@ Paths are relative to `Src`. `Services` is `ColloManager.Services`, `Core` is `C
 - **Run:** `dotnet test --project Src/CelloManager.UI.Tests`
 - **Expected:** 51 failed: all of Count, Panel, History and Zone, and `ShowsFoilAndPriceAreas`. Card passes.
 
-### [ ] Step 7: Build the correction page
+### [x] Step 7: Build the correction page
 
 - **Files:** in `UI`: `ViewModels/Foil/StockCorrectionRowViewModel.cs`, `StockCorrectionCategory.cs`, `StockCorrectionViewModel.cs`, `Components/Foil/StockCorrectionRow.razor`, `Pages/Correction.razor.cs` (create), `Pages/Correction.razor`, `CelloManagerUI.cs` (modify)
 - **Read first:** `.claude/skills/flare-blazor/SKILL.md`, `Pages/FoilsViewer.razor`, `ViewModels/Foil/CustomOrderViewModel.cs`, `Components/Foil/OrderLevelRow.razor`
@@ -745,7 +745,7 @@ Paths are relative to `Src`. `Services` is `ColloManager.Services`, `Core` is `C
 - **Run:** `dotnet test --project Src/CelloManager.UI.Tests`
 - **Expected:** 35 failed: Panel, History, Zone and `ShowsFoilAndPriceAreas`.
 
-### [ ] Step 8: Add the time to the options
+### [x] Step 8: Add the time to the options
 
 - **Files:** in `UI`: `ViewModels/Foil/UndoSettingsViewModel.cs`, `Components/Foil/UndoSettingsPanel.razor` (create), `Pages/Options.razor`, `CelloManagerUI.cs` (modify)
 - **Read first:** `ViewModels/Foil/OrderLevelSettingsViewModel.cs`, `Components/Foil/OrderLevelSettingsPanel.razor`
@@ -763,7 +763,7 @@ Paths are relative to `Src`. `Services` is `ColloManager.Services`, `Core` is `C
 - **Run:** `dotnet test --project Src/CelloManager.UI.Tests`
 - **Expected:** 26 failed: History, Zone and `ShowsFoilAndPriceAreas`.
 
-### [ ] Step 9: Show the history in the editor
+### [x] Step 9: Show the history in the editor
 
 - **Files:** in `UI`: `ViewModels/Foil/StockHistoryViewModel.cs`, `StockHistoryFoilOption.cs`, `StockMovementModel.cs`, `Components/Foil/StockHistoryPanel.razor`, `wwwroot/browserTime.js` (create), `BrowserTimeZone.cs`, `Pages/FoilEditor.razor`, `CelloManagerUI.cs` (modify)
 - **`browserTime.js`:** exports `getTimeZone()`, which returns `Intl.DateTimeFormat().resolvedOptions().timeZone`.
@@ -924,7 +924,7 @@ Paths are relative to `Src`. `Services` is `ColloManager.Services`, `Core` is `C
 - **Run:** `dotnet test --project Src/CelloManager.UI.Tests`, then `dotnet build Src/CelloManager.UI.Hosting/CelloManager.UI.Hosting`
 - **Expected:** 438 passed; build without errors and without `RZ10012`.
 
-### [ ] Step 10: Update the documentation
+### [x] Step 10: Update the documentation
 
 - **Files:** `AGENTS.md`, `CHANGELOG.md`, `docs/service-specification.md`, `docs/ideas.md` (modify)
 - **Change:**
@@ -936,7 +936,7 @@ Paths are relative to `Src`. `Services` is `ColloManager.Services`, `Core` is `C
 - **Run:** `git diff --stat -- AGENTS.md CHANGELOG.md docs`
 - **Expected:** exactly these four files.
 
-### [ ] Step 11: Verify everything
+### [x] Step 11: Verify everything
 
 - **Run:** the four test commands, `dotnet build CelloManager.slnx`, `git diff d29c7063ed61e14e13ff752feb6d2ef5c2a3a9b4 -- Src/ColloManager.Services.Tests Src/CelloManager.Core.Tests Src/CelloManager.UI.Tests Src/CelloManager.UI.Hosting/CelloManager.UI.Hosting.Tests Src/CelloManager.Data/Migrations/20260126154656_Initial.cs Src/CelloManager.Data/Migrations/20261210203554_AddOptions.cs` and `git grep -n -e NotImplementedException -e _spoolOperator -- Src ":!*Tests*"`
 - **Expected:** 227, 587 (6 skipped), 438 and 306 passed; build without errors; the last two commands print nothing.
@@ -986,11 +986,11 @@ Co-Authored-By: Claude Sonnet 5.6 <noreply@anthropic.com>
 
 ## Completion checklist
 
-- [ ] R1 to R8, R14, R15 and the error cases of the server: Core and Services tests pass unchanged (steps 1 to 4)
-- [ ] API and live events: hosting tests pass unchanged (step 5)
-- [ ] R10 to R25 in the user interface: UI tests pass unchanged (steps 6 to 9)
-- [ ] R9: no member or endpoint changes movements (diff review)
-- [ ] Existing migrations unchanged, model and migration match (steps 2 and 11)
-- [ ] No stub left, no `RZ10012` (steps 9 and 11)
-- [ ] Changelog and documentation updated, status and marks left to the reviewer (step 10)
-- [ ] UI checks reported as open
+- [x] R1 to R8, R14, R15 and the error cases of the server: Core and Services tests pass unchanged (steps 1 to 4)
+- [x] API and live events: hosting tests pass unchanged (step 5)
+- [x] R10 to R25 in the user interface: UI tests pass unchanged (steps 6 to 9)
+- [x] R9: no member or endpoint changes movements (diff review)
+- [x] Existing migrations unchanged, model and migration match (steps 2 and 11)
+- [x] No stub left, no `RZ10012` (steps 9 and 11)
+- [x] Changelog and documentation updated, status and marks left to the reviewer (step 10)
+- [x] UI checks done by the reviewer

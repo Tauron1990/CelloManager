@@ -45,12 +45,11 @@ Das Dashboard zeigt eine Karte mit der Anzahl der Folien und ihrem Gesamtwert. �
   | Tab | Adresse | Inhalt |
   | --- | --- | --- |
   | Allgemein | `options/general` | „Über CelloManager“: Lizenz, Gewährleistungsausschluss und Link zum Quellcode |
-  | Cello Manager | `options/cellomanager` | [Bestellstufen](orders.md#bestellstufen), [Bestell-E-Mail](order-mail.md) |
+  | Cello Manager | `options/cellomanager` | [Bestellstufen](orders.md#bestellstufen), [Zeit für Rücknahmen](stock-history.md#zeit-für-rücknahmen-einstellen), [Bestell-E-Mail](order-mail.md) |
   | Theme | `options/theme` | [Theme-Auswahl](theme-selection.md) |
   | Aktualisierung | `options/update` | [Automatische Aktualisierung](auto-update.md) |
   | Meldungen | `options/messages` | [Meldungen](message-log.md) |
 
-- **R10 (approved):** Der Tab „Cello Manager“ enthält zusätzlich die [Zeit für Rücknahmen](stock-history.md#zeit-für-rücknahmen-einstellen).
 - **R11:** Ohne Angabe oder mit unbekanntem Namen öffnet sich „Allgemein“. Groß- und Kleinschreibung ist unerheblich.
 - **R12:** Ein Tabwechsel passt die Adresse an, ohne einen Eintrag im Browserverlauf anzulegen. Ungespeicherte Eingaben in den anderen Tabs bleiben erhalten.
 

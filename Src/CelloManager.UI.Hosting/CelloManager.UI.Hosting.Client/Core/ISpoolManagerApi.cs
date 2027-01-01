@@ -1,4 +1,5 @@
-﻿using ColloManager.Services.Data;
+﻿using System.Collections.Immutable;
+using ColloManager.Services.Data;
 using ColloManager.Services.Logic.Foil.SpoolManager;
 using Observables.RestAPI;
 
@@ -42,4 +43,10 @@ public interface ISpoolManagerApi
 
     [Post("/increment")]
     Task RunIncrement([Body] SpoolData model);
+
+    [Post("/return")]
+    Task RunReturn([Body] SpoolData model);
+
+    [Post("/correct")]
+    Task<bool> CorrectStock([Body] ImmutableList<StockCorrection> corrections);
 }

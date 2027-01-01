@@ -1,0 +1,22 @@
+﻿@inherits ReactiveComponentBase<StockCorrectionRowViewModel>
+
+@if(ViewModel is not null)
+{
+    <FlareStack Row Align="FlareAlignItems.Center">
+        <FlareText Style="@CellStyle">@ViewModel.Label</FlareText>
+        <FlareText Style="@CellStyle">@ViewModel.Stock</FlareText>
+        <FlareNumericField TValue="int?" Immediate SelectAllOnFocus Disabled="Disabled" Style="@CellStyle"
+                           InputAttributes="@FieldAttributes" @bind-Value="ViewModel.Counted" ErrorText="@ViewModel.Error"/>
+        <FlareText Style="@CellStyle" role="status">@ViewModel.Result</FlareText>
+    </FlareStack>
+}
+
+@code {
+    // Equal columns below the headings of the page.
+    private const string CellStyle = "flex: 1 1 0; min-width: 0";
+
+    [Parameter]
+    public bool Disabled { get; set; }
+
+    private Dictionary<string, object> FieldAttributes => new(StringComparer.Ordinal) { ["aria-label"] = $"Gezählte Menge von {ViewModel?.Label}" };
+}

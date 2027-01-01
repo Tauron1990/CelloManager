@@ -175,6 +175,8 @@ public async Task<bool> Delete(EntityId id)
 - Database access goes only through `DataOperationManager` (`Query`, `CreateOperations`, `RunItem`). It processes one work item after the other, and each work item is saved as one unit. Changes to several tables that belong together go into **one** work item, as in `SpoolRepository.CompleteOrder`.
 - A new, independent entity gets its own repository. Data that must change atomically together with spools, orders or prices belongs in `SpoolRepository`, because each repository has its own gate.
 - Settings that apply to all clients need no table of their own: store them as one record with `OptionsRepository.AddOrUpdate` and observe them with `Watch`, as `OrderMailManager` does. Fall back to default values if the stored entry is unreadable. A settings record with a collection needs its own equality by content, as in `OrderLevelSettings`. An entry that is changed piece by piece needs a gate around reading and storing and must not be replaced while it is unreadable, as in `MailTemplateManager`.
+- Every change of a stock names its `StockMovementKind` and is recorded by `SpoolRepository` in the same work item, so no other code may write the amount.
+- Data that grows without a limit, such as the movements in `StockLedger`, is not cached but read page by page, and a small cached summary announces changes.
 - Register the repository as a singleton in `DataModule` and call its `Init` in `RepositoryStartUp`.
 
 ## 6. Manager
@@ -185,7 +187,7 @@ public async Task<bool> Delete(EntityId id)
   - deliver the current state at once to every new subscriber, because each browser connection subscribes separately and there is no other initial load;
   - never fail or complete: an error in one stream ends the whole event connection, including the streams of all other services;
   - contain no per-client state.
-- Log completed and rejected operations with a stable `EventId`. Used ranges: 100 spool repository, 1000 database, 2000 spools, 3000 orders, 4000 request protection, 5000 import folders, 6000 order mail, 7000 automatic update, 8000 PDF documents, 9000 order levels, 10000 mail templates. A new service takes the next free block of 1000.
+- Log completed and rejected operations with a stable `EventId`. Used ranges: 100 spool repository, 1000 database, 2000 spools, 3000 orders, 4000 request protection, 5000 import folders, 6000 order mail, 7000 automatic update, 8000 PDF documents, 9000 order levels, 10000 mail templates, 11000 stock history, 12000 time zone of the browser. A new service takes the next free block of 1000.
 
 ## 7. Endpoints
 

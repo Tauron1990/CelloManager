@@ -18,8 +18,7 @@ Der dritte Tab des Folien-Editors (`editor`) heißt „Import / Export“. Oben 
 
 ## Anforderungen
 
-- **R1:** Der Editor hat die Tabs „Folien“, „Preise“ und „Import / Export“. Beim Wechsel bleiben ungespeicherte Eingaben erhalten.
-- **R1 (approved):** Als vierter Tab kommt „Verlauf“ hinzu, siehe [Bestandsverlauf und Korrekturen](stock-history.md).
+- **R1:** Der Editor hat die Tabs „Folien“, „Preise“, „Import / Export“ und „Verlauf“, siehe [Bestandsverlauf und Korrekturen](stock-history.md). Beim Wechsel bleiben ungespeicherte Eingaben erhalten.
 - **R2:** „Exportieren“ lädt alle Folien und Preise als `CelloManager-JJJJ-MM-TT.json` herunter (Ortsdatum des Browsers).
 - **R3:** Die Datei enthält die Felder `Spools` (Liste der Folien) und `Prices` (Liste der Preise mit `Name`, `Price` und `Lenght`). Ein Export lässt sich ohne Änderung wieder importieren.
 - **R4:** Das alte Format, eine reine Liste von Folien, wird weiterhin importiert. Groß- und Kleinschreibung der Feldnamen ist unerheblich.

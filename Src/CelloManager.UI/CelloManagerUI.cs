@@ -28,6 +28,8 @@ public static class CelloManagerUI
         collection.AddScoped<DashboardViewModel>();
         collection.AddScoped<FoilsViewerViewModel>();
         collection.AddScoped<FoilTotalValueViewModel>();
+        collection.AddScoped<StockCorrectionViewModel>();
+        collection.AddScoped<StockHistoryViewModel>();
         collection.AddScoped<FoilEditorViewModel>();
         collection.AddScoped<PriceEditorViewModel>();
         collection.AddScoped<ImportFileBrowserViewModel>();
@@ -35,6 +37,7 @@ public static class CelloManagerUI
         collection.AddScoped<OrdersViewModel>();
         collection.AddScoped<OrderMailViewModel>();
         collection.AddScoped<OrderLevelSettingsViewModel>();
+        collection.AddScoped<UndoSettingsViewModel>();
         collection.AddScoped<OrderMailSettingsViewModel>();
         collection.AddScoped<MailTemplatesViewModel>();
         collection.AddScoped<PdfDownloadViewModel>();
@@ -44,6 +47,7 @@ public static class CelloManagerUI
         collection.AddScoped<UpdateViewModel>();
         collection.AddScoped<UpdateNoticeViewModel>();
         collection.AddScoped<IPageReloader, PageReloader>();
+        collection.AddScoped<IBrowserTimeZone, BrowserTimeZone>();
     }
 
     private static IReactiveUIInstance SetupReactiveUI()

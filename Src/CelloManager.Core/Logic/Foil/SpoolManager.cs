@@ -1,5 +1,6 @@
 ﻿using System.Collections.Immutable;
 using System.Globalization;
+using System.Reactive.Linq;
 using System.Text.Json;
 using CelloManager.Core.Comp;
 using CelloManager.Core.Comp.OldData;
@@ -22,10 +23,12 @@ public sealed class SpoolManager : ISpoolManager
     private readonly ImportFileResolver _importFiles;
     private readonly ILogger<SpoolManager> _logger;
     private readonly SpoolRepository _repository;
+    private readonly IStockHistoryManager _stockHistory;
 
     public SpoolManager(SpoolRepository repository, IStockHistoryManager stockHistory, ImportFileResolver importFiles, ILogger<SpoolManager> logger)
     {
         _repository = repository;
+        _stockHistory = stockHistory;
         _importFiles = importFiles;
         _logger = logger;
         #pragma warning disable CS0618 // Type or member is obsolete
@@ -67,7 +70,10 @@ public sealed class SpoolManager : ISpoolManager
         => Task.FromResult(_repository.LookUp(spool).HasValue);
 
 
-    public async Task<bool> CreateSpool(SpoolName? name, SpoolCategory? category, SpoolAmount amount, SpoolAmount needAmount)
+    public Task<bool> CreateSpool(SpoolName? name, SpoolCategory? category, SpoolAmount amount, SpoolAmount needAmount)
+        => CreateSpool(StockMovementKind.InitialStock, name, category, amount, needAmount);
+
+    private async Task<bool> CreateSpool(StockMovementKind kind, SpoolName? name, SpoolCategory? category, SpoolAmount amount, SpoolAmount needAmount)
     {
         if(amount < 0)
         {
@@ -82,7 +88,7 @@ public sealed class SpoolManager : ISpoolManager
 
         SpoolData data = SpoolData.New(name, category, amount, needAmount);
 
-        bool created = await TryAdd(data).ConfigureAwait(false);
+        bool created = await _repository.ChangeSpool(data.Id, kind, current => current.HasValue ? null : data).ConfigureAwait(false);
 
         if(created)
         {
@@ -94,7 +100,10 @@ public sealed class SpoolManager : ISpoolManager
         return false;
     }
 
-    public async Task<bool> UpdateSpool(SpoolData old, SpoolName? name, SpoolCategory? category, SpoolAmount amount, SpoolAmount needAmount)
+    public Task<bool> UpdateSpool(SpoolData old, SpoolName? name, SpoolCategory? category, SpoolAmount amount, SpoolAmount needAmount)
+        => UpdateSpool(StockMovementKind.Correction, old, name, category, amount, needAmount);
+
+    private async Task<bool> UpdateSpool(StockMovementKind kind, SpoolData old, SpoolName? name, SpoolCategory? category, SpoolAmount amount, SpoolAmount needAmount)
     {
         if(needAmount <= 0)
         {
@@ -104,9 +113,9 @@ public sealed class SpoolManager : ISpoolManager
         bool isRename = SpoolData.CreateId(name ?? old.Name, category ?? old.Category) != old.Id;
 
         // An update is a delivery to the warehouse: a spool that no longer exists is created again on purpose.
-        bool updated = await _repository.ChangeSpool(old.Id, StockMovementKind.Correction, current =>
+        bool updated = await _repository.ChangeSpool(old.Id, kind, current =>
                                                              {
-                                                                 SpoolAmount newAmount = current.HasValue ? ApplyDifference(current.Value.Amount, old.Amount, amount) : amount;
+                                                                 SpoolAmount newAmount = current.HasValue ? ApplyDifference(current.Value.Amount, old.Amount, amount) : Math.Max(0, amount.Value);
                                                                  if(!isRename)
                                                                  {
                                                                      return old with { Amount = newAmount, NeedAmount = needAmount };
@@ -204,21 +213,39 @@ public sealed class SpoolManager : ISpoolManager
         return result;
     }
 
-    public Task RunDecrement(SpoolData model)
-        => _repository.ChangeSpool(
-            model.Id,
-            StockMovementKind.Withdrawal,
-            current => current.HasValue && current.Value.Amount.CanDecrement ? current.Value with { Amount = current.Value.Amount - 1 } : null);
+    public Task RunDecrement(SpoolData model) => BookSingle(model, StockMovementKind.Withdrawal);
 
-    public Task RunIncrement(SpoolData model)
-        => _repository.ChangeSpool(
-            model.Id,
-            StockMovementKind.Receipt,
-            current => current.HasValue && current.Value.Amount.CanIncrement ? current.Value with { Amount = current.Value.Amount + 1 } : null);
+    public Task RunIncrement(SpoolData model) => BookSingle(model, StockMovementKind.Receipt);
 
-    public Task RunReturn(SpoolData model) => throw new NotImplementedException();
+    public Task RunReturn(SpoolData model) => BookSingle(model, StockMovementKind.Return);
 
-    public Task<bool> CorrectStock(ImmutableList<StockCorrection> corrections) => throw new NotImplementedException();
+    public async Task<bool> CorrectStock(ImmutableList<StockCorrection> corrections)
+    {
+        // On the first visit the user interface calls the manager without the endpoint, which also checks the input.
+        if(!StockCorrection.AreValid(corrections))
+        {
+            throw new ArgumentException("The corrections are invalid.", nameof(corrections));
+        }
+
+        bool booked = await _repository.CorrectStock(corrections).ConfigureAwait(false);
+        if(booked)
+        {
+            _logger.LogInformation(new EventId(2018, "StockCorrected"), "{CorrectionCount} stock corrections were booked", corrections.Count);
+        }
+        else
+        {
+            _logger.LogDebug(new EventId(2019, "StockCorrectionRejected"), "The stock corrections were rejected because a spool no longer exists");
+        }
+
+        return booked;
+    }
+
+    // Reads the setting before the repository is locked. The stream starts with the current value.
+    private async Task BookSingle(SpoolData model, StockMovementKind kind)
+    {
+        UndoSettings settings = await _stockHistory.Settings.FirstAsync();
+        await _repository.BookSingle(model.Id, kind, TimeSpan.FromMinutes(settings.Minutes)).ConfigureAwait(false);
+    }
 
     // The client may have edited an outdated amount. Booking only its difference keeps the changes made in the meantime.
     private static SpoolAmount ApplyDifference(SpoolAmount current, SpoolAmount old, SpoolAmount requested)
@@ -304,8 +331,8 @@ public sealed class SpoolManager : ISpoolManager
         Optional<SpoolData> old = _repository.LookUp(spool.Name, spool.Category);
 
         return old.HasValue
-            ? UpdateSpool(old.Value, spool.Name, spool.Category, spool.Amount, spool.NeedAmount)
-            : CreateSpool(spool.Name, spool.Category, spool.Amount, spool.NeedAmount);
+            ? UpdateSpool(StockMovementKind.Import, old.Value, spool.Name, spool.Category, spool.Amount, spool.NeedAmount)
+            : CreateSpool(StockMovementKind.Import, spool.Name, spool.Category, spool.Amount, spool.NeedAmount);
     }
 
     private async Task<int> ImportLegacyDatabase(string path)
@@ -331,18 +358,15 @@ public sealed class SpoolManager : ISpoolManager
 
                 if(old.HasValue)
                 {
-                    await UpdateSpool(old.Value, spool.Name, spool.Type, spool.Amount, spool.Neededamount).ConfigureAwait(false);
+                    await UpdateSpool(StockMovementKind.Import, old.Value, spool.Name, spool.Type, spool.Amount, spool.Neededamount).ConfigureAwait(false);
                 }
                 else
                 {
-                    await CreateSpool(spool.Name, spool.Type, spool.Amount, spool.Neededamount).ConfigureAwait(false);
+                    await CreateSpool(StockMovementKind.Import, spool.Name, spool.Type, spool.Amount, spool.Neededamount).ConfigureAwait(false);
                 }
             }
         }
 
         return recordCount;
     }
-
-    private Task<bool> TryAdd(SpoolData data)
-        => _repository.ChangeSpool(data.Id, StockMovementKind.InitialStock, current => current.HasValue ? null : data);
 }
