@@ -26,10 +26,12 @@ A branch `task/*` with commits that `origin/develop` lacks is unfinished work an
 Take the first case that applies:
 
 1. **A release pull request is open:** do not create another one. Report its link, version and checks. Fix failing checks that the release causes.
-2. **A release pull request is merged, but `origin/develop` lacks commits of `origin/master` or the release branch still exists:** carry out *After the merge* and check that the release with both ZIPs is published. If its run is still in progress, say so; if it failed, follow *Failure*. Then stop. Do not prepare another version in the same run.
+2. **A release pull request is merged, but `origin/develop` lacks commits of `origin/master`, the release branch still exists, or `Version` on `origin/master` has no published release:** carry out what is missing of *After the merge*, then check the publication as described below. Then stop. Do not prepare another version in the same run.
 3. **A branch `release/*` exists without a pull request:** an earlier preparation was interrupted. Check what it contains, continue there instead of starting again, and repeat the checks.
-4. **`Unveröffentlicht` has no entries:** there is nothing to release. Say so and stop.
+4. **`Unveröffentlicht` has no entries:** there is nothing to release. Check the publication of the last version as described below, report both and stop.
 5. **Otherwise:** carry out *Preparation* and *Pull request*. Use the version from the argument; without one, choose it by the rules in `Workflow.md` and state the reason. If a version from the argument contradicts these rules, for example a patch with new features, ask before continuing.
+
+To check the publication, look at the release with `gh release view v<version> --json isDraft,assets,body` and at the run of `release.yml`. The release is complete if it is not a draft, has both ZIPs, its text ends with `<!-- Startskript: N -->` and the label of the Linux ZIP contains `(Startskript N)`. If the run is still in progress, say so and tell the user to type `/release` again later. If it failed, follow *Failure*.
 
 `scripts\New-Release.ps1` takes longer than a command in the foreground may. Run it in the background without `-Upload` and wait for its end. Some tests are skipped while another CelloManager runs; never stop that process, but name the skipped tests in the pull request.
 
