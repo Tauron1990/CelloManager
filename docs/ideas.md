@@ -41,6 +41,15 @@ When an idea is removed, renumber the list. Remove it from the "needs" of other 
    1. Jobs with parts (medium to large): create, change and delete jobs and complete parts. The list has one row for each
       part, sorted by urgency and then by delivery date. Already store all data that later steps need, except the
       finishing.
+      - Required: number or name and delivery date of the job; foil, sheet format and number of sheets of each part. The
+        customer is optional.
+      - Completed jobs move to a tab of their own, where a completion can be undone. They are deleted automatically after a
+        period that can be set in the options, by default 2 years after the last part was completed.
+      - A foil can be deleted although an open job needs it. The part keeps the name and is marked until another foil is
+        selected.
+      - Proposed, not confirmed: parts follow a renamed foil, as orders do; only open parts are marked when their foil is
+        deleted; undoing a completion restarts the period with the next one; before a shorter period is saved, the page
+        says how many jobs it would delete; a new job starts as normal with one empty part.
    2. Finishing (medium, needs Jobs with parts): maintain a list of finishing types in the options and select several for
       each part. Store the selected text with the part, so that old jobs stay readable when a type is removed.
    3. Manual order (medium, needs Jobs with parts): move single parts, with the same order in all browsers. Open: where a
