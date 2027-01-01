@@ -1,3 +1,4 @@
+@using ColloManager.Services.Logic.Jobs
 @inherits ReactiveComponentBase<JobPartEditorViewModel>
 
 @if(ViewModel is not null)
@@ -22,6 +23,17 @@
                            InputAttributes="FieldAttributes.SelectOnFocus" Disabled="ViewModel.IsLocked" @bind-Value="ViewModel.Length" ErrorText="@ViewModel.LengthError"/>
         <FlareNumericField TValue="int?" Label="Bogenzahl" Required Immediate
                            InputAttributes="FieldAttributes.SelectOnFocus" Disabled="ViewModel.IsLocked" @bind-Value="ViewModel.Sheets" ErrorText="@ViewModel.SheetsError"/>
+        @if(Finishing is { Entries.IsEmpty: true } && ViewModel.Finishing.IsEmpty)
+        {
+            <FlareText>Weiterverarbeitung (freiwillig)</FlareText>
+            <FlareText Typo="TypographyScale.BodySmall">@ViewModel.FinishingNote</FlareText>
+        }
+        else
+        {
+            <FlareMultiSelect TValue="string" Label="Weiterverarbeitung (freiwillig)" Chips MaxSelections="FinishingList.MaxSelected" Style="overflow-wrap: anywhere"
+                              Disabled="@(ViewModel.IsLocked || Finishing is null)" Items="@(Finishing?.Entries ?? [])"
+                              Values="ViewModel.Finishing" ValuesChanged="@(selection => ViewModel.SelectFinishing(selection, Finishing))" HelperText="@ViewModel.FinishingNote"/>
+        }
     </FlareStack>
 }
 
@@ -29,4 +41,8 @@
     [Parameter]
     [EditorRequired]
     public IReadOnlyList<FoilOption> Foils { get; set; } = [];
+
+    /// <summary>The types that can be selected; null until they are loaded.</summary>
+    [Parameter]
+    public FinishingList? Finishing { get; set; }
 }

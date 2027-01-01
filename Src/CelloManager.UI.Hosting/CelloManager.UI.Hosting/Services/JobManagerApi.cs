@@ -31,6 +31,7 @@ public static class JobManagerApi
         api.MapGet("/completed/{count:int}", GetCompleted);
         api.MapGet("/expiring/{months:int}", CountExpiring);
         api.MapPut("/retention", SaveRetention);
+        api.MapPut("/finishing", SaveFinishing);
     }
 
     private static async Task<Results<Ok<JobResult>, NotFound, UnprocessableEntity<ErrorMessage>, Conflict<JobResult>, ProblemHttpResult>> Create(
@@ -78,6 +79,19 @@ public static class JobManagerApi
         [FromBody] JobRetention retention)
     {
         ErrorMessage? error = await manager.SaveRetention(retention).ConfigureAwait(false);
+        return error is null ? TypedResults.Ok() : TypedResults.UnprocessableEntity(error);
+    }
+
+    private static async Task<Results<Ok, UnprocessableEntity<ErrorMessage>, ProblemHttpResult>> SaveFinishing(
+        [FromServices] IJobManager manager,
+        [FromBody] FinishingList list)
+    {
+        if(!list.IsComplete())
+        {
+            return TypedResults.Problem("The list is incomplete.", statusCode: StatusCodes.Status400BadRequest);
+        }
+
+        ErrorMessage? error = await manager.SaveFinishing(list).ConfigureAwait(false);
         return error is null ? TypedResults.Ok() : TypedResults.UnprocessableEntity(error);
     }
 

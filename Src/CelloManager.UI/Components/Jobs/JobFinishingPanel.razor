@@ -1,0 +1,38 @@
+@inherits ReactiveInjectableComponentBase<JobFinishingViewModel>
+
+@if(ViewModel is not null)
+{
+    <FlareStack>
+        <FlareText Typo="TypographyScale.TitleMedium">Weiterverarbeitung</FlareText>
+        <FlareText Typo="TypographyScale.BodySmall">
+            Diese Einträge stehen bei jedem Teil eines Auftrags zur Wahl. Änderungen gelten nicht für Teile, die schon gespeichert sind.
+        </FlareText>
+        @for(var index = 0; index < ViewModel.Entries.Count; index++)
+        {
+            JobFinishingEntryViewModel entry = ViewModel.Entries[index];
+            <JobFinishingRow @key="entry" ViewModel="entry" Editor="ViewModel" Label="@($"Eintrag {index + 1}")"/>
+        }
+        <FlareStack Row>
+            <CommandHelper Command="@ViewModel.AddCommand" Context="cParam">
+                <FlareButton Variant="ButtonVariant.Tonal" OnClick="cParam.OnExecute" Disabled="cParam.IsDisabled">
+                    Eintrag hinzufügen
+                </FlareButton>
+            </CommandHelper>
+        </FlareStack>
+        @if(ViewModel.Rejection is not null)
+        {
+            <FlareAlert Severity="AlertSeverity.Error">@ViewModel.Rejection</FlareAlert>
+        }
+        @if(ViewModel.Message is not null)
+        {
+            <FlareAlert Severity="AlertSeverity.Success">@ViewModel.Message</FlareAlert>
+        }
+        <FlareStack Row>
+            <CommandHelper Command="@ViewModel.SaveCommand" Context="cParam">
+                <FlareButton Variant="ButtonVariant.Filled" OnClick="cParam.OnExecute" Disabled="cParam.IsDisabled">
+                    Speichern
+                </FlareButton>
+            </CommandHelper>
+        </FlareStack>
+    </FlareStack>
+}

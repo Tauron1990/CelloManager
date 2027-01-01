@@ -24,7 +24,7 @@ public sealed record JobPart(
     DateTimeOffset? Completed = null) : IHasId
 {
     /// <summary>The selected types of finishing. The texts stay as they are when the options change.</summary>
-    public FinishingList Finishing { get; init; } = FinishingList.Empty;
+    public FinishingList Finishing { get; init => field = value ?? FinishingList.Empty; } = FinishingList.Empty;
 
     [JsonIgnore]
     public bool IsOpen => Completed is null;

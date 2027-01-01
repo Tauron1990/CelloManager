@@ -80,7 +80,7 @@ Paths are relative to `Src`. `Services` is `ColloManager.Services`, `Core` is `C
 ## Acceptance tests
 
 - **Task branch:** `task/job-finishing`; **base branch:** `develop`
-- **Commit:** `b43bbe4ab6ac50ed22110afec946c04f22fb419b`
+- **Commit:** `bd8b8f7589b672596fff475366d20cc45f43b4dd`
 - **Protected files:** all files of the four test projects, in particular
   - `Src/ColloManager.Services.Tests/FinishingContractTests.cs` (Contract)
   - `Src/CelloManager.Core.Tests/Jobs/`: `JobFinishingTests.cs` (Core), `JobFixture.cs`
@@ -104,12 +104,12 @@ Paths are relative to `Src`. `Services` is `ColloManager.Services`, `Core` is `C
 
 1. `git branch --show-current` prints `task/job-finishing`.
 2. `git status --short` prints nothing.
-3. `git diff b43bbe4ab6ac50ed22110afec946c04f22fb419b -- Src` prints nothing.
+3. `git diff bd8b8f7589b672596fff475366d20cc45f43b4dd -- Src` prints nothing.
 4. `dotnet build CelloManager.slnx` succeeds, and the four test commands give the numbers in column "Now".
 
 ## Steps
 
-### [ ] Step 1: Complete the contracts
+### [x] Step 1: Complete the contracts
 
 - **Files:** in `Src/ColloManager.Services/Logic/Jobs/` `FinishingList.cs`, `JobPart.cs`, `JobRules.cs`, `Job.cs` (modify)
 - **Change:**
@@ -138,7 +138,7 @@ Paths are relative to `Src`. `Services` is `ColloManager.Services`, `Core` is `C
 - **Run:** `dotnet build CelloManager.slnx`, then `dotnet test --project Src/ColloManager.Services.Tests` and `dotnet test --project Src/CelloManager.Core.Tests`
 - **Expected:** build without errors; Services 315 passed; Core 805 with 17 failed, all in `JobFinishingTests`, where only `TooManyEntriesAreRejected` passes.
 
-### [ ] Step 2: Store the selection
+### [x] Step 2: Store the selection
 
 - **Files:** `Src/CelloManager.Data/JobPartDb.cs`, `Src/CelloManager.Core/Data/Converter/JobMapper.cs` (modify); `Src/CelloManager.Data/Migrations/<timestamp>_AddJobFinishing.cs` and `.Designer.cs` (create, by the tool); `Src/CelloManager.Data/Migrations/SpoolDataBaseModelSnapshot.cs` (modify, by the tool)
 - **Change:**
@@ -160,7 +160,7 @@ Paths are relative to `Src`. `Services` is `ColloManager.Services`, `Core` is `C
 - **Expected:** Core 805 with 13 failed: `ListStartsEmptyAndSurvivesARestart`, `EveryChangeIsSentOnce`, `InvalidListIsRejectedAndTheOldOneStays`, `ChangesOfTheListLeaveStoredPartsAlone`, `EntriesAreNeitherLoggedNorReported` and the eight cases of `UnusableListCountsAsEmptyAndIsLoggedWithoutItsContent`. Git lists `JobPartDb.cs`, the snapshot and the two new files.
 - **If it fails:** if `dotnet ef` is not installed or the operation differs, follow the stop rules.
 
-### [ ] Step 3: Store the list on the server
+### [x] Step 3: Store the list on the server
 
 - **Files:** in `Src/CelloManager.Core/Logic/Jobs/` `JobFinishingStore.cs`, `JobManager.cs` (modify)
 - **Follow the pattern in:** `Src/CelloManager.Core/Logic/Jobs/JobRetentionStore.cs`
@@ -175,7 +175,7 @@ Paths are relative to `Src`. `Services` is `ColloManager.Services`, `Core` is `C
 - **Run:** `dotnet build CelloManager.slnx`, then `dotnet test --project Src/CelloManager.Core.Tests`
 - **Expected:** 805 tests, 797 passed, 8 skipped, none failed.
 
-### [ ] Step 4: Connect server and client
+### [x] Step 4: Connect server and client
 
 - **Files:** `Src/CelloManager.UI.Hosting/CelloManager.UI.Hosting/Services/JobManagerApi.cs`, `EventsApiHelper.cs`; in `Src/CelloManager.UI.Hosting/CelloManager.UI.Hosting.Client/Core/` `IJobManagerApi.cs`, `JobManagerApi.cs`, `EventApi.cs` (all modify)
 - **Change:**
@@ -187,7 +187,7 @@ Paths are relative to `Src`. `Services` is `ColloManager.Services`, `Core` is `C
 - **Run:** `dotnet build CelloManager.slnx`, then `dotnet test --project Src/CelloManager.UI.Hosting/CelloManager.UI.Hosting.Tests`
 - **Expected:** 488 passed.
 
-### [ ] Step 5: Edit the list in the options
+### [x] Step 5: Edit the list in the options
 
 - **Files:** in `Src/CelloManager.UI/` `ViewModels/Jobs/JobFinishingEntryViewModel.cs`, `ViewModels/Jobs/JobFinishingViewModel.cs`, `Components/Jobs/JobFinishingPanel.razor`, `Components/Jobs/JobFinishingRow.razor` (create); `CelloManagerUI.cs`, `Pages/Options.razor` (modify)
 - **Follow the pattern in:** `ViewModels/Jobs/JobRetentionViewModel.cs` and `Components/Jobs/JobRetentionPanel.razor`; for the stream of changed rows `JobEditorViewModel.ChangedParts`
@@ -227,7 +227,7 @@ Paths are relative to `Src`. `Services` is `ColloManager.Services`, `Core` is `C
 - **Run:** `dotnet build CelloManager.slnx`, then `dotnet test --project Src/CelloManager.UI.Tests`
 - **Expected:** no warning `RZ10012`; 656 tests, 20 failed: all ten of `JobFinishingFormTests`, all nine of `JobFinishingListTests` and `OpenJobsTests.RowShowsEverythingAboutThePart`. `JobFinishingPanelTests` and `UndoSettingsPanelTests` pass completely.
 
-### [ ] Step 6: Select entries in the job dialog
+### [x] Step 6: Select entries in the job dialog
 
 - **Files:** in `Src/CelloManager.UI/` `ViewModels/Jobs/JobPartEditorViewModel.cs`, `JobEditorViewModel.cs`, `JobsViewModel.cs`, `Components/Jobs/JobForm.razor`, `JobPartForm.razor`; `Src/CelloManager.UI.Hosting/CelloManager.UI.Hosting.Client/wwwroot/client.css` (all modify)
 - **Change:**
@@ -278,7 +278,7 @@ Paths are relative to `Src`. `Services` is `ColloManager.Services`, `Core` is `C
 - **Run:** `dotnet build CelloManager.slnx`, then `dotnet test --project Src/CelloManager.UI.Tests`
 - **Expected:** 656 tests, 10 failed, all in `JobFinishingListTests` except `OpenJobsTests.RowShowsEverythingAboutThePart`. `JobFinishingFormTests` passes completely.
 
-### [ ] Step 7: Show the finishing in the job list
+### [x] Step 7: Show the finishing in the job list
 
 - **Files:** in `Src/CelloManager.UI/` `ViewModels/Jobs/JobRowModel.cs`, `Components/Jobs/JobTable.razor`, `JobCards.razor`, `JobActions.razor` (all modify)
 - **Change:**
@@ -299,7 +299,7 @@ Paths are relative to `Src`. `Services` is `ColloManager.Services`, `Core` is `C
 - **Run:** `dotnet build CelloManager.slnx`, then `dotnet test --project Src/CelloManager.UI.Tests`
 - **Expected:** 656 passed; no warning `RZ10012`.
 
-### [ ] Step 8: Update the documents and check everything
+### [x] Step 8: Update the documents and check everything
 
 - **Files:** `CHANGELOG.md`, `docs/ideas.md`, `docs/features/app-layout.md` (modify)
 - **Change:**
@@ -307,7 +307,7 @@ Paths are relative to `Src`. `Services` is `ColloManager.Services`, `Core` is `C
   - `docs/ideas.md`, entry "Job planning": remove the step "Finishing" and renumber the remaining steps 1 to 4; `group of 5 steps` becomes `group of 4 steps`; `Jobs with parts exist already` becomes `Jobs with parts and their finishing exist already`. Everything else stays.
   - `docs/features/app-layout.md`, row of the options tab "Cello Manager": append `, [Weiterverarbeitung](jobs.md#weiterverarbeitung)` behind the link `Frist für Aufträge`.
 - **Do not:** change `docs/features/jobs.md`; the reviewer removes its marks.
-- **Run:** `dotnet build CelloManager.slnx`, then the four test commands one after the other, then `git diff b43bbe4ab6ac50ed22110afec946c04f22fb419b --stat -- "Src/*Tests*"`, `git grep -n "NotImplementedException\|CS9113" -- "Src/*.cs" ":!*Tests*"` and `git grep -n "ShowMenu" -- Src`
+- **Run:** `dotnet build CelloManager.slnx`, then the four test commands one after the other, then `git diff bd8b8f7589b672596fff475366d20cc45f43b4dd --stat -- "Src/*Tests*"`, `git grep -n "NotImplementedException\|CS9113" -- "Src/*.cs" ":!*Tests*"` and `git grep -n "ShowMenu" -- Src`
 - **Expected:** no errors; the numbers in column "After the implementation"; the three searches print nothing.
 
 ## UI checks for phase 7
@@ -351,13 +351,13 @@ Co-Authored-By: Claude Sonnet 5.6 <noreply@anthropic.com>
 
 ## Completion checklist
 
-- [ ] R31, R34, R35, R30 addition, older jobs and unusable list on the server: Services and Core tests pass unchanged (steps 1 to 3)
-- [ ] R32, R33 through HTTP and events: `JobApiTests` and `EventReconnectTests` pass unchanged (step 4)
-- [ ] R31 to R33 in the options: `JobFinishingPanelTests` and `UndoSettingsPanelTests` pass unchanged (step 5)
-- [ ] R34, R36, R37 in the dialog: `JobFinishingFormTests` pass unchanged (step 6)
-- [ ] R37 to R39 in the list: `JobFinishingListTests` and `OpenJobsTests` pass unchanged (step 7)
-- [ ] R40: no calculation and no booking added (diff review)
-- [ ] Existing migrations unchanged, model and migration match (step 2)
-- [ ] No stub left, no `RZ10012` (steps 7 and 8)
-- [ ] Changelog, ideas and app layout updated, specification left to the reviewer (step 8)
-- [ ] UI checks reported as open
+- [x] R31, R34, R35, R30 addition, older jobs and unusable list on the server: Services and Core tests pass unchanged (steps 1 to 3)
+- [x] R32, R33 through HTTP and events: `JobApiTests` and `EventReconnectTests` pass unchanged (step 4)
+- [x] R31 to R33 in the options: `JobFinishingPanelTests` and `UndoSettingsPanelTests` pass unchanged (step 5)
+- [x] R34, R36, R37 in the dialog: `JobFinishingFormTests` pass unchanged (step 6)
+- [x] R37 to R39 in the list: `JobFinishingListTests` and `OpenJobsTests` pass unchanged (step 7)
+- [x] R40: no calculation and no booking added (diff review)
+- [x] Existing migrations unchanged, model and migration match (step 2)
+- [x] No stub left, no `RZ10012` (steps 7 and 8)
+- [x] Changelog, ideas and app layout updated, specification left to the reviewer (step 8)
+- [x] UI checks reported as open

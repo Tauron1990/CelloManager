@@ -1,0 +1,34 @@
+@using Flare.Icons
+@inherits ReactiveComponentBase<JobFinishingEntryViewModel>
+
+@if(ViewModel is not null)
+{
+    <FlareStack Row Wrap Gap="FlareSpacing.Small" Align="FlareAlignItems.Start">
+        <FlareTextField Immediate AriaLabel="@Label" Style="flex: 1 1 14rem; min-width: 0"
+                        @bind-Value="ViewModel.Text" ErrorText="@ViewModel.Error"/>
+        <FlareStack Row Gap="FlareSpacing.None">
+            <CommandHelper Command="@Editor.MoveUpCommand" CommandParameter="ViewModel" Context="cParam">
+                <FlareIconButton Icon="FlareIcons.ArrowUpward" Tooltip="Nach oben" AriaLabel="@($"{ViewModel.Name} nach oben")"
+                                 OnClick="cParam.OnExecute" Disabled="@(cParam.IsDisabled || Editor.IsFirst(ViewModel))"/>
+            </CommandHelper>
+            <CommandHelper Command="@Editor.MoveDownCommand" CommandParameter="ViewModel" Context="cParam">
+                <FlareIconButton Icon="FlareIcons.ArrowDownward" Tooltip="Nach unten" AriaLabel="@($"{ViewModel.Name} nach unten")"
+                                 OnClick="cParam.OnExecute" Disabled="@(cParam.IsDisabled || Editor.IsLast(ViewModel))"/>
+            </CommandHelper>
+            <CommandHelper Command="@Editor.RemoveCommand" CommandParameter="ViewModel" Context="cParam">
+                <FlareIconButton Icon="FlareIcons.Delete" Tooltip="Entfernen" AriaLabel="@($"{ViewModel.Name} entfernen")"
+                                 OnClick="cParam.OnExecute" Disabled="cParam.IsDisabled"/>
+            </CommandHelper>
+        </FlareStack>
+    </FlareStack>
+}
+
+@code {
+    [Parameter]
+    [EditorRequired]
+    public JobFinishingViewModel Editor { get; set; } = null!;
+
+    [Parameter]
+    [EditorRequired]
+    public string Label { get; set; } = string.Empty;
+}

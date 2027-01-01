@@ -26,7 +26,7 @@ When an idea is removed, renumber the list. Remove it from the "needs" of other 
 
 ## List
 
-1. Job planning (large, group of 5 steps): plan the jobs for applying the film, which are on paper today. The user
+1. Job planning (large, group of 4 steps): plan the jobs for applying the film, which are on paper today. The user
    decided:
    - A job has a number or name, a customer, a delivery date and an urgency, shown like the colored sleeves of the paper
      slips and as a word: white is normal, yellow is quick and red is urgent. Date and urgency apply to the
@@ -37,19 +37,17 @@ When an idea is removed, renumber the list. Remove it from the "needs" of other 
    - The stock stays in whole rolls. The consumption of a part is only shown, never booked.
    - The finishing is only shown. The user estimates its duration, so no date is calculated from it.
 
-   Jobs with parts exist already, see `docs/features/jobs.md`. The remaining steps build on them.
+   Jobs with parts and their finishing exist already, see `docs/features/jobs.md`. The remaining steps build on them.
 
    Steps:
-   1. Finishing (medium): maintain a list of finishing types in the options and select several for
-      each part. Store the selected text with the part, so that old jobs stay readable when a type is removed.
-   2. Manual order (medium): move single parts, with the same order in all browsers. Open: where a
+   1. Manual order (medium): move single parts, with the same order in all browsers. Open: where a
       new urgent job goes in a list that was already ordered by hand.
-   3. Show consumption (small): show the length in meters and the approximate number of rolls for
+   2. Show consumption (small): show the length in meters and the approximate number of rolls for
       each part. The length of a roll is only known for categories with a price. The length of the sheet runs along
       the foil (`docs/features/jobs.md`, R9); open is whether to add waste.
-   4. Check stock (medium, needs Show consumption): warn when the rolls will probably not be enough for all open parts,
+   3. Check stock (medium, needs Show consumption): warn when the rolls will probably not be enough for all open parts,
       taking open orders into account.
-   5. Plan as PDF (small, needs Manual order): print the list in its order.
+   4. Plan as PDF (small, needs Manual order): print the list in its order.
 2. AI foundation (medium): connect an AI service. It must be possible to turn it off, because its use needs a permission
    for compliance reasons. Get that permission before starting on this idea or one that needs it.
 3. Delivery note scanning (large, needs the AI foundation): read foils and amounts from a photo or scan with AI and

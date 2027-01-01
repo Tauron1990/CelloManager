@@ -42,7 +42,10 @@ public static class JobMapper
             part.Width,
             part.Length,
             part.Sheets,
-            part.Completed);
+            part.Completed)
+           {
+               Finishing = new FinishingList([.. part.Finishing]),
+           };
 
     private static JobPartDb ToDatabase(JobPart part, EntityId job, int position)
         => new()
@@ -58,6 +61,7 @@ public static class JobMapper
                Width = part.Width,
                Length = part.Length,
                Sheets = part.Sheets,
+               Finishing = [.. part.Finishing.Entries],
                Completed = part.Completed,
            };
 

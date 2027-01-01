@@ -42,6 +42,7 @@ public sealed partial class EventApi : IEventApi
     private readonly ReplaySubject<FeedbackRetention> _feedbackRetention = new(1);
     private readonly ReplaySubject<JobList> _jobs = new(1);
     private readonly ReplaySubject<JobRetention> _jobRetention = new(1);
+    private readonly ReplaySubject<FinishingList> _jobFinishing = new(1);
     private readonly ReplaySubject<DatabaseCareStatus> _databaseCare = new(1);
     private readonly ReplaySubject<HttpsStatus> _httpsStatus = new(1);
     private readonly JsonSerializerOptions _json;
@@ -82,6 +83,7 @@ public sealed partial class EventApi : IEventApi
             ReadValue(connection.FeedbackRetention, _feedbackRetention),
             ReadValue(connection.Jobs, _jobs),
             ReadValue(connection.JobRetention, _jobRetention),
+            ReadValue(connection.JobFinishing, _jobFinishing),
             ReadValue(connection.DatabaseCare, _databaseCare),
             ReadValue(connection.HttpsStatus, _httpsStatus),
             connection.EventTick.Select(_ => (Action)(() => { })),
@@ -127,7 +129,7 @@ public sealed partial class EventApi : IEventApi
 
     public IObservable<JobRetention> JobRetention => _jobRetention.AsObservable();
 
-    public IObservable<FinishingList> JobFinishing => throw new NotImplementedException();
+    public IObservable<FinishingList> JobFinishing => _jobFinishing.AsObservable();
 
     public IObservable<DatabaseCareStatus> DatabaseCare => _databaseCare.AsObservable();
 

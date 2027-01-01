@@ -182,3 +182,9 @@ main.flare-layout-content--fill > .flare-layout__content-frame {
         gap: 0;
     }
 }
+
+/* Flare gives a field one fixed height, so the chips of a longer selection would leave it. */
+.flare-multiselect .flare-multiselect__control {
+    height: auto;
+    min-height: var(--_flare-input-height);
+}
