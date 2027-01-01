@@ -11,6 +11,7 @@ using ColloManager.Services.Logic.Foil.Orders;
 using ColloManager.Services.Logic.Foil.SpoolManager;
 using ColloManager.Services.Logic.Foil.StockHistory;
 using ColloManager.Services.Logic.Https;
+using ColloManager.Services.Logic.Jobs;
 using ColloManager.Services.Logic.Logging;
 using ColloManager.Services.Logic.Mails;
 using ColloManager.Services.Logic.Updates;
@@ -57,6 +58,11 @@ namespace ColloManager.Services;
 [JsonSerializable(typeof(FeedbackSubmission))]
 [JsonSerializable(typeof(FeedbackUpdateRequest))]
 [JsonSerializable(typeof(Change<FeedbackEntry, EntityId>[]))]
+[JsonSerializable(typeof(JobList))]
+[JsonSerializable(typeof(CompletedJobs))]
+[JsonSerializable(typeof(SaveJobRequest))]
+[JsonSerializable(typeof(JobResult))]
+[JsonSerializable(typeof(JobRetention))]
 [JsonSerializable(typeof(UpdateStatus))]
 [JsonSerializable(typeof(HttpsStatus))]
 [JsonSerializable(typeof(HttpsInput))]

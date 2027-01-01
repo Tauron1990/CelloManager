@@ -4,6 +4,7 @@ using ColloManager.Services.Logic.Feedback;
 using ColloManager.Services.Logic.Foil.Orders;
 using ColloManager.Services.Logic.Foil.StockHistory;
 using ColloManager.Services.Logic.Https;
+using ColloManager.Services.Logic.Jobs;
 using ColloManager.Services.Logic.Logging;
 using ColloManager.Services.Logic.Mails;
 using ColloManager.Services.Logic.Updates;
@@ -42,6 +43,11 @@ public interface IEventApi
     IObservable<IChangeSet<FeedbackEntry, EntityId>> Feedback { get; }
 
     IObservable<FeedbackRetention> FeedbackRetention { get; }
+
+    /// <summary>The open jobs. They stay unchanged while the connection is lost.</summary>
+    IObservable<JobList> Jobs { get; }
+
+    IObservable<JobRetention> JobRetention { get; }
 
     IObservable<DatabaseCareStatus> DatabaseCare { get; }
 

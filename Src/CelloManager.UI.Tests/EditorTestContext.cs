@@ -16,6 +16,7 @@ using ColloManager.Services.Logic.Foil.SpoolManager;
 using ColloManager.Services.Logic.Foil.SpoolPriceManager;
 using ColloManager.Services.Logic.Foil.StockHistory;
 using ColloManager.Services.Logic.Https;
+using ColloManager.Services.Logic.Jobs;
 using ColloManager.Services.Logic.Logging;
 using ColloManager.Services.Logic.Mails;
 using ColloManager.Services.Logic.Updates;
@@ -54,6 +55,7 @@ public abstract class EditorTestContext : BunitContext
         Services.AddSingleton<IDocumentManager>(new FakeDocumentManager());
         Services.AddSingleton<IUpdateManager>(Updates);
         Services.AddSingleton<IFeedbackManager>(Feedback);
+        Services.AddSingleton<IJobManager>(Jobs);
         Services.AddSingleton<IDatabaseCareManager>(Care);
         Services.AddSingleton<IHttpsManager>(Https);
         CelloManagerUI.Register(Services);
@@ -90,6 +92,8 @@ public abstract class EditorTestContext : BunitContext
 
     private protected FakeFeedbackManager Feedback { get; } = new();
 
+    private protected FakeJobManager Jobs { get; } = new();
+
     private protected FakeBrowserFeatures Browser { get; } = new();
 
     protected ErrorDispatcher Dispatcher => Services.GetRequiredService<ErrorDispatcher>();
@@ -107,6 +111,7 @@ public abstract class EditorTestContext : BunitContext
         MailTemplates.Dispose();
         Updates.Dispose();
         Feedback.Dispose();
+        Jobs.Dispose();
         Care.Dispose();
         Https.Dispose();
         CultureInfo.CurrentCulture = _previousCulture;

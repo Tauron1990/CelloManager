@@ -18,6 +18,7 @@ using ColloManager.Services.Logic.Feedback;
 using ColloManager.Services.Logic.Foil.Orders;
 using ColloManager.Services.Logic.Foil.SpoolManager;
 using ColloManager.Services.Logic.Https;
+using ColloManager.Services.Logic.Jobs;
 using ColloManager.Services.Logic.Logging;
 using ColloManager.Services.Logic.Mails;
 using ColloManager.Services.Serialization;
@@ -200,6 +201,29 @@ public sealed class EventReconnectTests
 
         Assert.Equal([first, second], early);
         Assert.Equal([second], late);
+    }
+
+    /// <summary>The list stays visible during an interruption, and an empty one replaces it afterwards.</summary>
+    [Fact]
+    public async Task Jobs_StayUntilTheNextListArrives()
+    {
+        using Fixture fixture = new();
+        List<JobList> early = [];
+        List<JobList> late = [];
+        JobPart part = new(EntityId.CreateNew(), null, First.Name, First.Category, 1, 70m, 100m, 1);
+        JobList first = new([new Job(EntityId.CreateNew(), EntityId.CreateNew(), "4711", null, new DateOnly(2027, 1, 8), JobUrgency.Rush, [part])], EntityId.CreateNew());
+        using IDisposable earlySubscription = fixture.Api.Jobs.Subscribe(early.Add);
+        fixture.Connection.Send(SsEventNames.Jobs, first);
+
+        await fixture.Interrupt();
+        fixture.Scheduler.AdvanceBy(TimeSpan.FromSeconds(1));
+        fixture.Connection.Send(SsEventNames.SpoolAmount, (SpoolAmount)1);
+        Assert.Equal("4711", Assert.Single(Assert.Single(early).Open).Name);
+        fixture.Connection.Send(SsEventNames.Jobs, new JobList([], first.CompletedVersion));
+        using IDisposable lateSubscription = fixture.Api.Jobs.Subscribe(late.Add);
+
+        Assert.Equal([1, 0], early.Select(list => list.Open.Count));
+        Assert.Empty(Assert.Single(late).Open);
     }
 
     /// <summary>Feedback that was deleted while the connection was lost must disappear.</summary>
@@ -393,7 +417,7 @@ public sealed class EventReconnectTests
             SsEventNames.CurrentSpools, SsEventNames.KnownSpools, SsEventNames.SpoolAmount, SsEventNames.CompledPrice,
             SsEventNames.CanOrder, SsEventNames.Orders, SsEventNames.ServerLog, SsEventNames.OrderMailSettings, SsEventNames.OrderLevelSettings,
             SsEventNames.MailTemplates, SsEventNames.UpdateStatus, SsEventNames.StockHistoryFoils, SsEventNames.UndoSettings,
-            SsEventNames.Feedback, SsEventNames.FeedbackRetention, SsEventNames.DatabaseCare, SsEventNames.HttpsStatus, nameof(EventTick),
+            SsEventNames.Feedback, SsEventNames.FeedbackRetention, SsEventNames.Jobs, SsEventNames.JobRetention, SsEventNames.DatabaseCare, SsEventNames.HttpsStatus, nameof(EventTick),
         ];
 
         private readonly HashSet<DateTimeOffset> _failures = [];
@@ -437,6 +461,10 @@ public sealed class EventReconnectTests
         public IObservable<string> Feedback => Open(SsEventNames.Feedback);
 
         public IObservable<string> FeedbackRetention => Open(SsEventNames.FeedbackRetention);
+
+        public IObservable<string> Jobs => Open(SsEventNames.Jobs);
+
+        public IObservable<string> JobRetention => Open(SsEventNames.JobRetention);
 
         public IObservable<string> DatabaseCare => Open(SsEventNames.DatabaseCare);
 

@@ -55,7 +55,7 @@ public sealed class FeedbackMigrationTests
         await using SpoolDataBase context = CreateContext(connection);
 
         Assert.False(context.Database.HasPendingModelChanges());
-        Assert.EndsWith("_AddFeedback", context.Database.GetMigrations().Last(), StringComparison.Ordinal);
+        Assert.Contains(context.Database.GetMigrations(), migration => migration.EndsWith("_AddFeedback", StringComparison.Ordinal));
     }
 
     private static Task<string> ReadOldTables(SqliteConnection connection)
