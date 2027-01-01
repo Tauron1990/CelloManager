@@ -43,6 +43,17 @@ public sealed class StockCorrectionPageTests : EditorTestContext
     }
 
     [Fact]
+    public async Task BrowserSelectsTheCountOnFocus()
+    {
+        AddFoils(Matt50, Matt70);
+
+        IRenderedComponent<Correction> page = Render<Correction>();
+
+        page.WaitForAssertion(() => Assert.NotEmpty(page.FindAll("input[type=number]")));
+        await SelectOnFocusAssert.BrowserSelects(JSInterop, page.FindAll("input[type=number]"), 2);
+    }
+
+    [Fact]
     public async Task AllDifferencesOfAllCategoriesAreBookedTogether()
     {
         IRenderedComponent<Correction> page = Open(Matt50, Matt100, Gloss60, Matt70);

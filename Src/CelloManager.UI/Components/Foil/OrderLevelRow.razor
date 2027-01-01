@@ -4,9 +4,9 @@
 {
     <FlareStack Row StretchFirst>
         <FlareStack Row StretchItems Align="FlareAlignItems.End">
-            <FlareNumericField TValue="int?" Label="Ab Bedarf" Required Immediate SelectAllOnFocus Disabled="ViewModel.IsFixed"
+            <FlareNumericField TValue="int?" Label="Ab Bedarf" Required Immediate InputAttributes="FieldAttributes.SelectOnFocus" Disabled="ViewModel.IsFixed"
                                @bind-Value="ViewModel.MinNeed" ErrorText="@ViewModel.MinNeedError" HelperText="@ReserveLine(ViewModel.MissingError)"/>
-            <FlareNumericField TValue="int?" Label="Bestellen ab fehlenden" Required Immediate SelectAllOnFocus
+            <FlareNumericField TValue="int?" Label="Bestellen ab fehlenden" Required Immediate InputAttributes="FieldAttributes.SelectOnFocus"
                                @bind-Value="ViewModel.Missing" ErrorText="@ViewModel.MissingError" HelperText="@ReserveLine(ViewModel.MinNeedError)"/>
         </FlareStack>
         @RemoveContent

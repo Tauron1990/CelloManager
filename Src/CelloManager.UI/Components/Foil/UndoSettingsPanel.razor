@@ -8,7 +8,7 @@
             Ein „+“ kurz nach einem „−“ derselben Folie nimmt die Entnahme zurück, statt neue Ware zu buchen. Umgekehrt nimmt „−“ ein „+“ zurück.
         </FlareText>
         <FlareNumericField TValue="int?" Label="Gegenklick gilt als Rücknahme innerhalb von" Suffix="Minuten" HelperText="0 = nie"
-                           Required Immediate SelectAllOnFocus Disabled="!ViewModel.IsLoaded" @bind-Value="ViewModel.Minutes" ErrorText="@ViewModel.Error"/>
+                           Required Immediate InputAttributes="FieldAttributes.SelectOnFocus" Disabled="!ViewModel.IsLoaded" @bind-Value="ViewModel.Minutes" ErrorText="@ViewModel.Error"/>
         @if(ViewModel.Rejection is not null)
         {
             <FlareAlert Severity="AlertSeverity.Error">@ViewModel.Rejection</FlareAlert>

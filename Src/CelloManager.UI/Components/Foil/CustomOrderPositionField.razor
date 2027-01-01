@@ -2,6 +2,6 @@
 
 @if(ViewModel is not null)
 {
-    <FlareNumericField TValue="int?" Label="@ViewModel.Title" Required Immediate SelectAllOnFocus
+    <FlareNumericField TValue="int?" Label="@ViewModel.Title" Required Immediate InputAttributes="FieldAttributes.SelectOnFocus"
                        @bind-Value="ViewModel.Amount" ErrorText="@ViewModel.AmountError"/>
 }

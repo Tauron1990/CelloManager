@@ -336,6 +336,16 @@ public sealed class CustomOrderTests : OrderTestContext
     }
 
     [Fact]
+    public async Task BrowserSelectsTheAmountOfAPositionOnFocus()
+    {
+        IRenderedComponent<OrdersPage> page = await OpenDialog();
+        await AddKnown(page, "Matt 50", "3");
+        await AddKnown(page, "Matt 70", "4");
+
+        await SelectOnFocusAssert.BrowserSelects(JSInterop, PositionLabels(page).Select(label => Field(page, label)), 2);
+    }
+
+    [Fact]
     public async Task AdoptingTheNeedKeepsTheEnteredAmounts()
     {
         Orders.CanPlaceOrder.OnNext(true);
