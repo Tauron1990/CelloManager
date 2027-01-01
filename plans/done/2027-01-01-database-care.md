@@ -1047,9 +1047,7 @@ Facts marked with *verified* were observed by the planner with EverTask 4.0.0, S
 - **Run:** `dotnet test --project Src/CelloManager.UI.Tests`
 - **Expected:** 532 passed; the build shows no warning `RZ10012`.
 
-### [ ] Step 7: Update the documentation and check everything
-
-Everything is done except the change of `AGENTS.md`, which waits for the approval of the user.
+### [x] Step 7: Update the documentation and check everything
 
 - **Files:** `CHANGELOG.md`, `AGENTS.md`, `docs/service-specification.md`, `Src/CelloManager.UI.Hosting/README.md` (modify)
 - **Change:**
