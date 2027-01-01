@@ -1,4 +1,5 @@
-﻿using ColloManager.Services.Data;
+﻿using System.Collections.Immutable;
+using ColloManager.Services.Data;
 using DynamicData;
 
 namespace ColloManager.Services.Logic.Foil.SpoolManager;
@@ -22,4 +23,10 @@ public interface ISpoolManager
     Task RunDecrement(SpoolData model);
 
     Task RunIncrement(SpoolData model);
+
+    /// <summary>Puts one withdrawn spool back into the stock. Does nothing without a recorded consumption.</summary>
+    Task RunReturn(SpoolData model);
+
+    /// <summary>Books all corrections together. Returns false and books nothing if one of the foils no longer exists.</summary>
+    Task<bool> CorrectStock(ImmutableList<StockCorrection> corrections);
 }

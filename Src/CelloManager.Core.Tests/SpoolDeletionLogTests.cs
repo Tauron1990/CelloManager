@@ -33,7 +33,7 @@ public sealed class SpoolDeletionLogTests
             using SpoolRepository repository = new(new ErrorDispatcher(NullLoggerFactory.Instance), operations, NullLogger<SpoolRepository>.Instance);
             await repository.Init();
             MessageLogger logger = new();
-            SpoolManager manager = new(repository, new ImportFileResolver(), logger);
+            SpoolManager manager = new(repository, new FixedStockHistory(), new ImportFileResolver(), logger);
             SpoolData spool = SpoolData.New("50", "Matt", 2, 5);
 
             Assert.False(await manager.Delete(spool.Id));

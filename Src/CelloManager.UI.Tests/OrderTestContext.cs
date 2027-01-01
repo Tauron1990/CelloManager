@@ -9,6 +9,7 @@ using ColloManager.Services.Logic.Foil.Documents;
 using ColloManager.Services.Logic.Foil.Orders;
 using ColloManager.Services.Logic.Foil.SpoolManager;
 using ColloManager.Services.Logic.Foil.SpoolPriceManager;
+using ColloManager.Services.Logic.Foil.StockHistory;
 using ColloManager.Services.Logic.Updates;
 using Flare.Extensions;
 using Flare.Theme.MaterialDesign3Expressive;
@@ -24,6 +25,7 @@ public abstract class OrderTestContext : BunitContext
 {
     private readonly CultureInfo _previousCulture = CultureInfo.CurrentCulture;
     private readonly FakeSpoolPriceManager _prices = new();
+    private readonly FakeStockHistoryManager _stockHistory = new();
     private readonly FakeUpdateManager _updates = new();
 
     protected OrderTestContext()
@@ -37,6 +39,7 @@ public abstract class OrderTestContext : BunitContext
         Services.AddSingleton<ISpoolPriceManager>(_prices);
         Services.AddSingleton<IOrderManager>(Orders);
         Services.AddSingleton<IOrderMailManager>(Mails);
+        Services.AddSingleton<IStockHistoryManager>(_stockHistory);
         Services.AddSingleton<IDocumentManager>(Documents);
         Services.AddSingleton<IUpdateManager>(_updates);
         CelloManagerUI.Register(Services);
@@ -58,6 +61,7 @@ public abstract class OrderTestContext : BunitContext
         Orders.Dispose();
         Mails.Dispose();
         _prices.Dispose();
+        _stockHistory.Dispose();
         _updates.Dispose();
         CultureInfo.CurrentCulture = _previousCulture;
     }

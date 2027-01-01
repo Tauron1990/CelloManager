@@ -12,6 +12,7 @@ using ColloManager.Services.Logic.Foil.ImportFiles;
 using ColloManager.Services.Logic.Foil.Orders;
 using ColloManager.Services.Logic.Foil.SpoolManager;
 using ColloManager.Services.Logic.Foil.SpoolPriceManager;
+using ColloManager.Services.Logic.Foil.StockHistory;
 using ColloManager.Services.Logic.Logging;
 using ColloManager.Services.Logic.Mails;
 using ColloManager.Services.Logic.Updates;
@@ -45,11 +46,13 @@ public abstract class EditorTestContext : BunitContext
         Services.AddSingleton<IOrderManager>(Orders);
         Services.AddSingleton<IOrderMailManager>(Mails);
         Services.AddSingleton<IOrderLevelManager>(Levels);
+        Services.AddSingleton<IStockHistoryManager>(StockHistory);
         Services.AddSingleton<IMailTemplateManager>(MailTemplates);
         Services.AddSingleton<IDocumentManager>(new FakeDocumentManager());
         Services.AddSingleton<IUpdateManager>(Updates);
         CelloManagerUI.Register(Services);
         Services.AddSingleton<IPageReloader>(Reloader);
+        Services.AddSingleton<IBrowserTimeZone>(new FakeBrowserTimeZone());
     }
 
     private protected FakeSpoolManager Spools { get; } = new();
@@ -65,6 +68,8 @@ public abstract class EditorTestContext : BunitContext
     private protected FakeOrderMailManager Mails { get; } = new();
 
     private protected FakeOrderLevelManager Levels { get; } = new();
+
+    private protected FakeStockHistoryManager StockHistory { get; } = new();
 
     private protected FakeMailTemplateManager MailTemplates { get; } = new();
 
@@ -83,6 +88,7 @@ public abstract class EditorTestContext : BunitContext
         Orders.Dispose();
         Mails.Dispose();
         Levels.Dispose();
+        StockHistory.Dispose();
         MailTemplates.Dispose();
         Updates.Dispose();
         CultureInfo.CurrentCulture = _previousCulture;

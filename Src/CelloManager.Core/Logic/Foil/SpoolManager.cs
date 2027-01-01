@@ -1,4 +1,5 @@
-﻿using System.Globalization;
+﻿using System.Collections.Immutable;
+using System.Globalization;
 using System.Text.Json;
 using CelloManager.Core.Comp;
 using CelloManager.Core.Comp.OldData;
@@ -6,6 +7,7 @@ using CelloManager.Core.Data;
 using ColloManager.Services;
 using ColloManager.Services.Data;
 using ColloManager.Services.Logic.Foil.SpoolManager;
+using ColloManager.Services.Logic.Foil.StockHistory;
 using DynamicData;
 using DynamicData.Alias;
 using DynamicData.Kernel;
@@ -21,7 +23,7 @@ public sealed class SpoolManager : ISpoolManager
     private readonly ILogger<SpoolManager> _logger;
     private readonly SpoolRepository _repository;
 
-    public SpoolManager(SpoolRepository repository, ImportFileResolver importFiles, ILogger<SpoolManager> logger)
+    public SpoolManager(SpoolRepository repository, IStockHistoryManager stockHistory, ImportFileResolver importFiles, ILogger<SpoolManager> logger)
     {
         _repository = repository;
         _importFiles = importFiles;
@@ -102,7 +104,7 @@ public sealed class SpoolManager : ISpoolManager
         bool isRename = SpoolData.CreateId(name ?? old.Name, category ?? old.Category) != old.Id;
 
         // An update is a delivery to the warehouse: a spool that no longer exists is created again on purpose.
-        bool updated = await _repository.ChangeSpool(old.Id, current =>
+        bool updated = await _repository.ChangeSpool(old.Id, StockMovementKind.Correction, current =>
                                                              {
                                                                  SpoolAmount newAmount = current.HasValue ? ApplyDifference(current.Value.Amount, old.Amount, amount) : amount;
                                                                  if(!isRename)
@@ -205,12 +207,18 @@ public sealed class SpoolManager : ISpoolManager
     public Task RunDecrement(SpoolData model)
         => _repository.ChangeSpool(
             model.Id,
+            StockMovementKind.Withdrawal,
             current => current.HasValue && current.Value.Amount.CanDecrement ? current.Value with { Amount = current.Value.Amount - 1 } : null);
 
     public Task RunIncrement(SpoolData model)
         => _repository.ChangeSpool(
             model.Id,
+            StockMovementKind.Receipt,
             current => current.HasValue && current.Value.Amount.CanIncrement ? current.Value with { Amount = current.Value.Amount + 1 } : null);
+
+    public Task RunReturn(SpoolData model) => throw new NotImplementedException();
+
+    public Task<bool> CorrectStock(ImmutableList<StockCorrection> corrections) => throw new NotImplementedException();
 
     // The client may have edited an outdated amount. Booking only its difference keeps the changes made in the meantime.
     private static SpoolAmount ApplyDifference(SpoolAmount current, SpoolAmount old, SpoolAmount requested)
@@ -336,5 +344,5 @@ public sealed class SpoolManager : ISpoolManager
     }
 
     private Task<bool> TryAdd(SpoolData data)
-        => _repository.ChangeSpool(data.Id, current => current.HasValue ? null : data);
+        => _repository.ChangeSpool(data.Id, StockMovementKind.InitialStock, current => current.HasValue ? null : data);
 }

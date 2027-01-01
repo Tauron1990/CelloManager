@@ -8,6 +8,7 @@ using CelloManager.Core.Data.Converter;
 using CelloManager.Data;
 using ColloManager.Services;
 using ColloManager.Services.Data;
+using ColloManager.Services.Logic.Foil.StockHistory;
 using DynamicData;
 using DynamicData.Kernel;
 using Microsoft.EntityFrameworkCore;
@@ -21,7 +22,7 @@ using SQLitePCL;
 namespace CelloManager.Core.Data;
 
 [Disposable]
-public sealed partial class SpoolRepository([FromKeyedServices(BackEndExtensions.ServiceKey)] ErrorDispatcher errorDispatcher, DataOperationManager manager, ILogger<SpoolRepository> logger) : IDisposable
+public sealed partial class SpoolRepository([FromKeyedServices(BackEndExtensions.ServiceKey)] ErrorDispatcher errorDispatcher, DataOperationManager manager, ILogger<SpoolRepository> logger, TimeProvider? timeProvider = null) : IDisposable
 {
     [Dispose] private readonly SemaphoreSlim _mutationGate = new(1, 1);
     private readonly IOperatorProvider<PendingOrder> _orderOperator = manager.CreateOperations<PendingOrder, PendingOrderDb>(errorDispatcher, sdb => sdb.Orders, order => order.ToDatabase());
@@ -92,7 +93,7 @@ public sealed partial class SpoolRepository([FromKeyedServices(BackEndExtensions
     ///     The callback runs inside the mutation gate and must not call mutating repository methods, which would deadlock.
     ///     It receives the stored spool, if any, and returns the new state, or null to change nothing.
     /// </remarks>
-    public async Task<bool> ChangeSpool(EntityId id, Func<Optional<SpoolData>, SpoolData?> change)
+    public async Task<bool> ChangeSpool(EntityId id, StockMovementKind kind, Func<Optional<SpoolData>, SpoolData?> change)
     {
         await _mutationGate.WaitAsync().ConfigureAwait(false);
         try

@@ -7,6 +7,7 @@ using ColloManager.Services.Logic.Foil.ImportFiles;
 using ColloManager.Services.Logic.Foil.Orders;
 using ColloManager.Services.Logic.Foil.SpoolManager;
 using ColloManager.Services.Logic.Foil.SpoolPriceManager;
+using ColloManager.Services.Logic.Foil.StockHistory;
 using ColloManager.Services.Logic.Logging;
 using ColloManager.Services.Logic.Mails;
 using Microsoft.Extensions.DependencyInjection;
@@ -25,6 +26,7 @@ public static class LogicModule
            .AddSingleton<IImportFileManager, ImportFileManager>()
            .AddSingleton<IOrderManager, OrderManager>()
            .AddSingleton<IOrderLevelManager, OrderLevelManager>()
+           .AddSingleton<IStockHistoryManager, StockHistoryManager>()
            .AddSingleton<IOrderMailManager, OrderMailManager>()
            .AddSingleton<IMailTemplateManager, MailTemplateManager>()
            .AddSingleton<IDocumentManager, DocumentManager>()
