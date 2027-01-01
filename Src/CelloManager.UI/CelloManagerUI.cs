@@ -4,12 +4,14 @@ using CelloManager.UI.ViewModels.Databases;
 using CelloManager.UI.ViewModels.Feedback;
 using CelloManager.UI.ViewModels.Foil;
 using CelloManager.UI.ViewModels.Https;
+using CelloManager.UI.ViewModels.Jobs;
 using CelloManager.UI.ViewModels.Logging;
 using CelloManager.UI.ViewModels.Mails;
 using CelloManager.UI.ViewModels.Theme;
 using CelloManager.UI.ViewModels.Updates;
 using Microsoft.AspNetCore.Components;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.DependencyInjection.Extensions;
 using ReactiveUI.Reactive.Builder;
 
 namespace CelloManager.UI;
@@ -50,6 +52,9 @@ public static class CelloManagerUI
         collection.AddScoped<FeedbackMenuViewModel>();
         collection.AddScoped<FeedbackListViewModel>();
         collection.AddScoped<FeedbackRetentionViewModel>();
+        collection.AddScoped<JobsViewModel>();
+        collection.AddScoped<CompletedJobsViewModel>();
+        collection.AddScoped<JobRetentionViewModel>();
         collection.AddScoped<DatabaseCareViewModel>();
         collection.AddScoped<HttpsViewModel>();
         collection.AddScoped<HttpsNoticeViewModel>();
@@ -58,6 +63,9 @@ public static class CelloManagerUI
         collection.AddScoped<IPageReloader, PageReloader>();
         collection.AddScoped<IBrowserTimeZone, BrowserTimeZone>();
         collection.AddScoped<IBrowserFeatures, BrowserFeatures>();
+
+        // The browser has none.
+        collection.TryAddSingleton(TimeProvider.System);
     }
 
     private static IReactiveUIInstance SetupReactiveUI()

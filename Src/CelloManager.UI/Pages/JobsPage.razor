@@ -1,5 +1,43 @@
 @page "/jobs"
+@inherits ReactiveInjectableComponentBase<JobsViewModel>
+
+<InAppPageTitle Title="Aufträge"/>
+
+@if(ViewModel is not null)
+{
+    <FlareStack>
+        <FlareStack Row Justify="FlareJustifyContent.Center">
+            <CommandHelper Command="@ViewModel.CreateCommand" Context="cParam">
+                <FlareButton Variant="ButtonVariant.Filled" OnClick="cParam.OnExecute" Disabled="cParam.IsDisabled">
+                    Neuer Auftrag
+                </FlareButton>
+            </CommandHelper>
+        </FlareStack>
+        <FlareTabs>
+            <FlareTab Key="open" Label="Offen">
+                <OpenJobsPanel ViewModel="ViewModel"/>
+            </FlareTab>
+            <FlareTab Key="completed" Label="Abgeschlossen">
+                <CompletedJobsPanel ViewModel="ViewModel.Completed" Actions="ViewModel"/>
+            </FlareTab>
+        </FlareTabs>
+    </FlareStack>
+    <JobDialogs ViewModel="ViewModel"/>
+}
 
 @code {
-    protected override void OnInitialized() => throw new NotImplementedException();
+    private IDisposable? _session;
+
+    protected override void OnInitialized()
+    {
+        _session = ViewModel?.Open();
+        base.OnInitialized();
+    }
+
+    protected override void Dispose(bool disposing)
+    {
+        // The view model outlives the page.
+        if(disposing) _session?.Dispose();
+        base.Dispose(disposing);
+    }
 }

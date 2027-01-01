@@ -135,7 +135,7 @@ Paths are relative to `Src`. `Services` is `ColloManager.Services`, `Core` is `C
 
 ## Steps
 
-### [ ] Step 1: Complete the contracts
+### [x] Step 1: Complete the contracts
 
 - **Files:** in `Services/Logic/Jobs/` `Job.cs`, `JobPart.cs`, `JobResult.cs`, `JobRetention.cs`, `JobRules.cs`, `SaveJobRequest.cs` (modify)
 - **Follow the pattern in:** `Services/Logic/Feedback/FeedbackRules.cs`, `FeedbackRetention.cs`
@@ -174,7 +174,7 @@ Paths are relative to `Src`. `Services` is `ColloManager.Services`, `Core` is `C
 - **Run:** `dotnet test --project Src/ColloManager.Services.Tests`
 - **Expected:** 300 passed.
 
-### [ ] Step 2: Create the tables
+### [x] Step 2: Create the tables
 
 - **Files:** `Data/JobDb.cs`, `Data/JobPartDb.cs`, the migration (create), `Data/SpoolDataBase.cs` (modify)
 - **Read first:** `Src/CelloManager.Data/FeedbackDb.cs`, the migration `*_AddFeedback.cs` and its designer file
@@ -254,7 +254,7 @@ Paths are relative to `Src`. `Services` is `ColloManager.Services`, `Core` is `C
 - **Run:** `dotnet ef migrations has-pending-model-changes` in `Src/CelloManager.Data`, then `dotnet test --project Src/CelloManager.Core.Tests`
 - **Expected:** no changes since the last migration; 41 tests fail, all in `CelloManager.Core.Tests.Jobs`; `JobMigrationTests.ModelMatchesTheMigrations` passes.
 
-### [ ] Step 3: Store, check and delete jobs
+### [x] Step 3: Store, check and delete jobs
 
 - **Files:** `Core/Data/Converter/JobMapper.cs`, `Core/Data/JobStore.cs` (create); `Core/Data/SpoolRepository.cs`, `Core/Logic/LogicModule.cs`; in `Core/Logic/Jobs/` `JobRetentionStore.cs`, `JobManager.cs`, `JobCleanUp.cs` (modify)
 - **Read first:** `Core/Data/StockLedger.cs`, `Data/DataOperationManager.cs`, `Data/DatabaseWorkitem.cs`, in `Core/Logic/Feedback/` `FeedbackRetentionStore.cs`, `FeedbackCleanUp.cs`, `FeedbackManager.cs`
@@ -597,7 +597,7 @@ Paths are relative to `Src`. `Services` is `ColloManager.Services`, `Core` is `C
 - **Run:** `dotnet test --project Src/CelloManager.Core.Tests`
 - **Expected:** 779 passed, 8 skipped.
 
-### [ ] Step 4: Delete expired jobs daily
+### [x] Step 4: Delete expired jobs daily
 
 - **File:** `Core/Tasks/CleanUpExpiredDataTaskHandler.cs` (modify)
 - **Change:** add the constructor parameter `JobCleanUp jobCleanUp` after `feedbackCleanUp`. Replace the `try`/`catch` in `Handle` by the code below; the waiting before and `databaseCare.RunNightly()` after it stay.
@@ -628,7 +628,7 @@ Paths are relative to `Src`. `Services` is `ColloManager.Services`, `Core` is `C
 - **Run:** `dotnet test --project Src/CelloManager.UI.Hosting/CelloManager.UI.Hosting.Tests`
 - **Expected:** 18 tests fail: 15 in `JobApiTests`, 3 in `EventReconnectTests`. `NightlyJobCleanUpTests` pass.
 
-### [ ] Step 5: Connect the browser
+### [x] Step 5: Connect the browser
 
 - **Files:** `Host/Services/JobManagerApi.cs` (create); `Host/Program.cs`, `Host/Services/EventsApiHelper.cs`; in `Client/Core/` `EventApi.cs`, `JobManagerApi.cs`, `ClientCoreConfig.cs` (modify)
 - **Follow the pattern in:** `Host/Services/OrderLevelManagerApi.cs` and `FeedbackManagerApi.cs`; `Client/Core/FeedbackManagerApi.cs`
@@ -651,7 +651,7 @@ Paths are relative to `Src`. `Services` is `ColloManager.Services`, `Core` is `C
 - **Run:** `dotnet test --project Src/CelloManager.UI.Hosting/CelloManager.UI.Hosting.Tests`
 - **Expected:** 481 passed.
 
-### [ ] Step 6: Prepare the view models of the page
+### [x] Step 6: Prepare the view models of the page
 
 - **Files:** in `UI/ViewModels/Jobs/` `JobTexts.cs`, `JobFoils.cs`, `JobRowModel.cs`, `JobPartEditorViewModel.cs`, `JobEditorViewModel.cs`, `CompletedJobsViewModel.cs`, `JobsViewModel.cs` (create); `UI/CelloManagerUI.cs` (modify)
 - **Read first:** in `UI/ViewModels/` `ViewModelBase.cs`, `Foil/FoilOption.cs`, `Foil/CustomOrderViewModel.cs`, `Feedback/FeedbackListViewModel.cs`, `Feedback/FeedbackEditorViewModel.cs`; `UI/IBrowserTimeZone.cs`; `Services/ReadySpoolSorter.cs`
@@ -796,7 +796,7 @@ Paths are relative to `Src`. `Services` is `ColloManager.Services`, `Core` is `C
 - **Run:** `dotnet test --project Src/CelloManager.UI.Tests`
 - **Expected:** the build succeeds without errors; 66 tests fail as before.
 
-### [ ] Step 7: Build the page
+### [x] Step 7: Build the page
 
 - **Files:** in `UI/Components/Jobs/` all components of the scope except `JobRetentionPanel.razor` (create); `UI/Pages/JobsPage.razor`, `UI/_Imports.razor`, `UI/Layout/MainLayout.razor`, `Client/wwwroot/client.css` (modify)
 - **Read first:** `UI/Pages/FeedbackPage.razor`, `UI/Components/Feedback/FeedbackDialogs.razor`, `FeedbackCards.razor`, `UI/Components/CommandHelper.razor`; `UI/Components/Foil/StockHistoryPanel.razor` (`FlareDataGrid`), `CustomOrderForm.razor` (`FlareSelect`)
@@ -869,7 +869,7 @@ Paths are relative to `Src`. `Services` is `ColloManager.Services`, `Core` is `C
 - **Run:** `dotnet test --project Src/CelloManager.UI.Tests`
 - **Expected:** no warning `RZ10012`; 11 tests fail: 10 in `JobRetentionPanelTests` and `UndoSettingsPanelTests.FrameStandsBetweenOrderLevelsAndOrderMail`.
 
-### [ ] Step 8: Set the retention time in the options
+### [x] Step 8: Set the retention time in the options
 
 - **Files:** `UI/ViewModels/Jobs/JobRetentionViewModel.cs`, `UI/Components/Jobs/JobRetentionPanel.razor` (create); `UI/CelloManagerUI.cs`, `UI/Pages/Options.razor` (modify)
 - **Follow the pattern in:** `UI/ViewModels/Feedback/FeedbackRetentionViewModel.cs`, `UI/Components/Feedback/FeedbackRetentionPanel.razor`
@@ -878,7 +878,7 @@ Paths are relative to `Src`. `Services` is `ColloManager.Services`, `Core` is `C
 - **Run:** `dotnet test --project Src/CelloManager.UI.Tests`
 - **Expected:** 618 passed.
 
-### [ ] Step 9: Update the documentation and check everything
+### [x] Step 9: Update the documentation and check everything
 
 - **Files:** `CHANGELOG.md`, `AGENTS.md`, `docs/service-specification.md`, `docs/ideas.md`, in `docs/features/` `app-layout.md`, `foil-editor.md`, `feedback.md`, `database-care.md` (modify)
 - **Change**, German in `CHANGELOG.md` and `docs/features`, otherwise English:
@@ -938,12 +938,12 @@ Co-Authored-By: Claude Sonnet 5.6 <noreply@anthropic.com>
 
 ## Completion checklist
 
-- [ ] R1, R2, R4 to R6, R8 to R14, R18 to R30 and the older database on the server: Services and Core tests pass unchanged (steps 1 to 3)
-- [ ] R27: `NightlyJobCleanUpTests` pass unchanged (step 4)
-- [ ] R11, R17, R29 through HTTP: `JobApiTests` and `EventReconnectTests` pass unchanged (step 5)
-- [ ] The page and the user interface of R1 to R24 and R30: `OpenJobsTests`, `CompletedJobsTests` and `JobFormTests` pass unchanged (steps 6 and 7)
-- [ ] The user interface of R25, R28, R29: `JobRetentionPanelTests` and `UndoSettingsPanelTests` pass unchanged (step 8)
-- [ ] Existing migrations unchanged, model and migration match (step 2)
-- [ ] No stub left, no `RZ10012` (step 9)
-- [ ] Changelog and documentation updated, status left to the reviewer (step 9)
-- [ ] UI checks reported as open
+- [x] R1, R2, R4 to R6, R8 to R14, R18 to R30 and the older database on the server: Services and Core tests pass unchanged (steps 1 to 3)
+- [x] R27: `NightlyJobCleanUpTests` pass unchanged (step 4)
+- [x] R11, R17, R29 through HTTP: `JobApiTests` and `EventReconnectTests` pass unchanged (step 5)
+- [x] The page and the user interface of R1 to R24 and R30: `OpenJobsTests`, `CompletedJobsTests` and `JobFormTests` pass unchanged (steps 6 and 7)
+- [x] The user interface of R25, R28, R29: `JobRetentionPanelTests` and `UndoSettingsPanelTests` pass unchanged (step 8)
+- [x] Existing migrations unchanged, model and migration match (step 2)
+- [x] No stub left, no `RZ10012` (step 9)
+- [x] Changelog and documentation updated, status left to the reviewer (step 9)
+- [x] UI checks reported as open

@@ -1,0 +1,22 @@
+@using System.Collections.Immutable
+@inherits ReactiveComponentBase<JobsViewModel>
+
+<FlareMediaQuery Context="breakpoint" InitialBreakpoint="Breakpoint.Lg">
+    @if(breakpoint >= Breakpoint.Lg)
+    {
+        <JobTable ViewModel="ViewModel" Rows="Rows" IsCompletedList="IsCompletedList"/>
+    }
+    else
+    {
+        <JobCards ViewModel="ViewModel" Rows="Rows" IsCompletedList="IsCompletedList"/>
+    }
+</FlareMediaQuery>
+
+@code {
+    [Parameter]
+    [EditorRequired]
+    public ImmutableList<JobRowModel> Rows { get; set; } = [];
+
+    [Parameter]
+    public bool IsCompletedList { get; set; }
+}

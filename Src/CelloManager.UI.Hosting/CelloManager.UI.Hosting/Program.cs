@@ -126,6 +126,7 @@ DocumentManagerApi.RegisterEndpoints(app);
 ImportFileManagerApi.RegisterEndpoints(app);
 UpdateManagerApi.RegisterEndpoints(app);
 FeedbackManagerApi.RegisterEndpoints(app);
+JobManagerApi.RegisterEndpoints(app);
 DatabaseCareManagerApi.RegisterEndpoints(app);
 HttpsManagerApi.RegisterEndpoints(app);
 

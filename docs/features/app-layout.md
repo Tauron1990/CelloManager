@@ -13,6 +13,7 @@ Jede Seite hat denselben Rahmen: oben die Kopfzeile, links das Menü, daneben de
 | Menüpunkt | Adresse | Beschreibung |
 | --- | --- | --- |
 | Dashboard | Startseite | dieses Dokument |
+| Aufträge | `jobs` | [Aufträge](jobs.md) |
 | Cello Manager: Folien | `cellomanager` | [Folienansicht](foil-viewer.md) |
 | Cello Manager: Editor | `editor` | [Folien-Editor](foil-editor.md), [Preise](foil-prices.md), [Import und Export](data-transfer.md) |
 | Cello Manager: Bestellungen | `Orders` | [Bestellungen](orders.md) |
@@ -47,7 +48,7 @@ Das Dashboard zeigt eine Karte mit der Anzahl der Folien und ihrem Gesamtwert. �
   | Tab | Adresse | Inhalt |
   | --- | --- | --- |
   | Allgemein | `options/general` | „Über CelloManager“: Lizenz, Gewährleistungsausschluss und Link zum Quellcode |
-  | Cello Manager | `options/cellomanager` | [Bestellstufen](orders.md#bestellstufen), [Zeit für Rücknahmen](stock-history.md#zeit-für-rücknahmen-einstellen), [Bestell-E-Mail](order-mail.md), [Frist für Rückmeldungen](feedback.md#aufbewahrung) |
+  | Cello Manager | `options/cellomanager` | [Bestellstufen](orders.md#bestellstufen), [Zeit für Rücknahmen](stock-history.md#zeit-für-rücknahmen-einstellen), [Bestell-E-Mail](order-mail.md), [Frist für Rückmeldungen](feedback.md#aufbewahrung), [Frist für Aufträge](jobs.md#aufbewahrung) |
   | Theme | `options/theme` | [Theme-Auswahl](theme-selection.md) |
   | HTTPS | `options/https` | [Verschlüsselter Zugriff](https.md) |
   | Aktualisierung | `options/update` | [Automatische Aktualisierung](auto-update.md) |

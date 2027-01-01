@@ -131,7 +131,7 @@ Der Schutz gilt für den PC, nicht für die Person: Wer am Server-PC sitzt, kann
 - Gewählt: große Anzeige zum Fotografieren und „Kopieren“. Verworfen: QR-Code. Grund: Claude liest Text auf einem Foto zuverlässiger.
 - Gewählt: „Rückmeldungen“. Verworfen: „Meldungen“. Grund: So heißt schon die Seite mit Warnungen und Fehlern.
 - Gewählt: einstellbare Frist. Verworfen: unbegrenzt aufbewahren oder von Hand löschen. Grund: Die Liste soll ohne Pflege übersichtlich bleiben.
-- Gewählt: EverTask für das tägliche Löschen, als eine Aufgabe, die später auch erledigte Aufträge der geplanten Auftragsplanung übernimmt; deren Frist bleibt getrennt. Verworfen: eigener Hintergrunddienst. Grund: EverTask speichert den Zeitplan und holt verpasste Läufe nach.
+- Gewählt: EverTask für das tägliche Löschen, als eine Aufgabe, die auch erledigte Aufträge löscht ([Aufträge](jobs.md), R27); deren Frist bleibt getrennt. Verworfen: eigener Hintergrunddienst. Grund: EverTask speichert den Zeitplan und holt verpasste Läufe nach.
 
 ## Offene Fragen
 

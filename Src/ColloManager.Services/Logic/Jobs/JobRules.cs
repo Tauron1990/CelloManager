@@ -23,19 +23,51 @@ public static class JobRules
     /// <summary>Number of completed jobs that are shown at first and added each time.</summary>
     public const int PageSize = 50;
 
-    public static string? CheckName(string? name) => throw new NotImplementedException();
+    public static string? CheckName(string? name)
+        => string.IsNullOrWhiteSpace(name) ? "Bitte eine Nummer oder einen Namen eingeben." : CheckLength(name, MaxNameLength);
 
-    public static string? CheckCustomer(string? customer) => throw new NotImplementedException();
+    public static string? CheckCustomer(string? customer) => CheckLength(customer, MaxCustomerLength);
 
-    public static string? CheckLabel(string? label) => throw new NotImplementedException();
+    public static string? CheckLabel(string? label) => CheckLength(label, MaxLabelLength);
 
     /// <summary>Checks the width or length of a sheet in centimeters.</summary>
-    public static string? CheckSize(decimal size) => throw new NotImplementedException();
+    public static string? CheckSize(decimal size)
+    {
+        if(size is < MinSize or > MaxSize)
+        {
+            return $"Der Wert muss zwischen {MinSize} und {MaxSize} liegen.";
+        }
 
-    public static string? CheckSheets(int sheets) => throw new NotImplementedException();
+        return decimal.Round(size, 1) == size ? null : "Es ist höchstens eine Nachkommastelle erlaubt.";
+    }
 
-    public static string? CheckParts(IReadOnlyCollection<JobPart> parts) => throw new NotImplementedException();
+    public static string? CheckSheets(int sheets)
+        => sheets is >= 1 and <= MaxSheets ? null : $"Der Wert muss zwischen 1 und {MaxSheets.ToString("N0", GermanCulture.Culture)} liegen.";
+
+    public static string? CheckParts(IReadOnlyCollection<JobPart> parts)
+    {
+        if(parts.Count is < 1 or > MaxParts)
+        {
+            return $"Ein Auftrag hat 1 bis {MaxParts} Teile.";
+        }
+
+        return parts.Select(part => part.Id).Distinct().Count() == parts.Count
+            ? parts.Select(CheckPart).FirstOrDefault(problem => problem is not null)
+            : "Ein Teil ist doppelt vorhanden.";
+    }
 
     /// <summary>Removes surrounding spaces; an empty text becomes null.</summary>
-    public static string? Normalize(string? text) => throw new NotImplementedException();
+    public static string? Normalize(string? text) => string.IsNullOrWhiteSpace(text) ? null : text.Trim();
+
+    // The empty foil names pass the validation of their types, so they are checked here.
+    private static string? CheckPart(JobPart part)
+        => CheckLabel(part.Label)
+        ?? (part.FoilName.Value.Length == 0 || part.FoilCategory.Value.Length == 0 ? "Bitte eine Folie wählen." : null)
+        ?? (part.Sides is 1 or 2 ? null : "Es werden eine oder zwei Seiten kaschiert.")
+        ?? CheckSize(part.Width)
+        ?? CheckSize(part.Length)
+        ?? CheckSheets(part.Sheets);
+
+    private static string? CheckLength(string? text, int limit)
+        => text is null || text.Trim().Length <= limit ? null : $"Es sind höchstens {limit.ToString("N0", GermanCulture.Culture)} Zeichen erlaubt.";
 }

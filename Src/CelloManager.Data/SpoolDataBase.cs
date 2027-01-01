@@ -15,4 +15,8 @@ public sealed class SpoolDataBase(DbContextOptions<SpoolDataBase> options) : DbC
     public DbSet<StockMovementDb> StockMovements => Set<StockMovementDb>();
 
     public DbSet<FeedbackDb> Feedback => Set<FeedbackDb>();
+
+    public DbSet<JobDb> Jobs => Set<JobDb>();
+
+    public DbSet<JobPartDb> JobParts => Set<JobPartDb>();
 }

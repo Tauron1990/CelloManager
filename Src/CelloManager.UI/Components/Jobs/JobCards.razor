@@ -1,0 +1,55 @@
+@using System.Collections.Immutable
+@inherits ReactiveComponentBase<JobsViewModel>
+
+@if(ViewModel is not null)
+{
+    <FlareStack>
+        @foreach(JobRowModel row in Rows)
+        {
+            <FlareCard @key="row.Key" Elevation="1" Variant="CardVariant.Elevated" Class="@(!IsCompletedList && !row.Part.IsOpen ? "job-completed" : null)">
+                <FlareCardContent>
+                    <FlareStack Gap="FlareSpacing.XSmall">
+                        @if(IsCompletedList)
+                        {
+                            <FlareText Class="job-text">@row.CompletedText</FlareText>
+                        }
+                        else
+                        {
+                            <FlareStack Row Wrap Justify="FlareJustifyContent.SpaceBetween" Align="FlareAlignItems.Center">
+                                <JobUrgencyMark Urgency="row.Job.Urgency"/>
+                                <FlareText Class="job-text">@row.DueText</FlareText>
+                            </FlareStack>
+                        }
+                        @if(row.IsOverdue)
+                        {
+                            <FlareText Color="FlareColor.Error">überfällig</FlareText>
+                        }
+                        <FlareStack Row Justify="FlareJustifyContent.SpaceBetween" Align="FlareAlignItems.Start">
+                            <FlareText Class="job-text" Style="@EnteredStyle">@(row.Job.Customer is null ? row.Job.Name : $"{row.Job.Name} · {row.Job.Customer}")</FlareText>
+                            <JobMenu ViewModel="ViewModel" Row="row"/>
+                        </FlareStack>
+                        <FlareText Class="job-text" Style="@EnteredStyle">@row.PartName</FlareText>
+                        <FlareText Class="job-text" Style="@EnteredStyle">@($"{row.Foil} · {row.SidesText}")</FlareText>
+                        @if(row.IsFoilMissing)
+                        {
+                            <FlareText Color="FlareColor.Error">gibt es nicht mehr</FlareText>
+                        }
+                        <FlareText Class="job-text">@($"{row.Sheets} Bogen · {row.Size}")</FlareText>
+                        <JobActions ViewModel="ViewModel" Row="row"/>
+                    </FlareStack>
+                </FlareCardContent>
+            </FlareCard>
+        }
+    </FlareStack>
+}
+
+@code {
+    private const string EnteredStyle = "overflow-wrap: anywhere; min-width: 0";
+
+    [Parameter]
+    [EditorRequired]
+    public ImmutableList<JobRowModel> Rows { get; set; } = [];
+
+    [Parameter]
+    public bool IsCompletedList { get; set; }
+}

@@ -3,6 +3,7 @@ using CelloManager.Core.Logic.Databases;
 using CelloManager.Core.Logic.Feedback;
 using CelloManager.Core.Logic.Foil;
 using CelloManager.Core.Logic.Foil.Documents;
+using CelloManager.Core.Logic.Jobs;
 using CelloManager.Core.Logic.Logging;
 using CelloManager.Core.Logic.Mails;
 using CelloManager.Core.Logic.Updates;
@@ -14,6 +15,7 @@ using ColloManager.Services.Logic.Foil.Orders;
 using ColloManager.Services.Logic.Foil.SpoolManager;
 using ColloManager.Services.Logic.Foil.SpoolPriceManager;
 using ColloManager.Services.Logic.Foil.StockHistory;
+using ColloManager.Services.Logic.Jobs;
 using ColloManager.Services.Logic.Logging;
 using ColloManager.Services.Logic.Mails;
 using Microsoft.Extensions.DependencyInjection;
@@ -30,6 +32,9 @@ public static class LogicModule
         services
            .AddSingleton<FeedbackRetentionStore>()
            .AddSingleton<FeedbackCleanUp>()
+           .AddSingleton<JobRetentionStore>()
+           .AddSingleton<JobCleanUp>()
+           .AddSingleton<IJobManager, JobManager>()
            .AddScoped<IFeedbackManager, FeedbackManager>()
            .AddHostedService<RepositoryStartUp>()
            .AddSingleton(provider => new DatabaseCareManager(

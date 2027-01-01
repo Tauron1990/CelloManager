@@ -10,6 +10,7 @@ using ColloManager.Services.Logic.Foil.SpoolManager;
 using ColloManager.Services.Logic.Foil.SpoolPriceManager;
 using ColloManager.Services.Logic.Foil.StockHistory;
 using ColloManager.Services.Logic.Https;
+using ColloManager.Services.Logic.Jobs;
 using ColloManager.Services.Logic.Logging;
 using ColloManager.Services.Logic.Mails;
 using ColloManager.Services.Logic.Updates;
@@ -39,6 +40,7 @@ public static class ClientCoreConfig
         collection.AddTransient(GetRestService<IImportFileManagerApi>(baseUri, "api/import-file-manager"));
         collection.AddTransient(GetRestService<IUpdateManagerApi>(baseUri, "api/update-manager"));
         collection.AddTransient(GetRestService<IFeedbackManagerApi>(baseUri, "api/feedback-manager"));
+        collection.AddTransient(GetRestService<IJobManagerApi>(baseUri, "api/job-manager"));
         collection.AddTransient(GetRestService<IDatabaseCareManagerApi>(baseUri, "api/database-care-manager"));
         collection.AddTransient(GetRestService<IHttpsManagerApi>(baseUri, "api/https-manager"));
 
@@ -56,6 +58,7 @@ public static class ClientCoreConfig
         collection.AddScoped<IServerLogManager, ServerLogManagerApi>();
         collection.AddScoped<IUpdateManager, UpdateManagerApi>();
         collection.AddScoped<IFeedbackManager, FeedbackManagerApi>();
+        collection.AddScoped<IJobManager, JobManagerApi>();
         collection.AddScoped<IDatabaseCareManager, DatabaseCareManagerApi>();
         collection.AddScoped<IHttpsManager, HttpsManagerApi>();
     }

@@ -1,0 +1,54 @@
+@inherits ReactiveComponentBase<JobsViewModel>
+
+@if(ViewModel is not null)
+{
+    <FlareDialog Title="@ViewModel.Editor?.Title" CloseOnScrimClick="false" @bind-Visible="ViewModel.IsEditorOpen">
+        <ChildContent>
+            @if(ViewModel.Editor is not null)
+            {
+                <JobForm @key="ViewModel.Editor" ViewModel="ViewModel.Editor"/>
+            }
+        </ChildContent>
+        <ActionsContent>
+            <FlareStack Style="flex: 1; min-width: 0">
+                @if(ViewModel.Editor is not null)
+                {
+                    <JobFormNotes @key="ViewModel.Editor" ViewModel="ViewModel.Editor"/>
+                }
+                <FlareStack Row Justify="FlareJustifyContent.End">
+                    <CommandHelper Command="@ViewModel.CancelEditCommand" Context="cParam">
+                        <FlareButton Variant="ButtonVariant.Text" OnClick="cParam.OnExecute" Disabled="cParam.IsDisabled">
+                            Abbrechen
+                        </FlareButton>
+                    </CommandHelper>
+                    @if(ViewModel.Editor is not null)
+                    {
+                        <CommandHelper @key="ViewModel.Editor" Command="@ViewModel.Editor.SaveCommand" Context="cParam">
+                            <FlareButton Variant="ButtonVariant.Filled" OnClick="cParam.OnExecute" Disabled="cParam.IsDisabled">
+                                Speichern
+                            </FlareButton>
+                        </CommandHelper>
+                    }
+                </FlareStack>
+            </FlareStack>
+        </ActionsContent>
+    </FlareDialog>
+
+    <FlareDialog Title="Auftrag löschen?" CloseOnEsc @bind-Visible="ViewModel.IsDeleteDialogOpen">
+        <ChildContent>
+            <FlareText Style="overflow-wrap: anywhere">@ViewModel.DeleteQuestion</FlareText>
+        </ChildContent>
+        <ActionsContent>
+            <CommandHelper Command="@ViewModel.CancelDeleteCommand" Context="cParam">
+                <FlareButton Variant="ButtonVariant.Text" OnClick="cParam.OnExecute" Disabled="cParam.IsDisabled">
+                    Abbrechen
+                </FlareButton>
+            </CommandHelper>
+            <CommandHelper Command="@ViewModel.ConfirmDeleteCommand" Context="cParam">
+                <FlareButton Variant="ButtonVariant.Filled" OnClick="cParam.OnExecute" Disabled="cParam.IsDisabled">
+                    Löschen
+                </FlareButton>
+            </CommandHelper>
+        </ActionsContent>
+    </FlareDialog>
+}

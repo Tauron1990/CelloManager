@@ -24,8 +24,8 @@ public sealed record JobPart(
     DateTimeOffset? Completed = null) : IHasId
 {
     [JsonIgnore]
-    public bool IsOpen => throw new NotImplementedException();
+    public bool IsOpen => Completed is null;
 
     [JsonIgnore]
-    public EntityId FoilId => throw new NotImplementedException();
+    public EntityId FoilId => SpoolData.CreateId(FoilName, FoilCategory);
 }

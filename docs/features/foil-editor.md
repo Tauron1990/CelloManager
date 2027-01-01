@@ -34,7 +34,7 @@ Die übrigen Tabs beschreiben [Preise und Gesamtwert](foil-prices.md) sowie [Imp
 - **R8:** Beim Ändern bucht der Server nur die Differenz zwischen der Anzahl beim Öffnen des Formulars und der eingegebenen Anzahl. Beispiel: Geöffnet mit 2, inzwischen sind es 3, gespeichert wird 7: Der Bestand ist danach 8. Das Ergebnis liegt immer zwischen 0 und 32766.
 - **R9:** Bei der benötigten Menge gilt die letzte Eingabe.
 - **R10:** Änderungen aus anderen Browsern überschreiben die Eingaben im offenen Formular nicht.
-- **R11:** Umbenennen und Wechseln der Kategorie übernehmen den Bestand. Offene Bestellungen folgen dem neuen Namen und der neuen Kategorie; Folie und Bestellungen werden nur gemeinsam geändert.
+- **R11:** Umbenennen und Wechseln der Kategorie übernehmen den Bestand. Offene Bestellungen und alle [Aufträge](jobs.md), auch erledigte Teile, folgen dem neuen Namen und der neuen Kategorie; Folie, Bestellungen und Aufträge werden nur gemeinsam geändert.
 - **R12:** Gelöscht wird erst nach einer Rückfrage. Sie nennt Name und Kategorie der gespeicherten Folie, nicht die geänderten Eingaben. Löschen ist endgültig.
 
 ## Fehler- und Grenzfälle
@@ -47,6 +47,7 @@ Die übrigen Tabs beschreiben [Preise und Gesamtwert](foil-prices.md) sowie [Imp
 | Die Antwort kommt erst, wenn schon ein anderes Formular offen ist | Sie verändert das neue Formular nicht |
 | Eine Folie erhält einen Namen, der in derselben offenen Bestellung schon vorkommt (nur möglich, wenn die andere Folie gelöscht wurde) | Die Bestellung führt beide als eine Position mit der Summe der Mengen |
 | Eine Folie mit offener Bestellung wird gelöscht | Die Bestellung bleibt; die Lieferung legt die Folie wieder an |
+| Eine Folie, die ein [Auftrag](jobs.md) braucht, wird gelöscht | Das Teil behält den Namen und wird, solange es offen ist, mit „gibt es nicht mehr“ markiert |
 | Die letzte Folie einer Kategorie wird gelöscht | Die Kategorie verschwindet; ihr Preis bleibt gespeichert |
 
 ## Daten

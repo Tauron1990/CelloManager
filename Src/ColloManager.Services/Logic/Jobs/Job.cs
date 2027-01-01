@@ -23,14 +23,29 @@ public sealed record Job(
     DateTimeOffset? Completed = null) : IHasId
 {
     [JsonIgnore]
-    public bool IsOpen => throw new NotImplementedException();
+    public bool IsOpen => Completed is null;
 
     /// <summary>False if properties are missing in the JSON, which are null or uninitialized then in spite of their type.</summary>
-    public bool IsComplete() => throw new NotImplementedException();
+    public bool IsComplete()
+        => Id.IsInitialized()
+        && Version.IsInitialized()
+        && Name is not null
+        && Parts is not null
+        && Parts.TrueForAll(part => part is not null && part.Id.IsInitialized() && part.FoilName is not null && part.FoilCategory is not null);
 
     /// <summary>Removes surrounding spaces and turns empty optional texts into null.</summary>
-    public Job Normalize() => throw new NotImplementedException();
+    public Job Normalize()
+        => this with
+        {
+            Name = Name.Trim(),
+            Customer = JobRules.Normalize(Customer),
+            Parts = Parts.ConvertAll(part => part with { Label = JobRules.Normalize(part.Label) }),
+        };
 
     /// <summary>Returns the reason for the user why the input must not be used, or null if it is valid. It never contains the input.</summary>
-    public string? FindProblem() => throw new NotImplementedException();
+    public string? FindProblem()
+        => JobRules.CheckName(Name)
+        ?? JobRules.CheckCustomer(Customer)
+        ?? (Enum.IsDefined(Urgency) ? null : "Die Dringlichkeit ist unbekannt.")
+        ?? JobRules.CheckParts(Parts);
 }

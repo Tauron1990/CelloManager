@@ -1,0 +1,19 @@
+@inherits ReactiveComponentBase<JobsViewModel>
+
+@if(ViewModel is not null)
+{
+    @if(!ViewModel.IsLoaded)
+    {
+        <FlareStack Row Justify="FlareJustifyContent.Center">
+            <FlareProgressCircular aria-label="Die Aufträge werden geladen"/>
+        </FlareStack>
+    }
+    else if(ViewModel.Rows.IsEmpty)
+    {
+        <FlareEmptyState Title="Keine offenen Aufträge"/>
+    }
+    else
+    {
+        <JobList ViewModel="ViewModel" Rows="ViewModel.Rows"/>
+    }
+}

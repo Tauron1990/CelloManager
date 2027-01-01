@@ -26,7 +26,7 @@ When an idea is removed, renumber the list. Remove it from the "needs" of other 
 
 ## List
 
-1. Job planning (large, group of 6 steps): plan the jobs for applying the film, which are on paper today. The user
+1. Job planning (large, group of 5 steps): plan the jobs for applying the film, which are on paper today. The user
    decided:
    - A job has a number or name, a customer, a delivery date and an urgency, shown like the colored sleeves of the paper
      slips and as a word: white is normal, yellow is quick and red is urgent. Date and urgency apply to the
@@ -37,35 +37,24 @@ When an idea is removed, renumber the list. Remove it from the "needs" of other 
    - The stock stays in whole rolls. The consumption of a part is only shown, never booked.
    - The finishing is only shown. The user estimates its duration, so no date is calculated from it.
 
+   Jobs with parts exist already, see `docs/features/jobs.md`. The remaining steps build on them.
+
    Steps:
-   1. Jobs with parts (medium to large): create, change and delete jobs and complete parts. The list has one row for each
-      part, sorted by urgency and then by delivery date. Already store all data that later steps need, except the
-      finishing.
-      - Required: number or name and delivery date of the job; foil, sheet format and number of sheets of each part. The
-        customer is optional.
-      - Completed jobs move to a tab of their own, where a completion can be undone. They are deleted automatically after a
-        period that can be set in the options, by default 2 years after the last part was completed. Use the daily
-        task for deleting from `docs/features/feedback.md`, with a period of their own.
-      - A foil can be deleted although an open job needs it. The part keeps the name and is marked until another foil is
-        selected.
-      - Proposed, not confirmed: parts follow a renamed foil, as orders do; only open parts are marked when their foil is
-        deleted; undoing a completion restarts the period with the next one; before a shorter period is saved, the page
-        says how many jobs it would delete; a new job starts as normal with one empty part.
-   2. Finishing (medium, needs Jobs with parts): maintain a list of finishing types in the options and select several for
+   1. Finishing (medium): maintain a list of finishing types in the options and select several for
       each part. Store the selected text with the part, so that old jobs stay readable when a type is removed.
-   3. Manual order (medium, needs Jobs with parts): move single parts, with the same order in all browsers. Open: where a
+   2. Manual order (medium): move single parts, with the same order in all browsers. Open: where a
       new urgent job goes in a list that was already ordered by hand.
-   4. Show consumption (small, needs Jobs with parts): show the length in meters and the approximate number of rolls for
-      each part. The length of a roll is only known for categories with a price. Open: which side of the sheet runs along
-      the foil, and whether to add waste.
-   5. Check stock (medium, needs Show consumption): warn when the rolls will probably not be enough for all open parts,
+   3. Show consumption (small): show the length in meters and the approximate number of rolls for
+      each part. The length of a roll is only known for categories with a price. The length of the sheet runs along
+      the foil (`docs/features/jobs.md`, R9); open is whether to add waste.
+   4. Check stock (medium, needs Show consumption): warn when the rolls will probably not be enough for all open parts,
       taking open orders into account.
-   6. Plan as PDF (small, needs Manual order): print the list in its order.
+   5. Plan as PDF (small, needs Manual order): print the list in its order.
 2. AI foundation (medium): connect an AI service. It must be possible to turn it off, because its use needs a permission
    for compliance reasons. Get that permission before starting on this idea or one that needs it.
 3. Delivery note scanning (large, needs the AI foundation): read foils and amounts from a photo or scan with AI and
    prefill the delivery.
-4. Job slip scanning (medium, needs delivery note scanning and the step Jobs with parts of job planning): read the paper
+4. Job slip scanning (medium, needs delivery note scanning): read the paper
    slip of a job from a photo or scan in the same way and prefill a new job with its parts. The user checks and completes
    the data before saving. The slips contain names of customers, so the permission for the AI service must cover them.
    Open: whether the slips are printed or written by hand, and whether they always look the same.

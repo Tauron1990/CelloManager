@@ -1,0 +1,56 @@
+@inherits ReactiveInjectableComponentBase<JobRetentionViewModel>
+
+@if(ViewModel is not null)
+{
+    <FlareStack>
+        <FlareText Typo="TypographyScale.TitleMedium">Aufbewahrung von Aufträgen</FlareText>
+        <FlareText Typo="TypographyScale.BodySmall">
+            Abgeschlossene Aufträge löscht der Server nach dieser Frist automatisch. Offene bleiben immer erhalten.
+        </FlareText>
+        <FlareNumericField TValue="int?" Label="Abgeschlossene Aufträge löschen nach" Suffix="Monaten"
+                           Required Immediate SelectAllOnFocus Disabled="!ViewModel.IsLoaded"
+                           @bind-Value="ViewModel.Months" ErrorText="@ViewModel.Error"/>
+        @if(ViewModel.Rejection is not null)
+        {
+            <FlareAlert Severity="AlertSeverity.Error">@ViewModel.Rejection</FlareAlert>
+        }
+        @if(ViewModel.Message is not null)
+        {
+            <FlareAlert Severity="AlertSeverity.Success">@ViewModel.Message</FlareAlert>
+        }
+        <FlareStack Row>
+            <CommandHelper Command="@ViewModel.SaveCommand" Context="cParam">
+                <FlareButton Variant="ButtonVariant.Filled" OnClick="cParam.OnExecute" Disabled="cParam.IsDisabled">
+                    Speichern
+                </FlareButton>
+            </CommandHelper>
+        </FlareStack>
+    </FlareStack>
+
+    <FlareDialog Title="Frist verkürzen?" CloseOnEsc @bind-Visible="ViewModel.IsConfirmationOpen">
+        <ChildContent>
+            <FlareText>@ViewModel.Confirmation</FlareText>
+        </ChildContent>
+        <ActionsContent>
+            <CommandHelper Command="@ViewModel.CancelSaveCommand" Context="cParam">
+                <FlareButton Variant="ButtonVariant.Text" OnClick="cParam.OnExecute" Disabled="cParam.IsDisabled">
+                    Abbrechen
+                </FlareButton>
+            </CommandHelper>
+            <CommandHelper Command="@ViewModel.ConfirmSaveCommand" Context="cParam">
+                <FlareButton Variant="ButtonVariant.Filled" OnClick="cParam.OnExecute" Disabled="cParam.IsDisabled">
+                    Frist speichern
+                </FlareButton>
+            </CommandHelper>
+        </ActionsContent>
+    </FlareDialog>
+}
+
+@code {
+    protected override void OnInitialized()
+    {
+        // The view model outlives the page; a question of an earlier visit must not stay open.
+        if(ViewModel is not null) ViewModel.IsConfirmationOpen = false;
+        base.OnInitialized();
+    }
+}

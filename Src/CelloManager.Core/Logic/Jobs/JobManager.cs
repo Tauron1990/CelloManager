@@ -1,4 +1,4 @@
-using CelloManager.Core.Data;
+﻿using CelloManager.Core.Data;
 using ColloManager.Services.Data;
 using ColloManager.Services.Logic.Foil.SpoolManager;
 using ColloManager.Services.Logic.Jobs;
@@ -7,27 +7,93 @@ using Microsoft.Extensions.Logging;
 namespace CelloManager.Core.Logic.Jobs;
 
 /// <summary>Checks the input. Numbers, names, customers and labels are never logged.</summary>
-#pragma warning disable CS9113 // Used by the implementation
 public sealed class JobManager(SpoolRepository repository, JobRetentionStore retentionStore, TimeProvider timeProvider, ILogger<JobManager> logger) : IJobManager
-#pragma warning restore CS9113
 {
-    public IObservable<JobList> Jobs => throw new NotImplementedException();
+    public IObservable<JobList> Jobs => repository.Jobs.Jobs;
 
-    public IObservable<JobRetention> Retention => throw new NotImplementedException();
+    public IObservable<JobRetention> Retention => retentionStore.Retention;
 
-    public Task<JobResult> Create(SaveJobRequest request) => throw new NotImplementedException();
+    public Task<JobResult> Create(SaveJobRequest request) => Save(request, repository.Jobs.Create);
 
-    public Task<JobResult> Update(SaveJobRequest request) => throw new NotImplementedException();
+    public Task<JobResult> Update(SaveJobRequest request) => Save(request, repository.Jobs.Update);
 
-    public Task<JobResult> CompletePart(EntityId job, EntityId part) => throw new NotImplementedException();
+    public async Task<JobResult> CompletePart(EntityId job, EntityId part)
+    {
+        JobResult result = await repository.Jobs.CompletePart(job, part).ConfigureAwait(false);
+        logger.LogInformation(new EventId(16001, "JobPartCompleted"), "Completing the part {PartId} of the job {JobId}: {Outcome}", part, job, result.Outcome);
+        return result;
+    }
 
-    public Task<JobResult> ReopenPart(EntityId job, EntityId part) => throw new NotImplementedException();
+    public async Task<JobResult> ReopenPart(EntityId job, EntityId part)
+    {
+        JobResult result = await repository.Jobs.ReopenPart(job, part).ConfigureAwait(false);
+        logger.LogInformation(new EventId(16002, "JobPartReopened"), "Reopening the part {PartId} of the job {JobId}: {Outcome}", part, job, result.Outcome);
+        return result;
+    }
 
-    public Task<bool> Delete(EntityId job) => throw new NotImplementedException();
+    public async Task<bool> Delete(EntityId job)
+    {
+        if(!await repository.Jobs.Delete(job).ConfigureAwait(false))
+        {
+            return false;
+        }
 
-    public Task<CompletedJobs> GetCompleted(int count) => throw new NotImplementedException();
+        logger.LogInformation(new EventId(16003, "JobDeleted"), "The job {JobId} was deleted", job);
+        return true;
+    }
 
-    public Task<ErrorMessage?> SaveRetention(JobRetention retention) => throw new NotImplementedException();
+    public Task<CompletedJobs> GetCompleted(int count) => repository.Jobs.GetCompleted(Math.Clamp(count, 1, int.MaxValue - 1));
 
-    public Task<int> CountExpiring(JobRetention retention) => throw new NotImplementedException();
+    public async Task<ErrorMessage?> SaveRetention(JobRetention retention)
+    {
+        if(retention.FindProblem() is { } problem)
+        {
+            LogRejection(problem);
+            return new ErrorMessage("Aufbewahrung von Aufträgen", problem);
+        }
+
+        await retentionStore.Save(retention).ConfigureAwait(false);
+        return null;
+    }
+
+    public async Task<int> CountExpiring(JobRetention retention)
+    {
+        if(retention.FindProblem() is not null)
+        {
+            return 0;
+        }
+
+        DateTimeOffset now = timeProvider.GetUtcNow();
+        JobRetention? stored = await retentionStore.GetStored().ConfigureAwait(false);
+        return await repository.Jobs
+                               .CountCompleted(completed => retention.IsExpired(completed, now) && stored?.IsExpired(completed, now) != true)
+                               .ConfigureAwait(false);
+    }
+
+    private async Task<JobResult> Save(SaveJobRequest request, Func<Job, IReadOnlyCollection<EntityId>, Task<JobResult>> store)
+    {
+        if(!request.IsComplete())
+        {
+            return Reject("Der Auftrag ist unvollständig.");
+        }
+
+        Job job = request.Job.Normalize();
+        if(job.FindProblem() is { } problem)
+        {
+            return Reject(problem);
+        }
+
+        JobResult result = await store(job, request.BasedOn).ConfigureAwait(false);
+        logger.LogInformation(new EventId(16000, "JobSaved"), "The job {JobId} with {PartCount} parts was saved: {Outcome}", job.Id, job.Parts.Count, result.Outcome);
+        return result;
+    }
+
+    private JobResult Reject(string reason)
+    {
+        LogRejection(reason);
+        return JobResult.Invalid(reason);
+    }
+
+    private void LogRejection(string reason)
+        => logger.LogDebug(new EventId(16004, "JobRejected"), "A job input was rejected: {Reason}", reason);
 }

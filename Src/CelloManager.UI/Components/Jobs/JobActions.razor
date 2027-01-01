@@ -1,0 +1,42 @@
+@inherits ReactiveComponentBase<JobsViewModel>
+
+@if(ViewModel is not null)
+{
+    <FlareStack Row Wrap Gap="FlareSpacing.Small" Align="FlareAlignItems.Center">
+        @if(Row.Part.IsOpen)
+        {
+            <CommandHelper Command="@ViewModel.CompleteCommand" CommandParameter="Row" Context="cParam">
+                <FlareButton Variant="ButtonVariant.Tonal" Size="FlareSize.Sm" AriaLabel="@($"{Row.Description}: Erledigt")"
+                             OnClick="cParam.OnExecute" Disabled="cParam.IsDisabled">
+                    Erledigt
+                </FlareButton>
+            </CommandHelper>
+        }
+        else
+        {
+            @if(Row.Job.IsOpen)
+            {
+                <FlareText Element="span" Style="white-space: nowrap">✓ Erledigt</FlareText>
+            }
+            <CommandHelper Command="@ViewModel.ReopenCommand" CommandParameter="Row" Context="cParam">
+                <FlareButton Variant="ButtonVariant.Text" Size="FlareSize.Sm" AriaLabel="@($"{Row.Description}: Rückgängig")"
+                             OnClick="cParam.OnExecute" Disabled="cParam.IsDisabled">
+                    Rückgängig
+                </FlareButton>
+            </CommandHelper>
+        }
+        @if(ShowMenu)
+        {
+            <JobMenu ViewModel="ViewModel" Row="Row"/>
+        }
+    </FlareStack>
+}
+
+@code {
+    [Parameter]
+    [EditorRequired]
+    public JobRowModel Row { get; set; } = null!;
+
+    [Parameter]
+    public bool ShowMenu { get; set; }
+}

@@ -15,7 +15,7 @@ partial class SpoolDataBaseModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20270101125132_AddFeedback";
+    public override string LastMigrationId => "20270101205653_AddJobs";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -60,6 +60,96 @@ partial class SpoolDataBaseModelSnapshot : ModelSnapshot
                 b.HasKey("Id");
 
                 b.ToTable("Feedback");
+            });
+
+        modelBuilder.Entity("CelloManager.Data.JobDb", b =>
+            {
+                b.Property<string>("Id")
+                    .HasMaxLength(36)
+                    .HasColumnType("TEXT");
+
+                b.Property<long?>("Completed")
+                    .HasColumnType("INTEGER");
+
+                b.Property<string>("Customer")
+                    .HasMaxLength(100)
+                    .HasColumnType("TEXT");
+
+                b.Property<DateOnly>("DueDate")
+                    .HasColumnType("TEXT");
+
+                b.Property<string>("Name")
+                    .IsRequired()
+                    .HasMaxLength(50)
+                    .HasColumnType("TEXT");
+
+                b.Property<int>("Urgency")
+                    .HasColumnType("INTEGER");
+
+                b.Property<string>("Version")
+                    .IsRequired()
+                    .HasMaxLength(36)
+                    .HasColumnType("TEXT");
+
+                b.HasKey("Id");
+
+                b.HasIndex("Completed");
+
+                b.ToTable("Jobs");
+            });
+
+        modelBuilder.Entity("CelloManager.Data.JobPartDb", b =>
+            {
+                b.Property<string>("JobId")
+                    .HasMaxLength(36)
+                    .HasColumnType("TEXT");
+
+                b.Property<string>("Id")
+                    .HasMaxLength(36)
+                    .HasColumnType("TEXT");
+
+                b.Property<string>("Category")
+                    .IsRequired()
+                    .HasMaxLength(100)
+                    .HasColumnType("TEXT");
+
+                b.Property<DateTimeOffset?>("Completed")
+                    .HasColumnType("TEXT");
+
+                b.Property<string>("Label")
+                    .HasMaxLength(50)
+                    .HasColumnType("TEXT");
+
+                b.Property<decimal>("Length")
+                    .HasColumnType("TEXT");
+
+                b.Property<string>("Name")
+                    .IsRequired()
+                    .HasMaxLength(100)
+                    .HasColumnType("TEXT");
+
+                b.Property<int>("Position")
+                    .HasColumnType("INTEGER");
+
+                b.Property<int>("Sheets")
+                    .HasColumnType("INTEGER");
+
+                b.Property<int>("Sides")
+                    .HasColumnType("INTEGER");
+
+                b.Property<string>("SpoolId")
+                    .IsRequired()
+                    .HasMaxLength(36)
+                    .HasColumnType("TEXT");
+
+                b.Property<decimal>("Width")
+                    .HasColumnType("TEXT");
+
+                b.HasKey("JobId", "Id");
+
+                b.HasIndex("SpoolId");
+
+                b.ToTable("JobParts");
             });
 
         modelBuilder.Entity("CelloManager.Data.OptionEntryDb", b =>
@@ -194,6 +284,20 @@ partial class SpoolDataBaseModelSnapshot : ModelSnapshot
                 b.HasIndex("SpoolId");
 
                 b.ToTable("StockMovements");
+            });
+
+        modelBuilder.Entity("CelloManager.Data.JobPartDb", b =>
+            {
+                b.HasOne("CelloManager.Data.JobDb", null)
+                    .WithMany("Parts")
+                    .HasForeignKey("JobId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+            });
+
+        modelBuilder.Entity("CelloManager.Data.JobDb", b =>
+            {
+                b.Navigation("Parts");
             });
 #pragma warning restore 612, 618
     }

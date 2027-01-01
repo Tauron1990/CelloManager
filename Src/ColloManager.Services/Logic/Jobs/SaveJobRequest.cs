@@ -12,5 +12,5 @@ namespace ColloManager.Services.Logic.Jobs;
 public sealed record SaveJobRequest(Job Job, ImmutableList<EntityId> BasedOn)
 {
     /// <summary>False if properties are missing in the JSON.</summary>
-    public bool IsComplete() => throw new NotImplementedException();
+    public bool IsComplete() => Job is not null && Job.IsComplete() && BasedOn is not null && BasedOn.TrueForAll(version => version.IsInitialized());
 }

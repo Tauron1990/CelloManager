@@ -1,0 +1,49 @@
+@using ColloManager.Services.Logic.Jobs
+@inherits ReactiveComponentBase<JobEditorViewModel>
+
+@if(ViewModel is not null)
+{
+    <FlareStack>
+        <FlareTextField Label="Nummer oder Name" Required Immediate @bind-Value="ViewModel.Name" ErrorText="@ViewModel.NameError"/>
+        <FlareTextField Label="Kunde (freiwillig)" Immediate @bind-Value="ViewModel.Customer" ErrorText="@ViewModel.CustomerError"/>
+        <FlareTextField Label="Liefertermin" Type="date" Required Immediate @bind-Value="ViewModel.DueDate"/>
+        <FlareRadioGroup TValue="JobUrgency" Label="Dringlichkeit" Inline @bind-Value="ViewModel.Urgency">
+            @foreach(JobUrgency urgency in Enum.GetValues<JobUrgency>())
+            {
+                <FlareRadio @key="urgency" Value="urgency">
+                    <JobUrgencyMark Urgency="urgency"/>
+                </FlareRadio>
+            }
+        </FlareRadioGroup>
+        @if(ViewModel.Foils is { Count: 0 })
+        {
+            <FlareAlert Severity="AlertSeverity.Info">
+                Es gibt noch keine Folien. Sie werden im <FlareLink Href="editor" Underline="LinkUnderline.Always">Editor</FlareLink> angelegt.
+            </FlareAlert>
+        }
+        @foreach(JobPartEditorViewModel part in ViewModel.Parts)
+        {
+            <FlarePaper @key="part" Outlined Padding="FlareSpacing.Medium" role="group" aria-label="@part.Title">
+                <FlareStack>
+                    <FlareStack Row Wrap Justify="FlareJustifyContent.SpaceBetween" Align="FlareAlignItems.Center">
+                        <FlareText Typo="TypographyScale.TitleMedium">@part.Title</FlareText>
+                        <CommandHelper Command="@ViewModel.RemovePartCommand" CommandParameter="part" Context="cParam">
+                            <FlareButton Variant="ButtonVariant.Text" AriaLabel="@($"{part.Title}: Entfernen")"
+                                         OnClick="cParam.OnExecute" Disabled="@(cParam.IsDisabled || part.IsLocked)">
+                                Entfernen
+                            </FlareButton>
+                        </CommandHelper>
+                    </FlareStack>
+                    <JobPartForm ViewModel="part" Foils="@(ViewModel.Foils ?? [])"/>
+                </FlareStack>
+            </FlarePaper>
+        }
+        <FlareStack Row>
+            <CommandHelper Command="@ViewModel.AddPartCommand" Context="cParam">
+                <FlareButton Variant="ButtonVariant.Tonal" OnClick="cParam.OnExecute" Disabled="cParam.IsDisabled">
+                    Teil hinzufügen
+                </FlareButton>
+            </CommandHelper>
+        </FlareStack>
+    </FlareStack>
+}

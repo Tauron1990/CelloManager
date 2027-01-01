@@ -146,6 +146,29 @@ main.flare-layout-content--fill > .flare-layout__content-frame {
     min-height: 100%;
 }
 
+/* The color of the plastic sleeve that the paper slips used. The word stands beside it, and the border keeps white visible. */
+.job-urgency {
+    display: inline-block;
+    flex: none;
+    width: 1em;
+    height: 1em;
+    border: 1px solid currentColor;
+    background: #ffffff;
+}
+
+.job-urgency--rush {
+    background: #ffd600;
+}
+
+.job-urgency--urgent {
+    background: #d50000;
+}
+
+/* A completed part of an open job. Its buttons stay as they are. */
+.job-completed .job-text {
+    opacity: 0.6;
+}
+
 /* The app bar cuts off what does not fit. Narrow windows therefore show only the page title and the total, one
  * above the other; both lines together fit into the height of the bar. */
 @media (max-width: 719.98px) {
