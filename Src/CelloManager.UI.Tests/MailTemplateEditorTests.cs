@@ -372,20 +372,61 @@ public sealed class MailTemplateEditorTests : MailTemplateTestContext
         Assert.Equal(template with { Subject = "Mein Betreff" }, Assert.Single(MailTemplates.Saved));
     }
 
+    [Theory]
+    [InlineData("Betreff", new[] { "{{ datum }}", "{{ stelle }}" })]
+    [InlineData(Line, new[] { "{{ datum }}", "{{ stelle }}", "{{ produkt }}", "{{ menge }}" })]
+    [InlineData("Text", new[] { "{{ datum }}", "{{ stelle }}", "{{ positionen }}", "{{ positionsliste }}" })]
+    public async Task HelpNamesThePlaceholdersOfTheTemplateForEachText(string text, string[] placeholders)
+    {
+        IRenderedComponent<Emails> page = await OpenEditor(Template("Büro") with { Fields = [NewField("Kostenstelle", "stelle")] });
+
+        await OpenHelp(page, text);
+
+        Assert.Contains($"Platzhalter in „{text}“", page.Find(Dialog).TextContent, StringComparison.Ordinal);
+        Assert.Equal(placeholders, HelpRows(page));
+        Assert.Contains("Feld „Kostenstelle“", page.Find(Dialog).TextContent, StringComparison.Ordinal);
+        Assert.Contains("{{ if express == \"Ja\" }}", page.Find(Dialog).TextContent, StringComparison.Ordinal);
+        Assert.Contains("{{ if hinweis != \"\" }}", page.Find(Dialog).TextContent, StringComparison.Ordinal);
+        await Button(page.Find(Dialog), "Schließen").ClickAsync();
+        page.WaitForAssertion(() => Assert.Empty(page.FindAll(Dialog)));
+    }
+
     [Fact]
-    public async Task HelpNamesThePlaceholdersWithExamples()
+    public async Task HelpFollowsTheUnsavedFields()
     {
         IRenderedComponent<Emails> page = await OpenEditor(Template("Büro"));
-        IElement help = page.FindAll("button[aria-expanded]").Single(button => button.TextContent.Contains("Platzhalter und Beispiele", StringComparison.Ordinal));
-        if(help.GetAttribute("aria-expanded") != "true")
-        {
-            await help.ClickAsync();
-        }
+        await ClickLabelled(page, "Feld „Menge“ entfernen");
+        await Input(page, "Platzhalter", "reiniger");
 
-        Assert.All(
-            ["datum", "allgemeine Felder", "Felder je Position", "positionen", "positionsliste", "{{ if express == \"Ja\" }}", "{{ if hinweis != \"\" }}"],
-            part => AssertText(page, part));
+        await OpenHelp(page, Line);
+        Assert.Equal(["{{ datum }}", "{{ reiniger }}"], HelpRows(page));
+        await Button(page.Find(Dialog), "Schließen").ClickAsync();
+        page.WaitForAssertion(() => Assert.Empty(page.FindAll(Dialog)));
+
+        await OpenHelp(page, "Text");
+        Assert.Contains("{{ for position in positionsliste }}{{ position.reiniger }}", page.Find(Dialog).TextContent, StringComparison.Ordinal);
     }
+
+    [Fact]
+    public async Task HelpOmitsWhatTheTemplateCannotUse()
+    {
+        IRenderedComponent<Emails> page = await OpenEditor(Template("Büro") with { Fields = [NewField("Ort", "ort")], PositionFields = [], PositionLine = "", Text = "x" });
+        await Input(page, "Platzhalter", "Ungültig");
+
+        await OpenHelp(page, "Text");
+
+        Assert.Equal(["{{ datum }}"], HelpRows(page));
+        Assert.DoesNotContain("positionsliste", page.Find(Dialog).TextContent, StringComparison.Ordinal);
+    }
+
+    private static async Task OpenHelp(IRenderedComponent<Emails> page, string text)
+    {
+        await ClickLabelled(page, $"Hilfe zu „{text}“");
+        page.WaitForAssertion(() => page.Find(Dialog));
+    }
+
+    private static IEnumerable<string> HelpRows(IRenderedComponent<Emails> page)
+        => page.Find(Dialog).QuerySelectorAll("tbody tr").Select(row => row.QuerySelector("td")!.TextContent.Trim());
 
     private async Task<IRenderedComponent<Emails>> OpenNew()
     {

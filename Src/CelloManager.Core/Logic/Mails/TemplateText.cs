@@ -27,6 +27,11 @@ internal static class TemplateText
                                       CancellationToken = cancellationToken,
                                       // A running regular expression ignores the cancellation.
                                       RegexTimeOut = MaxDuration,
+                                      // Scriban only asks for names that it does not know, and would answer them in English.
+                                      TryGetVariable = (TemplateContext _, SourceSpan span, ScriptVariable variable, out object? value)
+                                          => throw CreateUnknownPlaceholder(span, variable.Name, variables),
+                                      TryGetMember = (TemplateContext _, SourceSpan span, object target, string member, out object? value)
+                                          => throw CreateUnknownPlaceholder(span, member, target),
                                   };
         context.PushGlobal(variables);
         return context;
@@ -56,6 +61,15 @@ internal static class TemplateText
         {
             throw new TemplateTextException(Describe(name, error.Span, error.OriginalMessage), error);
         }
+    }
+
+    // Only plain script objects hold values for the user; derived ones are the functions of Scriban.
+    private static ScriptRuntimeException CreateUnknownPlaceholder(SourceSpan span, string name, object? owner)
+    {
+        string possible = owner is ScriptObject { Count: > 0 } values && values.GetType() == typeof(ScriptObject)
+            ? $" Möglich sind: {string.Join(", ", values.Keys)}."
+            : string.Empty;
+        return new ScriptRuntimeException(span, $"Den Platzhalter „{name}“ gibt es hier nicht.{possible}");
     }
 
     private static string Describe(string? name, SourceSpan span, string message)

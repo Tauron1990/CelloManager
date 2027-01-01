@@ -107,6 +107,20 @@ public sealed class MailTemplateRendererTests
     }
 
     [Theory]
+    [InlineData("x", "{{ unbekannt }}", "{{ positionen }}", "Zeile je Position, Zeile 1, Spalte 4: Den Platzhalter „unbekannt“ gibt es hier nicht. Möglich sind: datum, produkt, menge.")]
+    [InlineData("x", "{{ unbekannt ?? 1 }}", "{{ positionen }}", "Zeile je Position, Zeile 1, Spalte 4: Den Platzhalter „unbekannt“ gibt es hier nicht. Möglich sind: datum, produkt, menge.")]
+    [InlineData("{{ menge }}", "x", "{{ positionen }}", "Betreff, Zeile 1, Spalte 4: Den Platzhalter „menge“ gibt es hier nicht. Möglich sind: datum.")]
+    [InlineData("x", "x", "{{ positionen }}{{ Datum }}", "Text, Zeile 1, Spalte 20: Den Platzhalter „Datum“ gibt es hier nicht. Möglich sind: datum, positionen, positionsliste.")]
+    [InlineData("x", "x", "{{ for p in positionsliste }}{{ p.nmae }}{{ end }}", "Text, Zeile 1, Spalte 35: Den Platzhalter „nmae“ gibt es hier nicht. Möglich sind: produkt, menge.")]
+    [InlineData("x", "x", "{{ positionen }}{{ datum.jahr }}", "Text, Zeile 1, Spalte 26: Den Platzhalter „jahr“ gibt es hier nicht.")]
+    public void UnknownPlaceholderIsExplainedWithThePossibleOnes(string subject, string line, string text, string message)
+    {
+        MailTemplate template = Example with { Subject = subject, PositionLine = line, Text = text };
+
+        Assert.Equal(message, Assert.IsType<ErrorMessage>(MailTemplateRenderer.Preview(template, Today).Value).Message);
+    }
+
+    [Theory]
     [InlineData("{{ positionen }}\n{{ for }}")]
     [InlineData("{{ positionen }}\n{{ unbekannt }}")]
     [InlineData("{{ positionen }}\n{{ include 'datei' }}")]

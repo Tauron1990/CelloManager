@@ -6,16 +6,21 @@
         <FlareTextField Label="Name" Required Immediate @bind-Value="ViewModel.Name" ErrorText="@ViewModel.NameError"/>
         <FlareTextField Label="Empfänger" Immediate @bind-Value="ViewModel.Recipient" ErrorText="@ViewModel.RecipientError"
                         HelperText="Leer lassen, um ihn erst im Mailprogramm einzutragen"/>
-        <FlareTextField Label="Betreff" Required Immediate @bind-Value="ViewModel.Subject" ErrorText="@ViewModel.SubjectError"/>
+        <MailTextWithHelp ViewModel="ViewModel" Text="MailTextKind.Subject">
+            <FlareTextField Label="Betreff" Required Immediate @bind-Value="ViewModel.Subject" ErrorText="@ViewModel.SubjectError"/>
+        </MailTextWithHelp>
         <MailFieldList ViewModel="ViewModel.GeneralFields"/>
         <MailFieldList ViewModel="ViewModel.PositionFields"/>
         @if(ViewModel.HasPositions)
         {
-            <FlareTextField Label="Zeile je Position" Required Immediate @bind-Value="ViewModel.PositionLine"
-                            ErrorText="@ViewModel.PositionLineError"/>
+            <MailTextWithHelp ViewModel="ViewModel" Text="MailTextKind.PositionLine">
+                <FlareTextField Label="Zeile je Position" Required Immediate @bind-Value="ViewModel.PositionLine"
+                                ErrorText="@ViewModel.PositionLineError"/>
+            </MailTextWithHelp>
         }
-        <FlareTextArea Label="Text" Required Immediate Rows="12" @bind-Value="ViewModel.Text" ErrorText="@ViewModel.TextError"/>
-        <MailPlaceholderHelp/>
+        <MailTextWithHelp ViewModel="ViewModel" Text="MailTextKind.Text">
+            <FlareTextArea Label="Text" Required Immediate Rows="12" @bind-Value="ViewModel.Text" ErrorText="@ViewModel.TextError"/>
+        </MailTextWithHelp>
         @if(ViewModel.Problem is not null)
         {
             <FlareAlert Severity="AlertSeverity.Info">@ViewModel.Problem</FlareAlert>
@@ -55,6 +60,22 @@
         </ChildContent>
         <ActionsContent>
             <CommandHelper Command="@ViewModel.ClosePreviewCommand" Context="cParam">
+                <FlareButton Variant="ButtonVariant.Text" OnClick="cParam.OnExecute" Disabled="cParam.IsDisabled">
+                    Schließen
+                </FlareButton>
+            </CommandHelper>
+        </ActionsContent>
+    </FlareDialog>
+
+    <FlareDialog Title="@($"Platzhalter in „{ViewModel.Help?.Name}“")" CloseOnEsc @bind-Visible="ViewModel.IsHelpOpen">
+        <ChildContent>
+            @if(ViewModel.Help is not null)
+            {
+                <MailPlaceholderHelp Help="ViewModel.Help"/>
+            }
+        </ChildContent>
+        <ActionsContent>
+            <CommandHelper Command="@ViewModel.CloseHelpCommand" Context="cParam">
                 <FlareButton Variant="ButtonVariant.Text" OnClick="cParam.OnExecute" Disabled="cParam.IsDisabled">
                     Schließen
                 </FlareButton>

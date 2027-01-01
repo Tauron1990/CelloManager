@@ -106,7 +106,7 @@ Die Vorlagen gelten für alle Browser. Änderungen erscheinen dort ohne Neuladen
 
 ### Texte der Vorlage
 
-- **R12:** Betreff, „Zeile je Position“ und Text werden mit Scriban gerendert. Eine Hilfe im Editor nennt die Platzhalter:
+- **R12:** Betreff, „Zeile je Position“ und Text werden mit Scriban gerendert. Ein „?“ neben jedem dieser Felder öffnet eine Hilfe. Sie nennt genau die Platzhalter, die dort mit den aktuellen Feldern des Editors möglich sind:
 
   | Platzhalter | Inhalt | Betreff | Zeile je Position | Text |
   | --- | --- | --- | --- | --- |
@@ -149,7 +149,7 @@ Die Vorlagen gelten für alle Browser. Änderungen erscheinen dort ohne Neuladen
   | Text | Pflicht, höchstens 10.000 Zeichen; enthält `positionen` oder `positionsliste`, wenn es Felder je Position gibt |
   | Anzahl Vorlagen | höchstens 100 |
 
-- **R18:** Der Server prüft beim Speichern außerdem die drei Texte: Syntax und Proberendern mit Beispielwerten, einmal mit allen Feldern und einmal ohne die freiwilligen. Unbekannte Platzhalter sind Fehler. Die Meldung am Formular nennt den betroffenen Text mit Zeile und Spalte; der alte Stand bleibt gespeichert.
+- **R18:** Der Server prüft beim Speichern außerdem die drei Texte: Syntax und Proberendern mit Beispielwerten, einmal mit allen Feldern und einmal ohne die freiwilligen. Unbekannte Platzhalter sind Fehler; die Meldung nennt den Namen und die an dieser Stelle möglichen Platzhalter. Die Meldung am Formular nennt den betroffenen Text mit Zeile und Spalte; der alte Stand bleibt gespeichert.
 - **R19:** „Vorschau“ prüft den aktuellen Stand des Editors wie beim Speichern, ohne zu speichern, und zeigt Betreff und Text mit Beispielwerten und zwei Positionen. Vorgabewerte dienen als Beispielwerte, wo es sie gibt.
 - **R20:** Nach dem Speichern erscheinen wieder die Karten. „Abbrechen“ fragt nach, wenn es ungespeicherte Änderungen gibt.
 
@@ -184,6 +184,8 @@ Kein Versand durch den Server, keine Anhänge, kein CC oder BCC, kein Verlauf un
 - Gewählt: Vorschau nur im Editor. Verworfen: Vorschau auch beim Ausfüllen. Grund: Das Mailprogramm zeigt die E-Mail vor dem Senden ohnehin.
 - Gewählt: nichts speichern. Verworfen: letzte Eingaben oder ein Verlauf. Grund: Die gesendete E-Mail liegt im Mailprogramm, und ob sie gesendet wurde, kann die Anwendung nicht wissen.
 - Gewählt: Tabelle `Options`. Verworfen: eigene Tabelle mit Migration. Grund: Die wenigen Vorlagen werden immer vollständig geladen und nie einzeln abgefragt.
+
+- Gewählt: Hilfe je Textfeld mit den Platzhaltern der eigenen Vorlage. Verworfen: eine allgemeine Tabelle unter dem Text. Grund: Sie wurde leicht übersehen und nannte die eigenen Felder nicht.
 
 ## Offene Fragen
 
