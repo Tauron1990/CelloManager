@@ -6,7 +6,7 @@ Die Änderungen bis Version 1.7 stehen in den [GitHub-Releases](https://github.c
 
 ### Neu
 
-- Die neue Seite „Aufträge“ ersetzt die Auftragszettel aus Papier. Ein Auftrag hat einen Liefertermin, eine Dringlichkeit und ein oder mehrere Teile mit Folie, Format und Bogenzahl. Die Liste zeigt alle offenen Teile nach Dringlichkeit und Termin; „Erledigt“ hakt ein Teil ab, und fertige Aufträge wechseln in den Tab „Abgeschlossen“. Wird eine Folie umbenannt, ändern sich die Aufträge mit. Der Bestand ändert sich durch Aufträge nicht. Abgeschlossene Aufträge löscht der Server nach einer Frist, die in den Optionen im Tab „Cello Manager“ festgelegt wird (anfangs 24 Monate).
+- Die neue Seite „Aufträge“ ersetzt die Auftragszettel aus Papier. Ein Auftrag hat einen Liefertermin, eine Dringlichkeit und ein oder mehrere Teile mit Folie, Format und Bogenzahl; beim Wechsel in ein Zahlenfeld ist der Wert markiert und lässt sich direkt überschreiben. Die Liste zeigt alle offenen Teile nach Dringlichkeit und Termin; „Erledigt“ hakt ein Teil ab, und fertige Aufträge wechseln in den Tab „Abgeschlossen“. Wird eine Folie umbenannt, ändern sich die Aufträge mit. Der Bestand ändert sich durch Aufträge nicht. Abgeschlossene Aufträge löscht der Server nach einer Frist, die in den Optionen im Tab „Cello Manager“ festgelegt wird (anfangs 24 Monate).
 
 ### Behoben
 

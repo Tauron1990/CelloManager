@@ -16,13 +16,12 @@
             <FlareRadio Value="1" Label="1"/>
             <FlareRadio Value="2" Label="2"/>
         </FlareRadioGroup>
-        @* Without SelectAllOnFocus: on the server, its late answers move the focus back and forth between neighboring fields. *@
         <FlareNumericField TValue="decimal?" Label="Breite, quer zur Folie" Suffix="cm" Step="0.1" Required Immediate
-                           Disabled="ViewModel.IsLocked" @bind-Value="ViewModel.Width" ErrorText="@ViewModel.WidthError"/>
+                           InputAttributes="FieldAttributes.SelectOnFocus" Disabled="ViewModel.IsLocked" @bind-Value="ViewModel.Width" ErrorText="@ViewModel.WidthError"/>
         <FlareNumericField TValue="decimal?" Label="Länge, entlang der Folie" Suffix="cm" Step="0.1" Required Immediate
-                           Disabled="ViewModel.IsLocked" @bind-Value="ViewModel.Length" ErrorText="@ViewModel.LengthError"/>
+                           InputAttributes="FieldAttributes.SelectOnFocus" Disabled="ViewModel.IsLocked" @bind-Value="ViewModel.Length" ErrorText="@ViewModel.LengthError"/>
         <FlareNumericField TValue="int?" Label="Bogenzahl" Required Immediate
-                           Disabled="ViewModel.IsLocked" @bind-Value="ViewModel.Sheets" ErrorText="@ViewModel.SheetsError"/>
+                           InputAttributes="FieldAttributes.SelectOnFocus" Disabled="ViewModel.IsLocked" @bind-Value="ViewModel.Sheets" ErrorText="@ViewModel.SheetsError"/>
     </FlareStack>
 }
 
