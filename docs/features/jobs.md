@@ -105,6 +105,57 @@ In den Optionen steht im Tab „Cello Manager“ unter der Frist für Rückmeldu
 └───────────────────────────────────────────────────┘
 ```
 
+### Weiterverarbeitung (approved)
+
+Die Weiterverarbeitung ist das, was nach dem Kaschieren mit einem Teil geschieht. Was zur Wahl steht, legt eine Liste in den Optionen fest. Sie steht im Tab „Cello Manager“ unter der Aufbewahrung von Aufträgen in einem eigenen Rahmen und ist anfangs leer. Die Namen in den Skizzen sind nur Platzhalter:
+
+```text
+┌ Weiterverarbeitung ───────────────────────────────┐
+│ Diese Einträge stehen bei jedem Teil eines        │
+│ Auftrags zur Wahl. Änderungen gelten nicht für    │
+│ Teile, die schon gespeichert sind.                │
+│ [ Arbeit A                        ]  [↑] [↓] [🗑] │
+│ [ Arbeit B                        ]  [↑] [↓] [🗑] │
+│ [ Arbeit C                        ]  [↑] [↓] [🗑] │
+│ [Eintrag hinzufügen]                              │
+│ [Speichern]                                       │
+└───────────────────────────────────────────────────┘
+```
+
+Im Auftragsdialog hat jedes Teil unter der Bogenzahl eine Auswahl, in der sich mehrere Einträge ankreuzen lassen:
+
+```text
+│ Bogenzahl                   [ 2500  ]            │
+│ Weiterverarbeitung (freiwillig)                  │
+│ [ Arbeit A ✕   Arbeit X ✕                    ▾ ] │
+│   Nicht mehr in der Liste: Arbeit X              │
+```
+
+Ist die Liste leer, steht dort stattdessen: „Die Einträge werden in den Optionen angelegt.“
+
+In der Auftragsliste bekommt die Weiterverarbeitung eine eigene Spalte. Dafür stehen die Seiten jetzt unter der Folie, und „⋮“ hat eine eigene schmale Spalte am Ende:
+
+```text
+Dringlichkeit  Termin      Auftrag  Teil      Folie     Weiterverarbeitung  Bogen
+■ Dringend     08.01.2027  4711     Umschlag  50 Matt   Arbeit A,           2.500 · 70 × 100 cm       [⋮]
+                           Müller             1 Seite   Arbeit B            ✓ Erledigt  [Rückgängig]
+□ Normal       15.01.2027  4720     Teil 1    30 Glanz                      1.200 · 70 × 100 cm       [⋮]
+                           Kurz               2 Seiten                      [Erledigt]
+```
+
+Der Tab „Abgeschlossen“ ist ebenso aufgebaut. Auf der Karte in schmalen Fenstern steht die Weiterverarbeitung unter der Folie:
+
+```text
+┌ ■ Dringend ─────────────── 08.01.2027 ┐
+│ 4711 · Müller                     [⋮] │
+│ Umschlag                              │
+│ 50 Matt · 1 Seite                     │
+│ Weiterverarbeitung: Arbeit A, Arbeit B│
+│ 2.500 Bogen · 70 × 100 cm             │
+│ [Erledigt]                            │
+└───────────────────────────────────────┘
+```
+
 ## Anforderungen
 
 ### Auftrag
@@ -167,6 +218,23 @@ In den Optionen steht im Tab „Cello Manager“ unter der Frist für Rückmeldu
 
 - **R30:** Nummer, Name, Kunde und Bezeichnung stehen nie im Serverprotokoll und nie in Warnungen oder Fehlermeldungen, weil diese unter [Meldungen](message-log.md) gesammelt werden und mit Rückmeldungen mitgehen.
 
+- **R30 (approved):** Zusätzlich gilt das für die Weiterverarbeitung, sowohl am Teil als auch in der Liste der Optionen.
+
+### Weiterverarbeitung
+
+- **R31 (approved):** Die Liste in den Optionen hat höchstens 30 Einträge und beginnt leer. Jeder Eintrag hat 1 bis 50 Zeichen; Leerzeichen am Anfang und Ende entfallen. Derselbe Eintrag darf nur einmal vorkommen, auch nicht in anderer Groß- und Kleinschreibung.
+- **R32 (approved):** Einträge lassen sich hinzufügen, umbenennen, entfernen und mit Pfeilen verschieben. Alles gilt erst mit „Speichern“, dann aber in allen Browsern ohne Neuladen. „Speichern“ ist gesperrt, solange ein Eintrag leer oder ungültig ist; zu lange und doppelte Einträge werden am Feld erklärt. Der Server prüft erneut.
+- **R33 (approved):** Die Liste lässt sich in jedem Browser ändern.
+- **R34 (approved):** Zu jedem Teil lassen sich bis zu 10 Einträge der Liste wählen. Die Auswahl ist freiwillig. Eigener Text ist am Teil nicht möglich.
+- **R35 (approved):** Am Teil wird der Text der gewählten Einträge gespeichert. Umbenennen, Entfernen und Verschieben in den Optionen ändern gespeicherte Teile nicht, weder offene noch erledigte.
+- **R36 (approved):** Die gewählten Einträge stehen am Teil in der Reihenfolge der Liste. Maßgeblich ist die Liste zu dem Zeitpunkt, an dem die Auswahl geändert wird. Einträge, die es in der Liste nicht mehr gibt, stehen dahinter.
+- **R37 (approved):** Gibt es einen gewählten Eintrag nicht mehr in der Liste, nennt ihn der Dialog bei offenen Teilen unter der Auswahl. Er bleibt gewählt und sperrt weder „Speichern“ noch „Erledigt“. Ist er abgewählt, lässt er sich nicht wieder wählen. Die Auftragsliste zeigt ihn ohne Hinweis.
+- **R38 (approved):** Die Auftragsliste zeigt die Weiterverarbeitung in beiden Tabs, als Tabelle und als Karte. Ohne Auswahl bleibt die Spalte leer, und auf der Karte entfällt die Zeile.
+- **R39 (approved):** In der Tabelle stehen die kaschierten Seiten unter der Folie. „⋮“ steht in jeder Zeile rechts in einer eigenen Spalte und rutscht bei keiner Fensterbreite unter die anderen Knöpfe.
+- **R40 (approved):** Die Weiterverarbeitung wird nur angezeigt. Aus ihr werden weder Termin noch Dauer berechnet, und sie bucht nichts.
+
+Für erledigte Teile und gleichzeitige Änderungen gelten R12 und R14 auch für die Weiterverarbeitung.
+
 ## Fehler- und Grenzfälle
 
 | Fall | Erwartetes Verhalten |
@@ -185,6 +253,13 @@ In den Optionen steht im Tab „Cello Manager“ unter der Frist für Rückmeldu
 | Die gespeicherte Frist ist unlesbar oder ungültig | Es werden keine Aufträge gelöscht, bis eine neue gespeichert ist; das Serverprotokoll enthält eine Warnung |
 | Die Seite bleibt über Mitternacht offen | „überfällig“ kann bis zur nächsten Änderung oder zum Neuladen fehlen |
 | Ältere Datenbank ohne Aufträge | Sie wird beim Start erweitert; vorhandene Daten bleiben unverändert |
+| (approved) Ältere Aufträge ohne Weiterverarbeitung | Sie bleiben unverändert lesbar; ihre Teile haben keine Auswahl |
+| (approved) Ein Eintrag wird umbenannt oder entfernt, während der Auftragsdialog offen ist | Er bleibt gewählt und wird als nicht mehr vorhanden genannt; Speichern ist möglich |
+| (approved) Ein Teil hat schon 10 Einträge | Ein weiterer lässt sich nicht wählen; der Dialog nennt die Grenze |
+| (approved) Zwei Browser ändern die Liste in den Optionen | Die Änderung des anderen verwirft keine ungespeicherte Eingabe; gespeichert bleibt, was zuletzt gespeichert wurde |
+| (approved) Das Speichern der Liste scheitert | Einblendung; die Eingaben bleiben stehen |
+| (approved) Die gespeicherte Liste ist unlesbar oder ungültig | Sie gilt als leer, bis eine neue gespeichert ist; das Serverprotokoll enthält eine Warnung ohne die Einträge. Die Texte an den Teilen bleiben erhalten |
+| (approved) Sehr lange Einträge | Sie brechen um; die Seite wird nicht breiter als das Fenster |
 
 ## Daten
 
@@ -192,9 +267,13 @@ Gespeichert werden je Auftrag Nummer oder Name, Kunde, Liefertermin und Dringlic
 
 Kaschierte Seiten, Format, Richtung und Bogenzahl werden jetzt nur angezeigt. Sie werden schon gespeichert, damit sich der Verbrauch später auch für vorhandene Aufträge berechnen lässt.
 
+(approved) Dazu kommen die Liste der Weiterverarbeitungen und je Teil die Texte der gewählten Einträge.
+
 ## Abgrenzung
 
 Keine Weiterverarbeitung, keine Reihenfolge von Hand, keine Anzeige des Verbrauchs, keine Prüfung des Bestands und kein PDF; das sind spätere Schritte. Keine Suche und keine Filter, keine Notizen und keine Anhänge, keine Kundenverwaltung, kein Kopieren von Aufträgen und kein Hinweis auf doppelte Nummern. Die Aufträge gehören nicht zum [Datenexport](data-transfer.md), und das Dashboard zeigt sie nicht.
+
+(approved) Mit der Weiterverarbeitung entfällt „Keine Weiterverarbeitung“. Nicht dazu gehören das Abhaken einzelner Arbeitsschritte, Mengen, Dauer und Termine je Eintrag sowie Filtern oder Sortieren der Auftragsliste danach.
 
 ## Entscheidungen
 
@@ -207,6 +286,12 @@ Keine Weiterverarbeitung, keine Reihenfolge von Hand, keine Anzeige des Verbrauc
 - Gewählt: Auch erledigte Teile folgen einer umbenannten Folie. Verworfen: nur offene. Grund: Nach „Rückgängig“ stünde sonst ein Name da, den es nicht mehr gibt.
 - Gewählt: Der Bestand bleibt in ganzen Rollen, Aufträge buchen nichts. Verworfen: den Verbrauch abziehen. Grund: Gebucht wird weiter beim Entnehmen einer Rolle.
 - Gewählt: Die Frist ist in jedem Browser änderbar. Verworfen: nur am Server-PC wie bei den Rückmeldungen. Grund: Aufträge darf jeder anlegen und löschen, und die übrigen Optionen gelten ebenso für alle.
+- (approved) Gewählt: eine feste Auswahlliste in den Optionen. Verworfen: freier Text am Teil. Grund: Dieselbe Arbeit heißt so überall gleich.
+- (approved) Gewählt: Die Liste beginnt leer. Verworfen: Vorgaben. Grund: Die üblichen Arbeiten legt der Benutzer selbst an.
+- (approved) Gewählt: Umbenennen ändert vorhandene Teile nicht. Verworfen: Offene Teile folgen wie bei den Folien. Grund: Sonst bekäme ein Auftrag unbemerkt eine andere Arbeit, und gerade offene Auftragsdialoge ließen sich nicht mehr speichern. Dafür bleibt auch ein Tippfehler stehen, bis am Teil neu gewählt wird.
+- (approved) Gewählt: Ein entfernter Eintrag bleibt in der Auftragsliste ohne Hinweis stehen. Verworfen: „gibt es nicht mehr“ wie bei den Folien. Grund: Die Arbeit ist trotzdem zu tun.
+- (approved) Gewählt: Reihenfolge von Hand. Verworfen: alphabetisch. Grund: Die Liste kann so der Folge der Arbeitsschritte entsprechen.
+- (approved) Gewählt: eigene Spalte, die Seiten ziehen unter die Folie. Verworfen: eine Spalte mehr. Grund: Die Tabelle ist bei mittlerer Breite schon eng.
 
 ## Offene Fragen
 
