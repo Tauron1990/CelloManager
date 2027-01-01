@@ -26,11 +26,25 @@ When an idea is removed, renumber the list. Remove it from the "needs" of other 
 
 ## List
 
-1. Issues (medium): report an error or a wish from within the application, which becomes an issue on GitHub. The version
-   and messages from the message log can be prefilled. The repository is public, so the user must see and confirm the
-   complete text before it is sent, because messages can contain names, paths and stock data. Open: whether the server
-   creates the issue, which needs a GitHub token that must never reach the client, or the browser opens a prefilled page
-   on GitHub, which needs no token but a GitHub account and internet access on that computer.
+1. Feedback (medium): colleagues report errors and wishes in the application instead of telling the user. In the
+   interface it is called "Rückmeldungen", because "Meldungen" is already the message log. The user decided:
+   - A simple form without an account. Every report goes to the user first. GitHub is not involved.
+   - Everybody sees the list with the state (new, accepted, done or rejected) and a short answer of the user.
+   - State and answer can only be changed in a browser on the computer that runs the server. The server checks this
+     itself, in the API and while the interface runs on the server. No password, because the traffic is not encrypted.
+   - The user can show the text of a report in large print, to take a photo of it with the Claude app, or copy it. The
+     text can be shortened before, which does not change the report, and never contains the name of the colleague.
+   - The menu shows the number of new reports in all browsers.
+   - Done and rejected reports are deleted automatically after a period that can be set in the options, by default 2
+     years after they were closed. Open ones are never deleted.
+   - No screenshots for now.
+   - Recurring work uses EverTask: one daily task deletes everything that has expired, later also completed jobs of job
+     planning. It reads the periods on every run and deletes through the repositories, so that open browsers follow.
+
+   Proposed, not confirmed: the form can be opened from every page; the name is optional; version, page, browser and the
+   last messages are stored with the report in short form and shown to the colleague before sending; only the computer
+   of the server can show the text, delete reports and change the period; reports and jobs have separate periods. In a
+   container or behind a proxy that computer cannot be recognized reliably, so changes stay locked there.
 2. Job planning (large, group of 6 steps): plan the jobs for applying the film, which are on paper today. The user
    decided:
    - A job has a number or name, a customer, a delivery date and an urgency, shown like the colored sleeves of the paper
@@ -49,7 +63,8 @@ When an idea is removed, renumber the list. Remove it from the "needs" of other 
       - Required: number or name and delivery date of the job; foil, sheet format and number of sheets of each part. The
         customer is optional.
       - Completed jobs move to a tab of their own, where a completion can be undone. They are deleted automatically after a
-        period that can be set in the options, by default 2 years after the last part was completed.
+        period that can be set in the options, by default 2 years after the last part was completed. Use the task
+        for deleting of the idea Feedback, if it exists already.
       - A foil can be deleted although an open job needs it. The part keeps the name and is marked until another foil is
         selected.
       - Proposed, not confirmed: parts follow a renamed foil, as orders do; only open parts are marked when their foil is
