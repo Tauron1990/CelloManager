@@ -18,11 +18,39 @@ The list is in the recommended order. Put a new idea in its place right away ins
 6. Write the entry in English as `Name (effort, needs other idea): description`. Refer to other ideas by name, never by
    number, because the numbers change. Renumber the list and update the entries that need the new idea.
 
+An idea that is too large for one change can be a group: its entry holds what applies to all steps, and the steps follow as
+a nested list in their order. Each step is useful on its own and gets implemented separately. Remove a finished step, and
+the whole entry with the last one.
+
 When an idea is removed, renumber the list. Remove it from the "needs" of other entries only once it is implemented.
 
 ## List
 
-1. Job planning (large): plan jobs for applying the film, based on data still to be determined.
+1. Job planning (large, group of 6 steps): plan the jobs for applying the film, which are on paper today. The user
+   decided:
+   - A job has a number or name, a customer, a delivery date and an urgency, shown like the colored sleeves of the paper
+     slips and as a word: white is normal, yellow is quick and red is urgent. Assumed, not confirmed: date and urgency
+     apply to the whole job.
+   - A job has one or more parts, for example a cover and an insert. Each part has its own foil, one or two laminated
+     sides, sheet format, number of sheets and finishing. Parts, not jobs, are put in order and completed; a job is
+     completed when all its parts are.
+   - The stock stays in whole rolls. The consumption of a part is only shown, never booked.
+   - The finishing is only shown. The user estimates its duration, so no date is calculated from it.
+
+   Steps:
+   1. Jobs with parts (medium to large): create, change and delete jobs and complete parts. The list has one row for each
+      part, sorted by urgency and then by delivery date. Already store all data that later steps need, except the
+      finishing.
+   2. Finishing (medium, needs Jobs with parts): maintain a list of finishing types in the options and select several for
+      each part. Store the selected text with the part, so that old jobs stay readable when a type is removed.
+   3. Manual order (medium, needs Jobs with parts): move single parts, with the same order in all browsers. Open: where a
+      new urgent job goes in a list that was already ordered by hand.
+   4. Show consumption (small, needs Jobs with parts): show the length in meters and the approximate number of rolls for
+      each part. The length of a roll is only known for categories with a price. Open: which side of the sheet runs along
+      the foil, and whether to add waste.
+   5. Check stock (medium, needs Show consumption): warn when the rolls will probably not be enough for all open parts,
+      taking open orders into account.
+   6. Plan as PDF (small, needs Manual order): print the list in its order.
 2. AI foundation (medium): connect an AI service. It must be possible to turn it off, because its use needs a permission
    for compliance reasons. Get that permission before starting on this idea or one that needs it.
 3. Delivery note scanning (large, needs the AI foundation): read foils and amounts from a photo or scan with AI and
