@@ -25,7 +25,7 @@ public sealed class MailTemplatesPageTests : MailTemplateTestContext
         string[] links = [.. layout.FindAll("a[href]").Select(link => link.GetAttribute("href")!)];
         IElement mails = layout.Find("a[href='emails']");
 
-        Assert.Equal(["Orders", "emails", "options"], links[^3..]);
+        Assert.Equal(["Orders", "emails", "feedback", "options"], links[^4..]);
         Assert.Equal("E-Mails", mails.TextContent.Trim());
         Assert.Same(layout.Find("a[href='options']").ParentElement, mails.ParentElement);
         Assert.Equal("/emails", typeof(Emails).GetCustomAttributes(typeof(RouteAttribute), false).Cast<RouteAttribute>().Single().Template);

@@ -27,4 +27,8 @@ public static class SsEventNames
     public const string MailTemplates = "MailTemplates";
 
     public const string UpdateStatus = "UpdateStatus";
+
+    public const string Feedback = "Feedback";
+
+    public const string FeedbackRetention = "FeedbackRetention";
 }

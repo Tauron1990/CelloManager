@@ -7,6 +7,7 @@ using System.Text.Json;
 using System.Text.Json.Serialization.Metadata;
 using ColloManager.Services;
 using ColloManager.Services.Data;
+using ColloManager.Services.Logic.Feedback;
 using ColloManager.Services.Logic.Foil.Orders;
 using ColloManager.Services.Logic.Foil.SpoolManager;
 using ColloManager.Services.Logic.Foil.StockHistory;
@@ -102,6 +103,10 @@ public sealed partial class EventApi : IEventApi
     public IObservable<MailTemplateList> MailTemplates => _mailTemplates.AsObservable();
 
     public IObservable<UpdateStatus> UpdateStatus => _updateStatus.AsObservable();
+
+    public IObservable<IChangeSet<FeedbackEntry, EntityId>> Feedback => throw new NotImplementedException();
+
+    public IObservable<FeedbackRetention> FeedbackRetention => throw new NotImplementedException();
 
     private void ClearCollections()
     {

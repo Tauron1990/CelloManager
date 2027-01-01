@@ -13,6 +13,7 @@ using CelloManager.UI.Hosting.Client.Core;
 using ColloManager_Services;
 using ColloManager.Services;
 using ColloManager.Services.Data;
+using ColloManager.Services.Logic.Feedback;
 using ColloManager.Services.Logic.Foil.Orders;
 using ColloManager.Services.Logic.Foil.SpoolManager;
 using ColloManager.Services.Logic.Logging;
@@ -199,6 +200,31 @@ public sealed class EventReconnectTests
         Assert.Equal([second], late);
     }
 
+    /// <summary>Feedback that was deleted while the connection was lost must disappear.</summary>
+    [Fact]
+    public async Task Feedback_IsReplacedAfterAReconnect()
+    {
+        using Fixture fixture = new();
+        using IObservableCache<FeedbackEntry, EntityId> received = fixture.Api.Feedback.AsObservableCache();
+        List<FeedbackRetention> retentions = [];
+        using IDisposable subscription = fixture.Api.FeedbackRetention.Subscribe(retentions.Add);
+        FeedbackEntry deleted = CreateFeedback("Gelöscht");
+        FeedbackEntry kept = CreateFeedback("Bleibt");
+        fixture.Connection.Send(SsEventNames.Feedback, new[] { deleted, kept }.Select(entry => new Change<FeedbackEntry, EntityId>(ChangeReason.Add, entry.Id, entry)).ToArray());
+        fixture.Connection.Send(SsEventNames.FeedbackRetention, new FeedbackRetention(7));
+        Assert.Equal(2, received.Count);
+
+        await fixture.Interrupt(true);
+        fixture.Scheduler.AdvanceBy(TimeSpan.FromSeconds(1));
+        fixture.Connection.Send(SsEventNames.Feedback, new[] { new Change<FeedbackEntry, EntityId>(ChangeReason.Add, kept.Id, kept) });
+
+        Assert.Equal(["Bleibt"], received.Items.Select(entry => entry.Text));
+        Assert.Equal([new FeedbackRetention(7)], retentions);
+
+        static FeedbackEntry CreateFeedback(string text)
+            => new(EntityId.CreateNew(), FeedbackKind.Problem, text, null, DateTimeOffset.UnixEpoch, new FeedbackContext("1", "x", "/", "y", []), FeedbackState.New, null, null);
+    }
+
     [Fact]
     public void MailTemplates_ReachEarlyAndLateSubscribers()
     {
@@ -333,7 +359,8 @@ public sealed class EventReconnectTests
         [
             SsEventNames.CurrentSpools, SsEventNames.KnownSpools, SsEventNames.SpoolAmount, SsEventNames.CompledPrice,
             SsEventNames.CanOrder, SsEventNames.Orders, SsEventNames.ServerLog, SsEventNames.OrderMailSettings, SsEventNames.OrderLevelSettings,
-            SsEventNames.MailTemplates, SsEventNames.UpdateStatus, SsEventNames.StockHistoryFoils, SsEventNames.UndoSettings, nameof(EventTick),
+            SsEventNames.MailTemplates, SsEventNames.UpdateStatus, SsEventNames.StockHistoryFoils, SsEventNames.UndoSettings,
+            SsEventNames.Feedback, SsEventNames.FeedbackRetention, nameof(EventTick),
         ];
 
         private readonly HashSet<DateTimeOffset> _failures = [];
@@ -373,6 +400,10 @@ public sealed class EventReconnectTests
         public IObservable<string> StockHistoryFoils => Open(SsEventNames.StockHistoryFoils);
 
         public IObservable<string> UndoSettings => Open(SsEventNames.UndoSettings);
+
+        public IObservable<string> Feedback => Open(SsEventNames.Feedback);
+
+        public IObservable<string> FeedbackRetention => Open(SsEventNames.FeedbackRetention);
 
         public IObservable<string> EventTick => Open(nameof(EventTick));
 
