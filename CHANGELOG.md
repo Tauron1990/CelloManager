@@ -13,6 +13,10 @@ Die Änderungen bis Version 1.7 stehen in den [GitHub-Releases](https://github.c
 
 - In den Optionen sind die Rahmen nur noch so breit wie nötig und in allen Tabs möglichst gleich breit. Nur „Meldungen“ wird breiter, wenn die Tabelle den Platz braucht.
 
+### Behoben
+
+- Der Rahmen um den Inhalt umschließt jetzt auch lange Seiten vollständig. Bisher endete er mitten im Inhalt.
+
 ## [3.1.0] - 2026-12-31
 
 ### Wichtige Änderungen

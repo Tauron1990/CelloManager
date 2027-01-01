@@ -134,3 +134,14 @@ body {
         justify-self: end;
     }
 }
+
+/*
+ * Flare fixes the content frame to the height of the window, so the paper of a long page ended in the
+ * middle of its content. As a minimum height, short pages still fill the window. The grid stretches the content.
+ */
+main.flare-layout-content--fill > .flare-layout__content-frame {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    height: auto;
+    min-height: 100%;
+}
