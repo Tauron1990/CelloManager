@@ -1,0 +1,18 @@
+@inherits ReactiveComponentBase<FeedbackTextViewModel>
+
+@if(ViewModel is not null)
+{
+    <CommandHelper Command="@ViewModel.SwitchEditingCommand" Context="cParam">
+        <FlareButton Variant="ButtonVariant.Tonal" OnClick="cParam.OnExecute" Disabled="cParam.IsDisabled">
+            @(ViewModel.IsEditing ? "Fertig" : "Text bearbeiten")
+        </FlareButton>
+    </CommandHelper>
+    @if(ViewModel.CanCopy)
+    {
+        <CommandHelper Command="@ViewModel.CopyCommand" Context="cParam">
+            <FlareButton Variant="ButtonVariant.Tonal" OnClick="cParam.OnExecute" Disabled="cParam.IsDisabled">
+                Kopieren
+            </FlareButton>
+        </CommandHelper>
+    }
+}

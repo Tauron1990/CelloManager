@@ -41,7 +41,10 @@ public sealed class CrossSiteProtectionMiddleware(
     private static bool IsForeignWebSocket(HttpRequest request)
         => request.Headers.Upgrade.Contains("websocket", StringComparer.OrdinalIgnoreCase)
         && request.Headers.Origin is [{ } origin, ..]
-        && !(Uri.TryCreate(origin, UriKind.Absolute, out Uri? uri) && string.Equals(uri.Authority, request.Host.Value, StringComparison.OrdinalIgnoreCase));
+        && !(Uri.TryCreate(origin, UriKind.Absolute, out Uri? uri) && string.Equals(uri.Authority, request.Host.Value, StringComparison.OrdinalIgnoreCase) && HasAllowedScheme(uri, request));
+
+    // An unencrypted page is foreign to an encrypted connection. The other direction is allowed, because a proxy may add the encryption.
+    private static bool HasAllowedScheme(Uri origin, HttpRequest request) => !request.IsHttps || string.Equals(origin.Scheme, Uri.UriSchemeHttps, StringComparison.Ordinal);
 
     private static Task Reject(HttpContext context, int statusCode, string message)
     {

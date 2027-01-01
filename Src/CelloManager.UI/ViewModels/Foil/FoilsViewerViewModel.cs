@@ -3,6 +3,7 @@ using ColloManager.Services;
 using ColloManager.Services.Data;
 using ColloManager.Services.Logic.Foil.Orders;
 using ColloManager.Services.Logic.Foil.SpoolManager;
+using ColloManager.Services.Logic.Foil.StockHistory;
 using DynamicData;
 using Flare.Abstractions;
 using ReactiveUI.SourceGenerators;
@@ -19,6 +20,7 @@ public sealed partial class FoilsViewerViewModel : ViewModelBase
     public FoilsViewerViewModel(
         ErrorDispatcher errorDispatcher,
         ISpoolManager spoolManager,
+        IStockHistoryManager stockHistoryManager,
         IOrderManager orderManager,
         IOrderMailManager orderMailManager,
         OrderMailViewModel orderMail,
@@ -33,11 +35,13 @@ public sealed partial class FoilsViewerViewModel : ViewModelBase
         _ = PlaceOrderCommand.DisposeWith(CompositeDisposable);
         orderMailManager.Settings.ObserveOnUserInterface().Subscribe(settings => _openMailOnOrder = settings.OpenOnOrder).DisposeWith(CompositeDisposable);
 
+        IObservableCache<StockHistoryFoil, EntityId> history = stockHistoryManager.Foils.ObserveOnUserInterface().AsObservableCache().DisposeWith(CompositeDisposable);
+
         // The inline update keeps the view model whose command is still running when its own booking arrives.
         _categoriesHelper = spoolManager
                            .CurrentSpools
                            .ObserveOnUserInterface()
-                           .TransformWithInlineUpdate(model => new FoilViewModel(model, errorDispatcher), (foil, model) => foil.Update(model))
+                           .TransformWithInlineUpdate(model => new FoilViewModel(model, history, errorDispatcher), (foil, model) => foil.Update(model))
                            .DisposeMany()
                            .ToCollection()
                            .Select(GroupByCategory)

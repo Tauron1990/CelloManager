@@ -5,10 +5,14 @@ using System.Reactive.Threading.Tasks;
 using AngleSharp.Dom;
 using Bunit;
 using ColloManager.Services;
+using ColloManager.Services.Logic.Feedback;
 using ColloManager.Services.Logic.Foil.Documents;
 using ColloManager.Services.Logic.Foil.Orders;
 using ColloManager.Services.Logic.Foil.SpoolManager;
 using ColloManager.Services.Logic.Foil.SpoolPriceManager;
+using ColloManager.Services.Logic.Foil.StockHistory;
+using ColloManager.Services.Logic.Https;
+using ColloManager.Services.Logic.Logging;
 using ColloManager.Services.Logic.Updates;
 using Flare.Extensions;
 using Flare.Theme.MaterialDesign3Expressive;
@@ -24,7 +28,11 @@ public abstract class OrderTestContext : BunitContext
 {
     private readonly CultureInfo _previousCulture = CultureInfo.CurrentCulture;
     private readonly FakeSpoolPriceManager _prices = new();
+    private readonly FakeStockHistoryManager _stockHistory = new();
     private readonly FakeUpdateManager _updates = new();
+    private readonly FakeFeedbackManager _feedback = new();
+    private readonly FakeServerLogManager _serverLog = new();
+    private readonly FakeHttpsManager _https = new();
 
     protected OrderTestContext()
     {
@@ -37,8 +45,12 @@ public abstract class OrderTestContext : BunitContext
         Services.AddSingleton<ISpoolPriceManager>(_prices);
         Services.AddSingleton<IOrderManager>(Orders);
         Services.AddSingleton<IOrderMailManager>(Mails);
+        Services.AddSingleton<IStockHistoryManager>(_stockHistory);
         Services.AddSingleton<IDocumentManager>(Documents);
         Services.AddSingleton<IUpdateManager>(_updates);
+        Services.AddSingleton<IFeedbackManager>(_feedback);
+        Services.AddSingleton<IServerLogManager>(_serverLog);
+        Services.AddSingleton<IHttpsManager>(_https);
         CelloManagerUI.Register(Services);
         Services.AddSingleton<IPageReloader>(new FakePageReloader());
     }
@@ -58,7 +70,11 @@ public abstract class OrderTestContext : BunitContext
         Orders.Dispose();
         Mails.Dispose();
         _prices.Dispose();
+        _stockHistory.Dispose();
         _updates.Dispose();
+        _feedback.Dispose();
+        _serverLog.Dispose();
+        _https.Dispose();
         CultureInfo.CurrentCulture = _previousCulture;
     }
 

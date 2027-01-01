@@ -28,6 +28,7 @@ Ein Doppelklick auf `CelloManager starten.cmd` öffnet ein Fenster mit den Adres
 - **R9:** Andere Webseiten können die Anwendung verlinken, aber nicht einbetten.
 - **R10:** Hinter einem Reverse Proxy kann die Anwendung unter einem Unterpfad laufen (`PathBase`).
 - **R11:** `/health` meldet, ob der Server läuft.
+- **R19:** Zusätzlich lässt sich HTTPS einschalten; siehe [Verschlüsselter Zugriff](https.md). Ohne diese Einstellung ändert sich nichts.
 
 ### Start der Oberfläche
 
@@ -39,7 +40,7 @@ Ein Doppelklick auf `CelloManager starten.cmd` öffnet ein Fenster mit den Adres
 
 - **R12:** Die Daten liegen beim Benutzer, der den Server startet: unter Windows in `%APPDATA%\Tauron\CelloManager`, unter Linux normalerweise in `~/.config/Tauron/CelloManager`. `DatabaseDirectory` wählt einen anderen Ordner, der bei Bedarf angelegt wird.
 - **R13:** Ältere Datenbanken werden beim Start automatisch auf das aktuelle Schema gebracht.
-- **R14:** Einmal im Jahr verkleinert der Server seine Datenbankdateien. Ein verpasster Lauf wird nachgeholt.
+- **R14:** Der Server pflegt seine Datenbankdateien jede Nacht und verkleinert sie bei Bedarf; siehe [Datenbankpflege](database-care.md).
 - **R15:** Der Ordner `Log` enthält eine Datei je Tag; die letzten drei bleiben erhalten.
 
 ## Fehler- und Grenzfälle
@@ -54,11 +55,11 @@ Ein Doppelklick auf `CelloManager starten.cmd` öffnet ein Fenster mit den Adres
 
 ## Abgrenzung
 
-Keine Anmeldung: Jeder im Netzwerk, der die Adresse kennt, kann alles sehen und ändern. Der Schutz vor fremden Webseiten ist keine Zugriffskontrolle; andere Programme können die Schnittstelle direkt nutzen. Kein HTTPS, kein Betrieb im Internet, kein Windows-Dienst und nicht mehrere Server mit denselben Daten. Den Dienst des Benutzers unter Linux beschreibt die [Automatische Aktualisierung](auto-update.md).
+Keine Anmeldung: Jeder im Netzwerk, der die Adresse kennt, kann alles sehen und ändern. Ausnahme: [Rückmeldungen](feedback.md) lassen sich nur am Server-PC bearbeiten. Der Schutz vor fremden Webseiten ist keine Zugriffskontrolle; andere Programme können die Schnittstelle direkt nutzen. HTTPS ist freiwillig und keine Anmeldung (siehe [Verschlüsselter Zugriff](https.md)). Kein Betrieb im Internet, kein Windows-Dienst und nicht mehrere Server mit denselben Daten. Den Dienst des Benutzers unter Linux beschreibt die [Automatische Aktualisierung](auto-update.md).
 
 ## Entscheidungen
 
-- Gewählt: einfaches HTTP. Verworfen: HTTPS. Grund: Im Intranet ist kein Zertifikat erhältlich.
+- Gewählt: einfaches HTTP als Standard, [HTTPS](https.md) nur als Zusatz. Verworfen: HTTPS als Pflicht. Grund: Im Intranet ist meist kein Zertifikat erhältlich, dem alle PCs ohne Einrichtung vertrauen.
 - Gewählt: Start auf dem Server, danach im Browser (`InteractiveAuto`). Verworfen: nur im Browser, weil der erste Aufruf auf den ganzen Download wartet; nur auf dem Server, weil dann jede Eingabe eine Verbindung braucht und jede offene Seite den Server belastet.
 - Gewählt: Die Seite wird nicht vorab auf dem Server gezeichnet. Grund: Theme und Browserfunktionen stehen dort noch nicht bereit, und alle Daten würden doppelt geladen.
 - Gewählt: Startskript als Batchdatei. Verworfen: PowerShell. Grund: Bitdefender hat eine frühere PowerShell-Fassung in Quarantäne verschoben.

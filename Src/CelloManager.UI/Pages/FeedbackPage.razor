@@ -1,0 +1,38 @@
+@page "/feedback"
+@inherits ReactiveInjectableComponentBase<FeedbackListViewModel>
+
+<InAppPageTitle Title="Rückmeldungen"/>
+
+@if(ViewModel is not null)
+{
+    @if(ViewModel.Hint is not null)
+    {
+        <FlareAlert Severity="AlertSeverity.Info">@ViewModel.Hint</FlareAlert>
+    }
+    <FlareTabs>
+        <FlareTab Key="open" Label="Offen">
+            <FeedbackCards ViewModel="ViewModel" Entries="ViewModel.OpenEntries" EmptyText="Keine offenen Rückmeldungen"/>
+        </FlareTab>
+        <FlareTab Key="closed" Label="Abgeschlossen">
+            <FeedbackCards ViewModel="ViewModel" Entries="ViewModel.ClosedEntries" EmptyText="Keine abgeschlossenen Rückmeldungen"/>
+        </FlareTab>
+    </FlareTabs>
+    <FeedbackDialogs ViewModel="ViewModel"/>
+}
+
+@code {
+    private IDisposable? _session;
+
+    protected override void OnInitialized()
+    {
+        _session = ViewModel?.Open();
+        base.OnInitialized();
+    }
+
+    protected override void Dispose(bool disposing)
+    {
+        // The view model outlives the page.
+        if(disposing) _session?.Dispose();
+        base.Dispose(disposing);
+    }
+}

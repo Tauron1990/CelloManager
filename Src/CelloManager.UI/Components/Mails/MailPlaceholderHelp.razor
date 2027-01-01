@@ -1,0 +1,51 @@
+@* Explains the placeholders that one text of the template can use. *@
+<FlareStack>
+    <FlareText>
+        Ein Platzhalter wird in der E-Mail durch seinen Wert ersetzt. Der Name muss genau so geschrieben sein wie hier, in doppelten geschweiften Klammern.
+    </FlareText>
+    @if(Help.Note is not null)
+    {
+        <FlareText>@Help.Note</FlareText>
+    }
+    <div style="overflow-x: auto">
+        <FlareTable TItem="object">
+            <ChildContent>
+                <thead>
+                <tr>
+                    <th>Platzhalter</th>
+                    <th>Inhalt</th>
+                </tr>
+                </thead>
+                <tbody>
+                @foreach (MailPlaceholder placeholder in Help.Placeholders)
+                {
+                    <tr>
+                        <td style="white-space: nowrap">@placeholder.Text</td>
+                        <td>@placeholder.Meaning</td>
+                    </tr>
+                }
+                </tbody>
+            </ChildContent>
+        </FlareTable>
+    </div>
+    <FlareText>Ändert sich der Platzhalter eines Feldes, ändern sich die Texte mit. Wird ein Feld entfernt, müssen sie von Hand angepasst werden.</FlareText>
+    <FlareText Typo="TypographyScale.TitleMedium">Bedingungen</FlareText>
+    <FlareText>Alle Werte sind Texte. „express“ und „hinweis“ stehen hier für eigene Felder:</FlareText>
+    <FlareText Mono>@YesNoExample</FlareText>
+    <FlareText Mono>@OptionalExample</FlareText>
+    @if(Help.LoopExample is not null)
+    {
+        <FlareText Typo="TypographyScale.TitleMedium">Eigene Schleife</FlareText>
+        <FlareText Mono>@Help.LoopExample</FlareText>
+    }
+    <ScribanLink/>
+</FlareStack>
+
+@code {
+    private const string YesNoExample = """{{ if express == "Ja" }}Bitte eilig liefern.{{ end }}""";
+    private const string OptionalExample = """{{ if hinweis != "" }}Hinweis: {{ hinweis }}{{ end }}""";
+
+    [Parameter]
+    [EditorRequired]
+    public MailTextHelp Help { get; set; } = null!;
+}

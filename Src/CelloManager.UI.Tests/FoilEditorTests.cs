@@ -23,10 +23,10 @@ public sealed class FoilEditorTests : EditorTestContext
     {
         IRenderedComponent<FoilEditor> page = Render<FoilEditor>();
 
-        // The last area contains tabs of its own.
+        // The area for import and export contains tabs of its own.
         IElement[] tabs = [.. page.FindAll("[role=tab]").Where(tab => tab.Closest("[role=tabpanel]") is null)];
-        Assert.Equal(["Folien", "Preise", "Import / Export"], tabs.Select(tab => tab.TextContent.Trim()));
-        Assert.Equal(["true", "false", "false"], tabs.Select(tab => tab.GetAttribute("aria-selected")));
+        Assert.Equal(["Folien", "Preise", "Import / Export", "Verlauf"], tabs.Select(tab => tab.TextContent.Trim()));
+        Assert.Equal(["true", "false", "false", "false"], tabs.Select(tab => tab.GetAttribute("aria-selected")));
     }
 
     [Fact]

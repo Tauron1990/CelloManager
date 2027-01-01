@@ -13,7 +13,7 @@ public sealed partial class MessagesViewModel : ViewModelBase
         _messagesHelper = clientLog
                          .Entries
                          .Transform(entry => MessageModel.Create(entry, "Browser"))
-                         .Merge(serverLog.Entries.Transform(entry => MessageModel.Create(entry, "Server")))
+                         .Merge(serverLog.Entries.Transform(entry => MessageModel.Create(entry, MessageModel.ServerOrigin)))
                          .ObserveOnUserInterface()
                          .ToCollection()
                          .Select(SortByTime)

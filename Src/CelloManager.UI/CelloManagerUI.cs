@@ -1,7 +1,11 @@
 ﻿using CelloManager.UI.Layout;
 using CelloManager.UI.ViewModels;
+using CelloManager.UI.ViewModels.Databases;
+using CelloManager.UI.ViewModels.Feedback;
 using CelloManager.UI.ViewModels.Foil;
+using CelloManager.UI.ViewModels.Https;
 using CelloManager.UI.ViewModels.Logging;
+using CelloManager.UI.ViewModels.Mails;
 using CelloManager.UI.ViewModels.Theme;
 using CelloManager.UI.ViewModels.Updates;
 using Microsoft.AspNetCore.Components;
@@ -27,20 +31,33 @@ public static class CelloManagerUI
         collection.AddScoped<DashboardViewModel>();
         collection.AddScoped<FoilsViewerViewModel>();
         collection.AddScoped<FoilTotalValueViewModel>();
+        collection.AddScoped<StockCorrectionViewModel>();
+        collection.AddScoped<StockHistoryViewModel>();
         collection.AddScoped<FoilEditorViewModel>();
         collection.AddScoped<PriceEditorViewModel>();
         collection.AddScoped<ImportFileBrowserViewModel>();
         collection.AddScoped<DataTransferViewModel>();
         collection.AddScoped<OrdersViewModel>();
         collection.AddScoped<OrderMailViewModel>();
+        collection.AddScoped<OrderLevelSettingsViewModel>();
+        collection.AddScoped<UndoSettingsViewModel>();
         collection.AddScoped<OrderMailSettingsViewModel>();
+        collection.AddScoped<MailTemplatesViewModel>();
         collection.AddScoped<PdfDownloadViewModel>();
         collection.AddScoped<OptionsViewModel>();
         collection.AddScoped<ThemeViewModel>();
         collection.AddScoped<MessagesViewModel>();
+        collection.AddScoped<FeedbackMenuViewModel>();
+        collection.AddScoped<FeedbackListViewModel>();
+        collection.AddScoped<FeedbackRetentionViewModel>();
+        collection.AddScoped<DatabaseCareViewModel>();
+        collection.AddScoped<HttpsViewModel>();
+        collection.AddScoped<HttpsNoticeViewModel>();
         collection.AddScoped<UpdateViewModel>();
         collection.AddScoped<UpdateNoticeViewModel>();
         collection.AddScoped<IPageReloader, PageReloader>();
+        collection.AddScoped<IBrowserTimeZone, BrowserTimeZone>();
+        collection.AddScoped<IBrowserFeatures, BrowserFeatures>();
     }
 
     private static IReactiveUIInstance SetupReactiveUI()

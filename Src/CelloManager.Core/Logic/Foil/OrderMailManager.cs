@@ -1,12 +1,12 @@
 using System.Reactive.Linq;
 using CelloManager.Core.Data;
+using CelloManager.Core.Logic.Mails;
 using ColloManager.Services;
 using ColloManager.Services.Data;
 using ColloManager.Services.Logic.Foil.Orders;
 using ColloManager.Services.Logic.Foil.SpoolManager;
 using DynamicData.Kernel;
 using Microsoft.Extensions.Logging;
-using obo.MailtoBuilder;
 
 namespace CelloManager.Core.Logic.Foil;
 
@@ -78,25 +78,7 @@ public sealed class OrderMailManager(OptionsRepository options, SpoolRepository 
             return $"Die Textvorlage muss 1 bis {OrderMailSettings.MaxTemplateLength} Zeichen haben.";
         }
 
-        return IsValidRecipient(settings.Recipient) ? null : "Der Empfänger muss leer oder genau eine gültige E-Mail-Adresse sein.";
-    }
-
-    private static bool IsValidRecipient(string recipient)
-    {
-        if(recipient.Length == 0)
-        {
-            return true;
-        }
-
-        try
-        {
-            _ = MailtoBuilder.Create().AddRecipient(recipient);
-            return true;
-        }
-        catch (ArgumentException)
-        {
-            return false;
-        }
+        return MailLink.IsValidRecipient(settings.Recipient) ? null : "Der Empfänger muss leer oder genau eine gültige E-Mail-Adresse sein.";
     }
 
     // An error must not leave the stream, because it would end the event connection of the browser.

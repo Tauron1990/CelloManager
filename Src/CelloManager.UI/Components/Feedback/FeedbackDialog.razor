@@ -1,0 +1,28 @@
+@inherits ReactiveInjectableComponentBase<FeedbackMenuViewModel>
+
+@if(ViewModel is not null)
+{
+    <FlareDialog Title="Melden" CloseOnScrimClick="false" @bind-Visible="ViewModel.IsFormOpen">
+        <ChildContent>
+            @if(ViewModel.Form is not null)
+            {
+                <FeedbackForm @key="ViewModel.Form" ViewModel="ViewModel.Form"/>
+            }
+        </ChildContent>
+        <ActionsContent>
+            @if(ViewModel.Form is not null)
+            {
+                <CommandHelper @key="ViewModel.Form" Command="@ViewModel.Form.SubmitCommand" Context="cParam">
+                    <FlareButton Variant="ButtonVariant.Filled" OnClick="cParam.OnExecute" Disabled="cParam.IsDisabled">
+                        Abschicken
+                    </FlareButton>
+                </CommandHelper>
+            }
+            <CommandHelper Command="@ViewModel.CloseFormCommand" Context="cParam">
+                <FlareButton Variant="ButtonVariant.Text" OnClick="cParam.OnExecute" Disabled="cParam.IsDisabled">
+                    Abbrechen
+                </FlareButton>
+            </CommandHelper>
+        </ActionsContent>
+    </FlareDialog>
+}

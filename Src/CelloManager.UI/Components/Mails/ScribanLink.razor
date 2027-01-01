@@ -1,0 +1,11 @@
+@* Leads to the documentation of the template language. A new tab, so that unsaved input stays. *@
+<FlareText Typo="Typo">
+    Für aufwendigere Vorlagen: <FlareLink Href="@Documentation" Target="_blank" Underline="LinkUnderline.Always">Scriban-Dokumentation (englisch)</FlareLink>
+</FlareText>
+
+@code {
+    private const string Documentation = "https://scriban.github.io/docs/language/";
+
+    [Parameter]
+    public TypographyScale Typo { get; set; } = TypographyScale.BodyMedium;
+}

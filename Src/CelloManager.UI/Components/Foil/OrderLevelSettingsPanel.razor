@@ -1,0 +1,58 @@
+@using Flare.Icons
+@inherits ReactiveInjectableComponentBase<OrderLevelSettingsViewModel>
+
+@if(ViewModel is not null)
+{
+    <FlareStack>
+        <FlareText Typo="TypographyScale.TitleMedium">Bestellstufen</FlareText>
+        <FlareText Typo="TypographyScale.BodySmall">
+            Es gilt die Stufe mit dem höchsten „Ab Bedarf“, das die benötigte Menge nicht übersteigt. Bestellt wird, sobald mindestens so viele Rollen fehlen oder keine mehr vorhanden oder bestellt ist.
+        </FlareText>
+        @foreach (OrderLevelViewModel level in ViewModel.Levels)
+        {
+            <OrderLevelRow @key="level" ViewModel="level">
+                <RemoveContent>
+                    @if(level.IsFixed)
+                    {
+                        @* Invisible placeholder, which keeps the fields of all rows equally wide. *@
+                        <FlareIconButton Icon="FlareIcons.Delete" Disabled Style="visibility: hidden" aria-hidden="true"/>
+                    }
+                    else
+                    {
+                        <CommandHelper Command="@ViewModel.RemoveCommand" CommandParameter="level" Context="cParam">
+                            <FlareIconButton Icon="FlareIcons.Delete" Tooltip="Entfernen" AriaLabel="@level.RemoveLabel"
+                                             OnClick="cParam.OnExecute" Disabled="cParam.IsDisabled"/>
+                        </CommandHelper>
+                    }
+                </RemoveContent>
+            </OrderLevelRow>
+        }
+        <FlareStack Row>
+            <CommandHelper Command="@ViewModel.AddCommand" Context="cParam">
+                <FlareButton Variant="ButtonVariant.Tonal" OnClick="cParam.OnExecute" Disabled="cParam.IsDisabled">
+                    Stufe hinzufügen
+                </FlareButton>
+            </CommandHelper>
+        </FlareStack>
+        @if(ViewModel.Rejection is not null)
+        {
+            <FlareAlert Severity="AlertSeverity.Error">@ViewModel.Rejection</FlareAlert>
+        }
+        @if(ViewModel.Message is not null)
+        {
+            <FlareAlert Severity="AlertSeverity.Success">@ViewModel.Message</FlareAlert>
+        }
+        <FlareStack Row Wrap>
+            <CommandHelper Command="@ViewModel.SaveCommand" Context="cParam">
+                <FlareButton Variant="ButtonVariant.Filled" OnClick="cParam.OnExecute" Disabled="cParam.IsDisabled">
+                    Speichern
+                </FlareButton>
+            </CommandHelper>
+            <CommandHelper Command="@ViewModel.EnterDefaultsCommand" Context="cParam">
+                <FlareButton Variant="ButtonVariant.Text" OnClick="cParam.OnExecute" Disabled="cParam.IsDisabled">
+                    Standardwerte
+                </FlareButton>
+            </CommandHelper>
+        </FlareStack>
+    </FlareStack>
+}

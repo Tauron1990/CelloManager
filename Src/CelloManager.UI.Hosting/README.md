@@ -128,6 +128,11 @@ By default the host stores `spools.db` and `tasks.db` in `%APPDATA%\Tauron\Cello
 `~/.config/Tauron/CelloManager` (`XDG_CONFIG_HOME` replaces `~/.config`). Set `DatabaseDirectory` (for example,
 `--DatabaseDirectory=C:\Temp\cello`) to use another directory; it is created if missing.
 
+Every night at 3:00 in the time zone of the server the host updates the statistics of both databases and compacts a file
+if more than a quarter of it is empty. This needs free space of twice the size of the file on the same drive, and SQLite
+also uses the folder for temporary files. A container usually runs in UTC; set the environment variable TZ to change
+that.
+
 ## Import directories
 
 Path-based imports (`/api/spool-manager/import` and `/api/spool-manager/legacy-import`) only open files below permitted
@@ -186,16 +191,56 @@ proxy, add that name without scheme and port:
 A reverse proxy should pass the original `Host` header, including a non-default port. This protection is no access
 control: everyone who can reach the port directly can still use the API with a non-browser client.
 
+A proxy must also send `X-Forwarded-For`, `Forwarded` or `Via`. A proxy on the PC of the server would otherwise look like a
+local browser, and everybody could edit feedback. TCP forwarding such as `netsh interface portproxy` cannot be recognized.
+In a container feedback cannot be edited at all.
+
+## HTTPS
+
+HTTPS is off by default. It runs beside HTTP on its own port; there is no redirect and no HSTS. It is turned on in the tab
+`options/https` on the PC of the server or with these settings:
+
+- `Https:Enabled`: `true` or `false` (default)
+- `Https:Port`: 1 to 65535, default 5001
+- `Https:CertificateFile`: own PFX, P12 or PEM file; without it the host creates a root certificate and renews the
+  certificate of the server by itself
+- `Https:KeyFile`: key file for a PEM file without a private key
+- `Https:Password`: password of the PFX file or of the key
+- `Https:AllowHttp`: `false` closes HTTP for other computers, default `true`; without effect while HTTPS is off
+
+If one of them exists, even blank, only the configuration counts and the tab is locked; the settings of the tab stay stored.
+An invalid value prevents the start. Every other problem, for example an occupied port or an unusable file, is shown in the
+tab and logged, and the host runs on with HTTP.
+
+The port is opened where HTTP is reachable. The addresses are read from the first of these sources that exists:
+`Kestrel:Endpoints`, `urls`, `HTTP_PORTS` and `HTTPS_PORTS`, and finally `http://localhost:5000`. Without `--urls`, HTTPS is
+therefore only available on `localhost` as well.
+
+The folder `Https` in the directory of the databases holds `root.pem`, `server.pem` (both with their private keys) and
+`settings.json` (with the password of an own file). On Windows only the user who runs the host, administrators and SYSTEM can
+read it; on Linux it has the mode 700 and its files 600. The permissions are set again at every start. The root certificate
+is limited to the names of the server (`localhost`, the machine name, `<machine name>.local`, `TrustedHosts`) and private
+addresses. A missing or damaged root certificate is never replaced silently.
+
+Windows needs a stored key for the TLS handshake. The host keeps it in the key store of the user as `CelloManager.Https.*`,
+at most two per directory of the databases; it cannot be exported and is deleted at an orderly end. Intermediate
+certificates of an own file are added to the intermediate store of the user on Windows. They do not become trusted by that.
+
+When HTTP is closed, other computers only receive a page with the new address, the root certificate and `/health` over HTTP;
+open connections end at once. The unencrypted connection to the host counts, not `X-Forwarded-Proto`. A reverse proxy
+therefore counts as another computer, also on the PC of the server, and has to connect to the HTTPS port.
+
 ## Install and offline behavior
 
-The application is deployed on an intranet over plain HTTP, without an HTTPS certificate. Browsers only allow service
-workers and PWA installation in a secure context (HTTPS or `localhost`), so neither is available to other machines on
-the intranet; there the application runs as a regular website and needs a connection to the host.
+By default the application is used on an intranet over plain HTTP, without an HTTPS certificate. Browsers only allow service
+workers and PWA installation in a secure context (HTTPS or `localhost`), so neither is available to other machines then;
+there the application runs as a regular website and needs a connection to the host. With [HTTPS](#https) both are also
+available to other machines that trust the certificate. If a user only passes the warning of the browser, everything works
+except the service worker and the installation.
 
-On `localhost`, install the app using the browser's install option after the site is loaded. The published service
+On `localhost` or over trusted HTTPS, install the app using the browser's install option after the site is loaded. The published service
 worker precaches static app assets and can restore the app shell for offline navigation; it bypasses API and health
 requests. Data operations and live events still require the backend to be reachable.
 
-If a certificate trusted by the client machines ever becomes available, installation and the offline shell could be used
-across the intranet as well. This is not planned, and no feature may depend on it.
+No other feature may depend on a secure context, because plain HTTP stays the default.
 

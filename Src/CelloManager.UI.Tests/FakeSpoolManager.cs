@@ -1,4 +1,5 @@
 // ReSharper disable All
+using System.Collections.Immutable;
 using System.Globalization;
 using System.Reactive.Linq;
 using ColloManager.Services.Data;
@@ -41,6 +42,42 @@ internal sealed class FakeSpoolManager : ISpoolManager, IDisposable
     public Task RunIncrement(SpoolData model) => Book(model, 1);
 
     public Task RunDecrement(SpoolData model) => Book(model, -1);
+
+    public List<SpoolData> Returned { get; } = [];
+
+    /// <summary>Keeps bookings of the viewer running.</summary>
+    public TaskCompletionSource? BookingGate { get; set; }
+
+    public Task RunReturn(SpoolData model)
+    {
+        Returned.Add(model);
+        return Book(model, 1);
+    }
+
+    public List<ImmutableList<StockCorrection>> Corrected { get; } = [];
+
+    /// <summary>Keeps the booking of corrections running.</summary>
+    public TaskCompletionSource? CorrectionGate { get; set; }
+
+    public async Task<bool> CorrectStock(ImmutableList<StockCorrection> corrections)
+    {
+        if(CorrectionGate is not null)
+        {
+            await CorrectionGate.Task;
+        }
+
+        return await Run(() =>
+                         {
+                             Corrected.Add(corrections);
+                             foreach (StockCorrection correction in corrections)
+                             {
+                                 SpoolData current = Spools.Lookup(correction.Id).Value;
+                                 Spools.AddOrUpdate(current with { Amount = Math.Clamp(current.Amount.Value + correction.Counted.Value - correction.Shown.Value, 0, 32766) });
+                             }
+
+                             return true;
+                         });
+    }
 
     public Task<bool> ValidateName(ValidateNameRequest request)
         => Task.FromResult(
@@ -123,16 +160,20 @@ internal sealed class FakeSpoolManager : ISpoolManager, IDisposable
                    return true;
                });
 
-    private Task Book(SpoolData model, int difference)
+    private async Task Book(SpoolData model, int difference)
     {
         if(BookingError is not null)
         {
-            return Task.FromException(BookingError);
+            throw BookingError;
+        }
+
+        if(BookingGate is not null)
+        {
+            await BookingGate.Task;
         }
 
         SpoolData current = Spools.Lookup(model.Id).Value;
         Spools.AddOrUpdate(current with { Amount = current.Amount.Value + difference });
-        return Task.CompletedTask;
     }
 
     private bool Contains(SpoolName name, SpoolCategory category) => Spools.Lookup(SpoolData.CreateId(name, category)).HasValue;

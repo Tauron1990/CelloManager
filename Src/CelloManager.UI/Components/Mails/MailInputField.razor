@@ -1,0 +1,41 @@
+@using ColloManager.Services.Logic.Mails
+@inherits ReactiveComponentBase<MailInputViewModel>
+
+@if(ViewModel is not null)
+{
+    MailField field = ViewModel.Field;
+    @switch (field.Kind)
+    {
+        case MailFieldKind.MultilineText:
+            <FlareTextArea Label="@field.Label" Required="@field.IsRequired" Immediate Style="@Style"
+                           @bind-Value="ViewModel.Text" ErrorText="@ViewModel.Error"/>
+            break;
+        case MailFieldKind.Number:
+            <FlareNumericField TValue="decimal?" Label="@field.Label" Required="@field.IsRequired" Immediate Style="@Style"
+                               @bind-Value="ViewModel.Number" ErrorText="@ViewModel.Error"/>
+            break;
+        case MailFieldKind.Choice:
+            <FlareSelect TValue="string" Label="@field.Label" Required="@field.IsRequired" Style="@Style" Items="field.Options"
+                         Placeholder="Bitte wählen" NullOption="@(field.IsRequired ? null : "Keine Auswahl")"
+                         @bind-Value="ViewModel.Text" ErrorText="@ViewModel.Error"/>
+            break;
+        case MailFieldKind.Date:
+            <FlareTextField Type="date" Label="@field.Label" Required="@field.IsRequired" Immediate Style="@Style"
+                            @bind-Value="ViewModel.Text" ErrorText="@ViewModel.Error"/>
+            break;
+        case MailFieldKind.YesNo:
+            <div style="@(Style is null ? null : $"align-self: center; {Style}")">
+                <FlareSwitch Label="@field.Label" @bind-Value="ViewModel.IsOn"/>
+            </div>
+            break;
+        default:
+            <FlareTextField Label="@field.Label" Required="@field.IsRequired" Immediate Style="@Style"
+                            @bind-Value="ViewModel.Text" ErrorText="@ViewModel.Error"/>
+            break;
+    }
+}
+
+@code {
+    [Parameter]
+    public string? Style { get; set; }
+}

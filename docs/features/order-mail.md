@@ -18,7 +18,7 @@ Empfänger, Betreff, Anrede, Textvorlage und das automatische Öffnen werden im 
 - **R2:** Der Klick öffnet das Mailprogramm per `mailto:` mit Empfänger, Betreff und gerendertem Text.
 - **R3:** Ist der gesamte Link länger als 2000 Zeichen, öffnet sich stattdessen ein Dialog. Er zeigt den Text schreibgeschützt zum Markieren und Kopieren und bietet den Link „E-Mail ohne Text öffnen“, der nur Empfänger und Betreff enthält.
 - **R4:** Der Tab „Cello Manager“ der Optionen enthält Empfänger, Betreff, Anrede, Textvorlage und „Speichern“. Die Werte gelten für alle Browser und erscheinen dort ohne Neuladen.
-- **R5:** Die Vorlage wird mit Scriban gerendert. Eine Hilfe beim Feld nennt diese Variablen:
+- **R5:** Die Vorlage wird mit Scriban gerendert. Eine Hilfe beim Feld verlinkt die englische Dokumentation von Scriban in einem neuen Tab und nennt diese Variablen:
 
   | Variable | Inhalt |
   | --- | --- |
@@ -44,7 +44,7 @@ Empfänger, Betreff, Anrede, Textvorlage und das automatische Öffnen werden im 
   Mit freundlichen Grüßen
   ```
 
-- **R7:** Beim Speichern prüft der Server die Vorlage: Syntax und Proberendern mit einer Beispielbestellung. Unbekannte Variablen und Felder sind Fehler. Fehler stehen mit Zeile und Spalte am Formular; der alte Stand bleibt gespeichert.
+- **R7:** Beim Speichern prüft der Server die Vorlage: Syntax und Proberendern mit einer Beispielbestellung. Unbekannte Variablen und Felder sind Fehler; die Meldung nennt den Namen und die an dieser Stelle möglichen. Fehler stehen mit Zeile und Spalte am Formular; der alte Stand bleibt gespeichert.
 - **R8:** Der Empfänger darf leer sein, dann wird er im Mailprogramm ergänzt. Sonst muss er genau eine gültige Adresse sein. Der Betreff ist Pflicht und einzeilig (höchstens 200 Zeichen), die Anrede darf leer sein (höchstens 200), die Vorlage ist Pflicht (höchstens 10.000).
 - **R9:** Der Schalter „E-Mail direkt beim Bestellen öffnen“ in den Optionen ist zu Beginn aus und gilt für alle Browser. Ist er an, legt „Bestellen“ die Bestellung an und öffnet danach sofort deren E-Mail nach R2 und R3. Das geschieht nur in dem Browser, in dem bestellt wurde. Der Button aus R1 bleibt immer erhalten. Bei einer eigenen Bestellung ([Bestellungen](orders.md), R21) ist der Schalter nur die Vorgabe und lässt sich im Dialog für diese Bestellung umstellen.
 

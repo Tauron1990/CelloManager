@@ -1,6 +1,11 @@
 ﻿using ColloManager.Services.Data;
+using ColloManager.Services.Logic.Databases;
+using ColloManager.Services.Logic.Feedback;
 using ColloManager.Services.Logic.Foil.Orders;
+using ColloManager.Services.Logic.Foil.StockHistory;
+using ColloManager.Services.Logic.Https;
 using ColloManager.Services.Logic.Logging;
+using ColloManager.Services.Logic.Mails;
 using ColloManager.Services.Logic.Updates;
 using DynamicData;
 
@@ -24,5 +29,21 @@ public interface IEventApi
 
     IObservable<OrderMailSettings> OrderMailSettings { get; }
 
+    IObservable<OrderLevelSettings> OrderLevelSettings { get; }
+
+    IObservable<IChangeSet<StockHistoryFoil, EntityId>> StockHistoryFoils { get; }
+
+    IObservable<UndoSettings> UndoSettings { get; }
+
+    IObservable<MailTemplateList> MailTemplates { get; }
+
     IObservable<UpdateStatus> UpdateStatus { get; }
+
+    IObservable<IChangeSet<FeedbackEntry, EntityId>> Feedback { get; }
+
+    IObservable<FeedbackRetention> FeedbackRetention { get; }
+
+    IObservable<DatabaseCareStatus> DatabaseCare { get; }
+
+    IObservable<HttpsStatus> HttpsStatus { get; }
 }

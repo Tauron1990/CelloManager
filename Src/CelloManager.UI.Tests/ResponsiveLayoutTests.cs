@@ -51,6 +51,22 @@ public sealed class ResponsiveLayoutTests : EditorTestContext
         Assert.Equal("false", layout.Find("header > button[aria-expanded]").GetAttribute("aria-expanded"));
     }
 
+    [Fact]
+    public async Task MenuClosesWhenTheFormForFeedbackIsOpenedInANarrowWindow()
+    {
+        IRenderedComponent<MainLayout> layout = Render<MainLayout>();
+        await WaitUntil(() => _viewport.Handler is not null);
+        await ChangeWidth(layout, Breakpoint.Xs);
+        Assert.Equal("true", layout.Find("header > button[aria-expanded]").GetAttribute("aria-expanded"));
+
+        await Button(layout.Find("nav"), "Melden").ClickAsync();
+        await RenderRepeatedly(layout);
+
+        Assert.False(Renderer.UnhandledException.IsCompleted, Renderer.UnhandledException.IsCompleted ? Renderer.UnhandledException.Result.ToString() : null);
+        Assert.Equal("false", layout.Find("header > button[aria-expanded]").GetAttribute("aria-expanded"));
+        Assert.Contains("Alle im Netzwerk können die Rückmeldung lesen.", layout.Markup, StringComparison.Ordinal);
+    }
+
     private async Task ChangeWidth(IRenderedComponent<MainLayout> layout, Breakpoint breakpoint)
     {
         await layout.InvokeAsync(() => _viewport.Handler!(breakpoint));

@@ -21,10 +21,10 @@ public sealed class TrustedHosts
         _names =
         [
             with(StringComparer.OrdinalIgnoreCase),
-            "localhost",
             Environment.MachineName,
             machineName,
             $"{machineName}.local",
+            "localhost",
         ];
 
         foreach (string? name in additionalNames ?? [])
@@ -35,6 +35,9 @@ public sealed class TrustedHosts
             }
         }
     }
+
+    /// <summary>All accepted names, beginning with that of the computer. The set keeps this order, because nothing is ever removed.</summary>
+    public IEnumerable<string> Names => _names;
 
     public bool IsTrusted(HostString host)
         => host.HasValue && (_names.Contains(host.Host) || IPAddress.TryParse(host.Host, out _));

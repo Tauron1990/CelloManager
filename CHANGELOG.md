@@ -4,6 +4,32 @@ Die Änderungen bis Version 1.7 stehen in den [GitHub-Releases](https://github.c
 
 ## [Unveröffentlicht]
 
+## [3.2.0] - 2027-01-01
+
+### Neu
+
+- In den Optionen legen im Tab „Cello Manager“ die „Bestellstufen“ fest, ab wie vielen fehlenden Rollen eine Folie je nach benötigter Menge bestellt wird. Sie gelten für alle Folien und Browser; ohne Änderung wird wie bisher bestellt.
+- Jede Änderung des Bestands wird erfasst. Der Tab „Verlauf“ im Editor zeigt die Bewegungen mit Filtern; er beginnt mit dem Bestand zum Zeitpunkt der Aktualisierung.
+- „Bestand korrigieren“ auf der Seite „Folien“ bucht gezählte Mengen gemeinsam, ohne sie als Verbrauch zu zählen.
+- „Rückgabe“ auf der Folienkarte bucht eine nicht gebrauchte Rolle zurück. Ein Klick auf „+“ kurz nach „−“ (oder umgekehrt) nimmt die Buchung zurück; die Zeit dafür wird in den Optionen im Tab „Cello Manager“ festgelegt (anfangs 5 Minuten).
+- Die neue Seite „E-Mails“ erstellt E-Mails aus eigenen Vorlagen, zum Beispiel um andere Verbrauchsmaterialien zu bestellen. Eine Vorlage hat eigene Felder und beliebig viele Positionen; „Verwenden“ öffnet ein Formular und danach das Mailprogramm. Die Vorlagen gelten für alle Browser. Ein „?“ neben den Textfeldern zeigt, welche Platzhalter dort möglich sind. Ändert sich der Platzhalter eines Feldes, ändern sich die Texte mit; wird ein noch verwendetes Feld entfernt, weist der Editor darauf hin.
+- „Melden“ im Menü schickt Fehler und Wünsche direkt aus CelloManager ab. Die Seite „Rückmeldungen“ zeigt allen, was schon gemeldet ist und wie es damit steht. Bearbeiten, Löschen und die große Anzeige zum Fotografieren gibt es nur an dem PC, auf dem der Server läuft. Abgeschlossene Rückmeldungen löscht der Server nach einer Frist, die in den Optionen im Tab „Cello Manager“ festgelegt wird (anfangs 24 Monate).
+- Der Server pflegt seine Datenbanken jede Nacht, damit Abfragen schnell bleiben, und verkleinert sie, wenn es sich lohnt. In den Optionen zeigt der Tab „Allgemein“ unter „Datenbankpflege“ ihre Größe; „Jetzt verkleinern“ startet das sofort. Der bisherige jährliche Lauf entfällt.
+- In den Optionen schaltet der neue Tab „HTTPS“ am Server-PC den verschlüsselten Zugriff ein, mit einem Zertifikat von CelloManager oder einer eigenen Datei. Andere PCs können CelloManager dann auch als App installieren. HTTP bleibt erreichbar und lässt sich für andere Rechner abschalten. Ohne diese Einstellung ändert sich nichts.
+
+### Verbessert
+
+- In den Optionen sind die Rahmen nur noch so breit wie nötig und in allen Tabs möglichst gleich breit. Nur „Meldungen“ wird breiter, wenn die Tabelle den Platz braucht.
+- Zahlen, Zeiten und Sortierung sind jetzt immer deutsch, auch wenn Browser oder Server eine andere Sprache verwenden.
+- Die Hilfe zu den Texten der E-Mail-Vorlagen und der Bestell-E-Mail verlinkt für aufwendigere Vorlagen die Dokumentation von Scriban.
+
+### Behoben
+
+- Folien mit Komma im Namen, zum Beispiel „63,5“, stehen jetzt auch dann an der richtigen Stelle, wenn Browser oder Server nicht auf Deutsch eingestellt sind.
+- Steht in der Vorlage der Bestell-E-Mail ein unbekannter Platzhalter, ist die Meldung jetzt deutsch und nennt die möglichen Platzhalter.
+- Der Rahmen um den Inhalt umschließt jetzt auch lange Seiten vollständig. Bisher endete er mitten im Inhalt.
+- In schmalen Fenstern, zum Beispiel auf dem Smartphone, ist der Gesamtwert in der Kopfzeile nicht mehr abgeschnitten. Er steht dort unter dem Titel der Seite; „Cello Manager“ und „By Dr. Pixel“ entfallen.
+
 ## [3.1.0] - 2026-12-31
 
 ### Wichtige Änderungen

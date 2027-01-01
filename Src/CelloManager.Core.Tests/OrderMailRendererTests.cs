@@ -74,6 +74,12 @@ public sealed class OrderMailRendererTests
     }
 
     [Theory]
+    [InlineData("{{ unbekannt }}", "Zeile 1, Spalte 4: Den Platzhalter „unbekannt“ gibt es hier nicht. Möglich sind: anrede, datum, gesamt, kategorien.")]
+    [InlineData("{{ for k in kategorien }}{{ k.nmae }}{{ end }}", "Zeile 1, Spalte 31: Den Platzhalter „nmae“ gibt es hier nicht. Möglich sind: name, folien.")]
+    public void UnknownPlaceholderIsExplainedWithThePossibleOnes(string template, string message)
+        => Assert.Equal(message, Error(template).Message);
+
+    [Theory]
     [InlineData("ok\n{{ for }}", "Zeile 2")]
     [InlineData("ok\n{{ unbekannt }}", "Zeile 2")]
     [InlineData("{{ for k in kategorien }}{{ k.nmae }}{{ end }}", "Zeile 1")]

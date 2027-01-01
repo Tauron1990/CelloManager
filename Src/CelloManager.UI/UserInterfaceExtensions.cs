@@ -17,7 +17,7 @@ public static class UserInterfaceExtensions
 
     private sealed class Forwarder<TValue>(IObserver<TValue> target, SynchronizationContext context) : ObserverBase<Notification<TValue>>
     {
-        // Contains the language of the browser. The dispatcher would use the one of the sender.
+        // Contains the culture of the user interface. The dispatcher would use the one of the sender.
         private readonly ExecutionContext? _executionContext = ExecutionContext.Capture();
 
         private int _waiting;

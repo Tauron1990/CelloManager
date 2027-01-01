@@ -3,11 +3,17 @@ using System.Reactive;
 using System.Reactive.Linq;
 using System.Text.Json;
 using System.Threading.Channels;
+using CelloManager.Core.Data;
+using CelloManager.Core.Logic.Feedback;
+using CelloManager.Core.Logic.Https;
 using ColloManager.Services;
+using ColloManager.Services.Logic.Databases;
 using ColloManager.Services.Logic.Foil.Orders;
 using ColloManager.Services.Logic.Foil.SpoolManager;
 using ColloManager.Services.Logic.Foil.SpoolPriceManager;
+using ColloManager.Services.Logic.Foil.StockHistory;
 using ColloManager.Services.Logic.Logging;
+using ColloManager.Services.Logic.Mails;
 using ColloManager.Services.Logic.Updates;
 using DynamicData;
 using Microsoft.AspNetCore.Http.Json;
@@ -22,8 +28,15 @@ public sealed class EventsApiHelper(
     ISpoolPriceManager spoolPriceManager,
     IOrderManager orderManager,
     IOrderMailManager orderMailManager,
+    IOrderLevelManager orderLevelManager,
+    IStockHistoryManager stockHistoryManager,
+    IMailTemplateManager mailTemplateManager,
     IServerLogManager serverLogManager,
     IUpdateManager updateManager,
+    FeedbackRepository feedbackRepository,
+    FeedbackRetentionStore feedbackRetentionStore,
+    IDatabaseCareManager databaseCareManager,
+    HttpsServer httpsServer,
     IHostApplicationLifetime lifetime)
 {
     private readonly JsonSerializerOptions _options = jsonOptions.Value.SerializerOptions;
@@ -93,6 +106,14 @@ public sealed class EventsApiHelper(
             SerializeC(orderManager.CanOrder, SsEventNames.CanOrder),
             SerializeChangeSet(serverLogManager.Entries, SsEventNames.ServerLog),
             SerializeC(orderMailManager.Settings, SsEventNames.OrderMailSettings),
-            SerializeC(updateManager.Status, SsEventNames.UpdateStatus));
+            SerializeC(orderLevelManager.Settings, SsEventNames.OrderLevelSettings),
+            SerializeChangeSet(stockHistoryManager.Foils, SsEventNames.StockHistoryFoils),
+            SerializeC(stockHistoryManager.Settings, SsEventNames.UndoSettings),
+            SerializeC(mailTemplateManager.Templates, SsEventNames.MailTemplates),
+            SerializeC(updateManager.Status, SsEventNames.UpdateStatus),
+            SerializeChangeSet(feedbackRepository.Entries, SsEventNames.Feedback),
+            SerializeC(feedbackRetentionStore.Retention, SsEventNames.FeedbackRetention),
+            SerializeC(databaseCareManager.Status, SsEventNames.DatabaseCare),
+            SerializeC(httpsServer.Status, SsEventNames.HttpsStatus));
     }
 }

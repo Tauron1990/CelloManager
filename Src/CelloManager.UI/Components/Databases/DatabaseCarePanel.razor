@@ -1,0 +1,61 @@
+@inherits ReactiveInjectableComponentBase<DatabaseCareViewModel>
+
+@if(ViewModel is not null)
+{
+    <FlareStack>
+        <FlareText Typo="TypographyScale.TitleMedium">Datenbankpflege</FlareText>
+        <FlareText Typo="TypographyScale.BodySmall">
+            Der Server prüft jede Nacht, ob sich das Verkleinern der Datenbanken lohnt.
+        </FlareText>
+        @if(ViewModel.SizeText is not null)
+        {
+            <FlareStack Gap="FlareSpacing.XSmall">
+                <FlareText>@ViewModel.SizeText</FlareText>
+                <FlareText>@ViewModel.FreeText</FlareText>
+            </FlareStack>
+        }
+        @if(ViewModel.UnreadableText is not null)
+        {
+            <FlareAlert Severity="AlertSeverity.Warning">@ViewModel.UnreadableText</FlareAlert>
+        }
+        @if(ViewModel.IsMeasuring)
+        {
+            <FlareText>Die Größe der Datenbanken wird ermittelt …</FlareText>
+        }
+        @if(ViewModel.Status.IsCompacting)
+        {
+            <FlareText>Die Datenbanken werden gerade verkleinert. Änderungen warten, bis es fertig ist.</FlareText>
+            <FlareProgressLinear aria-label="Die Datenbanken werden verkleinert"/>
+        }
+        <FlareStack Row>
+            <CommandHelper Command="@ViewModel.CompactCommand" Context="cParam">
+                <FlareButton Variant="ButtonVariant.Filled" OnClick="cParam.OnExecute" Disabled="cParam.IsDisabled">
+                    Jetzt verkleinern
+                </FlareButton>
+            </CommandHelper>
+        </FlareStack>
+        @if(ViewModel.Rejection is not null)
+        {
+            <FlareAlert Severity="AlertSeverity.Warning">@ViewModel.Rejection</FlareAlert>
+        }
+        @if(ViewModel.SuccessText is not null)
+        {
+            <FlareAlert Severity="AlertSeverity.Success">@ViewModel.SuccessText</FlareAlert>
+        }
+        @foreach(string failure in ViewModel.FailureTexts)
+        {
+            <FlareAlert Severity="AlertSeverity.Error">@failure</FlareAlert>
+        }
+    </FlareStack>
+}
+
+@code {
+    protected override async Task OnInitializedAsync()
+    {
+        await base.OnInitializedAsync();
+        if(ViewModel is not null)
+        {
+            await ViewModel.Open();
+        }
+    }
+}

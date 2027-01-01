@@ -4,8 +4,11 @@ using Bunit;
 using CelloManager.UI.Layout;
 using ColloManager.Services;
 using ColloManager.Services.Data;
+using ColloManager.Services.Logic.Feedback;
 using ColloManager.Services.Logic.Foil.SpoolManager;
 using ColloManager.Services.Logic.Foil.SpoolPriceManager;
+using ColloManager.Services.Logic.Https;
+using ColloManager.Services.Logic.Logging;
 using ColloManager.Services.Logic.Updates;
 using Flare.Extensions;
 using Flare.Theme.MaterialDesign3Expressive;
@@ -25,6 +28,8 @@ public sealed class MainLayoutTests : BunitContext
     private readonly FakeSpoolPriceManager _prices = new();
     private readonly FakeSpoolManager _spools = new();
     private readonly FakeUpdateManager _updates = new();
+    private readonly FakeFeedbackManager _feedback = new();
+    private readonly FakeServerLogManager _serverLog = new();
 
     public MainLayoutTests()
     {
@@ -36,6 +41,9 @@ public sealed class MainLayoutTests : BunitContext
         Services.AddSingleton<ISpoolManager>(_spools);
         Services.AddSingleton<ISpoolPriceManager>(_prices);
         Services.AddSingleton<IUpdateManager>(_updates);
+        Services.AddSingleton<IFeedbackManager>(_feedback);
+        Services.AddSingleton<IServerLogManager>(_serverLog);
+        Services.AddSingleton<IHttpsManager>(new FakeHttpsManager());
         CelloManagerUI.Register(Services);
         Services.AddSingleton<IPageReloader>(new FakePageReloader());
         Services.GetRequiredService<LayoutData>().PageTitle = "Cello Folien";
@@ -49,6 +57,18 @@ public sealed class MainLayoutTests : BunitContext
         Assert.Equal("By Dr. Pixel", layout.Find(TrailingArea).TextContent.Trim());
         // The bar is a flex item of the layout's own bar and is only as wide as its content unless it grows.
         Assert.Contains("flex:1", CompactStyle(layout), StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void FrameGrowsWithLongContentInsteadOfEndingAtTheWindowHeight()
+    {
+        IRenderedComponent<MainLayout> layout = Render<MainLayout>();
+
+        // FillHeight would fix the frame to the free height, so that long content runs past its end.
+        AngleSharp.Dom.IElement paper = layout.Find("main .flare-paper");
+        Assert.DoesNotContain("flare-fill", paper.ClassList);
+        Assert.Contains("flex:10auto", (paper.GetAttribute("style") ?? "").Replace(" ", ""), StringComparison.Ordinal);
+        Assert.DoesNotContain("flare-fill", paper.ParentElement!.ClassList);
     }
 
     [Fact]
@@ -125,6 +145,8 @@ public sealed class MainLayoutTests : BunitContext
         _spools.Dispose();
         _prices.Dispose();
         _updates.Dispose();
+        _feedback.Dispose();
+        _serverLog.Dispose();
         CultureInfo.CurrentCulture = _previousCulture;
     }
 

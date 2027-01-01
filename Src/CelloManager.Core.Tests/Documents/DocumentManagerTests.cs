@@ -8,6 +8,7 @@ using ColloManager.Services;
 using ColloManager.Services.Data;
 using ColloManager.Services.Logic.Foil.Documents;
 using ColloManager.Services.Logic.Foil.SpoolManager;
+using ColloManager.Services.Logic.Foil.StockHistory;
 using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
@@ -135,6 +136,7 @@ public sealed class DocumentManagerTests
         using ManualResetEventSlim finish = new();
         Task change = Task.Run(() => fixture.Spools.ChangeSpool(
                                    Matt50.Id,
+                                   StockMovementKind.Correction,
                                    _ =>
                                    {
                                        entered.Set();

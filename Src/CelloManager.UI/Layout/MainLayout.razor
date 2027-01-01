@@ -12,8 +12,9 @@
     <FlareLayoutAppBar DrawerToggle>
         <FlareAppBar Style="flex: 1 1 auto">
             <TitleContent>
-                <FlareStack Row Gap="FlareSpacing.Large">
-                    <FlareText Inherit Element="span">Cello Manager</FlareText>
+                @* Narrow windows have no room for everything; client.css stacks page title and total there. *@
+                <FlareStack Row Gap="FlareSpacing.Large" Class="app-bar-title">
+                    <FlareText Inherit Element="span" Class="app-bar-wide-only">Cello Manager</FlareText>
                     <ObservableRenderer Observable="@LayoutData?.PageTitleChanged" Context="subTitle">
                         <FlareText Typo="TypographyScale.HeadlineSmall">@subTitle</FlareText>
                     </ObservableRenderer>
@@ -21,7 +22,7 @@
                 </FlareStack>
             </TitleContent>
             <Trailing>
-                <FlareText>By Dr. Pixel</FlareText>
+                <FlareText Class="app-bar-wide-only">By Dr. Pixel</FlareText>
             </Trailing>
         </FlareAppBar>
     </FlareLayoutAppBar>
@@ -32,17 +33,23 @@
             <FlareNavLink Href="editor">Editor</FlareNavLink>
             <FlareNavLink Href="Orders">Bestellungen</FlareNavLink>
         </FlareNavGroup>
+        <FlareNavLink Href="emails">E-Mails</FlareNavLink>
+        <FeedbackNavigation/>
         <FlareNavLink Href="options">Optionen</FlareNavLink>
     </FlareLayoutDrawer>
     <FlareLayoutContent FillHeight>
-        <FlareStack FillHeight>
+        @* Fills the window on short pages and grows on long ones, together with the content frame in client.css. *@
+        <FlareStack>
             <UpdateNotice/>
-            <FlarePaper Elevation="5" Padding="FlareSpacing.Large" FillHeight>
+            <HttpsNotice/>
+            <FlarePaper Elevation="5" Padding="FlareSpacing.Large" Style="flex: 1 0 auto">
                 @Body
             </FlarePaper>
         </FlareStack>
     </FlareLayoutContent>
 </SequentialFlareLayout>
+
+<FeedbackDialog/>
 
 <FlareDialogProvider/>
 <FlareSnackbarProvider/>

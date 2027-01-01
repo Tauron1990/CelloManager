@@ -1,0 +1,68 @@
+@using ColloManager.Services.Logic.Mails
+@inherits ReactiveComponentBase<MailFieldViewModel>
+
+@if(ViewModel is not null)
+{
+    <FlarePaper Outlined Padding="FlareSpacing.Medium" role="group" aria-label="@ViewModel.Title">
+        <FlareStack>
+            <FlareStack Row Wrap Align="FlareAlignItems.Start">
+                <CommandHelper Command="@ViewModel.FinishInputCommand" Context="cParam">
+                    <FlareTextField Label="Bezeichnung" Required Immediate Style="@FieldStyle" OnBlur="cParam.OnExecute"
+                                    @bind-Value="ViewModel.Label" ErrorText="@ViewModel.LabelError"/>
+                    <FlareTextField Label="Platzhalter" Required Immediate Style="@FieldStyle" OnBlur="cParam.OnExecute"
+                                    @bind-Value="ViewModel.Placeholder" ErrorText="@ViewModel.PlaceholderError"/>
+                </CommandHelper>
+                <FlareSelect TValue="MailFieldKind" Label="Art" Style="@FieldStyle" Items="MailFieldViewModel.Kinds"
+                             ItemLabel="@(MailFieldViewModel.GetKindName)" @bind-Value="ViewModel.Kind"/>
+            </FlareStack>
+            @if(ViewModel.Kind == MailFieldKind.Choice)
+            {
+                <FlareTextArea Label="Einträge" Required Immediate HelperText="Ein Eintrag je Zeile"
+                               @bind-Value="ViewModel.OptionsText" ErrorText="@ViewModel.OptionsError"/>
+            }
+            <FlareStack Row Wrap Align="FlareAlignItems.Center">
+                @switch (ViewModel.Kind)
+                {
+                    case MailFieldKind.MultilineText:
+                        <FlareTextArea Label="Vorgabe" Immediate Style="@FieldStyle" @bind-Value="ViewModel.DefaultText"
+                                       ErrorText="@ViewModel.DefaultError"/>
+                        break;
+                    case MailFieldKind.Number:
+                        <FlareNumericField TValue="decimal?" Label="Vorgabe" Immediate Style="@FieldStyle" @bind-Value="ViewModel.DefaultNumber"
+                                           ErrorText="@ViewModel.DefaultError"/>
+                        break;
+                    case MailFieldKind.Choice:
+                        <FlareSelect TValue="string" Label="Vorgabe" Style="@FieldStyle" Items="@ViewModel.ReadOptions()" NullOption="Keine"
+                                     @bind-Value="ViewModel.DefaultText" ErrorText="@ViewModel.DefaultError"/>
+                        break;
+                    case MailFieldKind.Date:
+                        <FlareSwitch Label="Vorgabe: heute" @bind-Value="ViewModel.IsDefaultOn"/>
+                        break;
+                    case MailFieldKind.YesNo:
+                        <FlareSwitch Label="Vorgabe: Ja" @bind-Value="ViewModel.IsDefaultOn"/>
+                        break;
+                    default:
+                        <FlareTextField Label="Vorgabe" Immediate Style="@FieldStyle" @bind-Value="ViewModel.DefaultText"
+                                        ErrorText="@ViewModel.DefaultError"/>
+                        break;
+                }
+                @if(ViewModel.Kind != MailFieldKind.YesNo)
+                {
+                    <FlareSwitch Label="Pflicht" @bind-Value="ViewModel.IsRequired"/>
+                }
+                <FlareStack Row Gap="FlareSpacing.XSmall">
+                    @ActionsContent
+                </FlareStack>
+            </FlareStack>
+        </FlareStack>
+    </FlarePaper>
+}
+
+@code {
+    // Text inputs have a large intrinsic width and would otherwise wrap early.
+    private const string FieldStyle = "flex: 1 1 11rem; min-width: 0";
+
+    /// <summary>Rendered here, because the labels of the buttons change with the label of the field and only the row notices that.</summary>
+    [Parameter]
+    public RenderFragment? ActionsContent { get; set; }
+}

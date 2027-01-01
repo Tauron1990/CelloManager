@@ -1,0 +1,14 @@
+@inherits ReactiveComponentBase<FeedbackTextViewModel>
+
+@if(ViewModel is not null)
+{
+    @if(ViewModel.IsEditing)
+    {
+        <FlareTextArea Label="Text" Immediate Rows="16" @bind-Value="ViewModel.Text"/>
+    }
+    else
+    {
+        @* Fixed colors: a photo of a dark theme is hard to read. On one line, because the spaces of the source would be visible. *@
+        <div class="feedback-text" style="background: #fff; color: #000; font-size: 1.75rem; line-height: 1.4; padding: 1.5rem; white-space: pre-wrap; overflow-wrap: anywhere; user-select: text">@ViewModel.Text</div>
+    }
+}

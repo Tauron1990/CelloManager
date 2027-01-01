@@ -1,0 +1,64 @@
+@using System.Collections.Immutable
+@inherits ReactiveComponentBase<FeedbackListViewModel>
+
+@if(ViewModel is not null)
+{
+    <FlareStack>
+        @if(ViewModel.IsLoaded && Entries.IsEmpty)
+        {
+            <FlareEmptyState Title="@EmptyText"/>
+        }
+        @foreach(FeedbackModel model in Entries)
+        {
+            <FlareCard @key="model.Id" Elevation="1" Variant="CardVariant.Elevated">
+                <FlareCardHeader Title="@model.Title" Subtitle="@model.TimeText"/>
+                <FlareCardContent>
+                    <FlareStack>
+                        <FlareText Style="@EnteredStyle">@model.Entry.Text</FlareText>
+                        @if(model.Entry.Name is not null)
+                        {
+                            <FlareText Style="@EnteredStyle">@model.Entry.Name</FlareText>
+                        }
+                        @if(model.Entry.Answer is not null)
+                        {
+                            <FlareText Style="@EnteredStyle">@($"Antwort: {model.Entry.Answer}")</FlareText>
+                        }
+                        <FeedbackDetails Header="Technische Angaben" Details="model.Details"/>
+                    </FlareStack>
+                </FlareCardContent>
+                @if(ViewModel.CanChange)
+                {
+                    <FlareCardActions>
+                        <CommandHelper Command="@ViewModel.EditCommand" CommandParameter="model" Context="cParam">
+                            <FlareButton Variant="ButtonVariant.Tonal" OnClick="cParam.OnExecute" Disabled="cParam.IsDisabled">
+                                Bearbeiten
+                            </FlareButton>
+                        </CommandHelper>
+                        <CommandHelper Command="@ViewModel.ShowTextCommand" CommandParameter="model" Context="cParam">
+                            <FlareButton Variant="ButtonVariant.Text" OnClick="cParam.OnExecute" Disabled="cParam.IsDisabled">
+                                Text anzeigen
+                            </FlareButton>
+                        </CommandHelper>
+                        <CommandHelper Command="@ViewModel.DeleteCommand" CommandParameter="model" Context="cParam">
+                            <FlareButton Variant="ButtonVariant.Text" OnClick="cParam.OnExecute" Disabled="cParam.IsDisabled">
+                                Löschen
+                            </FlareButton>
+                        </CommandHelper>
+                    </FlareCardActions>
+                }
+            </FlareCard>
+        }
+    </FlareStack>
+}
+
+@code {
+    private const string EnteredStyle = "white-space: pre-wrap; overflow-wrap: anywhere";
+
+    [Parameter]
+    [EditorRequired]
+    public ImmutableList<FeedbackModel> Entries { get; set; } = [];
+
+    [Parameter]
+    [EditorRequired]
+    public string EmptyText { get; set; } = string.Empty;
+}

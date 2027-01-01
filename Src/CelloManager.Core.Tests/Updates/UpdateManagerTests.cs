@@ -16,6 +16,7 @@ public sealed class UpdateManagerTests : IDisposable
     private readonly FakeReleaseSource _source = new();
     private readonly FakeInstaller _installer = new();
     private readonly CountingRestart _restart = new();
+    private readonly BackgroundWork _work = new();
     private readonly ManualTime _time = new();
     private readonly List<UpdateStatus> _received = [];
     private IDisposable? _subscription;
@@ -170,6 +171,33 @@ public sealed class UpdateManagerTests : IDisposable
         await WaitUntil(() => _installer.Count == 2);
     }
 
+    /// <summary>The databases must not be compacted from the click until the restart or the failure.</summary>
+    [Fact]
+    public async Task InstallationIsBackgroundWorkUntilItFails()
+    {
+        UpdateManager manager = await CreateWithRelease();
+        AssertIdle();
+
+        await manager.Install();
+        Assert.False(_work.TryBeginAlone(BackgroundWorkKind.DatabaseCare, out IDisposable? rejected, out BackgroundWorkKind obstacle));
+        Assert.Equal((null, BackgroundWorkKind.Update), (rejected, obstacle));
+        _installer.Finish.SetException(new UpdateException("Die Prüfsumme ist falsch."));
+        await WaitFor(status => status is { Step: UpdateStep.None, InstallError: not null });
+        AssertIdle();
+
+        _installer.Reset();
+        await manager.Install();
+        _installer.Finish.SetResult();
+        await WaitUntil(() => _restart.Count == 1);
+        Assert.False(_work.TryBeginAlone(BackgroundWorkKind.DatabaseCare, out _, out _));
+
+        void AssertIdle()
+        {
+            Assert.True(_work.TryBeginAlone(BackgroundWorkKind.DatabaseCare, out IDisposable? work, out _));
+            work!.Dispose();
+        }
+    }
+
     [Fact]
     public async Task WithoutANewReleaseNothingIsInstalled()
     {
@@ -284,7 +312,7 @@ public sealed class UpdateManagerTests : IDisposable
 
     private UpdateManager Create(string installed, Installation? installation, bool isEnabled = true)
     {
-        UpdateManager manager = new(Version.Parse(installed), installation, ServerPlatform.Windows, _source, _installer, _restart, _time, NullLogger<UpdateManager>.Instance, isEnabled);
+        UpdateManager manager = new(Version.Parse(installed), installation, ServerPlatform.Windows, _source, _installer, _restart, _work, _time, NullLogger<UpdateManager>.Instance, isEnabled);
         _subscription = manager.Status.Subscribe(status => { lock (_received) _received.Add(status); });
         return manager;
     }

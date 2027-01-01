@@ -107,7 +107,7 @@ public sealed class JsonImportValidationTests
         {
             using SpoolRepository repository = new(new ErrorDispatcher(NullLoggerFactory.Instance), operations, NullLogger<SpoolRepository>.Instance);
             await repository.Init();
-            SpoolManager manager = new(repository, new ImportFileResolver(), NullLogger<SpoolManager>.Instance);
+            SpoolManager manager = new(repository, new FixedStockHistory(), new ImportFileResolver(), NullLogger<SpoolManager>.Instance);
             await test(manager, repository);
         }
         finally

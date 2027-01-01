@@ -7,9 +7,14 @@ using System.Text.Json;
 using System.Text.Json.Serialization.Metadata;
 using ColloManager.Services;
 using ColloManager.Services.Data;
+using ColloManager.Services.Logic.Databases;
+using ColloManager.Services.Logic.Feedback;
 using ColloManager.Services.Logic.Foil.Orders;
 using ColloManager.Services.Logic.Foil.SpoolManager;
+using ColloManager.Services.Logic.Foil.StockHistory;
+using ColloManager.Services.Logic.Https;
 using ColloManager.Services.Logic.Logging;
+using ColloManager.Services.Logic.Mails;
 using ColloManager.Services.Logic.Updates;
 using DynamicData;
 using Microsoft.Extensions.Options;
@@ -29,7 +34,13 @@ public sealed partial class EventApi : IEventApi
     private readonly ReplaySubject<SpoolPrice> _compledPrice = new(1);
     private readonly ReplaySubject<SpoolAmount> _spoolAmount = new(1);
     private readonly ReplaySubject<OrderMailSettings> _orderMailSettings = new(1);
+    private readonly ReplaySubject<OrderLevelSettings> _orderLevelSettings = new(1);
+    private readonly ReplaySubject<UndoSettings> _undoSettings = new(1);
+    private readonly ReplaySubject<MailTemplateList> _mailTemplates = new(1);
     private readonly ReplaySubject<UpdateStatus> _updateStatus = new(1);
+    private readonly ReplaySubject<FeedbackRetention> _feedbackRetention = new(1);
+    private readonly ReplaySubject<DatabaseCareStatus> _databaseCare = new(1);
+    private readonly ReplaySubject<HttpsStatus> _httpsStatus = new(1);
     private readonly JsonSerializerOptions _json;
     private readonly IScheduler _scheduler;
     private int _failedAttempts;
@@ -38,6 +49,8 @@ public sealed partial class EventApi : IEventApi
     private readonly IntermediateCache<PendingOrder, EntityId> _pendingOrders = new();
     private readonly IntermediateCache<SpoolData, EntityId> _readySpools = new();
     private readonly IntermediateCache<LogEntry, EntityId> _serverLog = new();
+    private readonly IntermediateCache<StockHistoryFoil, EntityId> _stockHistoryFoils = new();
+    private readonly IntermediateCache<FeedbackEntry, EntityId> _feedback = new();
 
     [Dispose] private readonly CompositeDisposable _subscriptions = new();
 
@@ -57,7 +70,15 @@ public sealed partial class EventApi : IEventApi
             ReadChanges(connection.PendingOrders, _pendingOrders),
             ReadChanges(connection.ServerLog, _serverLog),
             ReadValue(connection.OrderMailSettings, _orderMailSettings),
+            ReadValue(connection.OrderLevelSettings, _orderLevelSettings),
+            ReadChanges(connection.StockHistoryFoils, _stockHistoryFoils),
+            ReadValue(connection.UndoSettings, _undoSettings),
+            ReadValue(connection.MailTemplates, _mailTemplates),
             ReadValue(connection.UpdateStatus, _updateStatus),
+            ReadChanges(connection.Feedback, _feedback),
+            ReadValue(connection.FeedbackRetention, _feedbackRetention),
+            ReadValue(connection.DatabaseCare, _databaseCare),
+            ReadValue(connection.HttpsStatus, _httpsStatus),
             connection.EventTick.Select(_ => (Action)(() => { })),
         ];
 
@@ -83,7 +104,23 @@ public sealed partial class EventApi : IEventApi
 
     public IObservable<OrderMailSettings> OrderMailSettings => _orderMailSettings.AsObservable();
 
+    public IObservable<OrderLevelSettings> OrderLevelSettings => _orderLevelSettings.AsObservable();
+
+    public IObservable<IChangeSet<StockHistoryFoil, EntityId>> StockHistoryFoils => _stockHistoryFoils.Connect();
+
+    public IObservable<UndoSettings> UndoSettings => _undoSettings.AsObservable();
+
+    public IObservable<MailTemplateList> MailTemplates => _mailTemplates.AsObservable();
+
     public IObservable<UpdateStatus> UpdateStatus => _updateStatus.AsObservable();
+
+    public IObservable<IChangeSet<FeedbackEntry, EntityId>> Feedback => _feedback.Connect();
+
+    public IObservable<FeedbackRetention> FeedbackRetention => _feedbackRetention.AsObservable();
+
+    public IObservable<DatabaseCareStatus> DatabaseCare => _databaseCare.AsObservable();
+
+    public IObservable<HttpsStatus> HttpsStatus => _httpsStatus.AsObservable();
 
     private void ClearCollections()
     {
@@ -91,6 +128,8 @@ public sealed partial class EventApi : IEventApi
         _knowenCategorys.Clear();
         _pendingOrders.Clear();
         _serverLog.Clear();
+        _stockHistoryFoils.Clear();
+        _feedback.Clear();
     }
 
     /// <summary>

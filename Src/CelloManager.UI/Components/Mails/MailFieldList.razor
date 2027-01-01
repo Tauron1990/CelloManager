@@ -1,0 +1,39 @@
+@using Flare.Icons
+@inherits ReactiveComponentBase<MailFieldListViewModel>
+
+@if(ViewModel is not null)
+{
+    <FlareStack>
+        <FlareText Typo="TypographyScale.TitleMedium">@ViewModel.Title</FlareText>
+        @foreach (MailFieldViewModel field in ViewModel.Fields)
+        {
+            <MailFieldRow @key="field" ViewModel="field">
+                <ActionsContent>
+                    <CommandHelper Command="@ViewModel.MoveUpCommand" CommandParameter="field" Context="cParam">
+                        <FlareIconButton Icon="FlareIcons.ExpandLess" Tooltip="Nach oben" AriaLabel="@($"{field.Title} nach oben")"
+                                         OnClick="cParam.OnExecute" Disabled="@(cParam.IsDisabled || !ViewModel.CanMoveUp(field))"/>
+                    </CommandHelper>
+                    <CommandHelper Command="@ViewModel.MoveDownCommand" CommandParameter="field" Context="cParam">
+                        <FlareIconButton Icon="FlareIcons.ExpandMore" Tooltip="Nach unten" AriaLabel="@($"{field.Title} nach unten")"
+                                         OnClick="cParam.OnExecute" Disabled="@(cParam.IsDisabled || !ViewModel.CanMoveDown(field))"/>
+                    </CommandHelper>
+                    <CommandHelper Command="@ViewModel.RemoveCommand" CommandParameter="field" Context="cParam">
+                        <FlareIconButton Icon="FlareIcons.Delete" Tooltip="Entfernen" AriaLabel="@($"{field.Title} entfernen")"
+                                         OnClick="cParam.OnExecute" Disabled="cParam.IsDisabled"/>
+                    </CommandHelper>
+                </ActionsContent>
+            </MailFieldRow>
+        }
+        @if(ViewModel.Warning is not null)
+        {
+            <FlareAlert Severity="AlertSeverity.Warning" Style="white-space: pre-line">@ViewModel.Warning</FlareAlert>
+        }
+        <FlareStack Row>
+            <CommandHelper Command="@ViewModel.AddCommand" Context="cParam">
+                <FlareButton Variant="ButtonVariant.Tonal" OnClick="cParam.OnExecute" Disabled="cParam.IsDisabled">
+                    Feld hinzufügen
+                </FlareButton>
+            </CommandHelper>
+        </FlareStack>
+    </FlareStack>
+}

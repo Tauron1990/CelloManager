@@ -105,7 +105,7 @@ public sealed class DeliveryBookingTests
 
             PendingOrder order = PendingOrder.New(ordered, _ => 4);
             await repository.AddOrder(order);
-            OrderManager manager = new(repository, NullLogger<OrderManager>.Instance);
+            OrderManager manager = new(repository, new FixedOrderLevels(), NullLogger<OrderManager>.Instance);
 
             (SpoolData[] spools, int orders) = await test(manager, order);
 

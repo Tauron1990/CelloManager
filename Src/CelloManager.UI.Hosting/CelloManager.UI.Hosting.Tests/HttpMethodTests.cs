@@ -18,10 +18,18 @@ public sealed class HttpMethodTests
     private const string Price = $$"""{"id":"{{Id}}","name":"Matt","price":3,"lenght":10}""";
     private const string MailSettings = """{"recipient":"a@example.com","subject":"Bestellung","salutation":"Hallo","template":"{{ anrede }}","openOnOrder":true}""";
 
+    private const string Levels = """{"levels":[{"minNeed":1,"missing":2}]}""";
+
+    private const string Template = $$"""{"id":"{{Id}}","name":"Test","recipient":"","subject":"x","fields":[],"positionFields":[],"positionLine":"","text":"x"}""";
+
     private const string DeleteSpool = $"/api/spool-manager/delete/{Id}";
     private const string UpdateSpool = "/api/spool-manager/update";
     private const string UpdatePrice = "/api/spool-price-manager/update";
     private const string SaveSettings = "/api/order-mail-manager/settings";
+    private const string SaveLevels = "/api/order-level-manager/settings";
+    private const string SaveTemplate = "/api/mail-template-manager/save";
+    private const string DeleteTemplate = $"/api/mail-template-manager/delete/{Id}";
+    private const string PreviewTemplate = "/api/mail-template-manager/preview";
 
     [Theory]
     [InlineData(true, "true")]
@@ -59,6 +67,8 @@ public sealed class HttpMethodTests
     [Theory]
     [InlineData(UpdatePrice, Price)]
     [InlineData(SaveSettings, MailSettings)]
+    [InlineData(SaveLevels, Levels)]
+    [InlineData(SaveTemplate, Template)]
     public async Task ReplacedValues_AreAcceptedWithPut(string path, string json)
         => Assert.Equal(HttpStatusCode.OK, (await Send("PUT", path, json)).Status);
 
@@ -66,8 +76,20 @@ public sealed class HttpMethodTests
     [InlineData("PATCH", UpdateSpool)]
     [InlineData("PUT", UpdatePrice)]
     [InlineData("PUT", SaveSettings)]
+    [InlineData("PUT", SaveLevels)]
+    [InlineData("PUT", SaveTemplate)]
     public async Task IncompleteChange_ReturnsBadRequest(string method, string path)
         => Assert.Equal(HttpStatusCode.BadRequest, (await Send(method, path, "{}")).Status);
+
+    [Theory]
+    [InlineData("/api/mail-template-manager/delete/no-id", HttpStatusCode.BadRequest)]
+    [InlineData(DeleteTemplate, HttpStatusCode.NotFound)]
+    public async Task DeleteOfAMissingTemplate_ReturnsItsStatus(string path, HttpStatusCode expected)
+    {
+        (HttpStatusCode status, _, _) = await Send("DELETE", path);
+
+        Assert.Equal(expected, status);
+    }
 
     [Theory]
     [InlineData(DeleteSpool, Spool)]
@@ -87,6 +109,10 @@ public sealed class HttpMethodTests
     [InlineData("PATCH", UpdateSpool, SpoolUpdate)]
     [InlineData("PUT", UpdatePrice, Price)]
     [InlineData("PUT", SaveSettings, MailSettings)]
+    [InlineData("PUT", SaveLevels, Levels)]
+    [InlineData("PUT", SaveTemplate, Template)]
+    [InlineData("DELETE", DeleteTemplate, null)]
+    [InlineData("POST", PreviewTemplate, Template)]
     public async Task ForeignOrigin_MayNotChangeAnything(string method, string path, string? json)
     {
         (HttpStatusCode status, _, RecordingSpoolManager manager) = await Send(method, path, json, "http://evil.example");

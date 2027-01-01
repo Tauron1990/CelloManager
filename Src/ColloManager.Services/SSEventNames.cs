@@ -1,4 +1,4 @@
-﻿namespace ColloManager.Services;
+namespace ColloManager.Services;
 
 public static class SsEventNames
 {
@@ -18,5 +18,21 @@ public static class SsEventNames
 
     public const string OrderMailSettings = "OrderMailSettings";
 
+    public const string OrderLevelSettings = "OrderLevelSettings";
+
+    public const string StockHistoryFoils = "StockHistoryFoils";
+
+    public const string UndoSettings = "UndoSettings";
+
+    public const string MailTemplates = "MailTemplates";
+
     public const string UpdateStatus = "UpdateStatus";
+
+    public const string Feedback = "Feedback";
+
+    public const string FeedbackRetention = "FeedbackRetention";
+
+    public const string DatabaseCare = "DatabaseCare";
+
+    public const string HttpsStatus = "HttpsStatus";
 }

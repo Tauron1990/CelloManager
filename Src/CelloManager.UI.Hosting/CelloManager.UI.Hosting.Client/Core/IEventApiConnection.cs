@@ -30,8 +30,32 @@ public interface IEventApiConnection
     [SseEvent(SsEventNames.OrderMailSettings)]
     IObservable<string> OrderMailSettings { get; }
 
+    [SseEvent(SsEventNames.OrderLevelSettings)]
+    IObservable<string> OrderLevelSettings { get; }
+
+    [SseEvent(SsEventNames.StockHistoryFoils)]
+    IObservable<string> StockHistoryFoils { get; }
+
+    [SseEvent(SsEventNames.UndoSettings)]
+    IObservable<string> UndoSettings { get; }
+
+    [SseEvent(SsEventNames.MailTemplates)]
+    IObservable<string> MailTemplates { get; }
+
     [SseEvent(SsEventNames.UpdateStatus)]
     IObservable<string> UpdateStatus { get; }
+
+    [SseEvent(SsEventNames.Feedback)]
+    IObservable<string> Feedback { get; }
+
+    [SseEvent(SsEventNames.FeedbackRetention)]
+    IObservable<string> FeedbackRetention { get; }
+
+    [SseEvent(SsEventNames.DatabaseCare)]
+    IObservable<string> DatabaseCare { get; }
+
+    [SseEvent(SsEventNames.HttpsStatus)]
+    IObservable<string> HttpsStatus { get; }
 
     [SseEvent(nameof(EventTick))]
     IObservable<string> EventTick { get; }

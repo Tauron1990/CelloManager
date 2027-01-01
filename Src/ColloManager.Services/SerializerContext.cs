@@ -3,11 +3,16 @@ using System.Text.Json;
 using System.Text.Json.Serialization;
 using ColloManager_Services;
 using ColloManager.Services.Data;
+using ColloManager.Services.Logic.Databases;
+using ColloManager.Services.Logic.Feedback;
 using ColloManager.Services.Logic.Foil.Documents;
 using ColloManager.Services.Logic.Foil.ImportFiles;
 using ColloManager.Services.Logic.Foil.Orders;
 using ColloManager.Services.Logic.Foil.SpoolManager;
+using ColloManager.Services.Logic.Foil.StockHistory;
+using ColloManager.Services.Logic.Https;
 using ColloManager.Services.Logic.Logging;
+using ColloManager.Services.Logic.Mails;
 using ColloManager.Services.Logic.Updates;
 using ColloManager.Services.Serialization;
 using DynamicData;
@@ -33,9 +38,29 @@ namespace ColloManager.Services;
 [JsonSerializable(typeof(PlaceCustomOrderRequest))]
 [JsonSerializable(typeof(ImmutableList<OrderPosition>))]
 [JsonSerializable(typeof(OrderMailSettings))]
+[JsonSerializable(typeof(OrderLevelSettings))]
+[JsonSerializable(typeof(UndoSettings))]
+[JsonSerializable(typeof(StockMovementPage))]
+[JsonSerializable(typeof(ImmutableList<StockCorrection>))]
+[JsonSerializable(typeof(Change<StockHistoryFoil, EntityId>[]))]
 [JsonSerializable(typeof(OrderMail))]
+[JsonSerializable(typeof(StoredMailTemplates))]
+[JsonSerializable(typeof(MailTemplateList))]
+[JsonSerializable(typeof(MailTemplate))]
+[JsonSerializable(typeof(CreateMailRequest))]
+[JsonSerializable(typeof(MailPreview))]
 [JsonSerializable(typeof(PdfFile))]
+[JsonSerializable(typeof(FeedbackRetention))]
+[JsonSerializable(typeof(DatabaseCareStatus))]
+[JsonSerializable(typeof(FeedbackAccess))]
+[JsonSerializable(typeof(FeedbackContext))]
+[JsonSerializable(typeof(FeedbackSubmission))]
+[JsonSerializable(typeof(FeedbackUpdateRequest))]
+[JsonSerializable(typeof(Change<FeedbackEntry, EntityId>[]))]
 [JsonSerializable(typeof(UpdateStatus))]
+[JsonSerializable(typeof(HttpsStatus))]
+[JsonSerializable(typeof(HttpsInput))]
+[JsonSerializable(typeof(HttpsResult))]
 [JsonSerializable(typeof(Change<SpoolData, EntityId>[]))]
 [JsonSerializable(typeof(Change<SpoolCategory, SpoolCategory>[]))]
 [JsonSerializable(typeof(Change<PendingOrder, EntityId>[]))]

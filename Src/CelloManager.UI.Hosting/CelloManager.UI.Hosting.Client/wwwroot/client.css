@@ -134,3 +134,28 @@ body {
         justify-self: end;
     }
 }
+
+/*
+ * Flare fixes the content frame to the height of the window, so the paper of a long page ended in the
+ * middle of its content. As a minimum height, short pages still fill the window. The grid stretches the content.
+ */
+main.flare-layout-content--fill > .flare-layout__content-frame {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    height: auto;
+    min-height: 100%;
+}
+
+/* The app bar cuts off what does not fit. Narrow windows therefore show only the page title and the total, one
+ * above the other; both lines together fit into the height of the bar. */
+@media (max-width: 719.98px) {
+    .app-bar-wide-only {
+        display: none;
+    }
+
+    .flare-stack.app-bar-title {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 0;
+    }
+}

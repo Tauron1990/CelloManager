@@ -6,27 +6,44 @@
 @* Not lazy: all areas stay mounted, so that switching keeps unsaved input. *@
 <FlareTabs ActiveKey="@ViewModel?.SelectedTab" ActiveKeyChanged="OnTabSelected">
     <FlareTab Key="@OptionsViewModel.GeneralTab" Label="Allgemein">
-        <FlarePaper Outlined Padding="FlareSpacing.Large">
+        <FlarePaper Outlined Padding="FlareSpacing.Large" Style="@UpperFrameStyle">
             <AboutPanel/>
+        </FlarePaper>
+        <FlarePaper Outlined Padding="FlareSpacing.Large" Style="@FrameStyle">
+            <DatabaseCarePanel/>
         </FlarePaper>
     </FlareTab>
     <FlareTab Key="@OptionsViewModel.CelloManagerTab" Label="Cello Manager">
-        <FlarePaper Outlined Padding="FlareSpacing.Large">
+        <FlarePaper Outlined Padding="FlareSpacing.Large" Style="@UpperFrameStyle">
+            <OrderLevelSettingsPanel/>
+        </FlarePaper>
+        <FlarePaper Outlined Padding="FlareSpacing.Large" Style="@UpperFrameStyle">
+            <UndoSettingsPanel/>
+        </FlarePaper>
+        <FlarePaper Outlined Padding="FlareSpacing.Large" Style="@UpperFrameStyle">
             <OrderMailSettingsPanel/>
+        </FlarePaper>
+        <FlarePaper Outlined Padding="FlareSpacing.Large" Style="@FrameStyle">
+            <FeedbackRetentionPanel/>
         </FlarePaper>
     </FlareTab>
     <FlareTab Key="@OptionsViewModel.ThemeTab" Label="Theme">
-        <FlarePaper Outlined Padding="FlareSpacing.Large">
+        <FlarePaper Outlined Padding="FlareSpacing.Large" Style="@FrameStyle">
             <ThemePanel/>
         </FlarePaper>
     </FlareTab>
+    <FlareTab Key="@OptionsViewModel.HttpsTab" Label="HTTPS">
+        <FlarePaper Outlined Padding="FlareSpacing.Large" Style="@FrameStyle">
+            <HttpsPanel/>
+        </FlarePaper>
+    </FlareTab>
     <FlareTab Key="@OptionsViewModel.UpdateTab" Label="Aktualisierung">
-        <FlarePaper Outlined Padding="FlareSpacing.Large">
+        <FlarePaper Outlined Padding="FlareSpacing.Large" Style="@FrameStyle">
             <UpdatePanel/>
         </FlarePaper>
     </FlareTab>
     <FlareTab Key="@OptionsViewModel.MessagesTab" Label="Meldungen">
-        <FlarePaper Outlined Padding="FlareSpacing.Large">
+        <FlarePaper Outlined Padding="FlareSpacing.Large" Style="@TableFrameStyle">
             <MessagesPanel/>
         </FlarePaper>
     </FlareTab>

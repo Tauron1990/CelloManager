@@ -1,0 +1,65 @@
+@inherits ReactiveInjectableComponentBase<FeedbackRetentionViewModel>
+
+@if(ViewModel is not null)
+{
+    <FlareStack>
+        <FlareText Typo="TypographyScale.TitleMedium">Aufbewahrung von Rückmeldungen</FlareText>
+        <FlareText Typo="TypographyScale.BodySmall">
+            Abgeschlossene Rückmeldungen löscht der Server nach dieser Frist automatisch. Offene bleiben immer erhalten.
+        </FlareText>
+        <FlareNumericField TValue="int?" Label="Abgeschlossene Rückmeldungen löschen nach" Suffix="Monaten"
+                           Required Immediate SelectAllOnFocus Disabled="!ViewModel.IsLoaded" ReadOnly="!ViewModel.CanChange"
+                           @bind-Value="ViewModel.Months" ErrorText="@ViewModel.Error"/>
+        @if(ViewModel.Rejection is not null)
+        {
+            <FlareAlert Severity="AlertSeverity.Error">@ViewModel.Rejection</FlareAlert>
+        }
+        @if(ViewModel.Message is not null)
+        {
+            <FlareAlert Severity="AlertSeverity.Success">@ViewModel.Message</FlareAlert>
+        }
+        @if(ViewModel.CanChange)
+        {
+            <FlareStack Row>
+                <CommandHelper Command="@ViewModel.SaveCommand" Context="cParam">
+                    <FlareButton Variant="ButtonVariant.Filled" OnClick="cParam.OnExecute" Disabled="cParam.IsDisabled">
+                        Speichern
+                    </FlareButton>
+                </CommandHelper>
+            </FlareStack>
+        }
+        else
+        {
+            <FlareText>Die Frist lässt sich nur an dem PC ändern, auf dem der Server läuft.</FlareText>
+        }
+    </FlareStack>
+
+    <FlareDialog Title="Frist verkürzen?" CloseOnEsc @bind-Visible="ViewModel.IsConfirmationOpen">
+        <ChildContent>
+            <FlareText>@ViewModel.Confirmation</FlareText>
+        </ChildContent>
+        <ActionsContent>
+            <CommandHelper Command="@ViewModel.CancelSaveCommand" Context="cParam">
+                <FlareButton Variant="ButtonVariant.Text" OnClick="cParam.OnExecute" Disabled="cParam.IsDisabled">
+                    Abbrechen
+                </FlareButton>
+            </CommandHelper>
+            <CommandHelper Command="@ViewModel.ConfirmSaveCommand" Context="cParam">
+                <FlareButton Variant="ButtonVariant.Filled" OnClick="cParam.OnExecute" Disabled="cParam.IsDisabled">
+                    Frist speichern
+                </FlareButton>
+            </CommandHelper>
+        </ActionsContent>
+    </FlareDialog>
+}
+
+@code {
+    protected override async Task OnInitializedAsync()
+    {
+        await base.OnInitializedAsync();
+        if(ViewModel is not null)
+        {
+            await ViewModel.LoadAccess();
+        }
+    }
+}

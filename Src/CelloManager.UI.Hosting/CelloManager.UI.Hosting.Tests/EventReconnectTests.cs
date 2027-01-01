@@ -13,8 +13,13 @@ using CelloManager.UI.Hosting.Client.Core;
 using ColloManager_Services;
 using ColloManager.Services;
 using ColloManager.Services.Data;
+using ColloManager.Services.Logic.Databases;
+using ColloManager.Services.Logic.Feedback;
+using ColloManager.Services.Logic.Foil.Orders;
 using ColloManager.Services.Logic.Foil.SpoolManager;
+using ColloManager.Services.Logic.Https;
 using ColloManager.Services.Logic.Logging;
+using ColloManager.Services.Logic.Mails;
 using ColloManager.Services.Serialization;
 using DynamicData;
 using Microsoft.Extensions.Logging.Abstractions;
@@ -180,6 +185,97 @@ public sealed class EventReconnectTests
     }
 
     [Fact]
+    public void OrderLevels_ReachEarlyAndLateSubscribers()
+    {
+        using Fixture fixture = new();
+        OrderLevelSettings first = new([new OrderLevel(1, 2)]);
+        OrderLevelSettings second = new([new OrderLevel(1, 1), new OrderLevel(5, 3)]);
+        List<OrderLevelSettings> early = [];
+        List<OrderLevelSettings> late = [];
+        using IDisposable earlySubscription = fixture.Api.OrderLevelSettings.Subscribe(early.Add);
+
+        fixture.Connection.Send(SsEventNames.OrderLevelSettings, first);
+        fixture.Connection.Send(SsEventNames.OrderLevelSettings, second);
+        using IDisposable lateSubscription = fixture.Api.OrderLevelSettings.Subscribe(late.Add);
+
+        Assert.Equal([first, second], early);
+        Assert.Equal([second], late);
+    }
+
+    /// <summary>Feedback that was deleted while the connection was lost must disappear.</summary>
+    [Fact]
+    public async Task Feedback_IsReplacedAfterAReconnect()
+    {
+        using Fixture fixture = new();
+        using IObservableCache<FeedbackEntry, EntityId> received = fixture.Api.Feedback.AsObservableCache();
+        List<FeedbackRetention> retentions = [];
+        using IDisposable subscription = fixture.Api.FeedbackRetention.Subscribe(retentions.Add);
+        FeedbackEntry deleted = CreateFeedback("Gelöscht");
+        FeedbackEntry kept = CreateFeedback("Bleibt");
+        fixture.Connection.Send(SsEventNames.Feedback, new[] { deleted, kept }.Select(entry => new Change<FeedbackEntry, EntityId>(ChangeReason.Add, entry.Id, entry)).ToArray());
+        fixture.Connection.Send(SsEventNames.FeedbackRetention, new FeedbackRetention(7));
+        Assert.Equal(2, received.Count);
+
+        await fixture.Interrupt(true);
+        fixture.Scheduler.AdvanceBy(TimeSpan.FromSeconds(1));
+        fixture.Connection.Send(SsEventNames.Feedback, new[] { new Change<FeedbackEntry, EntityId>(ChangeReason.Add, kept.Id, kept) });
+
+        Assert.Equal(["Bleibt"], received.Items.Select(entry => entry.Text));
+        Assert.Equal([new FeedbackRetention(7)], retentions);
+
+        static FeedbackEntry CreateFeedback(string text)
+            => new(EntityId.CreateNew(), FeedbackKind.Problem, text, null, DateTimeOffset.UnixEpoch, new FeedbackContext("1", "x", "/", "y", []), FeedbackState.New, null, null);
+    }
+
+    [Fact]
+    public async Task DatabaseCare_ReachesLateSubscribersAndIsUpdatedAfterAReconnect()
+    {
+        using Fixture fixture = new();
+        fixture.Connection.Send(SsEventNames.DatabaseCare, new DatabaseCareStatus(new DatabaseUsage(100, 50), IsCompacting: true));
+        List<DatabaseCareStatus> received = [];
+        using IDisposable subscription = fixture.Api.DatabaseCare.Subscribe(received.Add);
+
+        await fixture.Interrupt(true);
+        fixture.Scheduler.AdvanceBy(TimeSpan.FromSeconds(1));
+        fixture.Connection.Send(SsEventNames.DatabaseCare, new DatabaseCareStatus(new DatabaseUsage(50, 0)));
+
+        Assert.Equal([new DatabaseCareStatus(new DatabaseUsage(100, 50), IsCompacting: true), new DatabaseCareStatus(new DatabaseUsage(50, 0))], received);
+    }
+
+    [Fact]
+    public async Task HttpsStatus_ReachesLateSubscribersAndIsUpdatedAfterAReconnect()
+    {
+        using Fixture fixture = new();
+        HttpsStatus running = new(HttpsState.Running, new HttpsSettings(true), "https://PC:5001");
+        fixture.Connection.Send(SsEventNames.HttpsStatus, running);
+        List<HttpsStatus> received = [];
+        using IDisposable subscription = fixture.Api.HttpsStatus.Subscribe(received.Add);
+
+        await fixture.Interrupt(true);
+        fixture.Scheduler.AdvanceBy(TimeSpan.FromSeconds(1));
+        fixture.Connection.Send(SsEventNames.HttpsStatus, running with { State = HttpsState.Faulted, Problem = "Grund" });
+
+        Assert.Equal([running, running with { State = HttpsState.Faulted, Problem = "Grund" }], received);
+    }
+
+    [Fact]
+    public void MailTemplates_ReachEarlyAndLateSubscribers()
+    {
+        using Fixture fixture = new();
+        MailTemplate template = new(EntityId.CreateNew(), "Büro", "", "Betreff", [], [], "", "Text");
+        List<MailTemplateList> early = [];
+        List<MailTemplateList> late = [];
+        using IDisposable earlySubscription = fixture.Api.MailTemplates.Subscribe(early.Add);
+
+        fixture.Connection.Send(SsEventNames.MailTemplates, new MailTemplateList([], false));
+        fixture.Connection.Send(SsEventNames.MailTemplates, new MailTemplateList([template], true));
+        using IDisposable lateSubscription = fixture.Api.MailTemplates.Subscribe(late.Add);
+
+        Assert.Equal([false, true], early.Select(templates => templates.IsReadable));
+        Assert.Equal(template, Assert.Single(Assert.Single(late).Templates));
+    }
+
+    [Fact]
     public async Task InterruptedConnection_IsReportedAsWarning()
     {
         using Fixture fixture = new();
@@ -295,7 +391,9 @@ public sealed class EventReconnectTests
         private static readonly string[] Names =
         [
             SsEventNames.CurrentSpools, SsEventNames.KnownSpools, SsEventNames.SpoolAmount, SsEventNames.CompledPrice,
-            SsEventNames.CanOrder, SsEventNames.Orders, SsEventNames.ServerLog, SsEventNames.OrderMailSettings, SsEventNames.UpdateStatus, nameof(EventTick),
+            SsEventNames.CanOrder, SsEventNames.Orders, SsEventNames.ServerLog, SsEventNames.OrderMailSettings, SsEventNames.OrderLevelSettings,
+            SsEventNames.MailTemplates, SsEventNames.UpdateStatus, SsEventNames.StockHistoryFoils, SsEventNames.UndoSettings,
+            SsEventNames.Feedback, SsEventNames.FeedbackRetention, SsEventNames.DatabaseCare, SsEventNames.HttpsStatus, nameof(EventTick),
         ];
 
         private readonly HashSet<DateTimeOffset> _failures = [];
@@ -326,7 +424,23 @@ public sealed class EventReconnectTests
 
         public IObservable<string> OrderMailSettings => Open(SsEventNames.OrderMailSettings);
 
+        public IObservable<string> OrderLevelSettings => Open(SsEventNames.OrderLevelSettings);
+
+        public IObservable<string> MailTemplates => Open(SsEventNames.MailTemplates);
+
         public IObservable<string> UpdateStatus => Open(SsEventNames.UpdateStatus);
+
+        public IObservable<string> StockHistoryFoils => Open(SsEventNames.StockHistoryFoils);
+
+        public IObservable<string> UndoSettings => Open(SsEventNames.UndoSettings);
+
+        public IObservable<string> Feedback => Open(SsEventNames.Feedback);
+
+        public IObservable<string> FeedbackRetention => Open(SsEventNames.FeedbackRetention);
+
+        public IObservable<string> DatabaseCare => Open(SsEventNames.DatabaseCare);
+
+        public IObservable<string> HttpsStatus => Open(SsEventNames.HttpsStatus);
 
         public IObservable<string> EventTick => Open(nameof(EventTick));
 

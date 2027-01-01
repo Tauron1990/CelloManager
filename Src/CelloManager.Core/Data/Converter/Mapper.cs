@@ -4,6 +4,7 @@ using System.Text.Json;
 using CelloManager.Data;
 using ColloManager.Services;
 using ColloManager.Services.Data;
+using ColloManager.Services.Logic.Foil.StockHistory;
 using Riok.Mapperly.Abstractions;
 
 namespace CelloManager.Core.Data.Converter;
@@ -18,6 +19,9 @@ public static partial class Mapper
     public static partial PendingOrder FromDatabase(this PendingOrderDb data);
 
     public static partial PriceDefinition FromDatabase(this PriceDefinitionDb data);
+
+    [MapperIgnoreSource(nameof(StockMovementDb.Reverses))]
+    public static partial StockMovement FromDatabase(this StockMovementDb data);
 
     public static partial SpoolDataDb ToDatabase(this SpoolData data);
 

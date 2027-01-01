@@ -101,7 +101,7 @@ Use a nullable `TValue` so that an empty field is not silently `0`.
 
 - `FlareStack` is a column by default; add `Row` and `Wrap` for rows. Spacing comes from `Gap`, `Padding` and `Margin*` with `FlareSpacing`; for a raw length set the parameter to `FlareSpacing.Custom` and use the matching `...Value` parameter.
 - Containers accept `Width`, `MaxWidth`, `Height`, `Overflow`, `FlexGrow`, `Background` and more, so check these before writing `Style` or CSS. Colors come from `FlareColor` roles, never from hex values, because users can switch theme and dark mode.
-- `FillHeight` works only if **every** container up to one with a definite height sets it. `MainLayout` sets it on the content area and the paper; one missing link collapses the chain without a warning.
+- `FillHeight` works only if **every** container up to one with a definite height sets it. One missing link collapses the chain without a warning. `MainLayout` breaks it on purpose, so that its paper grows with long pages: inside a page use an explicit `Height` instead.
 - A large `FlareDataGrid` that fills its parent needs an explicit `Virtual="true"`; it only virtualizes by itself above 500 rows with an explicit `Height` or `FillHeight`. In-memory rows are measured and may differ in height; `VirtualMode="VirtualizationMode.Virtualize"` is the escape hatch if scrolling misbehaves.
 
 ## Traps

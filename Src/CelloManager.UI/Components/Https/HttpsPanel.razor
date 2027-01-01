@@ -1,0 +1,104 @@
+@inherits ReactiveInjectableComponentBase<HttpsViewModel>
+
+@if(ViewModel is not null)
+{
+    <FlareStack>
+        <FlareText Typo="TypographyScale.TitleMedium">HTTPS</FlareText>
+        <FlareText Typo="TypographyScale.BodySmall">
+            Mit HTTPS kann im Netzwerk niemand mitlesen, und auch andere PCs können CelloManager als App installieren.
+        </FlareText>
+        @if(ViewModel.StateText is not null)
+        {
+            <FlareStack Gap="FlareSpacing.XSmall" Style="overflow-wrap: anywhere">
+                <FlareText>@ViewModel.StateText</FlareText>
+                @if(ViewModel.Address is not null)
+                {
+                    <FlareText>Adresse: <FlareLink Href="@ViewModel.Address" Target="_blank" Underline="LinkUnderline.Always">@ViewModel.Address</FlareLink></FlareText>
+                }
+                @foreach(string? text in new[] { ViewModel.CertificateText, ViewModel.FileText, ViewModel.KeyFileText, ViewModel.PasswordText })
+                {
+                    if(text is not null)
+                    {
+                        <FlareText>@text</FlareText>
+                    }
+                }
+            </FlareStack>
+        }
+        @if(ViewModel.RestartText is not null)
+        {
+            <FlareAlert Severity="AlertSeverity.Info">@ViewModel.RestartText</FlareAlert>
+        }
+        @if(ViewModel.Problem is not null)
+        {
+            <FlareAlert Severity="@(ViewModel.IsFaulted ? AlertSeverity.Error : AlertSeverity.Warning)">@ViewModel.Problem</FlareAlert>
+        }
+        @if(ViewModel.UncoveredText is not null)
+        {
+            <FlareAlert Severity="AlertSeverity.Warning">@ViewModel.UncoveredText</FlareAlert>
+        }
+        @if(ViewModel.RootSha1 is not null)
+        {
+            <HttpsSetup ViewModel="ViewModel"/>
+        }
+        @if(ViewModel.LockText is not null)
+        {
+            <FlareText>@ViewModel.LockText</FlareText>
+        }
+        @if(ViewModel.GeneralRejection is not null)
+        {
+            <FlareAlert Severity="AlertSeverity.Error">@ViewModel.GeneralRejection</FlareAlert>
+        }
+        @if(ViewModel.IsSwitchVisible)
+        {
+            <FlareSwitch Label="Andere Rechner dürfen auch HTTP verwenden" Value="ViewModel.AllowHttp" ValueChanged="ViewModel.ChangeAllowHttp" Disabled="ViewModel.IsSwitchDisabled"/>
+        }
+        @if(ViewModel.AreActionsVisible)
+        {
+            <FlareStack Row Wrap>
+                <CommandHelper Command="@ViewModel.EditCommand" Context="cParam">
+                    <FlareButton Variant="ButtonVariant.Tonal" OnClick="cParam.OnExecute" Disabled="cParam.IsDisabled">Zertifikat ändern</FlareButton>
+                </CommandHelper>
+                <CommandHelper Command="@ViewModel.TurnOffCommand" Context="cParam">
+                    <FlareButton Variant="ButtonVariant.Tonal" OnClick="cParam.OnExecute" Disabled="cParam.IsDisabled">HTTPS ausschalten</FlareButton>
+                </CommandHelper>
+            </FlareStack>
+        }
+        @if(ViewModel.CanCreateRoot)
+        {
+            <FlareStack Row>
+                <CommandHelper Command="@ViewModel.CreateRootCommand" Context="cParam">
+                    <FlareButton Variant="ButtonVariant.Text" OnClick="cParam.OnExecute" Disabled="cParam.IsDisabled">Neues Stammzertifikat erstellen</FlareButton>
+                </CommandHelper>
+            </FlareStack>
+        }
+        @if(ViewModel.IsFormVisible)
+        {
+            <HttpsForm ViewModel="ViewModel"/>
+        }
+    </FlareStack>
+
+    <FlareDialog Title="@ViewModel.Question?.Title" CloseOnEsc @bind-Visible="ViewModel.IsQuestionOpen">
+        <ChildContent>
+            <FlareText>@ViewModel.Question?.Text</FlareText>
+        </ChildContent>
+        <ActionsContent>
+            <CommandHelper Command="@ViewModel.CancelQuestionCommand" Context="cParam">
+                <FlareButton Variant="ButtonVariant.Text" OnClick="cParam.OnExecute" Disabled="cParam.IsDisabled">Abbrechen</FlareButton>
+            </CommandHelper>
+            <CommandHelper Command="@ViewModel.ConfirmCommand" Context="cParam">
+                <FlareButton Variant="ButtonVariant.Filled" OnClick="cParam.OnExecute" Disabled="cParam.IsDisabled">@ViewModel.Question?.Confirmation</FlareButton>
+            </CommandHelper>
+        </ActionsContent>
+    </FlareDialog>
+}
+
+@code {
+    protected override async Task OnInitializedAsync()
+    {
+        await base.OnInitializedAsync();
+        if(ViewModel is not null)
+        {
+            await ViewModel.Open();
+        }
+    }
+}

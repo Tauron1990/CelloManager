@@ -15,12 +15,52 @@ partial class SpoolDataBaseModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261210203554_AddOptions";
+    public override string LastMigrationId => "20270101125132_AddFeedback";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
 #pragma warning disable 612, 618
         modelBuilder.HasAnnotation("ProductVersion", "11.0.1");
+
+        modelBuilder.Entity("CelloManager.Data.FeedbackDb", b =>
+            {
+                b.Property<string>("Id")
+                    .HasMaxLength(36)
+                    .HasColumnType("TEXT");
+
+                b.Property<string>("Answer")
+                    .HasMaxLength(1000)
+                    .HasColumnType("TEXT");
+
+                b.Property<DateTimeOffset?>("Closed")
+                    .HasColumnType("TEXT");
+
+                b.Property<string>("Context")
+                    .IsRequired()
+                    .HasColumnType("TEXT");
+
+                b.Property<int>("Kind")
+                    .HasColumnType("INTEGER");
+
+                b.Property<string>("Name")
+                    .HasMaxLength(50)
+                    .HasColumnType("TEXT");
+
+                b.Property<int>("State")
+                    .HasColumnType("INTEGER");
+
+                b.Property<string>("Text")
+                    .IsRequired()
+                    .HasMaxLength(4000)
+                    .HasColumnType("TEXT");
+
+                b.Property<DateTimeOffset>("Time")
+                    .HasColumnType("TEXT");
+
+                b.HasKey("Id");
+
+                b.ToTable("Feedback");
+            });
 
         modelBuilder.Entity("CelloManager.Data.OptionEntryDb", b =>
             {
@@ -108,6 +148,52 @@ partial class SpoolDataBaseModelSnapshot : ModelSnapshot
                 b.HasKey("Id");
 
                 b.ToTable("Spools");
+            });
+
+        modelBuilder.Entity("CelloManager.Data.StockMovementDb", b =>
+            {
+                b.Property<long>("Number")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("INTEGER");
+
+                b.Property<int>("Amount")
+                    .HasColumnType("INTEGER");
+
+                b.Property<string>("Category")
+                    .IsRequired()
+                    .HasMaxLength(100)
+                    .HasColumnType("TEXT");
+
+                b.Property<int>("Kind")
+                    .HasColumnType("INTEGER");
+
+                b.Property<string>("Name")
+                    .IsRequired()
+                    .HasMaxLength(100)
+                    .HasColumnType("TEXT");
+
+                b.Property<long?>("Reverses")
+                    .HasColumnType("INTEGER");
+
+                b.Property<string>("SpoolId")
+                    .IsRequired()
+                    .HasMaxLength(36)
+                    .HasColumnType("TEXT");
+
+                b.Property<int>("Stock")
+                    .HasColumnType("INTEGER");
+
+                b.Property<DateTimeOffset>("Time")
+                    .HasColumnType("TEXT");
+
+                b.HasKey("Number");
+
+                b.HasIndex("Reverses")
+                    .IsUnique();
+
+                b.HasIndex("SpoolId");
+
+                b.ToTable("StockMovements");
             });
 #pragma warning restore 612, 618
     }

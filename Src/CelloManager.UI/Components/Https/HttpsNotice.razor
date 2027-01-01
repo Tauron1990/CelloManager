@@ -1,0 +1,11 @@
+@inherits ReactiveInjectableComponentBase<HttpsNoticeViewModel>
+
+@if(ViewModel?.Text is not null)
+{
+    <FlareAlert Severity="AlertSeverity.Warning">
+        <FlareStack Row Wrap Align="FlareAlignItems.Center">
+            <FlareText Inherit Element="span">@ViewModel.Text</FlareText>
+            <FlareButton Variant="ButtonVariant.Filled" Href="options/https">Zu HTTPS</FlareButton>
+        </FlareStack>
+    </FlareAlert>
+}

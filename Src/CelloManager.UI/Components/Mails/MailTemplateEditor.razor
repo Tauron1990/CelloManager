@@ -1,0 +1,103 @@
+@inherits ReactiveComponentBase<MailTemplateEditorViewModel>
+
+@if(ViewModel is not null)
+{
+    <FlareStack MaxWidth="60rem" Style="margin-inline: auto">
+        <FlareTextField Label="Name" Required Immediate @bind-Value="ViewModel.Name" ErrorText="@ViewModel.NameError"/>
+        <FlareTextField Label="Empfänger" Immediate @bind-Value="ViewModel.Recipient" ErrorText="@ViewModel.RecipientError"
+                        HelperText="Leer lassen, um ihn erst im Mailprogramm einzutragen"/>
+        <MailTextWithHelp ViewModel="ViewModel" Text="MailTextKind.Subject">
+            <FlareTextField Label="Betreff" Required Immediate @bind-Value="ViewModel.Subject" ErrorText="@ViewModel.SubjectError"/>
+        </MailTextWithHelp>
+        <MailFieldList ViewModel="ViewModel.GeneralFields"/>
+        <MailFieldList ViewModel="ViewModel.PositionFields"/>
+        @if(ViewModel.HasPositions)
+        {
+            <MailTextWithHelp ViewModel="ViewModel" Text="MailTextKind.PositionLine">
+                <FlareTextField Label="Zeile je Position" Required Immediate @bind-Value="ViewModel.PositionLine"
+                                ErrorText="@ViewModel.PositionLineError"/>
+            </MailTextWithHelp>
+        }
+        <MailTextWithHelp ViewModel="ViewModel" Text="MailTextKind.Text">
+            <FlareTextArea Label="Text" Required Immediate Rows="12" @bind-Value="ViewModel.Text" ErrorText="@ViewModel.TextError"/>
+        </MailTextWithHelp>
+        @if(ViewModel.Problem is not null)
+        {
+            <FlareAlert Severity="AlertSeverity.Info">@ViewModel.Problem</FlareAlert>
+        }
+        @if(ViewModel.Rejection is not null)
+        {
+            <FlareAlert Severity="AlertSeverity.Error" Style="white-space: pre-line">@ViewModel.Rejection</FlareAlert>
+        }
+        <FlareStack Row Wrap>
+            <CommandHelper Command="@ViewModel.SaveCommand" Context="cParam">
+                <FlareButton Variant="ButtonVariant.Filled" OnClick="cParam.OnExecute" Disabled="cParam.IsDisabled">
+                    Speichern
+                </FlareButton>
+            </CommandHelper>
+            <CommandHelper Command="@ViewModel.PreviewCommand" Context="cParam">
+                <FlareButton Variant="ButtonVariant.Outlined" OnClick="cParam.OnExecute" Disabled="cParam.IsDisabled">
+                    Vorschau
+                </FlareButton>
+            </CommandHelper>
+            <CommandHelper Command="@ViewModel.CancelCommand" Context="cParam">
+                <FlareButton Variant="ButtonVariant.Text" OnClick="cParam.OnExecute" Disabled="cParam.IsDisabled">
+                    Abbrechen
+                </FlareButton>
+            </CommandHelper>
+        </FlareStack>
+    </FlareStack>
+
+    <FlareDialog Title="Vorschau" CloseOnEsc @bind-Visible="ViewModel.IsPreviewOpen">
+        <ChildContent>
+            @if(ViewModel.PreviewedMail is not null)
+            {
+                <FlareStack>
+                    <FlareTextField Label="Betreff" ReadOnly Value="@ViewModel.PreviewedMail.Subject"/>
+                    <FlareTextArea Label="Text" ReadOnly Rows="12" Value="@ViewModel.PreviewedMail.Body"/>
+                </FlareStack>
+            }
+        </ChildContent>
+        <ActionsContent>
+            <CommandHelper Command="@ViewModel.ClosePreviewCommand" Context="cParam">
+                <FlareButton Variant="ButtonVariant.Text" OnClick="cParam.OnExecute" Disabled="cParam.IsDisabled">
+                    Schließen
+                </FlareButton>
+            </CommandHelper>
+        </ActionsContent>
+    </FlareDialog>
+
+    <FlareDialog Title="@($"Platzhalter in „{ViewModel.Help?.Name}“")" CloseOnEsc @bind-Visible="ViewModel.IsHelpOpen">
+        <ChildContent>
+            @if(ViewModel.Help is not null)
+            {
+                <MailPlaceholderHelp Help="ViewModel.Help"/>
+            }
+        </ChildContent>
+        <ActionsContent>
+            <CommandHelper Command="@ViewModel.CloseHelpCommand" Context="cParam">
+                <FlareButton Variant="ButtonVariant.Text" OnClick="cParam.OnExecute" Disabled="cParam.IsDisabled">
+                    Schließen
+                </FlareButton>
+            </CommandHelper>
+        </ActionsContent>
+    </FlareDialog>
+
+    <FlareDialog Title="Änderungen verwerfen?" CloseOnEsc @bind-Visible="ViewModel.IsDiscardDialogOpen">
+        <ChildContent>
+            <FlareText>Die Änderungen an der Vorlage sind noch nicht gespeichert.</FlareText>
+        </ChildContent>
+        <ActionsContent>
+            <CommandHelper Command="@ViewModel.KeepEditingCommand" Context="cParam">
+                <FlareButton Variant="ButtonVariant.Text" OnClick="cParam.OnExecute" Disabled="cParam.IsDisabled">
+                    Weiter bearbeiten
+                </FlareButton>
+            </CommandHelper>
+            <CommandHelper Command="@ViewModel.ConfirmDiscardCommand" Context="cParam">
+                <FlareButton Variant="ButtonVariant.Filled" OnClick="cParam.OnExecute" Disabled="cParam.IsDisabled">
+                    Verwerfen
+                </FlareButton>
+            </CommandHelper>
+        </ActionsContent>
+    </FlareDialog>
+}

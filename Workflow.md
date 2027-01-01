@@ -334,6 +334,7 @@ Whoever reviews and commits a completed change (the user, a stronger model, or t
 1. Start the host only with `--DatabaseDirectory=C:\Temp\cello`; see "Data safety" in `AGENTS.md`.
 2. Work through the UI checks of the plan or, without a plan, through the changed pages: navigation, interactions, relevant states, keyboard use and a narrow and a wide window.
 3. If a feature depends on the browser context, check it through a non-`localhost` HTTP address. A successful test on `localhost` does not prove that it works in the intranet; see "Deployment constraints" in `AGENTS.md`.
+   Two console errors are harmless: a 404 for `_framework/dotnet-browser-tools/hot-reload-settings.json` occurs only in debug builds, and the built-in browser of the Claude app cannot register the service worker, unlike regular browsers.
 4. Stop the host that you started.
 5. Fix the problems you find and repeat phase 6 for the correction.
 6. Note what could not be checked, for example printing, a second computer or matters of taste. It goes into the final report and does not block the merge.
@@ -368,7 +369,9 @@ If the user wants to see the change before the merge, wait for the answer.
 
 [CHANGELOG.md](CHANGELOG.md) is written in German for end users. Add every user-visible change to its `Unveröffentlicht` section in the same commit as the change; internal changes get no entry.
 
-A pull request is only for a new version, and only the user merges it. Prepare one when the user asks for a release, not after every change:
+A pull request is only for a new version, and only the user merges it. Prepare one when the user asks for a release, not after every change. In Claude Code the user can type `/release [version]` for this; the same command cleans up after the merge (`.claude/commands/release.md`).
+
+The steps:
 
 1. *Preparation* on a branch `release/<version>` from the current `origin/develop`: if `origin/master` has commits that `origin/develop` lacks, merge it into the release branch first. Then choose the version (major if users must act, minor for new features, patch for fixes only), rename `Unveröffentlicht` to `[<version>] - <yyyy-MM-dd>` and add a new empty `Unveröffentlicht` section above it, raise `Version` in `Directory.Build.props`, commit both files, and run `scripts\New-Release.ps1` without `-Upload`, which tests, builds the ZIPs for Windows and Linux and checks both. The one for Linux is checked in WSL, which needs a distribution with `curl` and with `python3` or `unzip`.
 2. *Pull request:* push the branch and open the pull request against `master` with `gh pr create`. Write title and description in German from the changelog: a short summary, the visible changes, what users must do, the version that the merge publishes, the checks that were run and what could not be checked. No secrets or personal data. Fix failing checks that the release causes. Then give the user the link and the version. Never merge it yourself.

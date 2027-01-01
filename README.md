@@ -70,7 +70,7 @@ Bitte beachten Sie:
 2. Lesen Sie im Fenster von CelloManager die Adresse hinter "An anderen Rechnern" ab, zum Beispiel `http://BUERO-PC:5000`.
 3. Geben Sie diese Adresse am anderen Rechner vollständig in den Browser ein, auch das `http://` am Anfang. Speichern Sie sie am besten als Lesezeichen.
 
-Beide Rechner müssen im selben Netzwerk sein. Der Browser kann "Nicht sicher" anzeigen, weil die Verbindung nicht verschlüsselt ist. Das ist bei CelloManager normal.
+Beide Rechner müssen im selben Netzwerk sein. Der Browser kann "Nicht sicher" anzeigen, weil die Verbindung nicht verschlüsselt ist. Das ist bei CelloManager normal. Möchten Sie eine verschlüsselte Verbindung, lesen Sie den Abschnitt "Verschlüsselter Zugriff (HTTPS)".
 
 ## 6. Firewall freigeben (einmalig, mit Administratorrechten)
 
@@ -96,6 +96,8 @@ New-NetFirewallRule -DisplayName 'CelloManager' -Direction Inbound -Action Allow
 ```
 
 **Wichtig:** CelloManager hat keine Anmeldung. Jeder im Netzwerk, der die Adresse kennt, kann Daten ansehen und ändern. Verwenden Sie es nur im internen Netzwerk und richten Sie im Router keine Portfreigabe ins Internet ein.
+
+Nur die Rückmeldungen lassen sich ausschließlich an dem PC bearbeiten, auf dem CelloManager läuft. Lesen und melden können alle.
 
 ## 7. Daten sichern
 
@@ -146,6 +148,117 @@ So geht es auch ohne den Klick, zum Beispiel wenn der Server-PC keinen Zugang zu
 2. Laden Sie die neue Version herunter, wie unter "Installieren" beschrieben.
 3. Entpacken Sie das ZIP in den vorhandenen Programmordner und wählen Sie "Dateien im Ziel ersetzen". Eine eigene `appsettings.json` neben `CelloManager starten.cmd` bleibt erhalten.
 4. Starten Sie CelloManager.
+
+## Verschlüsselter Zugriff (HTTPS)
+
+Ohne weitere Einstellung überträgt CelloManager alles unverschlüsselt. Mit HTTPS kann im Netzwerk niemand mitlesen, und auch andere PCs können CelloManager als App installieren. HTTPS ist freiwillig: Solange Sie es nicht einschalten, ändert sich nichts.
+
+HTTPS ersetzt keine Anmeldung. Auch damit kann jeder im Netzwerk CelloManager bedienen.
+
+### HTTPS einschalten
+
+1. Öffnen Sie CelloManager am Server-PC und dort "Optionen", Tab "HTTPS". An anderen Rechnern lässt sich nichts ändern.
+2. Lassen Sie "Von CelloManager erstellen" ausgewählt und klicken Sie auf "HTTPS einschalten". Der Port ist normalerweise 5001.
+3. Bitten Sie alle, ihre Eingaben zu speichern, und bestätigen Sie die Rückfrage mit "Einschalten".
+4. CelloManager startet sich selbst neu. Wurde es nicht mit dem Startskript gestartet, bittet der Tab darum, es von Hand neu zu starten.
+5. Der Tab zeigt danach die neue Adresse, zum Beispiel `https://BUERO-PC:5001`.
+6. Geben Sie auch den neuen Port in der Firewall frei. Die Schritte stehen unter "Firewall freigeben"; geben Sie dort `5001` statt `5000` ein und als Namen `CelloManager HTTPS`.
+
+Statt Schritt 6 genügt auch dieser Befehl in einer PowerShell, die als Administrator gestartet wurde:
+
+```powershell
+New-NetFirewallRule -DisplayName 'CelloManager HTTPS' -Direction Inbound -Action Allow -Protocol TCP -LocalPort 5001 -Profile Domain,Private
+```
+
+Die bisherige Adresse mit `http://` funktioniert weiter. Für den Browser ist die neue Adresse eine andere Webseite: Speichern Sie ein neues Lesezeichen und wählen Sie das Theme dort einmal neu.
+
+### Windows-PCs einrichten
+
+CelloManager erstellt sein Zertifikat selbst. Damit der Browser ihm vertraut, richten Sie jeden PC einmalig ein. Administratorrechte sind dafür nicht nötig.
+
+1. Öffnen Sie am jeweiligen PC in CelloManager "Optionen", Tab "HTTPS", und klicken Sie auf "Stammzertifikat herunterladen". Warnt der Browser vor der Datei, wählen Sie "Behalten".
+2. Klicken Sie die heruntergeladene Datei doppelt an und wählen Sie "Öffnen".
+3. Vergleichen Sie im Tab "Details" das Feld "Fingerabdruck" mit der Anzeige am Server-PC unter "Optionen", "HTTPS". Weicht er ab, brechen Sie ab und installieren Sie nichts.
+4. Klicken Sie im Tab "Allgemein" auf "Zertifikat installieren", lassen Sie "Aktueller Benutzer" ausgewählt und klicken Sie auf "Weiter".
+5. Wählen Sie "Alle Zertifikate in folgendem Speicher speichern", klicken Sie auf "Durchsuchen" und wählen Sie "Vertrauenswürdige Stammzertifizierungsstellen".
+6. Klicken Sie auf "Weiter" und "Fertig stellen" und bestätigen Sie die Sicherheitswarnung mit "Ja".
+7. Schließen Sie den Browser vollständig, öffnen Sie ihn neu und rufen Sie die Adresse mit `https://` auf.
+
+Das Stammzertifikat gilt 10 Jahre und nur für die Namen des Server-PCs und für private IP-Adressen. Internetseiten kann es nicht bestätigen. Das eigentliche Zertifikat des Servers erneuert CelloManager von selbst; an den PCs ist dafür nichts zu tun.
+
+### Linux und Android einrichten
+
+Laden Sie zuerst das Stammzertifikat im Tab "HTTPS" herunter und vergleichen Sie den Fingerabdruck mit der Anzeige am Server-PC.
+
+- **Firefox unter Linux:** Öffnen Sie "Einstellungen", "Datenschutz & Sicherheit", "Zertifikate anzeigen", "Zertifizierungsstellen", "Importieren". Wählen Sie die Datei aus und erlauben Sie ihr, Webseiten zu identifizieren.
+- **Chrome und Chromium unter Linux:** Installieren Sie das Programm `certutil` (unter Debian und Ubuntu im Paket `libnss3-tools`). Führen Sie dann im Ordner der heruntergeladenen Datei diesen Befehl aus und starten Sie den Browser neu:
+
+```sh
+certutil -d sql:$HOME/.pki/nssdb -A -t "C,," -n CelloManager -i CelloManager-Stammzertifikat.crt
+```
+
+- **Android:** Suchen Sie in den Einstellungen nach "CA-Zertifikat" und installieren Sie dort die Datei. Die Bezeichnungen unterscheiden sich je nach Gerät. Firefox für Android verwendet dieses Zertifikat normalerweise nicht.
+
+### Ohne Einrichtung
+
+Auch ohne diese Einrichtung funktioniert die Adresse mit `https://`. Der Browser zeigt dann eine Warnung, die sich über "Erweitert" wegklicken lässt, und fragt von Zeit zu Zeit erneut. Danach arbeitet CelloManager mit allen Funktionen, und die Verbindung ist verschlüsselt.
+
+Zwei Dinge fehlen: Der Browser prüft nicht, ob am anderen Ende wirklich Ihr Server-PC steht, und CelloManager lässt sich nicht als App installieren. Verbietet Ihre Firma das Wegklicken der Warnung, ist die Einrichtung nötig.
+
+### HTTP für andere Rechner abschalten
+
+Sind alle PCs umgestellt, können Sie den unverschlüsselten Zugriff schließen:
+
+1. Öffnen Sie am Server-PC "Optionen", Tab "HTTPS".
+2. Schalten Sie "Andere Rechner dürfen auch HTTP verwenden" aus und bestätigen Sie die Rückfrage mit "Abschalten".
+
+Das wirkt sofort. Geöffnete Seiten an anderen Rechnern, die noch `http://` verwenden, verlieren die Verbindung, und nicht gespeicherte Eingaben gehen dort verloren. Wer die alte Adresse öffnet, sieht nur noch einen Hinweis mit der neuen Adresse, dem Stammzertifikat und der Anleitung.
+
+Am Server-PC selbst funktioniert `http://localhost:5000` weiterhin. Das gilt auch, wenn HTTPS einmal gestört ist. Für andere Rechner bleibt HTTP dann geschlossen, bis Sie die Störung beheben oder den Schalter wieder einschalten.
+
+### Eigenes Zertifikat verwenden
+
+Hat Ihre Firma eigene Zertifikate, wählen Sie im Tab "Eigene Datei" und geben den vollständigen Pfad auf dem Server-PC an. Möglich sind:
+
+- eine PFX- oder P12-Datei, auch mit Passwort
+- eine PEM-Datei, bei Bedarf mit einer eigenen Schlüsseldatei
+
+Die Datei bleibt an ihrem Ort. Ersetzen Sie sie rechtzeitig durch eine neue; CelloManager verwendet die neue nach spätestens einer Minute ohne Neustart. Ab 30 Tagen vor dem Ablauf steht in jedem Browser oben ein Hinweis. Vertrauen die PCs dem Zertifikat Ihrer Firma bereits, ist an ihnen nichts einzurichten.
+
+### Einstellungen in der Konfiguration
+
+Statt im Tab lässt sich HTTPS auch in der Datei `appsettings.json` neben dem Startskript einstellen. Ein Beispiel mit allen Einstellungen:
+
+```json
+{
+  "Https": {
+    "Enabled": true,
+    "Port": 5001,
+    "CertificateFile": "C:\\Zertifikate\\firma.pem",
+    "KeyFile": "C:\\Zertifikate\\firma.key",
+    "Password": "geheim",
+    "AllowHttp": true
+  }
+}
+```
+
+- `Enabled`: schaltet HTTPS ein (`true`) oder aus (`false`, ohne Angabe)
+- `Port`: Port für HTTPS, ohne Angabe 5001
+- `CertificateFile`: eigene Datei; ohne Angabe erstellt CelloManager das Zertifikat
+- `KeyFile`: Schlüsseldatei, nur für eine PEM-Datei ohne privaten Schlüssel
+- `Password`: Passwort der PFX-Datei oder des Schlüssels
+- `AllowHttp`: `false` schließt HTTP für andere Rechner, ohne Angabe `true`
+
+Als Umgebungsvariablen heißen sie `Https__Enabled`, `Https__Port`, `Https__CertificateFile`, `Https__KeyFile`, `Https__Password` und `Https__AllowHttp`.
+
+Sobald eine dieser Einstellungen angegeben ist, gelten nur sie. Der Tab zeigt sie dann an, lässt sich aber nicht mehr ändern. Bei einem ungültigen Wert, zum Beispiel `ja` statt `true`, startet CelloManager nicht und nennt die Einstellung.
+
+### Hilfe zu HTTPS
+
+- **Der Server-PC wurde umbenannt:** Der Tab nennt Namen, für die das Zertifikat nicht gilt. Klicken Sie dort auf "Neues Stammzertifikat erstellen". Danach sind alle PCs neu einzurichten.
+- **Das Stammzertifikat fehlt oder ist beschädigt:** Auch dann hilft "Neues Stammzertifikat erstellen". Haben Sie am Server-PC keinen Browser, beenden Sie CelloManager, löschen den Ordner `Https` im Datenordner und starten CelloManager wieder. Dabei gehen auch die Einstellungen aus dem Tab verloren: HTTPS ist danach ausgeschaltet und HTTP für alle offen, sofern die Konfiguration nichts anderes festlegt. Nach dem Einschalten sind alle PCs neu einzurichten.
+- **Sicherungen:** Der Datenordner enthält im Ordner `Https` private Schlüssel und gegebenenfalls ein Passwort. Bewahren Sie Kopien des Datenordners an einem geschützten Ort auf. Die automatischen Sicherungen vor Updates enthalten diesen Ordner nicht.
+- **Ältere Version:** Installieren Sie wieder eine Version ohne diese Funktion, kennt sie die Einstellungen nicht und ist über HTTP für alle erreichbar.
 
 ## Linux
 
@@ -224,6 +337,8 @@ sudo ufw allow 5000/tcp
 
 **Wichtig:** CelloManager hat auch unter Linux keine Anmeldung. Jeder im Netzwerk, der die Adresse kennt, kann Daten ansehen und ändern. Verwenden Sie es nur im internen Netzwerk und richten Sie im Router keine Portfreigabe ins Internet ein.
 
+Nur die Rückmeldungen lassen sich ausschließlich an dem PC bearbeiten, auf dem CelloManager läuft. Lesen und melden können alle.
+
 ### Daten sichern
 
 1. Beenden Sie CelloManager im Terminal oder den Dienst.
@@ -242,6 +357,7 @@ Ein fertiges Docker-Image gibt es nicht, und der Betrieb in Docker ist nicht get
 - **Daten:** Legen Sie den Datenordner auf ein Volume und geben Sie ihn mit `DatabaseDirectory` an. Der Benutzer im Container muss dort schreiben dürfen. Ohne Volume sind die Daten weg, sobald der Container neu angelegt wird. Starten Sie nie zwei Container mit denselben Daten.
 - **Aktualisieren:** Schalten Sie mit `Update__Enabled=false` die eingebaute Aktualisierung ab und tauschen Sie stattdessen das Image aus. Sonst startet ein neu angelegter Container wieder die alte Version. Halten Sie vor dem Austausch den Container an und sichern Sie den Datenordner, denn die automatische Sicherung entfällt dabei. Ein älteres Image kann mit den Daten einer neueren Version möglicherweise nicht mehr arbeiten.
 - **Adresse:** CelloManager verwendet im Container den Port 5000. Tragen Sie den Namen des Docker-Rechners in `TrustedHosts__0` ein, sonst lehnt CelloManager Aufrufe über diesen Namen ab. Über die IP-Adresse geht es ohne Eintrag. Das Startskript zeigt den Namen des Containers an, nicht den des Docker-Rechners.
+- **HTTPS:** Im Container lässt sich HTTPS nur über die Konfiguration einstellen, zum Beispiel mit `-e Https__Enabled=true -p 5001:5001`. Tragen Sie den Namen, den die Browser verwenden, in `TrustedHosts__0` ein, damit das Zertifikat für ihn gilt. Verwenden Sie diesen Namen und nicht die IP-Adresse: CelloManager kennt nur die Adressen des Containers, nicht die des Docker-Rechners.
 - **Beenden:** Geben Sie CelloManager 90 Sekunden Zeit, um alles zu speichern. Docker bricht unter Linux sonst nach 10 Sekunden ab. In Docker Compose heißt die Einstellung `stop_grace_period: 90s`.
 - **Meldungen:** `docker logs` zeigt nur die Meldungen des Startskripts. Das Protokoll liegt im Ordner `Log` neben dem Startskript; soll es erhalten bleiben, braucht es ein eigenes Volume.
 - **Import:** Binden Sie den Importordner ein und tragen Sie seinen Pfad im Container in `Import__AllowedDirectories__0` ein.
@@ -260,7 +376,7 @@ docker run -d --name cellomanager \
   mein-cellomanager
 ```
 
-Auch in Docker gibt es keine Anmeldung. Machen Sie den Port nur im internen Netzwerk erreichbar.
+Auch in Docker gibt es keine Anmeldung. Rückmeldungen lassen sich in Docker nur lesen und abschicken, nicht bearbeiten. Machen Sie den Port nur im internen Netzwerk erreichbar.
 
 ### Aktualisieren
 
@@ -285,7 +401,7 @@ Den Grund nennt der Tab "Aktualisierung" in den Optionen. CelloManager läuft da
 Starten Sie den PC neu und versuchen Sie es noch einmal. Bleibt die Meldung, wenden Sie sich an Ihre IT-Betreuung.
 
 **Am Server-PC funktioniert es, an anderen Rechnern nicht**
-Prüfen Sie, ob die Firewall freigegeben ist und ob die Adresse mit `http://` beginnt, nicht mit `https://`. Hilft das nicht, verwenden Sie statt des Computernamens die IP-Adresse des Server-PCs, zum Beispiel `http://192.168.1.20:5000`. Sie steht in den Windows-Einstellungen unter "Netzwerk und Internet" bei den Eigenschaften der Verbindung als "IPv4-Adresse".
+Prüfen Sie, ob die Firewall freigegeben ist und ob die Adresse mit `http://` beginnt. Mit `https://` und dem Port 5001 funktioniert sie nur, wenn HTTPS eingeschaltet ist (siehe "Verschlüsselter Zugriff (HTTPS)"). Hilft das nicht, verwenden Sie statt des Computernamens die IP-Adresse des Server-PCs, zum Beispiel `http://192.168.1.20:5000`. Sie steht in den Windows-Einstellungen unter "Netzwerk und Internet" bei den Eigenschaften der Verbindung als "IPv4-Adresse".
 
 **Der Virenschutz meldet CelloManager oder Dateien fehlen plötzlich**
 Schalten Sie den Virenschutz nicht ab und starten Sie das Programm nicht erneut. Notieren Sie den Namen der Meldung und wenden Sie sich an Ihre IT-Betreuung. Sie kann prüfen, ob es ein Fehlalarm ist.

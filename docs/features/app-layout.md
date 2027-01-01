@@ -16,6 +16,9 @@ Jede Seite hat denselben Rahmen: oben die Kopfzeile, links das Menü, daneben de
 | Cello Manager: Folien | `cellomanager` | [Folienansicht](foil-viewer.md) |
 | Cello Manager: Editor | `editor` | [Folien-Editor](foil-editor.md), [Preise](foil-prices.md), [Import und Export](data-transfer.md) |
 | Cello Manager: Bestellungen | `Orders` | [Bestellungen](orders.md) |
+| E-Mails | `emails` | [E-Mail-Vorlagen](email-templates.md) |
+| Melden | – | öffnet ein Formular über der Seite, siehe [Rückmeldungen](feedback.md) |
+| Rückmeldungen | `feedback` | [Rückmeldungen](feedback.md) |
 | Optionen | `options` | dieses Dokument |
 
 Das Dashboard zeigt eine Karte mit der Anzahl der Folien und ihrem Gesamtwert. „Anzeigen“ führt zur Folienansicht, der Button mit den drei Punkten zum Tab „Cello Manager“ der Optionen. Eine zweite Karte bietet Listen und Bestellungen als PDF an, siehe [PDF-Download](pdf-download.md).
@@ -24,12 +27,12 @@ Das Dashboard zeigt eine Karte mit der Anzahl der Folien und ihrem Gesamtwert. �
 
 ### Rahmen
 
-- **R1:** Die Kopfzeile zeigt links „Cello Manager“, den Titel der Seite und den [Gesamtwert](foil-prices.md), rechts „By Dr. Pixel“.
+- **R1:** Die Kopfzeile zeigt links „Cello Manager“, den Titel der Seite und den [Gesamtwert](foil-prices.md), rechts „By Dr. Pixel“. In Fenstern unter 720 Pixel Breite stehen dort nur der Titel der Seite und darunter der Gesamtwert.
 - **R2:** Beim Öffnen ist das Menü offen. In schmalen Fenstern liegt es über dem Inhalt.
 - **R3:** „Optionen“ ist der letzte Menüpunkt und gehört zu keiner Gruppe.
 - **R4:** Tabs stehen immer zentriert.
 - **R5:** Fehler und Warnungen erscheinen 15 Sekunden als Einblendung und werden unter [Meldungen](message-log.md) gesammelt.
-- **R6:** Zahlen und Zeiten folgen der Sprache des Browsers, die Texte sind immer deutsch. Solange die Oberfläche auf dem Server läuft, gelten dessen Uhrzeit und Zeitzone; siehe [Serverbetrieb](server-operation.md), R16.
+- **R6:** Texte, Zahlen, Zeiten und Sortierung sind immer deutsch, unabhängig von der Sprache des Browsers und des Servers. Nur Zahlen- und Datumsfelder stellt der Browser während der Eingabe selbst dar. Solange die Oberfläche auf dem Server läuft, gelten dessen Uhrzeit und Zeitzone; siehe [Serverbetrieb](server-operation.md), R16.
 - **R7:** Bis die Oberfläche bereit ist, bedeckt eine Ladeanzeige die Seite. Lädt der Browser dafür die Programmdateien, zeigt ihr Balken den Fortschritt.
 
 ### Dashboard
@@ -44,13 +47,15 @@ Das Dashboard zeigt eine Karte mit der Anzahl der Folien und ihrem Gesamtwert. �
   | Tab | Adresse | Inhalt |
   | --- | --- | --- |
   | Allgemein | `options/general` | „Über CelloManager“: Lizenz, Gewährleistungsausschluss und Link zum Quellcode |
-  | Cello Manager | `options/cellomanager` | [Bestell-E-Mail](order-mail.md) |
+  | Cello Manager | `options/cellomanager` | [Bestellstufen](orders.md#bestellstufen), [Zeit für Rücknahmen](stock-history.md#zeit-für-rücknahmen-einstellen), [Bestell-E-Mail](order-mail.md), [Frist für Rückmeldungen](feedback.md#aufbewahrung) |
   | Theme | `options/theme` | [Theme-Auswahl](theme-selection.md) |
+  | HTTPS | `options/https` | [Verschlüsselter Zugriff](https.md) |
   | Aktualisierung | `options/update` | [Automatische Aktualisierung](auto-update.md) |
   | Meldungen | `options/messages` | [Meldungen](message-log.md) |
 
 - **R11:** Ohne Angabe oder mit unbekanntem Namen öffnet sich „Allgemein“. Groß- und Kleinschreibung ist unerheblich.
 - **R12:** Ein Tabwechsel passt die Adresse an, ohne einen Eintrag im Browserverlauf anzulegen. Ungespeicherte Eingaben in den anderen Tabs bleiben erhalten.
+- **R13:** Vor „Aktualisierung“ steht der Tab „HTTPS“ (`options/https`); siehe [Verschlüsselter Zugriff](https.md).
 
 ## Fehler- und Grenzfälle
 
@@ -63,7 +68,7 @@ Das Dashboard zeigt eine Karte mit der Anzahl der Folien und ihrem Gesamtwert. �
 
 ## Abgrenzung
 
-Keine Anmeldung und keine Benutzerrollen, keine Übersetzungen, kein anpassbares Dashboard und keine Verläufe oder Diagramme. Als App installieren lässt sich die Anwendung nur am Server-PC über `localhost`, weil Browser dafür sonst HTTPS verlangen.
+Keine Anmeldung und keine Benutzerrollen, keine Übersetzungen, kein anpassbares Dashboard und keine Verläufe oder Diagramme. Als App installieren lässt sich die Anwendung am Server-PC über `localhost`, an anderen PCs nur mit [HTTPS](https.md) und einem Zertifikat, dem der PC vertraut.
 
 ## Offene Fragen
 

@@ -25,6 +25,7 @@ public sealed class UpdateManagerPlatformTests
             source,
             new UnavailableInstaller(),
             new NoRestart(),
+            new BackgroundWork(),
             TimeProvider.System,
             NullLogger<UpdateManager>.Instance);
 
