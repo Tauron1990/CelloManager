@@ -51,6 +51,14 @@ public sealed class JobFormTests : JobTestContext
     }
 
     [Fact]
+    public async Task BrowserSelectsTheNumbersOfAPartOnFocus()
+    {
+        IRenderedComponent<JobsPage> page = await OpenNew();
+
+        await SelectOnFocusAssert.BrowserSelects(JSInterop, Dialog(page, NewTitle).QuerySelectorAll("input[type=number]"), 3);
+    }
+
+    [Fact]
     public async Task CancellingDiscardsTheInput()
     {
         IRenderedComponent<JobsPage> page = await OpenNew();
