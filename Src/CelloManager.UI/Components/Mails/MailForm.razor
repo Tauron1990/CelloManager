@@ -1,0 +1,45 @@
+@using Flare.Icons
+@inherits ReactiveComponentBase<MailFormViewModel>
+
+@if(ViewModel is not null)
+{
+    <FlareStack>
+        @foreach (MailInputViewModel input in ViewModel.Inputs)
+        {
+            <MailInputField @key="input" ViewModel="input"/>
+        }
+        @if(ViewModel.HasPositions)
+        {
+            <FlareText Typo="TypographyScale.TitleMedium">Positionen</FlareText>
+            int count = 0;
+            @foreach (MailPositionViewModel position in ViewModel.Positions)
+            {
+                // The button is rendered later, so each row needs its own number.
+                int number = ++count;
+                <FlareStack @key="position" Row Wrap Align="FlareAlignItems.Start" role="group" aria-label="@($"Position {number}")">
+                    @foreach (MailInputViewModel input in position.Inputs)
+                    {
+                        <MailInputField @key="input" ViewModel="input" Style="flex: 1 1 10rem; min-width: 0"/>
+                    }
+                    <div style="align-self: center">
+                        <CommandHelper Command="@ViewModel.RemovePositionCommand" CommandParameter="position" Context="cParam">
+                            <FlareIconButton Icon="FlareIcons.Delete" Tooltip="Entfernen" AriaLabel="@($"Position {number} entfernen")"
+                                             OnClick="cParam.OnExecute" Disabled="cParam.IsDisabled"/>
+                        </CommandHelper>
+                    </div>
+                </FlareStack>
+            }
+            <FlareStack Row>
+                <CommandHelper Command="@ViewModel.AddPositionCommand" Context="cParam">
+                    <FlareButton Variant="ButtonVariant.Tonal" OnClick="cParam.OnExecute" Disabled="cParam.IsDisabled">
+                        Position hinzufügen
+                    </FlareButton>
+                </CommandHelper>
+            </FlareStack>
+        }
+        @if(ViewModel.Rejection is not null)
+        {
+            <FlareAlert Severity="AlertSeverity.Error" Style="white-space: pre-line">@ViewModel.Rejection</FlareAlert>
+        }
+    </FlareStack>
+}

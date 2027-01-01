@@ -16,6 +16,7 @@ Jede Seite hat denselben Rahmen: oben die Kopfzeile, links das Menü, daneben de
 | Cello Manager: Folien | `cellomanager` | [Folienansicht](foil-viewer.md) |
 | Cello Manager: Editor | `editor` | [Folien-Editor](foil-editor.md), [Preise](foil-prices.md), [Import und Export](data-transfer.md) |
 | Cello Manager: Bestellungen | `Orders` | [Bestellungen](orders.md) |
+| E-Mails | `emails` | [E-Mail-Vorlagen](email-templates.md) |
 | Optionen | `options` | dieses Dokument |
 
 Das Dashboard zeigt eine Karte mit der Anzahl der Folien und ihrem Gesamtwert. „Anzeigen“ führt zur Folienansicht, der Button mit den drei Punkten zum Tab „Cello Manager“ der Optionen. Eine zweite Karte bietet Listen und Bestellungen als PDF an, siehe [PDF-Download](pdf-download.md).

@@ -100,6 +100,7 @@ SpoolPriceManagerApi.RegisterEndpoints(app);
 OrderManagerApi.RegisterEndpoints(app);
 OrderMailManagerApi.RegisterEndpoints(app);
 OrderLevelManagerApi.RegisterEndpoints(app);
+MailTemplateManagerApi.RegisterEndpoints(app);
 DocumentManagerApi.RegisterEndpoints(app);
 ImportFileManagerApi.RegisterEndpoints(app);
 UpdateManagerApi.RegisterEndpoints(app);

@@ -8,6 +8,7 @@ using ColloManager.Services.Logic.Foil.Orders;
 using ColloManager.Services.Logic.Foil.SpoolManager;
 using ColloManager.Services.Logic.Foil.SpoolPriceManager;
 using ColloManager.Services.Logic.Logging;
+using ColloManager.Services.Logic.Mails;
 using ColloManager.Services.Logic.Updates;
 using DynamicData;
 using Microsoft.AspNetCore.Http.Json;
@@ -23,6 +24,7 @@ public sealed class EventsApiHelper(
     IOrderManager orderManager,
     IOrderMailManager orderMailManager,
     IOrderLevelManager orderLevelManager,
+    IMailTemplateManager mailTemplateManager,
     IServerLogManager serverLogManager,
     IUpdateManager updateManager,
     IHostApplicationLifetime lifetime)
@@ -95,6 +97,7 @@ public sealed class EventsApiHelper(
             SerializeChangeSet(serverLogManager.Entries, SsEventNames.ServerLog),
             SerializeC(orderMailManager.Settings, SsEventNames.OrderMailSettings),
             SerializeC(orderLevelManager.Settings, SsEventNames.OrderLevelSettings),
+            SerializeC(mailTemplateManager.Templates, SsEventNames.MailTemplates),
             SerializeC(updateManager.Status, SsEventNames.UpdateStatus));
     }
 }

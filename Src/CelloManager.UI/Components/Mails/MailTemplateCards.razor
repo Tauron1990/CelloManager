@@ -1,0 +1,93 @@
+@using ColloManager.Services.Logic.Mails
+@inherits ReactiveComponentBase<MailTemplatesViewModel>
+
+@if(ViewModel is not null)
+{
+    <FlareStack Row Justify="FlareJustifyContent.Center" MarginBlockEnd="FlareSpacing.Large" Wrap>
+        <CommandHelper Command="@ViewModel.CreateCommand" Context="cParam">
+            <FlareButton Variant="ButtonVariant.Filled" OnClick="cParam.OnExecute" Disabled="cParam.IsDisabled">
+                Neue Vorlage
+            </FlareButton>
+        </CommandHelper>
+    </FlareStack>
+
+    @if(ViewModel.IsUnreadable)
+    {
+        <FlareAlert Severity="AlertSeverity.Error">
+            Die gespeicherten Vorlagen sind nicht lesbar. Damit sie nicht überschrieben werden, lassen sich keine neuen anlegen. Einzelheiten stehen im Protokoll des Servers.
+        </FlareAlert>
+    }
+    else if(ViewModel is { IsLoaded: true, Templates.IsEmpty: true })
+    {
+        <FlareEmptyState Title="Noch keine Vorlagen"
+                         Description="„Neue Vorlage“ legt die erste an. Danach entsteht aus ihr mit „Verwenden“ eine E-Mail."/>
+    }
+
+    <FlareStack Gap="FlareSpacing.Large" Justify="FlareJustifyContent.Center" Align="FlareAlignItems.Start" Wrap Row>
+        @foreach (MailTemplate template in ViewModel.Templates)
+        {
+            <FlareCard @key="template.Id" Elevation="1" Variant="CardVariant.Elevated" MaxWidth="100%">
+                <FlareCardHeader Title="@template.Name" Subtitle="@MailTemplatesViewModel.GetRecipientText(template)" Style="overflow-wrap: anywhere"/>
+                <FlareCardActions>
+                    <CommandHelper Command="@ViewModel.UseCommand" CommandParameter="template" Context="cParam">
+                        <FlareButton Variant="ButtonVariant.Tonal" AriaLabel="@($"{template.Name} verwenden")"
+                                     OnClick="cParam.OnExecute" Disabled="cParam.IsDisabled">Verwenden
+                        </FlareButton>
+                    </CommandHelper>
+                    <CommandHelper Command="@ViewModel.EditCommand" CommandParameter="template" Context="cParam">
+                        <FlareButton Variant="ButtonVariant.Text" AriaLabel="@($"{template.Name} bearbeiten")"
+                                     OnClick="cParam.OnExecute" Disabled="cParam.IsDisabled">Bearbeiten
+                        </FlareButton>
+                    </CommandHelper>
+                    <CommandHelper Command="@ViewModel.DeleteCommand" CommandParameter="template" Context="cParam">
+                        <FlareButton Variant="ButtonVariant.Text" AriaLabel="@($"{template.Name} löschen")"
+                                     OnClick="cParam.OnExecute" Disabled="cParam.IsDisabled">Löschen
+                        </FlareButton>
+                    </CommandHelper>
+                </FlareCardActions>
+            </FlareCard>
+        }
+    </FlareStack>
+
+    <FlareDialog Title="Vorlage löschen?" CloseOnEsc @bind-Visible="ViewModel.IsDeleteDialogOpen">
+        <ChildContent>
+            <FlareText>„@(ViewModel.PendingDelete?.Name)“ wird endgültig gelöscht.</FlareText>
+        </ChildContent>
+        <ActionsContent>
+            <CommandHelper Command="@ViewModel.CancelDeleteCommand" Context="cParam">
+                <FlareButton Variant="ButtonVariant.Text" OnClick="cParam.OnExecute" Disabled="cParam.IsDisabled">
+                    Abbrechen
+                </FlareButton>
+            </CommandHelper>
+            <CommandHelper Command="@ViewModel.ConfirmDeleteCommand" Context="cParam">
+                <FlareButton Variant="ButtonVariant.Filled" OnClick="cParam.OnExecute" Disabled="cParam.IsDisabled">
+                    Löschen
+                </FlareButton>
+            </CommandHelper>
+        </ActionsContent>
+    </FlareDialog>
+
+    <FlareDialog Title="@ViewModel.Form?.Title" CloseOnScrimClick="false" @bind-Visible="ViewModel.IsFormOpen">
+        <ChildContent>
+            @if(ViewModel.Form is not null)
+            {
+                <MailForm @key="ViewModel.Form" ViewModel="ViewModel.Form"/>
+            }
+        </ChildContent>
+        <ActionsContent>
+            <CommandHelper Command="@ViewModel.CloseFormCommand" Context="cParam">
+                <FlareButton Variant="ButtonVariant.Text" OnClick="cParam.OnExecute" Disabled="cParam.IsDisabled">
+                    Schließen
+                </FlareButton>
+            </CommandHelper>
+            @if(ViewModel.Form is not null)
+            {
+                <CommandHelper @key="ViewModel.Form" Command="@ViewModel.Form.CreateMailCommand" Context="cParam">
+                    <FlareButton Variant="ButtonVariant.Filled" OnClick="cParam.OnExecute" Disabled="cParam.IsDisabled">
+                        E-Mail erstellen
+                    </FlareButton>
+                </CommandHelper>
+            }
+        </ActionsContent>
+    </FlareDialog>
+}

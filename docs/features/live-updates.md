@@ -12,7 +12,7 @@ Jede geöffnete Anwendung hält eine Verbindung zum Server. Ändert jemand etwas
 
 ## Anforderungen
 
-- **R1:** Live übertragen werden Folien, Kategorien, Anzahl der Folien, Gesamtwert, offene Bestellungen, die Möglichkeit zu bestellen, die Einstellungen der Bestell-E-Mail, Servermeldungen und der Stand der Aktualisierung.
+- **R1:** Live übertragen werden Folien, Kategorien, Anzahl der Folien, Gesamtwert, offene Bestellungen, die Möglichkeit zu bestellen, die Einstellungen der Bestell-E-Mail, die E-Mail-Vorlagen, Servermeldungen und der Stand der Aktualisierung.
 - **R2:** Nach dem Verbinden erhält der Browser den vollständigen aktuellen Stand, danach nur Änderungen.
 - **R3:** Auch die eigenen Änderungen erscheinen erst, wenn der Server sie gespeichert hat. Die Oberfläche nimmt kein Ergebnis vorweg.
 - **R4:** Der Server sendet alle 10 Sekunden ein Lebenszeichen. Kommt 30 Sekunden lang nichts an, gilt die Verbindung als unterbrochen.

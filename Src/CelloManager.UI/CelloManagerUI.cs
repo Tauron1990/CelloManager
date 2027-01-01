@@ -2,6 +2,7 @@
 using CelloManager.UI.ViewModels;
 using CelloManager.UI.ViewModels.Foil;
 using CelloManager.UI.ViewModels.Logging;
+using CelloManager.UI.ViewModels.Mails;
 using CelloManager.UI.ViewModels.Theme;
 using CelloManager.UI.ViewModels.Updates;
 using Microsoft.AspNetCore.Components;
@@ -35,6 +36,7 @@ public static class CelloManagerUI
         collection.AddScoped<OrderMailViewModel>();
         collection.AddScoped<OrderLevelSettingsViewModel>();
         collection.AddScoped<OrderMailSettingsViewModel>();
+        collection.AddScoped<MailTemplatesViewModel>();
         collection.AddScoped<PdfDownloadViewModel>();
         collection.AddScoped<OptionsViewModel>();
         collection.AddScoped<ThemeViewModel>();

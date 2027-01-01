@@ -33,6 +33,9 @@ public interface IEventApiConnection
     [SseEvent(SsEventNames.OrderLevelSettings)]
     IObservable<string> OrderLevelSettings { get; }
 
+    [SseEvent(SsEventNames.MailTemplates)]
+    IObservable<string> MailTemplates { get; }
+
     [SseEvent(SsEventNames.UpdateStatus)]
     IObservable<string> UpdateStatus { get; }
 
