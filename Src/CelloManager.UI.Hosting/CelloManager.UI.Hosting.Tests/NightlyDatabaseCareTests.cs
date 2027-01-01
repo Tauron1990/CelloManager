@@ -137,5 +137,9 @@ public sealed class NightlyDatabaseCareTests : IAsyncDisposable
 
     /// <summary>Simulates a server that was switched off at the planned time.</summary>
     private void MissRun()
-        => Assert.Equal(1, Server.Execute(_server.Tasks, $"UPDATE QueuedTasks SET NextRunUtc = datetime('now', '-3 days') || '+00:00', ScheduledExecutionUtc = datetime('now', '-3 days') || '+00:00' WHERE TaskKey = '{TaskKey}'"));
+    {
+        // EverTask never runs the same time twice, so the run of an earlier call must be forgotten.
+        Server.Execute(_server.Tasks, "DELETE FROM QueuedTasks WHERE ParentTaskId IS NOT NULL");
+        Assert.Equal(1, Server.Execute(_server.Tasks, $"UPDATE QueuedTasks SET NextRunUtc = datetime('now', '-3 days') || '+00:00', ScheduledExecutionUtc = datetime('now', '-3 days') || '+00:00' WHERE TaskKey = '{TaskKey}'"));
+    }
 }
