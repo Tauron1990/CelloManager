@@ -10,4 +10,7 @@ public enum BackgroundWorkKind
 
     /// <summary>Optimizing and compacting the databases.</summary>
     DatabaseCare,
+
+    /// <summary>The time until the server restarts for changed settings.</summary>
+    Restart,
 }

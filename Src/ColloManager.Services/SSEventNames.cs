@@ -33,4 +33,6 @@ public static class SsEventNames
     public const string FeedbackRetention = "FeedbackRetention";
 
     public const string DatabaseCare = "DatabaseCare";
+
+    public const string HttpsStatus = "HttpsStatus";
 }

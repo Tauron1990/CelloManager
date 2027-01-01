@@ -12,6 +12,7 @@ using ColloManager.Services.Logic.Feedback;
 using ColloManager.Services.Logic.Foil.Orders;
 using ColloManager.Services.Logic.Foil.SpoolManager;
 using ColloManager.Services.Logic.Foil.StockHistory;
+using ColloManager.Services.Logic.Https;
 using ColloManager.Services.Logic.Logging;
 using ColloManager.Services.Logic.Mails;
 using ColloManager.Services.Logic.Updates;
@@ -116,6 +117,8 @@ public sealed partial class EventApi : IEventApi
     public IObservable<FeedbackRetention> FeedbackRetention => _feedbackRetention.AsObservable();
 
     public IObservable<DatabaseCareStatus> DatabaseCare => _databaseCare.AsObservable();
+
+    public IObservable<HttpsStatus> HttpsStatus => throw new NotImplementedException();
 
     private void ClearCollections()
     {

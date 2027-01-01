@@ -15,7 +15,7 @@ public sealed class OptionsTabsTests : EditorTestContext
     {
         IRenderedComponent<Options> page = Render<Options>();
 
-        Assert.Equal(["Allgemein", "Cello Manager", "Theme", "Aktualisierung", "Meldungen"], page.FindAll("[role=tab]").Select(tab => tab.TextContent.Trim()));
+        Assert.Equal(["Allgemein", "Cello Manager", "Theme", "HTTPS", "Aktualisierung", "Meldungen"], page.FindAll("[role=tab]").Select(tab => tab.TextContent.Trim()));
     }
 
     [Fact]
@@ -32,6 +32,7 @@ public sealed class OptionsTabsTests : EditorTestContext
 
     [Theory]
     [InlineData("theme", "Theme")]
+    [InlineData("https", "HTTPS")]
     [InlineData("update", "Aktualisierung")]
     [InlineData("messages", "Meldungen")]
     public void AddressAndTabBelongTogether(string address, string label)
