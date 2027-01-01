@@ -44,7 +44,7 @@ Das Dashboard zeigt eine Karte mit der Anzahl der Folien und ihrem Gesamtwert. �
   | Tab | Adresse | Inhalt |
   | --- | --- | --- |
   | Allgemein | `options/general` | „Über CelloManager“: Lizenz, Gewährleistungsausschluss und Link zum Quellcode |
-  | Cello Manager | `options/cellomanager` | [Bestell-E-Mail](order-mail.md) |
+  | Cello Manager | `options/cellomanager` | [Bestellstufen](orders.md#bestellstufen), [Bestell-E-Mail](order-mail.md) |
   | Theme | `options/theme` | [Theme-Auswahl](theme-selection.md) |
   | Aktualisierung | `options/update` | [Automatische Aktualisierung](auto-update.md) |
   | Meldungen | `options/messages` | [Meldungen](message-log.md) |

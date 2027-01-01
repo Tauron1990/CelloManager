@@ -33,6 +33,7 @@ namespace ColloManager.Services;
 [JsonSerializable(typeof(PlaceCustomOrderRequest))]
 [JsonSerializable(typeof(ImmutableList<OrderPosition>))]
 [JsonSerializable(typeof(OrderMailSettings))]
+[JsonSerializable(typeof(OrderLevelSettings))]
 [JsonSerializable(typeof(OrderMail))]
 [JsonSerializable(typeof(PdfFile))]
 [JsonSerializable(typeof(UpdateStatus))]

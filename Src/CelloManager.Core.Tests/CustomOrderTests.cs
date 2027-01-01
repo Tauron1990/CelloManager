@@ -213,7 +213,7 @@ public sealed class CustomOrderTests
 
         public SpoolManager Spools { get; } = new(repository, new ImportFileResolver(), NullLogger<SpoolManager>.Instance);
 
-        public OrderManager Orders { get; } = new(repository, NullLogger<OrderManager>.Instance);
+        public OrderManager Orders { get; } = new(repository, new FixedOrderLevels(), NullLogger<OrderManager>.Instance);
 
         public async Task Store(params SpoolData[] spools)
         {

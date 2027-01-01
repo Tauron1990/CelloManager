@@ -24,5 +24,7 @@ public interface IEventApi
 
     IObservable<OrderMailSettings> OrderMailSettings { get; }
 
+    IObservable<OrderLevelSettings> OrderLevelSettings { get; }
+
     IObservable<UpdateStatus> UpdateStatus { get; }
 }

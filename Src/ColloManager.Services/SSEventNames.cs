@@ -18,5 +18,7 @@ public static class SsEventNames
 
     public const string OrderMailSettings = "OrderMailSettings";
 
+    public const string OrderLevelSettings = "OrderLevelSettings";
+
     public const string UpdateStatus = "UpdateStatus";
 }

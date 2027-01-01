@@ -13,6 +13,7 @@ using CelloManager.UI.Hosting.Client.Core;
 using ColloManager_Services;
 using ColloManager.Services;
 using ColloManager.Services.Data;
+using ColloManager.Services.Logic.Foil.Orders;
 using ColloManager.Services.Logic.Foil.SpoolManager;
 using ColloManager.Services.Logic.Logging;
 using ColloManager.Services.Serialization;
@@ -180,6 +181,24 @@ public sealed class EventReconnectTests
     }
 
     [Fact]
+    public void OrderLevels_ReachEarlyAndLateSubscribers()
+    {
+        using Fixture fixture = new();
+        OrderLevelSettings first = new([new OrderLevel(1, 2)]);
+        OrderLevelSettings second = new([new OrderLevel(1, 1), new OrderLevel(5, 3)]);
+        List<OrderLevelSettings> early = [];
+        List<OrderLevelSettings> late = [];
+        using IDisposable earlySubscription = fixture.Api.OrderLevelSettings.Subscribe(early.Add);
+
+        fixture.Connection.Send(SsEventNames.OrderLevelSettings, first);
+        fixture.Connection.Send(SsEventNames.OrderLevelSettings, second);
+        using IDisposable lateSubscription = fixture.Api.OrderLevelSettings.Subscribe(late.Add);
+
+        Assert.Equal([first, second], early);
+        Assert.Equal([second], late);
+    }
+
+    [Fact]
     public async Task InterruptedConnection_IsReportedAsWarning()
     {
         using Fixture fixture = new();
@@ -295,7 +314,8 @@ public sealed class EventReconnectTests
         private static readonly string[] Names =
         [
             SsEventNames.CurrentSpools, SsEventNames.KnownSpools, SsEventNames.SpoolAmount, SsEventNames.CompledPrice,
-            SsEventNames.CanOrder, SsEventNames.Orders, SsEventNames.ServerLog, SsEventNames.OrderMailSettings, SsEventNames.UpdateStatus, nameof(EventTick),
+            SsEventNames.CanOrder, SsEventNames.Orders, SsEventNames.ServerLog, SsEventNames.OrderMailSettings, SsEventNames.OrderLevelSettings,
+            SsEventNames.UpdateStatus, nameof(EventTick),
         ];
 
         private readonly HashSet<DateTimeOffset> _failures = [];
@@ -325,6 +345,8 @@ public sealed class EventReconnectTests
         public IObservable<string> ServerLog => Open(SsEventNames.ServerLog);
 
         public IObservable<string> OrderMailSettings => Open(SsEventNames.OrderMailSettings);
+
+        public IObservable<string> OrderLevelSettings => Open(SsEventNames.OrderLevelSettings);
 
         public IObservable<string> UpdateStatus => Open(SsEventNames.UpdateStatus);
 
