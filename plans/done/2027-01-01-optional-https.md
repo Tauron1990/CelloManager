@@ -481,7 +481,7 @@ Decisions:
 - **Run:** `dotnet test --project Src/CelloManager.UI.Tests`, then `dotnet build CelloManager.slnx`
 - **Expected:** 553 passed; the build succeeds without `RZ10012`
 
-### [ ] Step 9: Documentation and final check
+### [x] Step 9: Documentation and final check
 
 - **Files:** `CHANGELOG.md`, `README.md`, `AGENTS.md`, `docs/service-specification.md`, `Src/CelloManager.UI.Hosting/README.md` (modify)
 - **Change:**
@@ -551,6 +551,6 @@ Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
 - [x] R11, R17 to R19, R26: `HttpAccessTests`, `HttpsManagerApiTests` (steps 6 and 7)
 - [x] Live state: `EventReconnectTests` (step 7)
 - [x] User interface of R9 to R11, R13, R15, R16, R20, R21, R23, R26 and app-layout R13: UI tests (step 8)
-- [ ] R27 and the other documents (step 9), status left to the reviewer
+- [x] R27 and the other documents (step 9), status left to the reviewer
 - [x] No stub left, no `RZ10012` (step 9)
 - [x] UI checks reported as open
