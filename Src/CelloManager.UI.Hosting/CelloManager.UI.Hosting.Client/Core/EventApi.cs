@@ -83,6 +83,8 @@ public sealed partial class EventApi : IEventApi
 
     public IObservable<OrderMailSettings> OrderMailSettings => _orderMailSettings.AsObservable();
 
+    public IObservable<OrderLevelSettings> OrderLevelSettings => throw new NotImplementedException();
+
     public IObservable<UpdateStatus> UpdateStatus => _updateStatus.AsObservable();
 
     private void ClearCollections()

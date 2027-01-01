@@ -130,7 +130,7 @@ public sealed class OrderCompletionTests
         await using TestDatabase database = await TestDatabase.Create();
         ErrorDispatcher errorDispatcher = new(NullLoggerFactory.Instance);
         using SpoolRepository repository = new(errorDispatcher, database.Manager, NullLogger<SpoolRepository>.Instance);
-        OrderManager orderManager = new(repository, NullLogger<OrderManager>.Instance);
+        OrderManager orderManager = new(repository, new FixedOrderLevels(), NullLogger<OrderManager>.Instance);
         using IObservableCache<PendingOrder, EntityId> observedOrders = repository.Orders.AsObservableCache();
         await repository.Init().WaitAsync(Timeout, TestContext.Current.CancellationToken);
 
@@ -244,7 +244,7 @@ public sealed class OrderCompletionTests
     {
         await using TestDatabase database = await TestDatabase.Create();
         using SpoolRepository repository = CreateRepository(database);
-        OrderManager orderManager = new(repository, NullLogger<OrderManager>.Instance);
+        OrderManager orderManager = new(repository, new FixedOrderLevels(), NullLogger<OrderManager>.Instance);
         await InitWithSpool(repository, CreateSpool("9-parallel", 0, 10));
 
         TaskCompletionSource start = new(TaskCreationOptions.RunContinuationsAsynchronously);
@@ -268,7 +268,7 @@ public sealed class OrderCompletionTests
     {
         await using TestDatabase database = await TestDatabase.Create();
         using SpoolRepository repository = CreateRepository(database);
-        OrderManager orderManager = new(repository, NullLogger<OrderManager>.Instance);
+        OrderManager orderManager = new(repository, new FixedOrderLevels(), NullLogger<OrderManager>.Instance);
         await InitWithSpool(repository, CreateSpool("10-repeated", 0, 10));
 
         bool first = await orderManager.PlaceOrder().WaitAsync(Timeout, TestContext.Current.CancellationToken) is PendingOrder;
@@ -284,7 +284,7 @@ public sealed class OrderCompletionTests
     {
         await using TestDatabase database = await TestDatabase.Create();
         using SpoolRepository repository = CreateRepository(database);
-        OrderManager orderManager = new(repository, NullLogger<OrderManager>.Instance);
+        OrderManager orderManager = new(repository, new FixedOrderLevels(), NullLogger<OrderManager>.Instance);
         SpoolData spool = CreateSpool("11-additional", 0, 10);
         await InitWithSpool(repository, spool);
 
@@ -301,7 +301,7 @@ public sealed class OrderCompletionTests
     {
         await using TestDatabase database = await TestDatabase.Create();
         using SpoolRepository repository = CreateRepository(database);
-        OrderManager orderManager = new(repository, NullLogger<OrderManager>.Instance);
+        OrderManager orderManager = new(repository, new FixedOrderLevels(), NullLogger<OrderManager>.Instance);
         await InitWithSpool(repository, CreateSpool("12-retry", 0, 10));
         await ExecuteSql(database, "CREATE TRIGGER FailOrderInsert BEFORE INSERT ON Orders BEGIN SELECT RAISE(ABORT, 'Injected failure'); END;");
 

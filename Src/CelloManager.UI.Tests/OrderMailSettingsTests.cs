@@ -128,8 +128,11 @@ public sealed class OrderMailSettingsTests : EditorTestContext
 
     private IRenderedComponent<Options> OpenPage() => Render<Options>(parameters => parameters.Add(options => options.Tab, "cellomanager"));
 
+    /// <summary>The frame of the order mail; other frames of the tab may have buttons with the same name.</summary>
     private static IElement Panel(IRenderedComponent<Options> page)
-        => page.Find($"[role=tabpanel][aria-labelledby='{page.FindAll("[role=tab]").Single(tab => tab.TextContent.Trim() == "Cello Manager").Id}']");
+        => Assert.Single(
+            page.Find($"[role=tabpanel][aria-labelledby='{page.FindAll("[role=tab]").Single(tab => tab.TextContent.Trim() == "Cello Manager").Id}']").Children,
+            frame => frame.TextContent.Contains("Bestell-E-Mail", StringComparison.Ordinal));
 
     private static IElement SaveButton(IRenderedComponent<Options> page) => Button(Panel(page), "Speichern");
 

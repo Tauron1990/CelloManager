@@ -43,6 +43,7 @@ public abstract class EditorTestContext : BunitContext
         Services.AddSingleton<IImportFileManager>(ImportFiles);
         Services.AddSingleton<IOrderManager>(Orders);
         Services.AddSingleton<IOrderMailManager>(Mails);
+        Services.AddSingleton<IOrderLevelManager>(Levels);
         Services.AddSingleton<IDocumentManager>(new FakeDocumentManager());
         Services.AddSingleton<IUpdateManager>(Updates);
         CelloManagerUI.Register(Services);
@@ -61,6 +62,8 @@ public abstract class EditorTestContext : BunitContext
 
     private protected FakeOrderMailManager Mails { get; } = new();
 
+    private protected FakeOrderLevelManager Levels { get; } = new();
+
     private protected FakeUpdateManager Updates { get; } = new();
 
     private protected FakePageReloader Reloader { get; } = new();
@@ -75,6 +78,7 @@ public abstract class EditorTestContext : BunitContext
         ServerLog.Dispose();
         Orders.Dispose();
         Mails.Dispose();
+        Levels.Dispose();
         Updates.Dispose();
         CultureInfo.CurrentCulture = _previousCulture;
     }

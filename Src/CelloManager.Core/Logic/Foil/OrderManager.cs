@@ -16,7 +16,7 @@ public sealed class OrderManager : IOrderManager
     private readonly ILogger<OrderManager> _logger;
     private readonly SpoolRepository _repository;
 
-    public OrderManager(SpoolRepository repository, ILogger<OrderManager> logger)
+    public OrderManager(SpoolRepository repository, IOrderLevelManager levels, ILogger<OrderManager> logger)
     {
         _repository = repository;
         _logger = logger;
