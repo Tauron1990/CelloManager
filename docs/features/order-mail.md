@@ -18,7 +18,7 @@ Empfänger, Betreff, Anrede, Textvorlage und das automatische Öffnen werden im 
 - **R2:** Der Klick öffnet das Mailprogramm per `mailto:` mit Empfänger, Betreff und gerendertem Text.
 - **R3:** Ist der gesamte Link länger als 2000 Zeichen, öffnet sich stattdessen ein Dialog. Er zeigt den Text schreibgeschützt zum Markieren und Kopieren und bietet den Link „E-Mail ohne Text öffnen“, der nur Empfänger und Betreff enthält.
 - **R4:** Der Tab „Cello Manager“ der Optionen enthält Empfänger, Betreff, Anrede, Textvorlage und „Speichern“. Die Werte gelten für alle Browser und erscheinen dort ohne Neuladen.
-- **R5:** Die Vorlage wird mit Scriban gerendert. Eine Hilfe beim Feld nennt diese Variablen:
+- **R5:** Die Vorlage wird mit Scriban gerendert. Eine Hilfe beim Feld verlinkt die englische Dokumentation von Scriban in einem neuen Tab und nennt diese Variablen:
 
   | Variable | Inhalt |
   | --- | --- |

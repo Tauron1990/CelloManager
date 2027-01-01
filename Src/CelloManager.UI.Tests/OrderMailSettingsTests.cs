@@ -32,6 +32,16 @@ public sealed class OrderMailSettingsTests : EditorTestContext
     }
 
     [Fact]
+    public void LinksToTheDocumentationInANewTab()
+    {
+        IRenderedComponent<Options> page = OpenPage();
+
+        IElement link = Assert.Single(Panel(page).QuerySelectorAll("a"), link => link.TextContent.Contains("Scriban-Dokumentation", StringComparison.Ordinal));
+        Assert.Equal("https://scriban.github.io/docs/language/", link.GetAttribute("href"));
+        Assert.Equal("_blank", link.GetAttribute("target"));
+    }
+
+    [Fact]
     public async Task SavesTheInput()
     {
         IRenderedComponent<Options> page = OpenPage();

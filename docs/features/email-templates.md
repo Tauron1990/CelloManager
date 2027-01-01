@@ -116,7 +116,7 @@ Die Vorlagen gelten für alle Browser. Änderungen erscheinen dort ohne Neuladen
   | `positionen` | die Zeilen aller Positionen untereinander | nein | nein | ja |
   | `positionsliste` | Liste der Positionen für eigene Schleifen; jede enthält ihre Felder | nein | nein | ja |
 
-- **R13:** Alle Werte sind Texte. Eine Bedingung lautet deshalb zum Beispiel `{{ if express == "Ja" }}` oder `{{ if hinweis != "" }}`; die Hilfe zeigt je ein Beispiel.
+- **R13:** Alle Werte sind Texte. Eine Bedingung lautet deshalb zum Beispiel `{{ if express == "Ja" }}` oder `{{ if hinweis != "" }}`; die Hilfe zeigt je ein Beispiel. Für aufwendigere Vorlagen verlinkt sie die englische Dokumentation von Scriban, in einem neuen Tab; dafür braucht der Browser Internet.
 - **R14:** Eingaben werden nie als Vorlage ausgeführt. Wer `{{ datum }}` in ein Feld tippt, findet genau diesen Text in der E-Mail.
 - **R15:** Der fertige Betreff ist einzeilig; Zeilenumbrüche aus Eingaben werden zu Leerzeichen. Ist er leer oder länger als 200 Zeichen, entsteht keine E-Mail, sondern eine Meldung mit dem Grund.
 
