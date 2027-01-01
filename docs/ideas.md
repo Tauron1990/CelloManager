@@ -26,7 +26,12 @@ When an idea is removed, renumber the list. Remove it from the "needs" of other 
 
 ## List
 
-1. Job planning (large, group of 6 steps): plan the jobs for applying the film, which are on paper today. The user
+1. Issues (medium): report an error or a wish from within the application, which becomes an issue on GitHub. The version
+   and messages from the message log can be prefilled. The repository is public, so the user must see and confirm the
+   complete text before it is sent, because messages can contain names, paths and stock data. Open: whether the server
+   creates the issue, which needs a GitHub token that must never reach the client, or the browser opens a prefilled page
+   on GitHub, which needs no token but a GitHub account and internet access on that computer.
+2. Job planning (large, group of 6 steps): plan the jobs for applying the film, which are on paper today. The user
    decided:
    - A job has a number or name, a customer, a delivery date and an urgency, shown like the colored sleeves of the paper
      slips and as a word: white is normal, yellow is quick and red is urgent. Date and urgency apply to the
@@ -60,10 +65,10 @@ When an idea is removed, renumber the list. Remove it from the "needs" of other 
    5. Check stock (medium, needs Show consumption): warn when the rolls will probably not be enough for all open parts,
       taking open orders into account.
    6. Plan as PDF (small, needs Manual order): print the list in its order.
-2. AI foundation (medium): connect an AI service. It must be possible to turn it off, because its use needs a permission
+3. AI foundation (medium): connect an AI service. It must be possible to turn it off, because its use needs a permission
    for compliance reasons. Get that permission before starting on this idea or one that needs it.
-3. Delivery note scanning (large, needs the AI foundation): read foils and amounts from a photo or scan with AI and
+4. Delivery note scanning (large, needs the AI foundation): read foils and amounts from a photo or scan with AI and
    prefill the delivery.
-4. Demand forecast (large, needs the AI foundation): suggest needed amounts with AI.
-5. AI help for job planning (large, needs job planning and the AI foundation): support the user in planning the
+5. Demand forecast (large, needs the AI foundation): suggest needed amounts with AI.
+6. AI help for job planning (large, needs job planning and the AI foundation): support the user in planning the
    jobs.
