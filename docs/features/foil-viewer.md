@@ -8,7 +8,7 @@ Wer Folie entnimmt oder einlagert, sieht den Bestand auf einen Blick und bucht e
 
 ## Verhalten
 
-Die Seite „Folien“ (`cellomanager`) zeigt je Kategorie einen Tab und darin eine Karte je Folie. Die Karte nennt Name, Anzahl und benötigte Menge. Mit „−“ und „+“ wird eine Rolle entfernt oder hinzugefügt; der neue Bestand erscheint sofort auf der Karte, eine Erfolgsmeldung gibt es nicht. Neben den Tabs steht der Button „Bestellen“, siehe [Bestellungen](orders.md), und der Button „Bestand als PDF“, siehe [PDF-Download](pdf-download.md).
+Die Seite „Folien“ (`cellomanager`) zeigt je Kategorie einen Tab und darin eine Karte je Folie. Die Karte nennt Name, Anzahl und benötigte Menge. Mit „−“ und „+“ wird eine Rolle entfernt oder hinzugefügt; der neue Bestand erscheint sofort auf der Karte, eine Erfolgsmeldung gibt es nicht. Neben den Tabs steht der Button „Bestellen“, siehe [Bestellungen](orders.md), und der Button „Bestand als PDF“, siehe [PDF-Download](pdf-download.md). „Bestand korrigieren“ daneben bucht gezählte Mengen, und „Rückgabe“ auf der Karte bucht eine nicht gebrauchte Rolle zurück, siehe [Bestandsverlauf und Korrekturen](stock-history.md).
 
 Ohne Folien steht dort „Keine Folien vorhanden“ mit einem Button zum Editor.
 
@@ -22,6 +22,8 @@ Ohne Folien steht dort „Keine Folien vorhanden“ mit einem Button zum Editor.
 - **R6:** Import, Editor und Lieferung dürfen 1000 überschreiten. Ein höherer Bestand bleibt erhalten, nur „+“ ist dann gesperrt.
 - **R7:** Während einer Buchung ist der jeweilige Button gesperrt.
 - **R8:** Änderungen aus anderen Browsern erscheinen ohne Neuladen. Die gewählte Kategorie bleibt dabei erhalten.
+- **R9:** Neben „Bestellen“ und „Bestand als PDF“ öffnet „Bestand korrigieren“ die gleichnamige Seite, siehe [Bestandsverlauf und Korrekturen](stock-history.md). Jede Buchung wird dort aufgezeichnet.
+- **R10:** Jede Karte hat zusätzlich den Button „Rückgabe“ für eine entnommene, aber nicht gebrauchte Rolle, siehe [Rückgabe buchen](stock-history.md#rückgabe-buchen).
 
 ## Fehler- und Grenzfälle
 

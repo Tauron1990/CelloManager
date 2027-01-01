@@ -333,7 +333,7 @@ public sealed class EventReconnectTests
         [
             SsEventNames.CurrentSpools, SsEventNames.KnownSpools, SsEventNames.SpoolAmount, SsEventNames.CompledPrice,
             SsEventNames.CanOrder, SsEventNames.Orders, SsEventNames.ServerLog, SsEventNames.OrderMailSettings, SsEventNames.OrderLevelSettings,
-            SsEventNames.MailTemplates, SsEventNames.UpdateStatus, nameof(EventTick),
+            SsEventNames.MailTemplates, SsEventNames.UpdateStatus, SsEventNames.StockHistoryFoils, SsEventNames.UndoSettings, nameof(EventTick),
         ];
 
         private readonly HashSet<DateTimeOffset> _failures = [];
@@ -369,6 +369,10 @@ public sealed class EventReconnectTests
         public IObservable<string> MailTemplates => Open(SsEventNames.MailTemplates);
 
         public IObservable<string> UpdateStatus => Open(SsEventNames.UpdateStatus);
+
+        public IObservable<string> StockHistoryFoils => Open(SsEventNames.StockHistoryFoils);
+
+        public IObservable<string> UndoSettings => Open(SsEventNames.UndoSettings);
 
         public IObservable<string> EventTick => Open(nameof(EventTick));
 

@@ -8,6 +8,7 @@ using ColloManager.Services.Data;
 using ColloManager.Services.Logic.Foil.Documents;
 using ColloManager.Services.Logic.Foil.Orders;
 using ColloManager.Services.Logic.Foil.SpoolManager;
+using ColloManager.Services.Logic.Foil.StockHistory;
 using DynamicData;
 using Flare.Components;
 using Flare.Extensions;
@@ -26,6 +27,7 @@ public sealed class FoilsViewerTests : BunitContext
     private readonly FakeSpoolManager _manager = new();
     private readonly FakeOrderManager _orders = new();
     private readonly FakeOrderMailManager _mails = new();
+    private readonly FakeStockHistoryManager _stockHistory = new();
 
     public FoilsViewerTests()
     {
@@ -36,6 +38,7 @@ public sealed class FoilsViewerTests : BunitContext
         Services.AddSingleton<ISpoolManager>(_manager);
         Services.AddSingleton<IOrderManager>(_orders);
         Services.AddSingleton<IOrderMailManager>(_mails);
+        Services.AddSingleton<IStockHistoryManager>(_stockHistory);
         Services.AddSingleton<IDocumentManager>(new FakeDocumentManager());
         CelloManagerUI.Register(Services);
     }
@@ -220,6 +223,7 @@ public sealed class FoilsViewerTests : BunitContext
         _manager.Dispose();
         _orders.Dispose();
         _mails.Dispose();
+        _stockHistory.Dispose();
     }
 
     private static SpoolData Foil(string name, string category, int amount = 3) => Foil(name, category, amount, 5);

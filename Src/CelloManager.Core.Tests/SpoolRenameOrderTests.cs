@@ -136,7 +136,7 @@ public sealed class SpoolRenameOrderTests
     {
         public SpoolRepository Repository => repository;
 
-        public SpoolManager Spools { get; } = new(repository, new ImportFileResolver(), NullLogger<SpoolManager>.Instance);
+        public SpoolManager Spools { get; } = new(repository, new FixedStockHistory(), new ImportFileResolver(), NullLogger<SpoolManager>.Instance);
 
         public OrderManager Orders { get; } = new(repository, new FixedOrderLevels(), NullLogger<OrderManager>.Instance);
 

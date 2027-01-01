@@ -1,0 +1,89 @@
+﻿@page "/correction"
+@using Flare.Icons
+@inherits ReactiveInjectableComponentBase<StockCorrectionViewModel>
+
+<InAppPageTitle Title="Bestand korrigieren"/>
+
+@if(ViewModel is not null)
+{
+    <FlareStack>
+        <FlareStack Row>
+            <CommandHelper Command="@ViewModel.GoBackCommand" Context="cParam">
+                <FlareButton Variant="ButtonVariant.Text" OnClick="cParam.OnExecute" Disabled="cParam.IsDisabled">
+                    <LeadingIcon><FlareIconView Value="FlareIcons.ArrowBack"/></LeadingIcon>
+                    <ChildContent>Zurück zu den Folien</ChildContent>
+                </FlareButton>
+            </CommandHelper>
+        </FlareStack>
+
+        @if(ViewModel.Categories.Count == 0)
+        {
+            <FlareEmptyState Title="Keine Folien vorhanden"
+                             Description="Sobald Folien verfügbar sind, werden sie hier angezeigt.">
+                <ActionContent>
+                    <FlareButton Variant="ButtonVariant.Filled" Href="editor">Zum Editor</FlareButton>
+                </ActionContent>
+            </FlareEmptyState>
+        }
+        else
+        {
+            <FlareTabs Lazy @bind-ActiveKey="ViewModel.SelectedCategory">
+                <ChildContent>
+                    @foreach (StockCorrectionCategory category in ViewModel.Categories)
+                    {
+                        <FlareTab @key="category.Name" Key="@category.Name" Label="@category.Name">
+                            <FlareStack Gap="FlareSpacing.Small" Style="max-width: 43rem; margin-inline: auto">
+                                <FlareStack Row aria-hidden="true">
+                                    @foreach (string heading in Headings)
+                                    {
+                                        <FlareText Typo="TypographyScale.LabelLarge" Style="flex: 1 1 0">@heading</FlareText>
+                                    }
+                                </FlareStack>
+                                @foreach (StockCorrectionRowViewModel row in category.Rows)
+                                {
+                                    <StockCorrectionRow @key="row" ViewModel="row" Disabled="ViewModel.IsBooking"/>
+                                }
+                            </FlareStack>
+                        </FlareTab>
+                    }
+                </ChildContent>
+            </FlareTabs>
+
+            <FlareStack Row Wrap Justify="FlareJustifyContent.Center" Align="FlareAlignItems.Center">
+                <FlareText>@ViewModel.Summary</FlareText>
+                <CommandHelper Command="@ViewModel.BookCommand" Context="cParam">
+                    <FlareButton Variant="ButtonVariant.Filled" OnClick="cParam.OnExecute" Disabled="cParam.IsDisabled">
+                        Korrekturen buchen
+                    </FlareButton>
+                </CommandHelper>
+            </FlareStack>
+        }
+
+        @if(ViewModel.Problem is not null)
+        {
+            <FlareAlert Severity="AlertSeverity.Error">@ViewModel.Problem</FlareAlert>
+        }
+        @if(ViewModel.Message is not null)
+        {
+            <FlareAlert Severity="AlertSeverity.Success">@ViewModel.Message</FlareAlert>
+        }
+    </FlareStack>
+
+    <FlareDialog Title="Eingaben verwerfen?" CloseOnEsc @bind-Visible="ViewModel.IsLeaveDialogOpen">
+        <ChildContent>
+            <FlareText>Die gezählten Mengen sind noch nicht gebucht und gehen verloren.</FlareText>
+        </ChildContent>
+        <ActionsContent>
+            <CommandHelper Command="@ViewModel.StayCommand" Context="cParam">
+                <FlareButton Variant="ButtonVariant.Text" OnClick="cParam.OnExecute" Disabled="cParam.IsDisabled">Abbrechen</FlareButton>
+            </CommandHelper>
+            <CommandHelper Command="@ViewModel.DiscardCommand" Context="cParam">
+                <FlareButton Variant="ButtonVariant.Filled" OnClick="cParam.OnExecute" Disabled="cParam.IsDisabled">Verwerfen</FlareButton>
+            </CommandHelper>
+        </ActionsContent>
+    </FlareDialog>
+}
+
+@code {
+    private static readonly string[] Headings = ["Folie", "Bestand", "Gezählt", "Abweichung"];
+}

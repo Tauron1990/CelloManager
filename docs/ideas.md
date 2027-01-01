@@ -22,13 +22,11 @@ When an idea is removed, renumber the list. Remove it from the "needs" of other 
 
 ## List
 
-1. Consumption history (medium): record stock changes, which are not stored today. The demand forecast needs this data, so
-   the earlier it starts, the better.
-2. Job planning (large): plan jobs for applying the film, based on data still to be determined.
-3. AI foundation (medium): connect an AI service. It must be possible to turn it off, because its use needs a permission
+1. Job planning (large): plan jobs for applying the film, based on data still to be determined.
+2. AI foundation (medium): connect an AI service. It must be possible to turn it off, because its use needs a permission
    for compliance reasons. Get that permission before starting on this idea or one that needs it.
-4. Delivery note scanning (large, needs the AI foundation): read foils and amounts from a photo or scan with AI and
+3. Delivery note scanning (large, needs the AI foundation): read foils and amounts from a photo or scan with AI and
    prefill the delivery.
-5. Demand forecast (large, needs the consumption history and the AI foundation): suggest needed amounts with AI.
-6. AI help for job planning (large, needs job planning and the AI foundation): support the user in planning the
+4. Demand forecast (large, needs the AI foundation): suggest needed amounts with AI.
+5. AI help for job planning (large, needs job planning and the AI foundation): support the user in planning the
    jobs.

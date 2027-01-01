@@ -11,4 +11,6 @@ public sealed class SpoolDataBase(DbContextOptions<SpoolDataBase> options) : DbC
     public DbSet<PendingOrderDb> Orders => Set<PendingOrderDb>();
 
     public DbSet<PriceDefinitionDb> Prices => Set<PriceDefinitionDb>();
+
+    public DbSet<StockMovementDb> StockMovements => Set<StockMovementDb>();
 }

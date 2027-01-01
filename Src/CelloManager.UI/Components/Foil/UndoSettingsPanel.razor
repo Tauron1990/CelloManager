@@ -1,0 +1,28 @@
+﻿@inherits ReactiveInjectableComponentBase<UndoSettingsViewModel>
+
+@if(ViewModel is not null)
+{
+    <FlareStack>
+        <FlareText Typo="TypographyScale.TitleMedium">Rücknahme von Buchungen</FlareText>
+        <FlareText Typo="TypographyScale.BodySmall">
+            Ein „+“ kurz nach einem „−“ derselben Folie nimmt die Entnahme zurück, statt neue Ware zu buchen. Umgekehrt nimmt „−“ ein „+“ zurück.
+        </FlareText>
+        <FlareNumericField TValue="int?" Label="Gegenklick gilt als Rücknahme innerhalb von" Suffix="Minuten" HelperText="0 = nie"
+                           Required Immediate SelectAllOnFocus Disabled="!ViewModel.IsLoaded" @bind-Value="ViewModel.Minutes" ErrorText="@ViewModel.Error"/>
+        @if(ViewModel.Rejection is not null)
+        {
+            <FlareAlert Severity="AlertSeverity.Error">@ViewModel.Rejection</FlareAlert>
+        }
+        @if(ViewModel.Message is not null)
+        {
+            <FlareAlert Severity="AlertSeverity.Success">@ViewModel.Message</FlareAlert>
+        }
+        <FlareStack Row>
+            <CommandHelper Command="@ViewModel.SaveCommand" Context="cParam">
+                <FlareButton Variant="ButtonVariant.Filled" OnClick="cParam.OnExecute" Disabled="cParam.IsDisabled">
+                    Speichern
+                </FlareButton>
+            </CommandHelper>
+        </FlareStack>
+    </FlareStack>
+}

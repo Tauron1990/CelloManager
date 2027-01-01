@@ -183,7 +183,7 @@ public sealed class ImportFileTests : IDisposable
         {
             using SpoolRepository repository = new(new ErrorDispatcher(NullLoggerFactory.Instance), operations, NullLogger<SpoolRepository>.Instance);
             await repository.Init();
-            SpoolManager manager = new(repository, _resolver, NullLogger<SpoolManager>.Instance);
+            SpoolManager manager = new(repository, new FixedStockHistory(), _resolver, NullLogger<SpoolManager>.Instance);
             await test(manager);
         }
         finally

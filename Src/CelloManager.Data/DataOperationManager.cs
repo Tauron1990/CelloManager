@@ -146,6 +146,7 @@ public sealed partial class DataOperationManager
             IEnumerable<string> migrations = await dataBase.Database.GetPendingMigrationsAsync().ConfigureAwait(false);
             if(migrations.Any())
             {
+                await RemoveStaleMigrationLock(dataBase).ConfigureAwait(false);
                 await dataBase.Database.MigrateAsync().ConfigureAwait(false);
             }
 
@@ -156,6 +157,23 @@ public sealed partial class DataOperationManager
         _logger.LogDebug(new EventId(1012, "DatabaseReady"), "Database initialized and ready");
 
         await runner(dataBase).ConfigureAwait(false);
+    }
+
+    // EF Core waits forever for a lock that a killed process has left behind. Only one server uses the database, and each
+    // migration is a transaction of its own, so an existing lock protects nothing.
+    private async Task RemoveStaleMigrationLock(SpoolDataBase dataBase)
+    {
+        // The check must not create a missing database file, because MigrateAsync also configures a new one.
+        if(!await dataBase.Database.CanConnectAsync().ConfigureAwait(false)
+        || await dataBase.Database.SqlQueryRaw<int>("SELECT COUNT(*) AS \"Value\" FROM sqlite_master WHERE name = '__EFMigrationsLock'").SingleAsync().ConfigureAwait(false) == 0)
+        {
+            return;
+        }
+
+        if(await dataBase.Database.ExecuteSqlRawAsync("DELETE FROM \"__EFMigrationsLock\"").ConfigureAwait(false) > 0)
+        {
+            _logger.LogWarning(new EventId(1013, "MigrationLockRemoved"), "The lock of an interrupted database migration was removed");
+        }
     }
 
     private readonly record struct InternalWorkItem(DatabaseWorkitem Item, TaskCompletionSource<int> TaskSource)

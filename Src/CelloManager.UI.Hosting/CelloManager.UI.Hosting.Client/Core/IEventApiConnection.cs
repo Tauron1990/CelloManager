@@ -33,6 +33,12 @@ public interface IEventApiConnection
     [SseEvent(SsEventNames.OrderLevelSettings)]
     IObservable<string> OrderLevelSettings { get; }
 
+    [SseEvent(SsEventNames.StockHistoryFoils)]
+    IObservable<string> StockHistoryFoils { get; }
+
+    [SseEvent(SsEventNames.UndoSettings)]
+    IObservable<string> UndoSettings { get; }
+
     [SseEvent(SsEventNames.MailTemplates)]
     IObservable<string> MailTemplates { get; }
 

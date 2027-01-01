@@ -7,6 +7,7 @@ using ColloManager.Services.Logic.Foil.Documents;
 using ColloManager.Services.Logic.Foil.ImportFiles;
 using ColloManager.Services.Logic.Foil.Orders;
 using ColloManager.Services.Logic.Foil.SpoolManager;
+using ColloManager.Services.Logic.Foil.StockHistory;
 using ColloManager.Services.Logic.Logging;
 using ColloManager.Services.Logic.Mails;
 using ColloManager.Services.Logic.Updates;
@@ -35,6 +36,10 @@ namespace ColloManager.Services;
 [JsonSerializable(typeof(ImmutableList<OrderPosition>))]
 [JsonSerializable(typeof(OrderMailSettings))]
 [JsonSerializable(typeof(OrderLevelSettings))]
+[JsonSerializable(typeof(UndoSettings))]
+[JsonSerializable(typeof(StockMovementPage))]
+[JsonSerializable(typeof(ImmutableList<StockCorrection>))]
+[JsonSerializable(typeof(Change<StockHistoryFoil, EntityId>[]))]
 [JsonSerializable(typeof(OrderMail))]
 [JsonSerializable(typeof(StoredMailTemplates))]
 [JsonSerializable(typeof(MailTemplateList))]

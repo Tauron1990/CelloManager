@@ -7,6 +7,7 @@ using ColloManager.Services;
 using ColloManager.Services.Logic.Foil.Orders;
 using ColloManager.Services.Logic.Foil.SpoolManager;
 using ColloManager.Services.Logic.Foil.SpoolPriceManager;
+using ColloManager.Services.Logic.Foil.StockHistory;
 using ColloManager.Services.Logic.Logging;
 using ColloManager.Services.Logic.Mails;
 using ColloManager.Services.Logic.Updates;
@@ -24,6 +25,7 @@ public sealed class EventsApiHelper(
     IOrderManager orderManager,
     IOrderMailManager orderMailManager,
     IOrderLevelManager orderLevelManager,
+    IStockHistoryManager stockHistoryManager,
     IMailTemplateManager mailTemplateManager,
     IServerLogManager serverLogManager,
     IUpdateManager updateManager,
@@ -97,6 +99,8 @@ public sealed class EventsApiHelper(
             SerializeChangeSet(serverLogManager.Entries, SsEventNames.ServerLog),
             SerializeC(orderMailManager.Settings, SsEventNames.OrderMailSettings),
             SerializeC(orderLevelManager.Settings, SsEventNames.OrderLevelSettings),
+            SerializeChangeSet(stockHistoryManager.Foils, SsEventNames.StockHistoryFoils),
+            SerializeC(stockHistoryManager.Settings, SsEventNames.UndoSettings),
             SerializeC(mailTemplateManager.Templates, SsEventNames.MailTemplates),
             SerializeC(updateManager.Status, SsEventNames.UpdateStatus));
     }

@@ -1,4 +1,5 @@
-﻿using System.Diagnostics.CodeAnalysis;
+﻿using System.Collections.Immutable;
+using System.Diagnostics.CodeAnalysis;
 using ColloManager.Services.Data;
 using ColloManager.Services.Logic.Foil.SpoolManager;
 using Microsoft.AspNetCore.Http.HttpResults;
@@ -32,6 +33,8 @@ public static class SpoolManagerApi
                         api.MapDelete("/delete/{spool}", Delete);
                         api.MapPost("/decrement", RunDecrement);
                         api.MapPost("/increment", RunIncrement);
+                        api.MapPost("/return", RunReturn);
+                        api.MapPost("/correct", CorrectStock);
                     });
             });
     }
@@ -153,6 +156,27 @@ public static class SpoolManagerApi
 
         await manager.RunIncrement(model).ConfigureAwait(false);
         return TypedResults.Ok();
+    }
+
+    private static async Task<Results<Ok, ProblemHttpResult>> RunReturn([FromServices] ISpoolManager manager, [FromBody] SpoolData model)
+    {
+        if(!IsComplete(model))
+        {
+            return IncompleteSpool();
+        }
+
+        await manager.RunReturn(model).ConfigureAwait(false);
+        return TypedResults.Ok();
+    }
+
+    private static async Task<Results<Ok<bool>, ProblemHttpResult>> CorrectStock([FromServices] ISpoolManager manager, [FromBody] ImmutableList<StockCorrection> corrections)
+    {
+        if(!StockCorrection.AreValid(corrections))
+        {
+            return TypedResults.Problem("The corrections are invalid.", statusCode: StatusCodes.Status400BadRequest);
+        }
+
+        return TypedResults.Ok(await manager.CorrectStock(corrections).ConfigureAwait(false));
     }
 
     private static ProblemHttpResult IncompleteSpool()

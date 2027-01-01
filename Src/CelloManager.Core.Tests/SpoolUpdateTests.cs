@@ -172,7 +172,7 @@ public sealed class SpoolUpdateTests
         {
             using SpoolRepository repository = CreateRepository(operations);
             await repository.Init();
-            SpoolManager manager = new(repository, new ImportFileResolver(), NullLogger<SpoolManager>.Instance);
+            SpoolManager manager = new(repository, new FixedStockHistory(), new ImportFileResolver(), NullLogger<SpoolManager>.Instance);
 
             SpoolData[] expected = await test(manager, repository);
 
