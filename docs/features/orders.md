@@ -30,6 +30,15 @@ Der Button „E-Mail“ auf der Karte ist in [Bestell-E-Mail](order-mail.md) bes
   | 7 bis 9 | 3 fehlenden Rollen |
   | ab 10 | 5 fehlenden Rollen |
 
+- **R1 (approved):** Für jede Folie zählt der Bestand zuzüglich aller offenen Bestellungen. Es gilt die Bestellstufe mit dem höchsten „Ab Bedarf“, das die benötigte Menge nicht übersteigt. Bestellt wird, wenn mindestens so viele Rollen fehlen, wie diese Stufe angibt. Ist die benötigte Menge nicht gesetzt oder 0, wird nie bestellt. Ohne gespeicherte Werte gelten diese Standardwerte; sie entsprechen der Tabelle oben:
+
+  | Ab Bedarf | Bestellen ab fehlenden |
+  | --- | --- |
+  | 1 | 1 |
+  | 3 | 2 |
+  | 7 | 3 |
+  | 10 | 5 |
+
 - **R2:** Bestellt wird immer bis zur vollen benötigten Menge.
 - **R3:** „Bestellen“ ist nur aktiv, wenn nach R1 mindestens eine Folie zu bestellen ist. Alle Browser sehen denselben Zustand.
 - **R4:** Derselbe Bedarf wird nur einmal bestellt, auch bei einem Doppelklick oder wenn mehrere Browser gleichzeitig bestellen. Steigt der Bedarf danach, enthält die nächste Bestellung nur die Differenz. Das gilt nur für die berechnete Bestellung. Eine eigene Bestellung enthält immer genau die eingetragenen Mengen.
@@ -75,6 +84,29 @@ Der Benutzer legt selbst fest, was bestellt wird, zum Beispiel einzelne Folien f
 - **R20:** Eine eigene Bestellung verhält sich danach wie jede andere: Karte, E-Mail, „Abschließen“, Umbenennen. Ihre Mengen zählen nach R1 als bestellt. Eine neue Folie kommt erst mit der Lieferung in den Bestand (R12).
 - **R21:** „E-Mail danach öffnen“ ist beim Öffnen des Dialogs wie die Option „E-Mail direkt beim Bestellen öffnen“ eingestellt. Der Schalter gilt nur für diese Bestellung.
 
+### Bestellstufen
+
+Die Stufen aus R1 lassen sich ohne neue Programmversion ändern. Sie gelten gemeinsam für alle Folien.
+
+```text
+┌ Bestellstufen ─────────────────────────┐
+│ Ab Bedarf   Bestellen ab fehlenden     │
+│ [  1 ]      [ 1 ]                      │
+│ [  3 ]      [ 2 ]            Entfernen │
+│ [  7 ]      [ 3 ]            Entfernen │
+│ [ 10 ]      [ 5 ]            Entfernen │
+│ [Stufe hinzufügen]                     │
+│ [Speichern]  [Standardwerte]           │
+└────────────────────────────────────────┘
+```
+
+- **R22 (approved):** Verlangt eine Stufe mehr fehlende Rollen, als die Folie überhaupt benötigt, wird bestellt, sobald keine Rolle mehr vorhanden oder bestellt ist. So fällt keine Folie aus der Bestellung.
+- **R23 (approved):** Der Tab „Cello Manager“ der Optionen zeigt über der [Bestell-E-Mail](order-mail.md) einen eigenen Rahmen „Bestellstufen“. Stufen lassen sich dort ändern, hinzufügen und entfernen. Die Stufe ab Bedarf 1 bleibt immer bestehen; nur ihre fehlende Menge ist änderbar.
+- **R24 (approved):** Beide Werte einer Stufe sind Pflicht und ganze Zahlen von 1 bis 32766. Jedes „Ab Bedarf“ kommt nur einmal vor, und es gibt höchstens 20 Stufen. Fehler stehen am Feld und sperren „Speichern“. Der Server prüft erneut.
+- **R25 (approved):** Erst „Speichern“ übernimmt die Änderungen. Sie gelten dann ohne Neuladen in allen Browsern, auch für den Zustand von „Bestellen“ (R3) und für „Bedarf übernehmen“ (R18). Es wird nichts automatisch bestellt, und offene Bestellungen bleiben unverändert. Danach sind die Stufen nach „Ab Bedarf“ sortiert.
+- **R26 (approved):** „Standardwerte“ trägt die Standardwerte aus R1 in das Formular ein. Gespeichert werden sie erst mit „Speichern“.
+- **R27 (approved):** Speichert ein anderer Browser, während hier getippt wird, bleiben die ungespeicherten Eingaben erhalten; der letzte Speichervorgang gilt.
+
 ## Fehler- und Grenzfälle
 
 | Fall | Erwartetes Verhalten |
@@ -91,14 +123,19 @@ Der Benutzer legt selbst fest, was bestellt wird, zum Beispiel einzelne Folien f
 | Eigene Bestellung: Eine gewählte Folie wird inzwischen gelöscht oder umbenannt | Die Position zeigt „neu“. Bestellt wird der eingetragene Name |
 | Eigene Bestellung: Ein anderer Browser bestellt nach „Bedarf übernehmen“ denselben Bedarf | Keine Sperre: Bestellt wird, was im Dialog steht |
 | Eigene Bestellung: Die E-Mail schlägt fehl | Die Bestellung bleibt angelegt, der Grund wird gemeldet |
+| Bestellstufen (approved): Der gespeicherte Eintrag ist unlesbar oder ungültig | Es gelten die Standardwerte, das Serverprotokoll enthält eine Warnung |
+| Bestellstufen (approved): Der Server lehnt die Eingaben ab | Der Grund steht am Formular; der alte Stand bleibt gespeichert |
+| Bestellstufen (approved): Das Speichern schlägt fehl | Einblendung; die Eingaben bleiben für einen neuen Versuch erhalten |
 
 ## Daten
 
 Eine offene Bestellung speichert Zeitpunkt sowie Name, Kategorie und Menge jeder Folie. Mit dem Abschluss wird sie gelöscht; ein Archiv und die Abweichungen werden nicht gespeichert.
 
+(approved) Die Bestellstufen liegen zentral in der vorhandenen Tabelle `Options`.
+
 ## Abgrenzung
 
-Kein Ändern oder Stornieren von Bestellungen, keine anderen Artikel als Folien, keine Notiz oder Auftragsnummer, kein abweichendes Bestelldatum, keine Teillieferungen mit offenem Rest, kein Buchen nicht bestellter Folien (das geschieht in der Folienansicht oder im Editor), kein Einlesen von Lieferscheinen und keine Unterscheidung mehrerer Lieferanten.
+Kein Ändern oder Stornieren von Bestellungen, keine anderen Artikel als Folien, keine Notiz oder Auftragsnummer, kein abweichendes Bestelldatum, keine Teillieferungen mit offenem Rest, kein Buchen nicht bestellter Folien (das geschieht in der Folienansicht oder im Editor), kein Einlesen von Lieferscheinen und keine Unterscheidung mehrerer Lieferanten. Auch eigene Bestellstufen je Folie gibt es nicht.
 
 ## Entscheidungen
 
@@ -107,6 +144,10 @@ Kein Ändern oder Stornieren von Bestellungen, keine anderen Artikel als Folien,
 - Gewählt: Dialog für die eigene Bestellung. Verworfen: eine eigene Seite. Grund: Meist sind es wenige Positionen, und der Dialog passt zu „Lieferschein prüfen“.
 - Gewählt: ein Schalter für die E-Mail je eigener Bestellung. Verworfen: nie automatisch oder immer wie in den Optionen. Grund: Eine telefonisch aufgegebene Bestellung braucht keine E-Mail, eine neue schon.
 - Gewählt: Der Server berechnet den Bedarf für „Bedarf übernehmen“. Verworfen: Berechnung im Browser. Grund: Die Regel aus R1 gibt es so nur einmal.
+- Gewählt: gemeinsame, einstellbare Bestellstufen. Verworfen: eine eigene Grenze je Folie. Grund: Die bisherigen Werte passen und sollen nur ohne neue Version änderbar sein.
+- Gewählt: eine feste Stufe ab Bedarf 1. Verworfen: Folien unter der niedrigsten Stufe nie bestellen. Grund: Sonst könnte eine Folie unbemerkt aus der Bestellung fallen.
+- Gewählt: R22. Verworfen: Stufen verbieten, die mehr fehlende Rollen verlangen als ihr „Ab Bedarf“. Grund: Die Stufe ab Bedarf 1 wäre dann gar nicht änderbar.
+- Gewählt: ein eigener Rahmen im Tab „Cello Manager“. Verworfen: ein eigener Tab. Grund: Es sind nur wenige Zeilen.
 
 ## Offene Fragen
 
