@@ -1,0 +1,32 @@
+<FlareCollapse Header="@Header" @bind-Expanded="_isExpanded">
+    <FlareStack Gap="FlareSpacing.Small" Style="overflow-wrap: anywhere">
+        <FlareText>Zeitpunkt: @Details.TimeText</FlareText>
+        <FlareText>Version: @Details.Version</FlareText>
+        <FlareText>Seite: @Details.Page</FlareText>
+        <FlareText>Browser: @Details.Browser</FlareText>
+        @if(Details.Messages.IsEmpty)
+        {
+            <FlareText>Letzte Meldungen: keine</FlareText>
+        }
+        else
+        {
+            <FlareText>Letzte Meldungen:</FlareText>
+            @foreach(string message in Details.Messages)
+            {
+                <FlareText>@message</FlareText>
+            }
+        }
+    </FlareStack>
+</FlareCollapse>
+
+@code {
+    private bool _isExpanded;
+
+    [Parameter]
+    [EditorRequired]
+    public string Header { get; set; } = string.Empty;
+
+    [Parameter]
+    [EditorRequired]
+    public FeedbackDetailsModel Details { get; set; } = null!;
+}

@@ -54,7 +54,7 @@ Ein Doppelklick auf `CelloManager starten.cmd` öffnet ein Fenster mit den Adres
 
 ## Abgrenzung
 
-Keine Anmeldung: Jeder im Netzwerk, der die Adresse kennt, kann alles sehen und ändern. Der Schutz vor fremden Webseiten ist keine Zugriffskontrolle; andere Programme können die Schnittstelle direkt nutzen. Kein HTTPS, kein Betrieb im Internet, kein Windows-Dienst und nicht mehrere Server mit denselben Daten. Den Dienst des Benutzers unter Linux beschreibt die [Automatische Aktualisierung](auto-update.md).
+Keine Anmeldung: Jeder im Netzwerk, der die Adresse kennt, kann alles sehen und ändern. Ausnahme: [Rückmeldungen](feedback.md) lassen sich nur am Server-PC bearbeiten. Der Schutz vor fremden Webseiten ist keine Zugriffskontrolle; andere Programme können die Schnittstelle direkt nutzen. Kein HTTPS, kein Betrieb im Internet, kein Windows-Dienst und nicht mehrere Server mit denselben Daten. Den Dienst des Benutzers unter Linux beschreibt die [Automatische Aktualisierung](auto-update.md).
 
 ## Entscheidungen
 

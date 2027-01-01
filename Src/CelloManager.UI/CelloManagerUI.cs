@@ -1,5 +1,6 @@
 ﻿using CelloManager.UI.Layout;
 using CelloManager.UI.ViewModels;
+using CelloManager.UI.ViewModels.Feedback;
 using CelloManager.UI.ViewModels.Foil;
 using CelloManager.UI.ViewModels.Logging;
 using CelloManager.UI.ViewModels.Mails;
@@ -44,10 +45,14 @@ public static class CelloManagerUI
         collection.AddScoped<OptionsViewModel>();
         collection.AddScoped<ThemeViewModel>();
         collection.AddScoped<MessagesViewModel>();
+        collection.AddScoped<FeedbackMenuViewModel>();
+        collection.AddScoped<FeedbackListViewModel>();
+        collection.AddScoped<FeedbackRetentionViewModel>();
         collection.AddScoped<UpdateViewModel>();
         collection.AddScoped<UpdateNoticeViewModel>();
         collection.AddScoped<IPageReloader, PageReloader>();
         collection.AddScoped<IBrowserTimeZone, BrowserTimeZone>();
+        collection.AddScoped<IBrowserFeatures, BrowserFeatures>();
     }
 
     private static IReactiveUIInstance SetupReactiveUI()

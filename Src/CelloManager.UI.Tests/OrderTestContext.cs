@@ -5,11 +5,13 @@ using System.Reactive.Threading.Tasks;
 using AngleSharp.Dom;
 using Bunit;
 using ColloManager.Services;
+using ColloManager.Services.Logic.Feedback;
 using ColloManager.Services.Logic.Foil.Documents;
 using ColloManager.Services.Logic.Foil.Orders;
 using ColloManager.Services.Logic.Foil.SpoolManager;
 using ColloManager.Services.Logic.Foil.SpoolPriceManager;
 using ColloManager.Services.Logic.Foil.StockHistory;
+using ColloManager.Services.Logic.Logging;
 using ColloManager.Services.Logic.Updates;
 using Flare.Extensions;
 using Flare.Theme.MaterialDesign3Expressive;
@@ -27,6 +29,8 @@ public abstract class OrderTestContext : BunitContext
     private readonly FakeSpoolPriceManager _prices = new();
     private readonly FakeStockHistoryManager _stockHistory = new();
     private readonly FakeUpdateManager _updates = new();
+    private readonly FakeFeedbackManager _feedback = new();
+    private readonly FakeServerLogManager _serverLog = new();
 
     protected OrderTestContext()
     {
@@ -42,6 +46,8 @@ public abstract class OrderTestContext : BunitContext
         Services.AddSingleton<IStockHistoryManager>(_stockHistory);
         Services.AddSingleton<IDocumentManager>(Documents);
         Services.AddSingleton<IUpdateManager>(_updates);
+        Services.AddSingleton<IFeedbackManager>(_feedback);
+        Services.AddSingleton<IServerLogManager>(_serverLog);
         CelloManagerUI.Register(Services);
         Services.AddSingleton<IPageReloader>(new FakePageReloader());
     }
@@ -63,6 +69,8 @@ public abstract class OrderTestContext : BunitContext
         _prices.Dispose();
         _stockHistory.Dispose();
         _updates.Dispose();
+        _feedback.Dispose();
+        _serverLog.Dispose();
         CultureInfo.CurrentCulture = _previousCulture;
     }
 

@@ -97,6 +97,8 @@ New-NetFirewallRule -DisplayName 'CelloManager' -Direction Inbound -Action Allow
 
 **Wichtig:** CelloManager hat keine Anmeldung. Jeder im Netzwerk, der die Adresse kennt, kann Daten ansehen und ändern. Verwenden Sie es nur im internen Netzwerk und richten Sie im Router keine Portfreigabe ins Internet ein.
 
+Nur die Rückmeldungen lassen sich ausschließlich an dem PC bearbeiten, auf dem CelloManager läuft. Lesen und melden können alle.
+
 ## 7. Daten sichern
 
 1. Beenden Sie CelloManager.
@@ -224,6 +226,8 @@ sudo ufw allow 5000/tcp
 
 **Wichtig:** CelloManager hat auch unter Linux keine Anmeldung. Jeder im Netzwerk, der die Adresse kennt, kann Daten ansehen und ändern. Verwenden Sie es nur im internen Netzwerk und richten Sie im Router keine Portfreigabe ins Internet ein.
 
+Nur die Rückmeldungen lassen sich ausschließlich an dem PC bearbeiten, auf dem CelloManager läuft. Lesen und melden können alle.
+
 ### Daten sichern
 
 1. Beenden Sie CelloManager im Terminal oder den Dienst.
@@ -260,7 +264,7 @@ docker run -d --name cellomanager \
   mein-cellomanager
 ```
 
-Auch in Docker gibt es keine Anmeldung. Machen Sie den Port nur im internen Netzwerk erreichbar.
+Auch in Docker gibt es keine Anmeldung. Rückmeldungen lassen sich in Docker nur lesen und abschicken, nicht bearbeiten. Machen Sie den Port nur im internen Netzwerk erreichbar.
 
 ### Aktualisieren
 

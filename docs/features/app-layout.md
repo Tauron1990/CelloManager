@@ -17,6 +17,8 @@ Jede Seite hat denselben Rahmen: oben die Kopfzeile, links das Menü, daneben de
 | Cello Manager: Editor | `editor` | [Folien-Editor](foil-editor.md), [Preise](foil-prices.md), [Import und Export](data-transfer.md) |
 | Cello Manager: Bestellungen | `Orders` | [Bestellungen](orders.md) |
 | E-Mails | `emails` | [E-Mail-Vorlagen](email-templates.md) |
+| Melden | – | öffnet ein Formular über der Seite, siehe [Rückmeldungen](feedback.md) |
+| Rückmeldungen | `feedback` | [Rückmeldungen](feedback.md) |
 | Optionen | `options` | dieses Dokument |
 
 Das Dashboard zeigt eine Karte mit der Anzahl der Folien und ihrem Gesamtwert. „Anzeigen“ führt zur Folienansicht, der Button mit den drei Punkten zum Tab „Cello Manager“ der Optionen. Eine zweite Karte bietet Listen und Bestellungen als PDF an, siehe [PDF-Download](pdf-download.md).
@@ -45,7 +47,7 @@ Das Dashboard zeigt eine Karte mit der Anzahl der Folien und ihrem Gesamtwert. �
   | Tab | Adresse | Inhalt |
   | --- | --- | --- |
   | Allgemein | `options/general` | „Über CelloManager“: Lizenz, Gewährleistungsausschluss und Link zum Quellcode |
-  | Cello Manager | `options/cellomanager` | [Bestellstufen](orders.md#bestellstufen), [Zeit für Rücknahmen](stock-history.md#zeit-für-rücknahmen-einstellen), [Bestell-E-Mail](order-mail.md) |
+  | Cello Manager | `options/cellomanager` | [Bestellstufen](orders.md#bestellstufen), [Zeit für Rücknahmen](stock-history.md#zeit-für-rücknahmen-einstellen), [Bestell-E-Mail](order-mail.md), [Frist für Rückmeldungen](feedback.md#aufbewahrung) |
   | Theme | `options/theme` | [Theme-Auswahl](theme-selection.md) |
   | Aktualisierung | `options/update` | [Automatische Aktualisierung](auto-update.md) |
   | Meldungen | `options/messages` | [Meldungen](message-log.md) |

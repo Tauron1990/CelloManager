@@ -7,6 +7,7 @@ using Bunit;
 using CelloManager.UI.Pages;
 using ColloManager.Services;
 using ColloManager.Services.Data;
+using ColloManager.Services.Logic.Feedback;
 using ColloManager.Services.Logic.Foil.Documents;
 using ColloManager.Services.Logic.Foil.ImportFiles;
 using ColloManager.Services.Logic.Foil.Orders;
@@ -50,9 +51,11 @@ public abstract class EditorTestContext : BunitContext
         Services.AddSingleton<IMailTemplateManager>(MailTemplates);
         Services.AddSingleton<IDocumentManager>(new FakeDocumentManager());
         Services.AddSingleton<IUpdateManager>(Updates);
+        Services.AddSingleton<IFeedbackManager>(Feedback);
         CelloManagerUI.Register(Services);
         Services.AddSingleton<IPageReloader>(Reloader);
         Services.AddSingleton<IBrowserTimeZone>(new FakeBrowserTimeZone());
+        Services.AddSingleton<IBrowserFeatures>(Browser);
     }
 
     private protected FakeSpoolManager Spools { get; } = new();
@@ -77,6 +80,10 @@ public abstract class EditorTestContext : BunitContext
 
     private protected FakePageReloader Reloader { get; } = new();
 
+    private protected FakeFeedbackManager Feedback { get; } = new();
+
+    private protected FakeBrowserFeatures Browser { get; } = new();
+
     protected ErrorDispatcher Dispatcher => Services.GetRequiredService<ErrorDispatcher>();
 
     protected override void Dispose(bool disposing)
@@ -91,6 +98,7 @@ public abstract class EditorTestContext : BunitContext
         StockHistory.Dispose();
         MailTemplates.Dispose();
         Updates.Dispose();
+        Feedback.Dispose();
         CultureInfo.CurrentCulture = _previousCulture;
     }
 

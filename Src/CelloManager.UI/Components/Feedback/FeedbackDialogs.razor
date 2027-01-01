@@ -1,0 +1,67 @@
+@inherits ReactiveComponentBase<FeedbackListViewModel>
+
+@if(ViewModel is not null)
+{
+    <FlareDialog Title="Rückmeldung bearbeiten" CloseOnScrimClick="false" @bind-Visible="ViewModel.IsEditorOpen">
+        <ChildContent>
+            @if(ViewModel.Editor is not null)
+            {
+                <FeedbackEditor @key="ViewModel.Editor" ViewModel="ViewModel.Editor"/>
+            }
+        </ChildContent>
+        <ActionsContent>
+            <CommandHelper Command="@ViewModel.CancelEditCommand" Context="cParam">
+                <FlareButton Variant="ButtonVariant.Text" OnClick="cParam.OnExecute" Disabled="cParam.IsDisabled">
+                    Abbrechen
+                </FlareButton>
+            </CommandHelper>
+            @if(ViewModel.Editor is not null)
+            {
+                <CommandHelper @key="ViewModel.Editor" Command="@ViewModel.Editor.SaveCommand" Context="cParam">
+                    <FlareButton Variant="ButtonVariant.Filled" OnClick="cParam.OnExecute" Disabled="cParam.IsDisabled">
+                        Speichern
+                    </FlareButton>
+                </CommandHelper>
+            }
+        </ActionsContent>
+    </FlareDialog>
+
+    <FlareDialog Title="Rückmeldung löschen?" CloseOnEsc @bind-Visible="ViewModel.IsDeleteDialogOpen">
+        <ChildContent>
+            <FlareText>Die Rückmeldung wird endgültig gelöscht:</FlareText>
+            <FlareText Style="white-space: pre-wrap; overflow-wrap: anywhere">@ViewModel.PendingDelete?.Entry.Text</FlareText>
+        </ChildContent>
+        <ActionsContent>
+            <CommandHelper Command="@ViewModel.CancelDeleteCommand" Context="cParam">
+                <FlareButton Variant="ButtonVariant.Text" OnClick="cParam.OnExecute" Disabled="cParam.IsDisabled">
+                    Abbrechen
+                </FlareButton>
+            </CommandHelper>
+            <CommandHelper Command="@ViewModel.ConfirmDeleteCommand" Context="cParam">
+                <FlareButton Variant="ButtonVariant.Filled" OnClick="cParam.OnExecute" Disabled="cParam.IsDisabled">
+                    Löschen
+                </FlareButton>
+            </CommandHelper>
+        </ActionsContent>
+    </FlareDialog>
+
+    <FlareDialog AriaLabel="Text der Rückmeldung" Size="DialogSize.FullScreen" CloseOnScrimClick="false" @bind-Visible="ViewModel.IsTextOpen">
+        <ChildContent>
+            @if(ViewModel.TextView is not null)
+            {
+                <FeedbackTextView @key="ViewModel.TextView" ViewModel="ViewModel.TextView"/>
+            }
+        </ChildContent>
+        <ActionsContent>
+            @if(ViewModel.TextView is not null)
+            {
+                <FeedbackTextActions @key="ViewModel.TextView" ViewModel="ViewModel.TextView"/>
+            }
+            <CommandHelper Command="@ViewModel.CloseTextCommand" Context="cParam">
+                <FlareButton Variant="ButtonVariant.Text" OnClick="cParam.OnExecute" Disabled="cParam.IsDisabled">
+                    Schließen
+                </FlareButton>
+            </CommandHelper>
+        </ActionsContent>
+    </FlareDialog>
+}

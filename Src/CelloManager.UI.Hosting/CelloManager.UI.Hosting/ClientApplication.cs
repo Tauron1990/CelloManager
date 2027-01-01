@@ -1,6 +1,8 @@
 using CelloManager.UI.Hosting.Client;
 using CelloManager.UI.Hosting.Components;
 using ColloManager.Services;
+using Microsoft.AspNetCore.Components.Server;
+using Microsoft.AspNetCore.Http.Connections;
 
 namespace CelloManager.UI.Hosting;
 
@@ -39,9 +41,23 @@ public static class ClientApplication
                 app.UseRouting();
                 app.UseAntiforgery();
                 app.UseEndpoints(endpoints => endpoints.MapRazorComponents<App>()
-                                                       .AddInteractiveServerRenderMode(options => options.ContentSecurityFrameAncestorsPolicy = null) // Set for all responses by CrossSiteProtectionMiddleware.
+                                                       .AddInteractiveServerRenderMode(ConfigureCircuits)
                                                        .AddInteractiveWebAssemblyRenderMode());
             });
+
+    private static void ConfigureCircuits(ServerComponentsEndpointOptions options)
+    {
+        // Set for all responses by CrossSiteProtectionMiddleware.
+        options.ContentSecurityFrameAncestorsPolicy = null;
+
+        // The user of a circuit tells whether it belongs to the PC of the server. Long polling would take the user of every poll,
+        // which is a plain GET that any website can make the browser on that PC send. The origin of a WebSocket is checked.
+        options.ConfigureConnection = connection =>
+                                      {
+                                          connection.Transports = HttpTransportType.WebSockets;
+                                          connection.EnableAuthenticationRefresh = false;
+                                      };
+    }
 
     private static bool IsCircuit(HttpContext context) => context.Request.Path.StartsWithSegments(CircuitPath, StringComparison.OrdinalIgnoreCase);
 

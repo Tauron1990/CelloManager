@@ -186,6 +186,10 @@ proxy, add that name without scheme and port:
 A reverse proxy should pass the original `Host` header, including a non-default port. This protection is no access
 control: everyone who can reach the port directly can still use the API with a non-browser client.
 
+A proxy must also send `X-Forwarded-For`, `Forwarded` or `Via`. A proxy on the PC of the server would otherwise look like a
+local browser, and everybody could edit feedback. TCP forwarding such as `netsh interface portproxy` cannot be recognized.
+In a container feedback cannot be edited at all.
+
 ## Install and offline behavior
 
 The application is deployed on an intranet over plain HTTP, without an HTTPS certificate. Browsers only allow service

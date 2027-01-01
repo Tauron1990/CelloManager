@@ -1,0 +1,20 @@
+@using ColloManager.Services.Logic.Feedback
+@inherits ReactiveComponentBase<FeedbackEditorViewModel>
+
+@if(ViewModel is not null)
+{
+    <FlareStack>
+        <FlareText Style="white-space: pre-wrap; overflow-wrap: anywhere">@ViewModel.Text</FlareText>
+        <FlareRadioGroup TValue="FeedbackState" Label="Stand" @bind-Value="ViewModel.State">
+            @foreach(FeedbackState state in FeedbackEditorViewModel.States)
+            {
+                <FlareRadio @key="state" Value="state" Label="@FeedbackTexts.GetName(state)"/>
+            }
+        </FlareRadioGroup>
+        <FlareTextArea Label="Antwort (freiwillig)" Immediate Rows="3" @bind-Value="ViewModel.Answer" ErrorText="@ViewModel.AnswerError"/>
+        @if(ViewModel.Message is not null)
+        {
+            <FlareAlert Severity="AlertSeverity.Error">@ViewModel.Message</FlareAlert>
+        }
+    </FlareStack>
+}

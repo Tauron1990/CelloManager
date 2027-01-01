@@ -1,6 +1,7 @@
 ﻿using System.Diagnostics.CodeAnalysis;
 using System.Text.Json;
 using ColloManager.Services;
+using ColloManager.Services.Logic.Feedback;
 using ColloManager.Services.Logic.Foil.Documents;
 using ColloManager.Services.Logic.Foil.ImportFiles;
 using ColloManager.Services.Logic.Foil.Orders;
@@ -35,6 +36,7 @@ public static class ClientCoreConfig
         collection.AddTransient(GetRestService<IDocumentManagerApi>(baseUri, "api/document-manager"));
         collection.AddTransient(GetRestService<IImportFileManagerApi>(baseUri, "api/import-file-manager"));
         collection.AddTransient(GetRestService<IUpdateManagerApi>(baseUri, "api/update-manager"));
+        collection.AddTransient(GetRestService<IFeedbackManagerApi>(baseUri, "api/feedback-manager"));
 
         collection.AddSingleton<ErrorDispatcher>();
         collection.AddSingleton<IEventApi, EventApi>();
@@ -49,6 +51,7 @@ public static class ClientCoreConfig
         collection.AddScoped<IImportFileManager, ImportFileManagerApi>();
         collection.AddScoped<IServerLogManager, ServerLogManagerApi>();
         collection.AddScoped<IUpdateManager, UpdateManagerApi>();
+        collection.AddScoped<IFeedbackManager, FeedbackManagerApi>();
     }
 
     private static Func<IServiceProvider, TService> GetRestService<[DynamicallyAccessedMembers(
