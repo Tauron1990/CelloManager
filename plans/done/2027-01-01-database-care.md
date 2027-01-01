@@ -63,6 +63,7 @@ Facts marked with *verified* were observed by the planner with EverTask 4.0.0, S
 - **A shortage of space** after a click is only shown to the user; at night it is a warning in the log.
 - **Assumptions:** SQLite writes the temporary copy for `VACUUM` into the folder for temporary files, which can be on another drive. Only the drive of the database is checked, as specified; a shortage there makes `VACUUM` fail with `SQLITE_FULL` (13), leaves the database unchanged and is reported. This was not provoked. EverTask can log that a missed run was planned twice at the start and ignored once; the unchanged version does so as well.
 - The main session changed `End` in `DatabaseCareManager` after the trial implementation: the end of the work and the status are now one step. Only the acceptance tests of step 3 have to confirm this part.
+- Added in the review: after a restart of the server the open options ask it to measure again, because a new process has no values yet (`RestartedServerIsAskedToMeasureAgain`). The code of `DatabaseCareViewModel` in step 6 is older than that.
 - There are no blockers.
 
 ## Rules for this task
@@ -89,7 +90,7 @@ Facts marked with *verified* were observed by the planner with EverTask 4.0.0, S
 ## Acceptance tests
 
 - **Task branch:** `task/database-care`; **base branch:** `develop`
-- **Commit:** `1df7f4412ed1f6a83057157b751f12f8a3c3ed87`
+- **Commit:** `e84169e1a0524b225f1be105a2debd63ac210f28`
 - **Protected files:** all files of the four test projects, in particular
   - `Src/ColloManager.Services.Tests/DatabaseCareContractTests.cs` (Contract)
   - `Src/CelloManager.Core.Tests/Databases/`: `DatabaseCompactionTests.cs` (Compaction), `NightlyDatabaseCareTests.cs` (Nightly), `DatabaseCareFixture.cs`
@@ -113,12 +114,12 @@ Facts marked with *verified* were observed by the planner with EverTask 4.0.0, S
 
 1. `git branch --show-current` prints `task/database-care`.
 2. `git status --short` prints nothing.
-3. `git diff 1df7f4412ed1f6a83057157b751f12f8a3c3ed87 -- Src` prints nothing.
+3. `git diff e84169e1a0524b225f1be105a2debd63ac210f28 -- Src` prints nothing.
 4. `dotnet build CelloManager.slnx` succeeds, and the four test commands give the numbers in column "Now".
 
 ## Steps
 
-### [ ] Step 1: Complete the contract
+### [x] Step 1: Complete the contract
 
 - **Files:** `Services/Logic/Databases/DataSize.cs`, `Services/SerializerContext.cs` (modify)
 - **Change:** in `SerializerContext` register `[JsonSerializable(typeof(DatabaseCareStatus))]` beside the other attributes, with `using ColloManager.Services.Logic.Databases;`. Replace the content of `DataSize.cs`.
@@ -146,7 +147,7 @@ Facts marked with *verified* were observed by the planner with EverTask 4.0.0, S
 - **Run:** `dotnet test --project Src/ColloManager.Services.Tests`
 - **Expected:** 267 passed.
 
-### [ ] Step 2: Know the running background work
+### [x] Step 2: Know the running background work
 
 - **Files:** `Core/BackgroundWork.cs`, `Core/Logic/Updates/UpdateManager.cs` (modify)
 - **Change:** in `UpdateManager` remove the `#pragma` pair around the parameter `backgroundWork`. Then, in `Install`, `Run` and the `catch` of `Run`, the three changes below. Replace the content of `BackgroundWork.cs`.
@@ -229,7 +230,7 @@ Facts marked with *verified* were observed by the planner with EverTask 4.0.0, S
 - **Run:** `dotnet test --project Src/CelloManager.Core.Tests`
 - **Expected:** 22 tests fail, all in `CelloManager.Core.Tests.Databases`.
 
-### [ ] Step 3: Measure, optimize and compact
+### [x] Step 3: Measure, optimize and compact
 
 - **Files:** `Core/Data/ServerDatabase.cs`, `Core/Logic/Databases/DatabaseCareManager.cs` (modify)
 - **Change:** replace the content of both files. `EventId` block 14000 belongs to the care of the databases.
@@ -577,7 +578,7 @@ Facts marked with *verified* were observed by the planner with EverTask 4.0.0, S
 - **Run:** `dotnet test --project Src/CelloManager.Core.Tests`
 - **Expected:** no failed test.
 
-### [ ] Step 4: Run it every night and remove the yearly task
+### [x] Step 4: Run it every night and remove the yearly task
 
 - **Files:** `Core/Tasks/YearlyTaskRemoval.cs` (create); `Core/Data/DataModule.cs`, `Core/Logic/LogicModule.cs`, `Core/Tasks/TasksInit.cs`, `Core/Tasks/CleanUpExpiredDataTask.cs`, `Core/Tasks/CleanUpExpiredDataTaskHandler.cs` (modify); `Core/Tasks/CleanUpDatabaseTask.cs`, `Core/Tasks/CleanUpDatabaseTaskhandler.cs` (delete)
 - **Change:**
@@ -734,7 +735,7 @@ Facts marked with *verified* were observed by the planner with EverTask 4.0.0, S
 - **Run:** `dotnet test --project Src/CelloManager.UI.Hosting/CelloManager.UI.Hosting.Tests`
 - **Expected:** 6 tests fail: the three of `DatabaseCareApiTests` and three of `EventReconnectTests`.
 
-### [ ] Step 5: Connect the clients
+### [x] Step 5: Connect the clients
 
 - **Files:** `Host/Services/DatabaseCareManagerApi.cs`, `Client/Core/IDatabaseCareManagerApi.cs`, `Client/Core/DatabaseCareManagerApi.cs` (create); `Host/Program.cs`, `Host/Services/EventsApiHelper.cs`, and in `Client/Core/` `ClientCoreConfig.cs`, `EventApi.cs`, `IEventApi.cs`, `IEventApiConnection.cs` (modify)
 - **Read first:** `Host/Services/UpdateManagerApi.cs`, `Client/Core/UpdateManagerApi.cs`
@@ -840,7 +841,7 @@ Facts marked with *verified* were observed by the planner with EverTask 4.0.0, S
 - **Run:** `dotnet test --project Src/CelloManager.UI.Hosting/CelloManager.UI.Hosting.Tests`
 - **Expected:** 390 passed.
 
-### [ ] Step 6: Show the frame in the options
+### [x] Step 6: Show the frame in the options
 
 - **Files:** `UI/ViewModels/Databases/DatabaseCareViewModel.cs`, `UI/Components/Databases/DatabaseCarePanel.razor` (create); `UI/CelloManagerUI.cs`, `UI/_Imports.razor`, `UI/Pages/Options.razor` (modify)
 - **Read first:** `UI/Components/Feedback/FeedbackRetentionPanel.razor`, `UI/Components/Updates/UpdatePanel.razor`
@@ -1048,13 +1049,15 @@ Facts marked with *verified* were observed by the planner with EverTask 4.0.0, S
 
 ### [ ] Step 7: Update the documentation and check everything
 
+Everything is done except the change of `AGENTS.md`, which waits for the approval of the user.
+
 - **Files:** `CHANGELOG.md`, `AGENTS.md`, `docs/service-specification.md`, `Src/CelloManager.UI.Hosting/README.md` (modify)
 - **Change:**
   - `CHANGELOG.md`, under `Unveröffentlicht`, as the last item of `Neu`: `- Der Server pflegt seine Datenbanken jede Nacht, damit Abfragen schnell bleiben, und verkleinert sie, wenn es sich lohnt. In den Optionen zeigt der Tab „Allgemein“ unter „Datenbankpflege“ ihre Größe; „Jetzt verkleinern“ startet das sofort. Der bisherige jährliche Lauf entfällt.`
   - `AGENTS.md`: in the list of the APIs `` `/api/database-care-manager` `` after `` `/api/feedback-manager` ``; in the list of areas `` `Databases` `` before `` `Feedback` ``; under "Data safety" one new bullet at the end: ``- Register every database of the server as `ServerDatabase` in `DataModule`, so that the nightly care includes it. Work in the background that must not run beside a compaction registers itself in `BackgroundWork`.``
   - `docs/service-specification.md`: in the list of `EventId` ranges append `, 14000 care of the databases` after `13000 feedback`.
   - Host `README.md`, at the end of "Database location": `Every night at 3:00 in the time zone of the server the host updates the statistics of both databases and compacts a file if more than a quarter of it is empty. This needs free space of twice the size of the file on the same drive, and SQLite also uses the folder for temporary files. A container usually runs in UTC; set the environment variable TZ to change that.`
-- **Run:** `dotnet build CelloManager.slnx`, then the four test commands, then `git diff 1df7f4412ed1f6a83057157b751f12f8a3c3ed87 --stat -- "Src/*Tests*"` and `git grep -n "NotImplementedException\|CS9113\|CleanUpDatabaseTaskhandler" -- Src ":!*Tests*"`
+- **Run:** `dotnet build CelloManager.slnx`, then the four test commands, then `git diff e84169e1a0524b225f1be105a2debd63ac210f28 --stat -- "Src/*Tests*"` and `git grep -n "NotImplementedException\|CS9113\|CleanUpDatabaseTaskhandler" -- Src ":!*Tests*"`
 - **Expected:** no errors and no warning `RZ10012`; the numbers in column "After the implementation"; the diff prints nothing; the search finds nothing.
 
 ## UI checks for phase 7

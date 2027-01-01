@@ -1,5 +1,6 @@
 ﻿using CelloManager.UI.Layout;
 using CelloManager.UI.ViewModels;
+using CelloManager.UI.ViewModels.Databases;
 using CelloManager.UI.ViewModels.Feedback;
 using CelloManager.UI.ViewModels.Foil;
 using CelloManager.UI.ViewModels.Logging;
@@ -48,6 +49,7 @@ public static class CelloManagerUI
         collection.AddScoped<FeedbackMenuViewModel>();
         collection.AddScoped<FeedbackListViewModel>();
         collection.AddScoped<FeedbackRetentionViewModel>();
+        collection.AddScoped<DatabaseCareViewModel>();
         collection.AddScoped<UpdateViewModel>();
         collection.AddScoped<UpdateNoticeViewModel>();
         collection.AddScoped<IPageReloader, PageReloader>();

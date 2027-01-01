@@ -1,4 +1,5 @@
 ﻿using ColloManager.Services.Data;
+using ColloManager.Services.Logic.Databases;
 using ColloManager.Services.Logic.Feedback;
 using ColloManager.Services.Logic.Foil.Orders;
 using ColloManager.Services.Logic.Foil.StockHistory;
@@ -40,4 +41,6 @@ public interface IEventApi
     IObservable<IChangeSet<FeedbackEntry, EntityId>> Feedback { get; }
 
     IObservable<FeedbackRetention> FeedbackRetention { get; }
+
+    IObservable<DatabaseCareStatus> DatabaseCare { get; }
 }

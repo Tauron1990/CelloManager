@@ -24,9 +24,7 @@ public sealed class UpdateManager(
     IReleaseSource source,
     IUpdateInstaller installer,
     IServerRestart restart,
-#pragma warning disable CS9113
     BackgroundWork backgroundWork,
-#pragma warning restore CS9113
     TimeProvider timeProvider,
     ILogger<UpdateManager> logger,
     bool isEnabled = true) : IUpdateManager
@@ -85,7 +83,8 @@ public sealed class UpdateManager(
             ReleaseInfo release = _release!;
             _isInstalling = true;
             _status.OnNext(_status.Value with { Step = UpdateStep.Downloading, Progress = 0, InstallError = null });
-            _ = Task.Run(() => Run(release));
+            IDisposable work = backgroundWork.Begin(BackgroundWorkKind.Update);
+            _ = Task.Run(() => Run(release, work));
             return Task.FromResult<ErrorMessage?>(null);
         }
     }
@@ -143,7 +142,8 @@ public sealed class UpdateManager(
                };
     }
 
-    private async Task Run(ReleaseInfo release)
+    // The work only ends after a failure; otherwise it lasts until the restart.
+    private async Task Run(ReleaseInfo release, IDisposable work)
     {
         try
         {
@@ -158,6 +158,7 @@ public sealed class UpdateManager(
         }
         catch (Exception exception)
         {
+            work.Dispose();
             logger.LogError(new EventId(7004, "UpdateFailed"), exception, "Version {Version} could not be installed", release.Version);
             string message = exception is UpdateException ? exception.Message : "Das Update ist unerwartet fehlgeschlagen. Einzelheiten stehen in der neuesten Datei im Ordner „Log“.";
             Change(status =>

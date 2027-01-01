@@ -51,6 +51,9 @@ public interface IEventApiConnection
     [SseEvent(SsEventNames.FeedbackRetention)]
     IObservable<string> FeedbackRetention { get; }
 
+    [SseEvent(SsEventNames.DatabaseCare)]
+    IObservable<string> DatabaseCare { get; }
+
     [SseEvent(nameof(EventTick))]
     IObservable<string> EventTick { get; }
 }

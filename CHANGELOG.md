@@ -12,6 +12,7 @@ Die Änderungen bis Version 1.7 stehen in den [GitHub-Releases](https://github.c
 - „Rückgabe“ auf der Folienkarte bucht eine nicht gebrauchte Rolle zurück. Ein Klick auf „+“ kurz nach „−“ (oder umgekehrt) nimmt die Buchung zurück; die Zeit dafür wird in den Optionen im Tab „Cello Manager“ festgelegt (anfangs 5 Minuten).
 - Die neue Seite „E-Mails“ erstellt E-Mails aus eigenen Vorlagen, zum Beispiel um andere Verbrauchsmaterialien zu bestellen. Eine Vorlage hat eigene Felder und beliebig viele Positionen; „Verwenden“ öffnet ein Formular und danach das Mailprogramm. Die Vorlagen gelten für alle Browser. Ein „?“ neben den Textfeldern zeigt, welche Platzhalter dort möglich sind. Ändert sich der Platzhalter eines Feldes, ändern sich die Texte mit; wird ein noch verwendetes Feld entfernt, weist der Editor darauf hin.
 - „Melden“ im Menü schickt Fehler und Wünsche direkt aus CelloManager ab. Die Seite „Rückmeldungen“ zeigt allen, was schon gemeldet ist und wie es damit steht. Bearbeiten, Löschen und die große Anzeige zum Fotografieren gibt es nur an dem PC, auf dem der Server läuft. Abgeschlossene Rückmeldungen löscht der Server nach einer Frist, die in den Optionen im Tab „Cello Manager“ festgelegt wird (anfangs 24 Monate).
+- Der Server pflegt seine Datenbanken jede Nacht, damit Abfragen schnell bleiben, und verkleinert sie, wenn es sich lohnt. In den Optionen zeigt der Tab „Allgemein“ unter „Datenbankpflege“ ihre Größe; „Jetzt verkleinern“ startet das sofort. Der bisherige jährliche Lauf entfällt.
 
 ### Verbessert
 

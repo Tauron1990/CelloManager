@@ -1,4 +1,6 @@
-﻿using CelloManager.Data;
+﻿using System.Runtime.ExceptionServices;
+using CelloManager.Core.Tasks;
+using CelloManager.Data;
 using ColloManager.Services;
 using EverTask.Logging.Serilog;
 using EverTask.Storage.Sqlite;
@@ -40,7 +42,34 @@ public static class DataModule
         services.AddSingleton<FeedbackRepository>();
         services.AddSingleton<RepositoryStart>();
         services.AddSingleton<BackgroundWork>();
+        services.AddSingleton(provider => new ServerDatabase(
+                                  spoolDatabasePath,
+                                  action => RunAsWorkItem(provider.GetRequiredService<DataOperationManager>(), action)));
+        services.AddSingleton(new ServerDatabase(taskDatabasePath, action => action()));
+        services.AddHostedService<YearlyTaskRemoval>();
         services.AddKeyedSingleton<ErrorDispatcher>(BackEndExtensions.ServiceKey);
+    }
+
+    /// <summary>Lets all other operations wait, which would otherwise find the database locked.</summary>
+    private static async Task RunAsWorkItem(DataOperationManager manager, Func<Task> action)
+    {
+        // Kept from the worker, which would log it a second time.
+        ExceptionDispatchInfo? error = null;
+        DatabaseWorkitem workItem = new(
+            async _ =>
+            {
+                try
+                {
+                    await action().ConfigureAwait(false);
+                }
+                catch (Exception exception)
+                {
+                    error = ExceptionDispatchInfo.Capture(exception);
+                }
+            },
+            _ => { });
+        await manager.RunItem(workItem).ConfigureAwait(false);
+        error?.Throw();
     }
 
     private static DataModuleConfiguration? CreateConfiguration(string? databaseDirectory)

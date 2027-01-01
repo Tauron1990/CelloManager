@@ -101,6 +101,42 @@ public sealed class DatabaseCarePanelTests : EditorTestContext
         AssertButton(page!, true);
     }
 
+    // A new process of the server has not measured anything yet and sends the empty state after the reconnect.
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task RestartedServerIsAskedToMeasureAgain(bool wasUnreachable)
+    {
+        IRenderedComponent<Options>? page = null;
+        if(wasUnreachable)
+        {
+            Care.RequestError = new HttpRequestException("Server nicht erreichbar");
+            await ReportedError(() =>
+                                {
+                                    page = Render<Options>();
+                                    return Task.CompletedTask;
+                                });
+            Care.RequestError = null;
+        }
+        else
+        {
+            page = Render<Options>();
+        }
+
+        TaskCompletionSource answer = new();
+        Care.Measuring = answer.Task;
+        Care.Change(_ => new DatabaseCareStatus());
+
+        page!.WaitForAssertion(() => Assert.Equal(2, Care.Measurements));
+        AssertText(page!, "wird ermittelt");
+        AssertButton(page!, false);
+        Care.Change(_ => new DatabaseCareStatus(Usage));
+        answer.SetResult();
+        AssertText(page!, "4,2 MB");
+        AssertButton(page!, true);
+        Assert.Equal(2, Care.Measurements);
+    }
+
     [Fact]
     public async Task ClickStartsAtOnceAndEndsWithTheGain()
     {
