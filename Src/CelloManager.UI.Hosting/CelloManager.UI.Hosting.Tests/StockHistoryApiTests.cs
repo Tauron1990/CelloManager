@@ -102,6 +102,7 @@ public sealed class StockHistoryApiTests
     [InlineData("POST", "spool-manager/correct", "[null]", HttpStatusCode.BadRequest)]
     [InlineData("POST", "spool-manager/correct", """[{"id":"11111111-1111-1111-1111-111111111111","counted":-5,"shown":3}]""", HttpStatusCode.BadRequest)]
     [InlineData("POST", "spool-manager/correct", """[{"id":"11111111-1111-1111-1111-111111111111","counted":5}]""", HttpStatusCode.BadRequest)]
+    [InlineData("POST", "spool-manager/correct", """[{"id":"11111111-1111-1111-1111-111111111111","counted":5,"shown":-1}]""", HttpStatusCode.BadRequest)]
     public async Task UnusableRequestsAreRejected(string method, string path, string? json, HttpStatusCode expected)
     {
         await using IsolatedHostFactory factory = CreateFactory();

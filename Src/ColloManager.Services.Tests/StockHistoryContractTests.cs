@@ -59,8 +59,12 @@ public sealed class StockHistoryContractTests
     {
         Assert.True(StockCorrection.AreValid([new StockCorrection(Foil, 0, 32766)]));
         Assert.False(StockCorrection.AreValid([new StockCorrection(Foil, SpoolAmount.NotSet, 3)]));
-
     }
+
+    // Otherwise the difference would book one spool more than counted.
+    [Fact]
+    public void CorrectionNeedsAShownAmount()
+        => Assert.False(StockCorrection.AreValid([new StockCorrection(Foil, 3, SpoolAmount.NotSet)]));
 
     [Fact]
     public void EveryFoilIsCorrectedAtMostOnce()

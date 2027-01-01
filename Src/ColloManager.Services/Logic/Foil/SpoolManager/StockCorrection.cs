@@ -16,11 +16,13 @@ public sealed record StockCorrection(EntityId Id, SpoolAmount Counted, SpoolAmou
         && corrections.All(IsValid)
         && corrections.Select(correction => correction!.Id).Distinct().Count() == corrections.Count;
 
-    // Missing JSON properties leave the value objects uninitialized.
+    // Missing JSON properties leave the value objects uninitialized. NotSet (-1) is initialized but no amount.
+    // Shown has no upper limit here, because deliveries may exceed it and the result is limited anyway.
     private static bool IsValid(StockCorrection? correction)
         => correction is not null
         && correction.Id.IsInitialized()
         && correction.Shown.IsInitialized()
+        && correction.Shown.Value >= 0
         && correction.Counted.IsInitialized()
         && correction.Counted.Value is >= 0 and <= MaxAmount;
 }
