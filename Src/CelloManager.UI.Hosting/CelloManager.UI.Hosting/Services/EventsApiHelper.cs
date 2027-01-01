@@ -3,6 +3,8 @@ using System.Reactive;
 using System.Reactive.Linq;
 using System.Text.Json;
 using System.Threading.Channels;
+using CelloManager.Core.Data;
+using CelloManager.Core.Logic.Feedback;
 using ColloManager.Services;
 using ColloManager.Services.Logic.Foil.Orders;
 using ColloManager.Services.Logic.Foil.SpoolManager;
@@ -29,6 +31,8 @@ public sealed class EventsApiHelper(
     IMailTemplateManager mailTemplateManager,
     IServerLogManager serverLogManager,
     IUpdateManager updateManager,
+    FeedbackRepository feedbackRepository,
+    FeedbackRetentionStore feedbackRetentionStore,
     IHostApplicationLifetime lifetime)
 {
     private readonly JsonSerializerOptions _options = jsonOptions.Value.SerializerOptions;
@@ -102,6 +106,8 @@ public sealed class EventsApiHelper(
             SerializeChangeSet(stockHistoryManager.Foils, SsEventNames.StockHistoryFoils),
             SerializeC(stockHistoryManager.Settings, SsEventNames.UndoSettings),
             SerializeC(mailTemplateManager.Templates, SsEventNames.MailTemplates),
-            SerializeC(updateManager.Status, SsEventNames.UpdateStatus));
+            SerializeC(updateManager.Status, SsEventNames.UpdateStatus),
+            SerializeChangeSet(feedbackRepository.Entries, SsEventNames.Feedback),
+            SerializeC(feedbackRetentionStore.Retention, SsEventNames.FeedbackRetention));
     }
 }

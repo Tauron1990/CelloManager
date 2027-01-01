@@ -1,4 +1,5 @@
 ﻿using ColloManager.Services.Data;
+using ColloManager.Services.Logic.Feedback;
 using ColloManager.Services.Logic.Foil.Orders;
 using ColloManager.Services.Logic.Foil.StockHistory;
 using ColloManager.Services.Logic.Logging;
@@ -35,4 +36,8 @@ public interface IEventApi
     IObservable<MailTemplateList> MailTemplates { get; }
 
     IObservable<UpdateStatus> UpdateStatus { get; }
+
+    IObservable<IChangeSet<FeedbackEntry, EntityId>> Feedback { get; }
+
+    IObservable<FeedbackRetention> FeedbackRetention { get; }
 }

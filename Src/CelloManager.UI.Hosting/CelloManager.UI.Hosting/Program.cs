@@ -1,6 +1,7 @@
 using System.Text.Json.Serialization.Metadata;
 using CelloManager.Core;
 using CelloManager.Core.Data;
+using CelloManager.Core.Logic.Feedback;
 using CelloManager.Core.Logic.Updates;
 using CelloManager.UI.Hosting;
 using CelloManager.UI.Hosting.Services;
@@ -53,6 +54,9 @@ UpdateModule.Config(
 
 builder.Services.AddClientApplication();
 builder.Services.AddSingleton<EventsApiHelper>();
+builder.Services.AddSingleton(ContainerEnvironment.Detect());
+builder.Services.AddScoped<FeedbackAccessSource>();
+builder.Services.AddScoped<IFeedbackAccessSource>(provider => provider.GetRequiredService<FeedbackAccessSource>());
 builder.Services.AddSingleton(new TrustedHosts(builder.Configuration.GetSection("TrustedHosts").Get<string[]>()));
 
 Logging.ConfigurateLogger(builder.Logging, installation?.LogDirectory ?? "Log");
@@ -61,6 +65,8 @@ WebApplication app = builder.Build();
 ServerRestart restart = app.Services.GetRequiredService<ServerRestart>();
 InstallationStartUp startUp = app.Services.GetRequiredService<InstallationStartUp>();
 
+// Must come first: the forwarded headers replace the address of the connection.
+app.UseMiddleware<FeedbackAccessMiddleware>();
 app.UseForwardedHeaders();
 app.UseMiddleware<CrossSiteProtectionMiddleware>();
 
@@ -107,6 +113,7 @@ MailTemplateManagerApi.RegisterEndpoints(app);
 DocumentManagerApi.RegisterEndpoints(app);
 ImportFileManagerApi.RegisterEndpoints(app);
 UpdateManagerApi.RegisterEndpoints(app);
+FeedbackManagerApi.RegisterEndpoints(app);
 
 app.UseHealthChecks("/health");
 

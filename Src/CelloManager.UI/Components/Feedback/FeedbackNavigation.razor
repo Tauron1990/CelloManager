@@ -1,0 +1,25 @@
+@inherits ReactiveInjectableComponentBase<FeedbackMenuViewModel>
+
+@if(ViewModel is not null)
+{
+    <CommandHelper Command="@ViewModel.OpenFormCommand" Context="cParam">
+        <FlareNavLink OnClick="@(() => OpenForm(cParam.OnExecute))">Melden</FlareNavLink>
+    </CommandHelper>
+    <FlareNavLink Href="feedback">@ViewModel.ListLabel</FlareNavLink>
+}
+
+@code {
+    [CascadingParameter]
+    public FlareLayoutContext? Layout { get; set; }
+
+    // In narrow windows the menu covers the page. Only a link to another page closes it by itself.
+    private async Task OpenForm(Func<Task> open)
+    {
+        if(Layout?.IsMobile == true)
+        {
+            await Layout.CloseOverlaysAsync();
+        }
+
+        await open();
+    }
+}

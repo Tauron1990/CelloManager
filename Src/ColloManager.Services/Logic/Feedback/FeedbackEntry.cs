@@ -22,9 +22,11 @@ public sealed record FeedbackEntry(
     string? Answer,
     DateTimeOffset? Closed) : IHasId
 {
-    public bool IsOpen => throw new NotImplementedException();
+    public bool IsOpen => IsOpenState(State);
 
     /// <summary>Only closing an open feedback starts the retention time; a new answer or another closed state does not.</summary>
     public FeedbackEntry Change(FeedbackState state, string? answer, DateTimeOffset now)
-        => throw new NotImplementedException();
+        => this with { State = state, Answer = answer, Closed = IsOpenState(state) ? null : Closed ?? now };
+
+    private static bool IsOpenState(FeedbackState state) => state is FeedbackState.New or FeedbackState.Accepted;
 }

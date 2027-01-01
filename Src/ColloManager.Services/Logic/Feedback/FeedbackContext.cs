@@ -12,5 +12,12 @@ public sealed record FeedbackContext(string Version, string PageTitle, string Ad
 {
     /// <summary>False if something is missing or longer than the form ever sends it. Properties missing in the JSON are null in spite of their type.</summary>
     public bool IsComplete()
-        => throw new NotImplementedException();
+        => IsWithin(Version, FeedbackRules.MaxDetailLength)
+        && IsWithin(PageTitle, FeedbackRules.MaxDetailLength)
+        && IsWithin(Address, FeedbackRules.MaxAddressLength)
+        && IsWithin(Browser, FeedbackRules.MaxDetailLength)
+        && Messages is { Count: <= FeedbackRules.MaxMessages }
+        && Messages.TrueForAll(message => message is not null && Enum.IsDefined(message.Severity) && IsWithin(message.Text, FeedbackRules.MaxMessageLength));
+
+    private static bool IsWithin(string? text, int limit) => text is not null && text.Length <= limit;
 }

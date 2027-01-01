@@ -1,0 +1,20 @@
+@using ColloManager.Services.Logic.Feedback
+@inherits ReactiveComponentBase<FeedbackFormViewModel>
+
+@if(ViewModel is not null)
+{
+    <FlareStack>
+        <FlareRadioGroup TValue="FeedbackKind" Label="Art" Inline @bind-Value="ViewModel.Kind">
+            <FlareRadio Value="FeedbackKind.Problem" Label="@FeedbackTexts.GetName(FeedbackKind.Problem)"/>
+            <FlareRadio Value="FeedbackKind.Wish" Label="@FeedbackTexts.GetName(FeedbackKind.Wish)"/>
+        </FlareRadioGroup>
+        <FlareTextArea Label="@ViewModel.TextLabel" Required Immediate Rows="5" @bind-Value="ViewModel.Text" ErrorText="@ViewModel.TextError"/>
+        <FlareTextField Label="Name (freiwillig)" Immediate @bind-Value="ViewModel.Name" ErrorText="@ViewModel.NameError"/>
+        <FlareText>Alle im Netzwerk können die Rückmeldung lesen. Bitte keine Kundendaten eintragen.</FlareText>
+        <FeedbackDetails Header="Technische Angaben, die mitgehen" Details="ViewModel.Details"/>
+        @if(ViewModel.Rejection is not null)
+        {
+            <FlareAlert Severity="AlertSeverity.Error">@ViewModel.Rejection</FlareAlert>
+        }
+    </FlareStack>
+}

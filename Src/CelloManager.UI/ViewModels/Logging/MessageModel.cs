@@ -6,6 +6,8 @@ namespace CelloManager.UI.ViewModels.Logging;
 
 public sealed record MessageModel(EntityId Id, DateTimeOffset Time, string TimeText, bool IsWarning, string Origin, string Source, string Message)
 {
+    public const string ServerOrigin = "Server";
+
     public string Kind => IsWarning ? "Warnung" : "Fehler";
 
     public static MessageModel Create(LogEntry entry, string origin)

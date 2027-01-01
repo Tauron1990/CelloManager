@@ -13,7 +13,7 @@ public sealed record FeedbackRetention([property: JsonRequired] int Months)
 
     /// <summary>Returns the reason for the user why the value must not be used, or null if it is valid.</summary>
     public string? FindProblem()
-        => throw new NotImplementedException();
+        => Months is >= MinMonths and <= MaxMonths ? null : $"Der Wert muss zwischen {MinMonths} und {MaxMonths} liegen.";
 
-    public bool IsExpired(FeedbackEntry entry, DateTimeOffset now) => throw new NotImplementedException();
+    public bool IsExpired(FeedbackEntry entry, DateTimeOffset now) => entry is { IsOpen: false, Closed: { } closed } && closed.AddMonths(Months) <= now;
 }

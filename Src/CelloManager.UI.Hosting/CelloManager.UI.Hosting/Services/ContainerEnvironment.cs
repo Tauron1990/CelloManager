@@ -7,5 +7,8 @@ namespace CelloManager.UI.Hosting.Services;
 public sealed record ContainerEnvironment(bool IsContainer)
 {
     public static ContainerEnvironment Detect()
-        => throw new NotImplementedException();
+        => new(
+            string.Equals(Environment.GetEnvironmentVariable("DOTNET_RUNNING_IN_CONTAINER"), "true", StringComparison.OrdinalIgnoreCase)
+         || File.Exists("/.dockerenv")
+         || File.Exists("/run/.containerenv"));
 }

@@ -6,12 +6,20 @@ using Microsoft.Extensions.Hosting;
 
 namespace CelloManager.Core;
 
-public sealed class RepositoryStartUp(SpoolRepository spoolRepository, OptionsRepository optionsRepository, ITaskDispatcher taskDispatcher, DataOperationManager dataOperationManager) : IHostedService
+public sealed class RepositoryStartUp(
+    SpoolRepository spoolRepository,
+    OptionsRepository optionsRepository,
+    FeedbackRepository feedbackRepository,
+    RepositoryStart repositoryStart,
+    ITaskDispatcher taskDispatcher,
+    DataOperationManager dataOperationManager) : IHostedService
 {
     public async Task StartAsync(CancellationToken cancellationToken)
     {
         await spoolRepository.Init().ConfigureAwait(false);
         await optionsRepository.Init().ConfigureAwait(false);
+        await feedbackRepository.Init().ConfigureAwait(false);
+        repositoryStart.Complete();
         await TasksInit.DispatchTasks(taskDispatcher).ConfigureAwait(false);
     }
 

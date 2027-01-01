@@ -11,8 +11,8 @@ namespace ColloManager.Services.Logic.Feedback;
 public sealed record FeedbackSubmission(EntityId Id, [property: JsonRequired] FeedbackKind Kind, string Text, string? Name, FeedbackContext Context)
 {
     /// <summary>False if properties are missing in the JSON or contain what the form never sends.</summary>
-    public bool IsComplete() => throw new NotImplementedException();
+    public bool IsComplete() => Id.IsInitialized() && Enum.IsDefined(Kind) && Text is not null && Context is not null && Context.IsComplete();
 
     /// <summary>Returns the reason for the user why the input must not be used, or null if it is valid.</summary>
-    public string? FindProblem() => throw new NotImplementedException();
+    public string? FindProblem() => FeedbackRules.CheckText(Text) ?? FeedbackRules.CheckName(Name);
 }

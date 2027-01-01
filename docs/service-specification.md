@@ -181,13 +181,13 @@ public async Task<bool> Delete(EntityId id)
 
 ## 6. Manager
 
-- `sealed class`, constructor injection, registered as a singleton in the logic module: `AddSingleton<ISampleManager, SampleManager>()`. It must be thread-safe and must not depend on scoped services such as `SpoolDataBase`.
+- `sealed class`, constructor injection, registered as a singleton in the logic module: `AddSingleton<ISampleManager, SampleManager>()`. It must be thread-safe and must not depend on scoped services such as `SpoolDataBase`. A manager whose answer depends on the caller is scoped instead, as `FeedbackManager`; `EventsApiHelper`, a singleton, then uses the repository.
 - It contains the business rules and delegates storage to the repository. Do not trust ids from clients: derive them again where possible.
 - Streams are derived from repository streams. They **must**
   - deliver the current state at once to every new subscriber, because each browser connection subscribes separately and there is no other initial load;
   - never fail or complete: an error in one stream ends the whole event connection, including the streams of all other services;
   - contain no per-client state.
-- Log completed and rejected operations with a stable `EventId`. Used ranges: 100 spool repository, 1000 database, 2000 spools, 3000 orders, 4000 request protection, 5000 import folders, 6000 order mail, 7000 automatic update, 8000 PDF documents, 9000 order levels, 10000 mail templates, 11000 stock history, 12000 time zone of the browser. A new service takes the next free block of 1000.
+- Log completed and rejected operations with a stable `EventId`. Used ranges: 100 spool repository, 1000 database, 2000 spools, 3000 orders, 4000 request protection, 5000 import folders, 6000 order mail, 7000 automatic update, 8000 PDF documents, 9000 order levels, 10000 mail templates, 11000 stock history, 12000 time zone of the browser, 13000 feedback. A new service takes the next free block of 1000.
 
 ## 7. Endpoints
 

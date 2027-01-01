@@ -36,6 +36,7 @@ public sealed partial class EventApi : IEventApi
     private readonly ReplaySubject<UndoSettings> _undoSettings = new(1);
     private readonly ReplaySubject<MailTemplateList> _mailTemplates = new(1);
     private readonly ReplaySubject<UpdateStatus> _updateStatus = new(1);
+    private readonly ReplaySubject<FeedbackRetention> _feedbackRetention = new(1);
     private readonly JsonSerializerOptions _json;
     private readonly IScheduler _scheduler;
     private int _failedAttempts;
@@ -45,6 +46,7 @@ public sealed partial class EventApi : IEventApi
     private readonly IntermediateCache<SpoolData, EntityId> _readySpools = new();
     private readonly IntermediateCache<LogEntry, EntityId> _serverLog = new();
     private readonly IntermediateCache<StockHistoryFoil, EntityId> _stockHistoryFoils = new();
+    private readonly IntermediateCache<FeedbackEntry, EntityId> _feedback = new();
 
     [Dispose] private readonly CompositeDisposable _subscriptions = new();
 
@@ -69,6 +71,8 @@ public sealed partial class EventApi : IEventApi
             ReadValue(connection.UndoSettings, _undoSettings),
             ReadValue(connection.MailTemplates, _mailTemplates),
             ReadValue(connection.UpdateStatus, _updateStatus),
+            ReadChanges(connection.Feedback, _feedback),
+            ReadValue(connection.FeedbackRetention, _feedbackRetention),
             connection.EventTick.Select(_ => (Action)(() => { })),
         ];
 
@@ -104,9 +108,9 @@ public sealed partial class EventApi : IEventApi
 
     public IObservable<UpdateStatus> UpdateStatus => _updateStatus.AsObservable();
 
-    public IObservable<IChangeSet<FeedbackEntry, EntityId>> Feedback => throw new NotImplementedException();
+    public IObservable<IChangeSet<FeedbackEntry, EntityId>> Feedback => _feedback.Connect();
 
-    public IObservable<FeedbackRetention> FeedbackRetention => throw new NotImplementedException();
+    public IObservable<FeedbackRetention> FeedbackRetention => _feedbackRetention.AsObservable();
 
     private void ClearCollections()
     {
@@ -115,6 +119,7 @@ public sealed partial class EventApi : IEventApi
         _pendingOrders.Clear();
         _serverLog.Clear();
         _stockHistoryFoils.Clear();
+        _feedback.Clear();
     }
 
     /// <summary>

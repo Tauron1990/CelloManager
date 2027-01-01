@@ -45,6 +45,12 @@ public interface IEventApiConnection
     [SseEvent(SsEventNames.UpdateStatus)]
     IObservable<string> UpdateStatus { get; }
 
+    [SseEvent(SsEventNames.Feedback)]
+    IObservable<string> Feedback { get; }
+
+    [SseEvent(SsEventNames.FeedbackRetention)]
+    IObservable<string> FeedbackRetention { get; }
+
     [SseEvent(nameof(EventTick))]
     IObservable<string> EventTick { get; }
 }
