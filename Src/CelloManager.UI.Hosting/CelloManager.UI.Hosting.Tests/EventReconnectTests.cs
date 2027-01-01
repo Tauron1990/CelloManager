@@ -13,6 +13,7 @@ using CelloManager.UI.Hosting.Client.Core;
 using ColloManager_Services;
 using ColloManager.Services;
 using ColloManager.Services.Data;
+using ColloManager.Services.Logic.Databases;
 using ColloManager.Services.Logic.Feedback;
 using ColloManager.Services.Logic.Foil.Orders;
 using ColloManager.Services.Logic.Foil.SpoolManager;
@@ -226,6 +227,21 @@ public sealed class EventReconnectTests
     }
 
     [Fact]
+    public async Task DatabaseCare_ReachesLateSubscribersAndIsUpdatedAfterAReconnect()
+    {
+        using Fixture fixture = new();
+        fixture.Connection.Send(SsEventNames.DatabaseCare, new DatabaseCareStatus(new DatabaseUsage(100, 50), IsCompacting: true));
+        List<DatabaseCareStatus> received = [];
+        using IDisposable subscription = fixture.Api.DatabaseCare.Subscribe(received.Add);
+
+        await fixture.Interrupt(true);
+        fixture.Scheduler.AdvanceBy(TimeSpan.FromSeconds(1));
+        fixture.Connection.Send(SsEventNames.DatabaseCare, new DatabaseCareStatus(new DatabaseUsage(50, 0)));
+
+        Assert.Equal([new DatabaseCareStatus(new DatabaseUsage(100, 50), IsCompacting: true), new DatabaseCareStatus(new DatabaseUsage(50, 0))], received);
+    }
+
+    [Fact]
     public void MailTemplates_ReachEarlyAndLateSubscribers()
     {
         using Fixture fixture = new();
@@ -360,7 +376,7 @@ public sealed class EventReconnectTests
             SsEventNames.CurrentSpools, SsEventNames.KnownSpools, SsEventNames.SpoolAmount, SsEventNames.CompledPrice,
             SsEventNames.CanOrder, SsEventNames.Orders, SsEventNames.ServerLog, SsEventNames.OrderMailSettings, SsEventNames.OrderLevelSettings,
             SsEventNames.MailTemplates, SsEventNames.UpdateStatus, SsEventNames.StockHistoryFoils, SsEventNames.UndoSettings,
-            SsEventNames.Feedback, SsEventNames.FeedbackRetention, nameof(EventTick),
+            SsEventNames.Feedback, SsEventNames.FeedbackRetention, SsEventNames.DatabaseCare, nameof(EventTick),
         ];
 
         private readonly HashSet<DateTimeOffset> _failures = [];
@@ -404,6 +420,8 @@ public sealed class EventReconnectTests
         public IObservable<string> Feedback => Open(SsEventNames.Feedback);
 
         public IObservable<string> FeedbackRetention => Open(SsEventNames.FeedbackRetention);
+
+        public IObservable<string> DatabaseCare => Open(SsEventNames.DatabaseCare);
 
         public IObservable<string> EventTick => Open(nameof(EventTick));
 

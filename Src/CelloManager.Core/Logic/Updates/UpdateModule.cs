@@ -27,6 +27,7 @@ public static class UpdateModule
                                                   provider.GetRequiredService<IReleaseSource>(),
                                                   provider.GetRequiredService<IUpdateInstaller>(),
                                                   provider.GetRequiredService<IServerRestart>(),
+                                                  provider.GetRequiredService<BackgroundWork>(),
                                                   provider.GetRequiredService<TimeProvider>(),
                                                   provider.GetRequiredService<ILogger<UpdateManager>>(),
                                                   isEnabled))

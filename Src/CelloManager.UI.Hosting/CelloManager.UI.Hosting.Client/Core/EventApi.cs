@@ -7,6 +7,7 @@ using System.Text.Json;
 using System.Text.Json.Serialization.Metadata;
 using ColloManager.Services;
 using ColloManager.Services.Data;
+using ColloManager.Services.Logic.Databases;
 using ColloManager.Services.Logic.Feedback;
 using ColloManager.Services.Logic.Foil.Orders;
 using ColloManager.Services.Logic.Foil.SpoolManager;
@@ -111,6 +112,8 @@ public sealed partial class EventApi : IEventApi
     public IObservable<IChangeSet<FeedbackEntry, EntityId>> Feedback => _feedback.Connect();
 
     public IObservable<FeedbackRetention> FeedbackRetention => _feedbackRetention.AsObservable();
+
+    public IObservable<DatabaseCareStatus> DatabaseCare => throw new NotImplementedException();
 
     private void ClearCollections()
     {

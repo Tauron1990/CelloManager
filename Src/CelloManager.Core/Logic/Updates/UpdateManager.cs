@@ -13,6 +13,7 @@ namespace CelloManager.Core.Logic.Updates;
 /// <param name="source">Provides the releases.</param>
 /// <param name="installer">Installs a release.</param>
 /// <param name="restart">Restarts the server.</param>
+/// <param name="backgroundWork">Learns about a running installation.</param>
 /// <param name="timeProvider">Clock.</param>
 /// <param name="logger">Logger.</param>
 /// <param name="isEnabled">Whether this server may ask for releases and install them.</param>
@@ -23,6 +24,9 @@ public sealed class UpdateManager(
     IReleaseSource source,
     IUpdateInstaller installer,
     IServerRestart restart,
+#pragma warning disable CS9113
+    BackgroundWork backgroundWork,
+#pragma warning restore CS9113
     TimeProvider timeProvider,
     ILogger<UpdateManager> logger,
     bool isEnabled = true) : IUpdateManager

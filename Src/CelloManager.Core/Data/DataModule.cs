@@ -39,6 +39,7 @@ public static class DataModule
         services.AddSingleton<OptionsRepository>();
         services.AddSingleton<FeedbackRepository>();
         services.AddSingleton<RepositoryStart>();
+        services.AddSingleton<BackgroundWork>();
         services.AddKeyedSingleton<ErrorDispatcher>(BackEndExtensions.ServiceKey);
     }
 
