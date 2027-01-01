@@ -104,6 +104,34 @@ public sealed class JobApiTests : IAsyncDisposable
         => Assert.Equal(HttpStatusCode.Forbidden, await Send(method, path, json, "http://evil.example"));
 
     [Fact]
+    public async Task ClientCanChangeTheTypesOfFinishingAndSelectThem()
+    {
+        IJobManager client = CreateClient();
+        FinishingList list = new(["Arbeit B", "Ä & <b>"]);
+        Job job = CreateJob("4711");
+        job = job with { Parts = [job.Parts[0] with { Finishing = list }] };
+
+        Assert.Null(await client.SaveFinishing(list));
+        Assert.Equal(JobResult.Done(false), await client.Create(new SaveJobRequest(job, [])));
+        Assert.Equal("Ein Eintrag ist doppelt vorhanden.", (await client.SaveFinishing(new FinishingList(["a", "A"])))?.Message);
+        Assert.Equal(
+            JobResult.Invalid("Ein Eintrag ist doppelt vorhanden."),
+            await client.Update(new SaveJobRequest(job with { Version = EntityId.CreateNew(), Parts = [job.Parts[0] with { Finishing = new FinishingList(["a", "a"]) }] }, [job.Version])));
+        await client.CompletePart(job.Id, job.Parts[0].Id);
+
+        Assert.Equal(list.Entries, Assert.Single(Assert.Single((await client.GetCompleted(50)).Jobs).Parts).Finishing.Entries);
+    }
+
+    [Theory]
+    [InlineData("PUT", "finishing", "{}")]
+    [InlineData("PUT", "finishing", """{"entries":null}""")]
+    [InlineData("PUT", "finishing", """{"entries":["Arbeit A",null]}""")]
+    [InlineData("PUT", "finishing", """{"entries":"Arbeit A"}""")]
+    [InlineData("POST", "create", $$$"""{"job":{"id":"{{{Id}}}","version":"{{{Id}}}","name":"x","dueDate":"2027-01-08","urgency":"Rush","parts":[{"id":"{{{Id}}}","label":null,"foilName":"50","foilCategory":"Matt","sides":1,"width":70,"length":100,"sheets":1,"finishing":{"entries":[null]}}]},"basedOn":[]}""")]
+    public async Task IncompleteFinishing_IsRejected(string method, string path, string json)
+        => Assert.Equal(HttpStatusCode.BadRequest, await Send(method, path, json));
+
+    [Fact]
     public async Task ChangesArriveInEveryBrowser()
     {
         IJobManager client = CreateClient();
@@ -121,6 +149,9 @@ public sealed class JobApiTests : IAsyncDisposable
 
         await client.SaveRetention(new JobRetention(7));
         Assert.Equal(new JobRetention(7), await ReadEvent<JobRetention>(reader, SsEventNames.JobRetention));
+
+        await client.SaveFinishing(new FinishingList(["Arbeit A"]));
+        Assert.Equal(["Arbeit A"], (await ReadEvent<FinishingList>(reader, SsEventNames.JobFinishing)).Entries);
     }
 
     public async ValueTask DisposeAsync()

@@ -57,6 +57,9 @@ public interface IEventApiConnection
     [SseEvent(SsEventNames.JobRetention)]
     IObservable<string> JobRetention { get; }
 
+    [SseEvent(SsEventNames.JobFinishing)]
+    IObservable<string> JobFinishing { get; }
+
     [SseEvent(SsEventNames.DatabaseCare)]
     IObservable<string> DatabaseCare { get; }
 

@@ -127,6 +127,8 @@ public sealed partial class EventApi : IEventApi
 
     public IObservable<JobRetention> JobRetention => _jobRetention.AsObservable();
 
+    public IObservable<FinishingList> JobFinishing => throw new NotImplementedException();
+
     public IObservable<DatabaseCareStatus> DatabaseCare => _databaseCare.AsObservable();
 
     public IObservable<HttpsStatus> HttpsStatus => _httpsStatus.AsObservable();

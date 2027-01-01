@@ -12,6 +12,9 @@ public interface IJobManager
     /// <summary>The current retention time, or the default one while nothing valid is stored.</summary>
     IObservable<JobRetention> Retention { get; }
 
+    /// <summary>The types of finishing that can be selected for a part; empty while nothing valid is stored.</summary>
+    IObservable<FinishingList> Finishing { get; }
+
     /// <summary>Stores a new job. Repeating a request changes nothing; see <see cref="SaveJobRequest" />.</summary>
     Task<JobResult> Create(SaveJobRequest request);
 
@@ -32,6 +35,9 @@ public interface IJobManager
 
     /// <summary>Returns the reason if the value is invalid.</summary>
     Task<ErrorMessage?> SaveRetention(JobRetention retention);
+
+    /// <summary>Replaces the types of finishing. Parts that are already stored keep their texts. Returns the reason if the list is invalid.</summary>
+    Task<ErrorMessage?> SaveFinishing(FinishingList list);
 
     /// <summary>Counts the jobs that would expire with the given retention time, but not with the stored one.</summary>
     Task<int> CountExpiring(JobRetention retention);

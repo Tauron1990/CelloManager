@@ -49,6 +49,9 @@ public interface IEventApi
 
     IObservable<JobRetention> JobRetention { get; }
 
+    /// <summary>The types of finishing that can be selected for a part; the last list stays during an interruption.</summary>
+    IObservable<FinishingList> JobFinishing { get; }
+
     IObservable<DatabaseCareStatus> DatabaseCare { get; }
 
     IObservable<HttpsStatus> HttpsStatus { get; }

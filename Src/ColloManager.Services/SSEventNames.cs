@@ -36,6 +36,8 @@ public static class SsEventNames
 
     public const string JobRetention = "JobRetention";
 
+    public const string JobFinishing = "JobFinishing";
+
     public const string DatabaseCare = "DatabaseCare";
 
     public const string HttpsStatus = "HttpsStatus";

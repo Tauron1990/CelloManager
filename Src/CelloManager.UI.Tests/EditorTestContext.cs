@@ -36,6 +36,9 @@ public abstract class EditorTestContext : BunitContext
 
     private readonly CultureInfo _previousCulture = CultureInfo.CurrentCulture;
 
+    // Rendering a table with a hundred rows can take longer than the default of one second while other tests run.
+    static EditorTestContext() => DefaultWaitTimeout = Timeout;
+
     protected EditorTestContext()
     {
         CultureInfo.CurrentCulture = CultureInfo.GetCultureInfo("de-DE");

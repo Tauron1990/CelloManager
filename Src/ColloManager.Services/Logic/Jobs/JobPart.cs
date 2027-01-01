@@ -23,6 +23,9 @@ public sealed record JobPart(
     [property: JsonRequired] int Sheets,
     DateTimeOffset? Completed = null) : IHasId
 {
+    /// <summary>The selected types of finishing. The texts stay as they are when the options change.</summary>
+    public FinishingList Finishing { get; init; } = FinishingList.Empty;
+
     [JsonIgnore]
     public bool IsOpen => Completed is null;
 

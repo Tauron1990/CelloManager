@@ -7,11 +7,20 @@ using Microsoft.Extensions.Logging;
 namespace CelloManager.Core.Logic.Jobs;
 
 /// <summary>Checks the input. Numbers, names, customers and labels are never logged.</summary>
-public sealed class JobManager(SpoolRepository repository, JobRetentionStore retentionStore, TimeProvider timeProvider, ILogger<JobManager> logger) : IJobManager
+#pragma warning disable CS9113
+public sealed class JobManager(
+    SpoolRepository repository,
+    JobRetentionStore retentionStore,
+    JobFinishingStore finishingStore,
+    TimeProvider timeProvider,
+    ILogger<JobManager> logger) : IJobManager
+#pragma warning restore CS9113
 {
     public IObservable<JobList> Jobs => repository.Jobs.Jobs;
 
     public IObservable<JobRetention> Retention => retentionStore.Retention;
+
+    public IObservable<FinishingList> Finishing => throw new NotImplementedException();
 
     public Task<JobResult> Create(SaveJobRequest request) => Save(request, repository.Jobs.Create);
 
@@ -55,6 +64,8 @@ public sealed class JobManager(SpoolRepository repository, JobRetentionStore ret
         await retentionStore.Save(retention).ConfigureAwait(false);
         return null;
     }
+
+    public Task<ErrorMessage?> SaveFinishing(FinishingList list) => throw new NotImplementedException();
 
     public async Task<int> CountExpiring(JobRetention retention)
     {
