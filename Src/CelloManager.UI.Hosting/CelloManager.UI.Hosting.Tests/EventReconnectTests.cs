@@ -16,6 +16,7 @@ using ColloManager.Services.Data;
 using ColloManager.Services.Logic.Foil.Orders;
 using ColloManager.Services.Logic.Foil.SpoolManager;
 using ColloManager.Services.Logic.Logging;
+using ColloManager.Services.Logic.Mails;
 using ColloManager.Services.Serialization;
 using DynamicData;
 using Microsoft.Extensions.Logging.Abstractions;
@@ -199,6 +200,23 @@ public sealed class EventReconnectTests
     }
 
     [Fact]
+    public void MailTemplates_ReachEarlyAndLateSubscribers()
+    {
+        using Fixture fixture = new();
+        MailTemplate template = new(EntityId.CreateNew(), "Büro", "", "Betreff", [], [], "", "Text");
+        List<MailTemplateList> early = [];
+        List<MailTemplateList> late = [];
+        using IDisposable earlySubscription = fixture.Api.MailTemplates.Subscribe(early.Add);
+
+        fixture.Connection.Send(SsEventNames.MailTemplates, new MailTemplateList([], false));
+        fixture.Connection.Send(SsEventNames.MailTemplates, new MailTemplateList([template], true));
+        using IDisposable lateSubscription = fixture.Api.MailTemplates.Subscribe(late.Add);
+
+        Assert.Equal([false, true], early.Select(templates => templates.IsReadable));
+        Assert.Equal(template, Assert.Single(Assert.Single(late).Templates));
+    }
+
+    [Fact]
     public async Task InterruptedConnection_IsReportedAsWarning()
     {
         using Fixture fixture = new();
@@ -315,7 +333,7 @@ public sealed class EventReconnectTests
         [
             SsEventNames.CurrentSpools, SsEventNames.KnownSpools, SsEventNames.SpoolAmount, SsEventNames.CompledPrice,
             SsEventNames.CanOrder, SsEventNames.Orders, SsEventNames.ServerLog, SsEventNames.OrderMailSettings, SsEventNames.OrderLevelSettings,
-            SsEventNames.UpdateStatus, nameof(EventTick),
+            SsEventNames.MailTemplates, SsEventNames.UpdateStatus, nameof(EventTick),
         ];
 
         private readonly HashSet<DateTimeOffset> _failures = [];
@@ -347,6 +365,8 @@ public sealed class EventReconnectTests
         public IObservable<string> OrderMailSettings => Open(SsEventNames.OrderMailSettings);
 
         public IObservable<string> OrderLevelSettings => Open(SsEventNames.OrderLevelSettings);
+
+        public IObservable<string> MailTemplates => Open(SsEventNames.MailTemplates);
 
         public IObservable<string> UpdateStatus => Open(SsEventNames.UpdateStatus);
 

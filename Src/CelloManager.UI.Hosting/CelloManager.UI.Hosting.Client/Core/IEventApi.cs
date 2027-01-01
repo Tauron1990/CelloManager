@@ -1,6 +1,7 @@
 ﻿using ColloManager.Services.Data;
 using ColloManager.Services.Logic.Foil.Orders;
 using ColloManager.Services.Logic.Logging;
+using ColloManager.Services.Logic.Mails;
 using ColloManager.Services.Logic.Updates;
 using DynamicData;
 
@@ -25,6 +26,8 @@ public interface IEventApi
     IObservable<OrderMailSettings> OrderMailSettings { get; }
 
     IObservable<OrderLevelSettings> OrderLevelSettings { get; }
+
+    IObservable<MailTemplateList> MailTemplates { get; }
 
     IObservable<UpdateStatus> UpdateStatus { get; }
 }

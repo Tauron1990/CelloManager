@@ -10,6 +10,7 @@ using ColloManager.Services.Data;
 using ColloManager.Services.Logic.Foil.Orders;
 using ColloManager.Services.Logic.Foil.SpoolManager;
 using ColloManager.Services.Logic.Logging;
+using ColloManager.Services.Logic.Mails;
 using ColloManager.Services.Logic.Updates;
 using DynamicData;
 using Microsoft.Extensions.Options;
@@ -86,6 +87,8 @@ public sealed partial class EventApi : IEventApi
     public IObservable<OrderMailSettings> OrderMailSettings => _orderMailSettings.AsObservable();
 
     public IObservable<OrderLevelSettings> OrderLevelSettings => _orderLevelSettings.AsObservable();
+
+    public IObservable<MailTemplateList> MailTemplates => throw new NotImplementedException();
 
     public IObservable<UpdateStatus> UpdateStatus => _updateStatus.AsObservable();
 
