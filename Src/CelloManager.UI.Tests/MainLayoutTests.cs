@@ -52,6 +52,18 @@ public sealed class MainLayoutTests : BunitContext
     }
 
     [Fact]
+    public void FrameGrowsWithLongContentInsteadOfEndingAtTheWindowHeight()
+    {
+        IRenderedComponent<MainLayout> layout = Render<MainLayout>();
+
+        // FillHeight would fix the frame to the free height, so that long content runs past its end.
+        AngleSharp.Dom.IElement paper = layout.Find("main .flare-paper");
+        Assert.DoesNotContain("flare-fill", paper.ClassList);
+        Assert.Contains("flex:10auto", (paper.GetAttribute("style") ?? "").Replace(" ", ""), StringComparison.Ordinal);
+        Assert.DoesNotContain("flare-fill", paper.ParentElement!.ClassList);
+    }
+
+    [Fact]
     public void TitleAreaShowsApplicationPageAndTotalInThisOrder()
     {
         _prices.Total.OnNext(20);
