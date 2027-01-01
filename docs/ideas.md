@@ -29,8 +29,8 @@ When an idea is removed, renumber the list. Remove it from the "needs" of other 
 1. Job planning (large, group of 6 steps): plan the jobs for applying the film, which are on paper today. The user
    decided:
    - A job has a number or name, a customer, a delivery date and an urgency, shown like the colored sleeves of the paper
-     slips and as a word: white is normal, yellow is quick and red is urgent. Assumed, not confirmed: date and urgency
-     apply to the whole job.
+     slips and as a word: white is normal, yellow is quick and red is urgent. Date and urgency apply to the
+     whole job.
    - A job has one or more parts, for example a cover and an insert. Each part has its own foil, one or two laminated
      sides, sheet format, number of sheets and finishing. Parts, not jobs, are put in order and completed; a job is
      completed when all its parts are.
