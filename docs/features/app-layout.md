@@ -25,7 +25,7 @@ Das Dashboard zeigt eine Karte mit der Anzahl der Folien und ihrem Gesamtwert. �
 
 ### Rahmen
 
-- **R1:** Die Kopfzeile zeigt links „Cello Manager“, den Titel der Seite und den [Gesamtwert](foil-prices.md), rechts „By Dr. Pixel“.
+- **R1:** Die Kopfzeile zeigt links „Cello Manager“, den Titel der Seite und den [Gesamtwert](foil-prices.md), rechts „By Dr. Pixel“. In Fenstern unter 720 Pixel Breite stehen dort nur der Titel der Seite und darunter der Gesamtwert.
 - **R2:** Beim Öffnen ist das Menü offen. In schmalen Fenstern liegt es über dem Inhalt.
 - **R3:** „Optionen“ ist der letzte Menüpunkt und gehört zu keiner Gruppe.
 - **R4:** Tabs stehen immer zentriert.

@@ -16,6 +16,7 @@ Die Änderungen bis Version 1.7 stehen in den [GitHub-Releases](https://github.c
 ### Behoben
 
 - Der Rahmen um den Inhalt umschließt jetzt auch lange Seiten vollständig. Bisher endete er mitten im Inhalt.
+- In schmalen Fenstern, zum Beispiel auf dem Smartphone, ist der Gesamtwert in der Kopfzeile nicht mehr abgeschnitten. Er steht dort unter dem Titel der Seite; „Cello Manager“ und „By Dr. Pixel“ entfallen.
 
 ## [3.1.0] - 2026-12-31
 
