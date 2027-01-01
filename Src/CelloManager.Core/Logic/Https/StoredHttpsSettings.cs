@@ -11,5 +11,8 @@ public sealed record StoredHttpsSettings(
     string? Password = null,
     bool AllowHttp = true)
 {
-    public HttpsSettings WithoutPassword() => throw new NotImplementedException();
+    public HttpsSettings WithoutPassword() => new(IsEnabled, Port, CertificateFile, KeyFile, !string.IsNullOrEmpty(Password), AllowHttp);
+
+    /// <summary>The generated text would contain the password.</summary>
+    public override string ToString() => WithoutPassword().ToString();
 }

@@ -1,0 +1,32 @@
+@inherits ReactiveComponentBase<HttpsViewModel>
+
+@if(ViewModel is not null)
+{
+    <FlareStack>
+        <FlareRadioGroup TValue="bool" Label="Zertifikat" @bind-Value="ViewModel.IsOwnFile">
+            <FlareRadio Value="false" Label="Von CelloManager erstellen"/>
+            <FlareRadio Value="true" Label="Eigene Datei"/>
+        </FlareRadioGroup>
+        @if(ViewModel.IsOwnFile)
+        {
+            <FlareTextField Label="Zertifikatsdatei auf dem Server-PC" Required Immediate @bind-Value="ViewModel.CertificateFile"
+                            ErrorText="@ViewModel.CertificateFileError" HelperText="PFX-, P12- oder PEM-Datei mit vollständigem Pfad"/>
+            <FlareTextField Label="Schlüsseldatei" Immediate @bind-Value="ViewModel.KeyFile"
+                            ErrorText="@ViewModel.KeyFileError" HelperText="Nur für eine PEM-Datei ohne privaten Schlüssel"/>
+            <FlareTextField Label="Passwort" Type="password" Autocomplete="new-password" Immediate @bind-Value="ViewModel.Password"
+                            ErrorText="@ViewModel.PasswordError" HelperText="@ViewModel.PasswordHint"/>
+        }
+        <FlareNumericField TValue="int?" Label="Port" Required Immediate @bind-Value="ViewModel.Port" ErrorText="@ViewModel.PortError"/>
+        <FlareStack Row Wrap>
+            <CommandHelper Command="@ViewModel.SubmitCommand" Context="cParam">
+                <FlareButton Variant="ButtonVariant.Filled" OnClick="cParam.OnExecute" Disabled="cParam.IsDisabled">@ViewModel.SubmitText</FlareButton>
+            </CommandHelper>
+            @if(ViewModel.IsEditing)
+            {
+                <CommandHelper Command="@ViewModel.CancelEditCommand" Context="cParam">
+                    <FlareButton Variant="ButtonVariant.Text" OnClick="cParam.OnExecute" Disabled="cParam.IsDisabled">Abbrechen</FlareButton>
+                </CommandHelper>
+            }
+        </FlareStack>
+    </FlareStack>
+}

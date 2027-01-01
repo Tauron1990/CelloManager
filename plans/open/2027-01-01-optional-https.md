@@ -138,7 +138,7 @@ Decisions:
 
 ## Steps
 
-### [ ] Step 1: Complete the contracts
+### [x] Step 1: Complete the contracts
 
 - **Files:** `Services/SerializerContext.cs`, `Services/Logic/Https/HttpsInput.cs`, `Services/Logic/Https/HttpsGuide.cs` (modify)
 - **Change:**
@@ -148,7 +148,7 @@ Decisions:
 - **Run:** `dotnet test --project Src/ColloManager.Services.Tests`
 - **Expected:** 272 passed
 
-### [ ] Step 2: Certificates and keys
+### [x] Step 2: Certificates and keys
 
 - **Files:** in `Core/Logic/Https/` `PrivateNetworks.cs`, `HttpsException.cs` (create); `CertificateAuthority.cs`, `TlsKeyStore.cs` (modify)
 - **Read first:** `HttpsField`, `CertificateExtensions`; `CertificateAuthorityTests.cs`, `HttpsSecretsTests.cs`
@@ -218,7 +218,7 @@ Decisions:
 - **Run:** `dotnet test --project Src/CelloManager.Core.Tests`
 - **Expected:** 69 failed, 8 skipped. `CertificateAuthorityTests` and Secrets `KeyForWindows...` pass.
 
-### [ ] Step 3: Settings, files and own certificates
+### [x] Step 3: Settings, files and own certificates
 
 - **Files:** in `Core/Logic/Https/` `ServerCertificate.cs` (create); `StoredHttpsSettings.cs`, `HttpsFiles.cs`, `HttpsStart.cs`, `TlsCertificate.cs` (modify)
 - **Read first:** `HttpsSettings`, `HttpsException`, `CelloManager.Core.Logic.Updates.FileRetry`; `OwnCertificateTests.cs`, `HttpsSettingsTests.cs`
@@ -278,7 +278,7 @@ Decisions:
 - **Run:** `dotnet test --project Src/CelloManager.Core.Tests`
 - **Expected:** 61 failed, 8 skipped. Settings `InvalidConfiguration...` passes as well. The remaining ones need `HttpsServer`, and `DatabaseCompactionTests.OtherBackgroundWorkIsNamedAsTheReason` its text from step 4.
 
-### [ ] Step 4: The running state
+### [x] Step 4: The running state
 
 - **Files:** in `Core/Logic/Https/` `LoadedCertificate.cs`, `CertificateLoader.cs` (create), `HttpAccess.cs`, `HttpsServer.cs`, `HttpsManager.cs` (modify); `Core/Logic/Databases/DatabaseCareManager.cs` (modify)
 - **Read first:** `HttpsStatus`, `HttpsEnvironment`, `BackgroundWork`, `IServerRestart`, `FeedbackManager` in `Core/Logic/Feedback`; `GeneratedCertificateTests.cs`, `HttpsSettingsTests.cs`, `HttpsFixture.cs`
@@ -330,7 +330,7 @@ Decisions:
 - **Run:** `dotnet test --project Src/CelloManager.Core.Tests`
 - **Expected:** 730 passed, 8 skipped
 
-### [ ] Step 5: Offer HTTPS
+### [x] Step 5: Offer HTTPS
 
 - **Files:** in `Core/Logic/Https/` `HttpsModule.cs`, `HttpsService.cs` (create); in `Host/Services/` `HttpsListenerFactory.cs` (create), `HttpsEndpoint.cs`, `TrustedHosts.cs`, `CrossSiteProtectionMiddleware.cs` (modify); `Host/Program.cs` (modify)
 - **Read first:** `Program.cs`; `HttpsConnectionTests.cs`, `HttpsHost.cs`
@@ -398,7 +398,7 @@ Decisions:
 - **Run:** `dotnet test --project Src/CelloManager.UI.Hosting/CelloManager.UI.Hosting.Tests`
 - **Expected:** 35 failed: the tests of Access except the two guards, `HttpsManagerApiTests` except its guard, three of `EventReconnectTests`, and of Connection `ClosingHttp...`, `LiveEvents...` and `TurnedOn...`. All others pass.
 
-### [ ] Step 6: Endpoints, closed HTTP and the notice page
+### [x] Step 6: Endpoints, closed HTTP and the notice page
 
 - **Files:** in `Host/Services/` `HttpsManagerApi.cs`, `HttpAccessMiddleware.cs`, `HttpsNoticePage.cs` (create); `Host/Program.cs` (modify)
 - **Read first:** `DatabaseCareManagerApi.cs` in `Host/Services`, `IHttpsManagerApi`, `HttpsGuide`; `HttpAccessTests.cs`, `HttpsManagerApiTests.cs`
@@ -433,7 +433,7 @@ Decisions:
 - **Run:** `dotnet test --project Src/CelloManager.UI.Hosting/CelloManager.UI.Hosting.Tests`
 - **Expected:** 7 failed, which step 7 repairs: three of `EventReconnectTests`, Api `ClientPassesTheOutcomeOn`, Connection `ClosingHttp...` and both cases of `LiveEvents...`
 
-### [ ] Step 7: Live state and client
+### [x] Step 7: Live state and client
 
 - **Files:** `Host/Services/EventsApiHelper.cs`; in `Client/Core/` `IEventApiConnection.cs`, `EventApi.cs`, `HttpsManagerApi.cs`, `ClientCoreConfig.cs` (modify)
 - **Change:** the stream `SsEventNames.HttpsStatus` from `HttpsServer.Status` on the server; in the client everything as for `DatabaseCare`, including a `ReplaySubject` of size 1. `HttpsManagerApi`: a successful request is `HttpsResult.Done`; for an `ApiException` with 403 or 422 it returns the result in the body, and `HttpsResult.Rejected(error.Message)` if that is unreadable or claims success; other exceptions pass on. `ClientCoreConfig`: `IHttpsManagerApi` with `api/https-manager` and `IHttpsManager` as scoped.
@@ -441,7 +441,7 @@ Decisions:
 - **Run:** `dotnet test --project Src/CelloManager.UI.Hosting/CelloManager.UI.Hosting.Tests`
 - **Expected:** 456 passed
 
-### [ ] Step 8: Tab and notice
+### [x] Step 8: Tab and notice
 
 - **Files:** in `UI/ViewModels/Https/` `HttpsTexts.cs`, `HttpsNoticeViewModel.cs`, `HttpsQuestion.cs`, `HttpsViewModel.cs`; in `UI/Components/Https/` `HttpsNotice.razor`, `HttpsPanel.razor`, `HttpsForm.razor`, `HttpsSetup.razor` (create); `UI/CelloManagerUI.cs`, `UI/_Imports.razor`, `UI/Layout/MainLayout.razor`, `UI/Pages/Options.razor`, `UI/ViewModels/OptionsViewModel.cs` (modify)
 - **Read first:** `.claude/skills/flare-blazor/SKILL.md`; `UpdateNotice.razor`, `FeedbackRetentionPanel.razor` and their view models; `HttpsPanelTests.cs`
@@ -544,13 +544,13 @@ Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
 
 ## Completion checklist
 
-- [ ] Contracts: `HttpsContractTests` (step 1)
-- [ ] R6, R7: `CertificateAuthorityTests` (step 2)
-- [ ] R8 to R10, R12 to R16, R19 to R26 and the failure cases on the server: Core tests (steps 2 to 4)
-- [ ] R1 to R5, R22, R28: `HttpsConnectionTests` (steps 5 to 7)
-- [ ] R11, R17 to R19, R26: `HttpAccessTests`, `HttpsManagerApiTests` (steps 6 and 7)
-- [ ] Live state: `EventReconnectTests` (step 7)
-- [ ] User interface of R9 to R11, R13, R15, R16, R20, R21, R23, R26 and app-layout R13: UI tests (step 8)
+- [x] Contracts: `HttpsContractTests` (step 1)
+- [x] R6, R7: `CertificateAuthorityTests` (step 2)
+- [x] R8 to R10, R12 to R16, R19 to R26 and the failure cases on the server: Core tests (steps 2 to 4)
+- [x] R1 to R5, R22, R28: `HttpsConnectionTests` (steps 5 to 7)
+- [x] R11, R17 to R19, R26: `HttpAccessTests`, `HttpsManagerApiTests` (steps 6 and 7)
+- [x] Live state: `EventReconnectTests` (step 7)
+- [x] User interface of R9 to R11, R13, R15, R16, R20, R21, R23, R26 and app-layout R13: UI tests (step 8)
 - [ ] R27 and the other documents (step 9), status left to the reviewer
-- [ ] No stub left, no `RZ10012` (step 9)
-- [ ] UI checks reported as open
+- [x] No stub left, no `RZ10012` (step 9)
+- [x] UI checks reported as open

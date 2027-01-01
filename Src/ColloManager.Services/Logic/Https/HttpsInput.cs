@@ -6,4 +6,8 @@ namespace ColloManager.Services.Logic.Https;
 /// <param name="KeyFile">Path of the key file of a PEM certificate, or null.</param>
 /// <param name="Password">New password, or null.</param>
 /// <param name="KeepPassword">Whether the stored password stays; <paramref name="Password" /> is ignored then.</param>
-public sealed record HttpsInput(int Port, string? CertificateFile = null, string? KeyFile = null, string? Password = null, bool KeepPassword = false);
+public sealed record HttpsInput(int Port, string? CertificateFile = null, string? KeyFile = null, string? Password = null, bool KeepPassword = false)
+{
+    /// <summary>The generated text would contain the password.</summary>
+    public override string ToString() => $"{nameof(HttpsInput)} {{ {nameof(Port)} = {Port}, {nameof(CertificateFile)} = {CertificateFile} }}";
+}

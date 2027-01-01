@@ -49,12 +49,13 @@ Das Dashboard zeigt eine Karte mit der Anzahl der Folien und ihrem Gesamtwert. �
   | Allgemein | `options/general` | „Über CelloManager“: Lizenz, Gewährleistungsausschluss und Link zum Quellcode |
   | Cello Manager | `options/cellomanager` | [Bestellstufen](orders.md#bestellstufen), [Zeit für Rücknahmen](stock-history.md#zeit-für-rücknahmen-einstellen), [Bestell-E-Mail](order-mail.md), [Frist für Rückmeldungen](feedback.md#aufbewahrung) |
   | Theme | `options/theme` | [Theme-Auswahl](theme-selection.md) |
+  | HTTPS | `options/https` | [Verschlüsselter Zugriff](https.md) |
   | Aktualisierung | `options/update` | [Automatische Aktualisierung](auto-update.md) |
   | Meldungen | `options/messages` | [Meldungen](message-log.md) |
 
 - **R11:** Ohne Angabe oder mit unbekanntem Namen öffnet sich „Allgemein“. Groß- und Kleinschreibung ist unerheblich.
 - **R12:** Ein Tabwechsel passt die Adresse an, ohne einen Eintrag im Browserverlauf anzulegen. Ungespeicherte Eingaben in den anderen Tabs bleiben erhalten.
-- **R13 (approved):** Vor „Aktualisierung“ steht der Tab „HTTPS“ (`options/https`); siehe [Verschlüsselter Zugriff](https.md).
+- **R13:** Vor „Aktualisierung“ steht der Tab „HTTPS“ (`options/https`); siehe [Verschlüsselter Zugriff](https.md).
 
 ## Fehler- und Grenzfälle
 
@@ -67,7 +68,7 @@ Das Dashboard zeigt eine Karte mit der Anzahl der Folien und ihrem Gesamtwert. �
 
 ## Abgrenzung
 
-Keine Anmeldung und keine Benutzerrollen, keine Übersetzungen, kein anpassbares Dashboard und keine Verläufe oder Diagramme. Als App installieren lässt sich die Anwendung nur am Server-PC über `localhost`, weil Browser dafür sonst HTTPS verlangen.
+Keine Anmeldung und keine Benutzerrollen, keine Übersetzungen, kein anpassbares Dashboard und keine Verläufe oder Diagramme. Als App installieren lässt sich die Anwendung am Server-PC über `localhost`, an anderen PCs nur mit [HTTPS](https.md) und einem Zertifikat, dem der PC vertraut.
 
 ## Offene Fragen
 

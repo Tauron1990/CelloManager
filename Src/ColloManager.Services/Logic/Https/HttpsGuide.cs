@@ -26,5 +26,5 @@ public static class HttpsGuide
     public const string OtherSystems = "Linux und Android beschreibt die Datei LIESMICH.txt von CelloManager.";
 
     /// <summary>Groups the digits of a fingerprint in pairs, for example 3A:91:C4.</summary>
-    public static string FormatFingerprint(string digits) => throw new NotImplementedException();
+    public static string FormatFingerprint(string digits) => string.Join(':', digits.Chunk(2).Select(pair => new string(pair)));
 }

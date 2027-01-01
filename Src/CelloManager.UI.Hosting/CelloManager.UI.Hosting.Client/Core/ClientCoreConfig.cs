@@ -9,6 +9,7 @@ using ColloManager.Services.Logic.Foil.Orders;
 using ColloManager.Services.Logic.Foil.SpoolManager;
 using ColloManager.Services.Logic.Foil.SpoolPriceManager;
 using ColloManager.Services.Logic.Foil.StockHistory;
+using ColloManager.Services.Logic.Https;
 using ColloManager.Services.Logic.Logging;
 using ColloManager.Services.Logic.Mails;
 using ColloManager.Services.Logic.Updates;
@@ -39,6 +40,7 @@ public static class ClientCoreConfig
         collection.AddTransient(GetRestService<IUpdateManagerApi>(baseUri, "api/update-manager"));
         collection.AddTransient(GetRestService<IFeedbackManagerApi>(baseUri, "api/feedback-manager"));
         collection.AddTransient(GetRestService<IDatabaseCareManagerApi>(baseUri, "api/database-care-manager"));
+        collection.AddTransient(GetRestService<IHttpsManagerApi>(baseUri, "api/https-manager"));
 
         collection.AddSingleton<ErrorDispatcher>();
         collection.AddSingleton<IEventApi, EventApi>();
@@ -55,6 +57,7 @@ public static class ClientCoreConfig
         collection.AddScoped<IUpdateManager, UpdateManagerApi>();
         collection.AddScoped<IFeedbackManager, FeedbackManagerApi>();
         collection.AddScoped<IDatabaseCareManager, DatabaseCareManagerApi>();
+        collection.AddScoped<IHttpsManager, HttpsManagerApi>();
     }
 
     private static Func<IServiceProvider, TService> GetRestService<[DynamicallyAccessedMembers(

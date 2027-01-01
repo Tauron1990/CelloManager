@@ -40,6 +40,7 @@ public sealed partial class EventApi : IEventApi
     private readonly ReplaySubject<UpdateStatus> _updateStatus = new(1);
     private readonly ReplaySubject<FeedbackRetention> _feedbackRetention = new(1);
     private readonly ReplaySubject<DatabaseCareStatus> _databaseCare = new(1);
+    private readonly ReplaySubject<HttpsStatus> _httpsStatus = new(1);
     private readonly JsonSerializerOptions _json;
     private readonly IScheduler _scheduler;
     private int _failedAttempts;
@@ -77,6 +78,7 @@ public sealed partial class EventApi : IEventApi
             ReadChanges(connection.Feedback, _feedback),
             ReadValue(connection.FeedbackRetention, _feedbackRetention),
             ReadValue(connection.DatabaseCare, _databaseCare),
+            ReadValue(connection.HttpsStatus, _httpsStatus),
             connection.EventTick.Select(_ => (Action)(() => { })),
         ];
 
@@ -118,7 +120,7 @@ public sealed partial class EventApi : IEventApi
 
     public IObservable<DatabaseCareStatus> DatabaseCare => _databaseCare.AsObservable();
 
-    public IObservable<HttpsStatus> HttpsStatus => throw new NotImplementedException();
+    public IObservable<HttpsStatus> HttpsStatus => _httpsStatus.AsObservable();
 
     private void ClearCollections()
     {

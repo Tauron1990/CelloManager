@@ -5,6 +5,7 @@ using System.Text.Json;
 using System.Threading.Channels;
 using CelloManager.Core.Data;
 using CelloManager.Core.Logic.Feedback;
+using CelloManager.Core.Logic.Https;
 using ColloManager.Services;
 using ColloManager.Services.Logic.Databases;
 using ColloManager.Services.Logic.Foil.Orders;
@@ -35,6 +36,7 @@ public sealed class EventsApiHelper(
     FeedbackRepository feedbackRepository,
     FeedbackRetentionStore feedbackRetentionStore,
     IDatabaseCareManager databaseCareManager,
+    HttpsServer httpsServer,
     IHostApplicationLifetime lifetime)
 {
     private readonly JsonSerializerOptions _options = jsonOptions.Value.SerializerOptions;
@@ -111,6 +113,7 @@ public sealed class EventsApiHelper(
             SerializeC(updateManager.Status, SsEventNames.UpdateStatus),
             SerializeChangeSet(feedbackRepository.Entries, SsEventNames.Feedback),
             SerializeC(feedbackRetentionStore.Retention, SsEventNames.FeedbackRetention),
-            SerializeC(databaseCareManager.Status, SsEventNames.DatabaseCare));
+            SerializeC(databaseCareManager.Status, SsEventNames.DatabaseCare),
+            SerializeC(httpsServer.Status, SsEventNames.HttpsStatus));
     }
 }
