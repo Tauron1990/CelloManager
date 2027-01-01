@@ -1,56 +1,50 @@
-<FlareAccordion>
-    <FlareAccordionPanel Header="Platzhalter und Beispiele">
-        <FlareStack>
-            <div style="overflow-x: auto">
-                <FlareTable TItem="object">
-                    <ChildContent>
-                        <thead>
-                        <tr>
-                            <th>Platzhalter</th>
-                            <th>Inhalt</th>
-                            <th>Erlaubt in</th>
-                        </tr>
-                        </thead>
-                        <tbody>
-                        <tr>
-                            <td>datum</td>
-                            <td>heutiges Datum als TT.MM.JJJJ</td>
-                            <td>Betreff, Zeile je Position, Text</td>
-                        </tr>
-                        <tr>
-                            <td>allgemeine Felder</td>
-                            <td>Wert des Feldes</td>
-                            <td>Betreff, Zeile je Position, Text</td>
-                        </tr>
-                        <tr>
-                            <td>Felder je Position</td>
-                            <td>Wert in dieser Position</td>
-                            <td>Zeile je Position</td>
-                        </tr>
-                        <tr>
-                            <td>positionen</td>
-                            <td>die Zeilen aller Positionen untereinander</td>
-                            <td>Text</td>
-                        </tr>
-                        <tr>
-                            <td>positionsliste</td>
-                            <td>Liste der Positionen für eigene Schleifen; jede enthält ihre Felder</td>
-                            <td>Text</td>
-                        </tr>
-                        </tbody>
-                    </ChildContent>
-                </FlareTable>
-            </div>
-            <FlareText>Alle Werte sind Texte. Beispiele:</FlareText>
-            <FlareText Mono>@YesNoExample</FlareText>
-            <FlareText Mono>@OptionalExample</FlareText>
-            <FlareText Mono>@LoopExample</FlareText>
-        </FlareStack>
-    </FlareAccordionPanel>
-</FlareAccordion>
+@* Explains the placeholders that one text of the template can use. *@
+<FlareStack>
+    <FlareText>
+        Ein Platzhalter wird in der E-Mail durch seinen Wert ersetzt. Der Name muss genau so geschrieben sein wie hier, in doppelten geschweiften Klammern.
+    </FlareText>
+    @if(Help.Note is not null)
+    {
+        <FlareText>@Help.Note</FlareText>
+    }
+    <div style="overflow-x: auto">
+        <FlareTable TItem="object">
+            <ChildContent>
+                <thead>
+                <tr>
+                    <th>Platzhalter</th>
+                    <th>Inhalt</th>
+                </tr>
+                </thead>
+                <tbody>
+                @foreach (MailPlaceholder placeholder in Help.Placeholders)
+                {
+                    <tr>
+                        <td style="white-space: nowrap">@placeholder.Text</td>
+                        <td>@placeholder.Meaning</td>
+                    </tr>
+                }
+                </tbody>
+            </ChildContent>
+        </FlareTable>
+    </div>
+    <FlareText>Wird ein Feld umbenannt oder entfernt, müssen die Texte von Hand angepasst werden.</FlareText>
+    <FlareText Typo="TypographyScale.TitleMedium">Bedingungen</FlareText>
+    <FlareText>Alle Werte sind Texte. „express“ und „hinweis“ stehen hier für eigene Felder:</FlareText>
+    <FlareText Mono>@YesNoExample</FlareText>
+    <FlareText Mono>@OptionalExample</FlareText>
+    @if(Help.LoopExample is not null)
+    {
+        <FlareText Typo="TypographyScale.TitleMedium">Eigene Schleife</FlareText>
+        <FlareText Mono>@Help.LoopExample</FlareText>
+    }
+</FlareStack>
 
 @code {
-    private const string YesNoExample = """{{ if express == "Ja" }}...{{ end }}""";
-    private const string OptionalExample = """{{ if hinweis != "" }}...{{ end }}""";
-    private const string LoopExample = "{{ for position in positionsliste }}{{ position.menge }} x {{ position.produkt }}{{ end }}";
+    private const string YesNoExample = """{{ if express == "Ja" }}Bitte eilig liefern.{{ end }}""";
+    private const string OptionalExample = """{{ if hinweis != "" }}Hinweis: {{ hinweis }}{{ end }}""";
+
+    [Parameter]
+    [EditorRequired]
+    public MailTextHelp Help { get; set; } = null!;
 }

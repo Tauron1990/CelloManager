@@ -91,6 +91,13 @@ public sealed partial class MailTemplateEditorViewModel : ViewModelBase
     [Reactive]
     public partial bool IsDiscardDialogOpen { get; set; }
 
+    /// <summary>The explanation of the text whose help was opened last.</summary>
+    [Reactive]
+    public partial MailTextHelp? Help { get; private set; }
+
+    [Reactive]
+    public partial bool IsHelpOpen { get; set; }
+
     public IObservable<Unit> ChangedInput()
         => this.WhenAnyValue(m => m.Name, m => m.Recipient, m => m.Subject, m => m.PositionLine, m => m.Text, (_, _, _, _, _) => Unit.Default)
                .Merge(GeneralFields.ChangedInput())
@@ -177,6 +184,16 @@ public sealed partial class MailTemplateEditorViewModel : ViewModelBase
     [ReactiveCommand]
     private void ClosePreview() => IsPreviewOpen = false;
 
+    [ReactiveCommand]
+    private void ShowHelp(MailTextKind text)
+    {
+        Help = MailTextHelp.Create(text, ToTemplate());
+        IsHelpOpen = true;
+    }
+
+    [ReactiveCommand]
+    private void CloseHelp() => IsHelpOpen = false;
+
     private IObservable<bool> CanSend() => this.WhenAnyValue(m => m.Problem).Select(problem => problem is null);
 
     private void ReviewInput()
@@ -227,5 +244,7 @@ public sealed partial class MailTemplateEditorViewModel : ViewModelBase
         _ = ConfirmDiscardCommand.DisposeWith(CompositeDisposable);
         _ = KeepEditingCommand.DisposeWith(CompositeDisposable);
         _ = ClosePreviewCommand.DisposeWith(CompositeDisposable);
+        _ = ShowHelpCommand.DisposeWith(CompositeDisposable);
+        _ = CloseHelpCommand.DisposeWith(CompositeDisposable);
     }
 }

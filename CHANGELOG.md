@@ -10,7 +10,7 @@ Die Änderungen bis Version 1.7 stehen in den [GitHub-Releases](https://github.c
 - Jede Änderung des Bestands wird erfasst. Der Tab „Verlauf“ im Editor zeigt die Bewegungen mit Filtern; er beginnt mit dem Bestand zum Zeitpunkt der Aktualisierung.
 - „Bestand korrigieren“ auf der Seite „Folien“ bucht gezählte Mengen gemeinsam, ohne sie als Verbrauch zu zählen.
 - „Rückgabe“ auf der Folienkarte bucht eine nicht gebrauchte Rolle zurück. Ein Klick auf „+“ kurz nach „−“ (oder umgekehrt) nimmt die Buchung zurück; die Zeit dafür wird in den Optionen im Tab „Cello Manager“ festgelegt (anfangs 5 Minuten).
-- Die neue Seite „E-Mails“ erstellt E-Mails aus eigenen Vorlagen, zum Beispiel um andere Verbrauchsmaterialien zu bestellen. Eine Vorlage hat eigene Felder und beliebig viele Positionen; „Verwenden“ öffnet ein Formular und danach das Mailprogramm. Die Vorlagen gelten für alle Browser.
+- Die neue Seite „E-Mails“ erstellt E-Mails aus eigenen Vorlagen, zum Beispiel um andere Verbrauchsmaterialien zu bestellen. Eine Vorlage hat eigene Felder und beliebig viele Positionen; „Verwenden“ öffnet ein Formular und danach das Mailprogramm. Die Vorlagen gelten für alle Browser. Ein „?“ neben den Textfeldern zeigt, welche Platzhalter dort möglich sind.
 
 ### Verbessert
 
@@ -18,6 +18,7 @@ Die Änderungen bis Version 1.7 stehen in den [GitHub-Releases](https://github.c
 
 ### Behoben
 
+- Steht in der Vorlage der Bestell-E-Mail ein unbekannter Platzhalter, ist die Meldung jetzt deutsch und nennt die möglichen Platzhalter.
 - Der Rahmen um den Inhalt umschließt jetzt auch lange Seiten vollständig. Bisher endete er mitten im Inhalt.
 - In schmalen Fenstern, zum Beispiel auf dem Smartphone, ist der Gesamtwert in der Kopfzeile nicht mehr abgeschnitten. Er steht dort unter dem Titel der Seite; „Cello Manager“ und „By Dr. Pixel“ entfallen.
 

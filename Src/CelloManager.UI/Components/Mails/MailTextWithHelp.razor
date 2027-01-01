@@ -1,0 +1,27 @@
+@* A text field of the template with a button that explains its placeholders. *@
+@inherits ReactiveComponentBase<MailTemplateEditorViewModel>
+
+@if(ViewModel is not null)
+{
+    <FlareStack Row Align="FlareAlignItems.Start" Gap="FlareSpacing.Small">
+        <div style="flex: 1 1 0; min-width: 0">
+            @ChildContent
+        </div>
+        @* The label of the field is above its box. *@
+        <div style="margin-block-start: 1.5rem">
+            <CommandHelper Command="@ViewModel.ShowHelpCommand" CommandParameter="Text" Context="cParam">
+                <FlareIconButton Variant="ButtonVariant.Tonal" Size="FlareSize.Sm" Tooltip="Platzhalter erklären" AriaLabel="@($"Hilfe zu „{MailTextHelp.GetName(Text)}“")"
+                                 OnClick="cParam.OnExecute" Disabled="cParam.IsDisabled">?</FlareIconButton>
+            </CommandHelper>
+        </div>
+    </FlareStack>
+}
+
+@code {
+    [Parameter]
+    [EditorRequired]
+    public MailTextKind Text { get; set; }
+
+    [Parameter]
+    public RenderFragment? ChildContent { get; set; }
+}
