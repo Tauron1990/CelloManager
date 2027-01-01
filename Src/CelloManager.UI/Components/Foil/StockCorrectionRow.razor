@@ -5,8 +5,8 @@
     <FlareStack Row Align="FlareAlignItems.Center">
         <FlareText Style="@CellStyle">@ViewModel.Label</FlareText>
         <FlareText Style="@CellStyle">@ViewModel.Stock</FlareText>
-        <FlareNumericField TValue="int?" Immediate SelectAllOnFocus Disabled="Disabled" Style="@CellStyle"
-                           InputAttributes="@FieldAttributes" @bind-Value="ViewModel.Counted" ErrorText="@ViewModel.Error"/>
+        <FlareNumericField TValue="int?" Immediate Disabled="Disabled" Style="@CellStyle"
+                           InputAttributes="@InputAttributes" @bind-Value="ViewModel.Counted" ErrorText="@ViewModel.Error"/>
         <FlareText Style="@CellStyle" role="status">@ViewModel.Result</FlareText>
     </FlareStack>
 }
@@ -18,5 +18,5 @@
     [Parameter]
     public bool Disabled { get; set; }
 
-    private Dictionary<string, object> FieldAttributes => new(StringComparer.Ordinal) { ["aria-label"] = $"Gezählte Menge von {ViewModel?.Label}" };
+    private IReadOnlyDictionary<string, object> InputAttributes => FieldAttributes.SelectOnFocusWithLabel($"Gezählte Menge von {ViewModel?.Label}");
 }

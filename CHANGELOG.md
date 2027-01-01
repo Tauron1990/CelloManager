@@ -8,6 +8,10 @@ Die Änderungen bis Version 1.7 stehen in den [GitHub-Releases](https://github.c
 
 - Die neue Seite „Aufträge“ ersetzt die Auftragszettel aus Papier. Ein Auftrag hat einen Liefertermin, eine Dringlichkeit und ein oder mehrere Teile mit Folie, Format und Bogenzahl. Die Liste zeigt alle offenen Teile nach Dringlichkeit und Termin; „Erledigt“ hakt ein Teil ab, und fertige Aufträge wechseln in den Tab „Abgeschlossen“. Wird eine Folie umbenannt, ändern sich die Aufträge mit. Der Bestand ändert sich durch Aufträge nicht. Abgeschlossene Aufträge löscht der Server nach einer Frist, die in den Optionen im Tab „Cello Manager“ festgelegt wird (anfangs 24 Monate).
 
+### Behoben
+
+- Beim schnellen Wechsel zwischen Zahlenfeldern, zum Beispiel unter „Bestand korrigieren“, beim Prüfen einer Lieferung und in den Optionen, springt der Fokus beim ersten Besuch nicht mehr zwischen den Feldern hin und her. Eine getippte Zahl landet dadurch immer im gewählten Feld und ersetzt dort weiterhin den bisherigen Wert.
+
 ## [3.2.0] - 2027-01-01
 
 ### Neu

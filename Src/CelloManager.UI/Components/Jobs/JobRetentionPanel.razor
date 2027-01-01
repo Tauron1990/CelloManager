@@ -8,7 +8,7 @@
             Abgeschlossene Aufträge löscht der Server nach dieser Frist automatisch. Offene bleiben immer erhalten.
         </FlareText>
         <FlareNumericField TValue="int?" Label="Abgeschlossene Aufträge löschen nach" Suffix="Monaten"
-                           Required Immediate SelectAllOnFocus Disabled="!ViewModel.IsLoaded"
+                           Required Immediate InputAttributes="FieldAttributes.SelectOnFocus" Disabled="!ViewModel.IsLoaded"
                            @bind-Value="ViewModel.Months" ErrorText="@ViewModel.Error"/>
         @if(ViewModel.Rejection is not null)
         {

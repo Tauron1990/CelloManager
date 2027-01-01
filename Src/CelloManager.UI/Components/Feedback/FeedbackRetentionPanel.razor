@@ -8,7 +8,7 @@
             Abgeschlossene Rückmeldungen löscht der Server nach dieser Frist automatisch. Offene bleiben immer erhalten.
         </FlareText>
         <FlareNumericField TValue="int?" Label="Abgeschlossene Rückmeldungen löschen nach" Suffix="Monaten"
-                           Required Immediate SelectAllOnFocus Disabled="!ViewModel.IsLoaded" ReadOnly="!ViewModel.CanChange"
+                           Required Immediate InputAttributes="FieldAttributes.SelectOnFocus" Disabled="!ViewModel.IsLoaded" ReadOnly="!ViewModel.CanChange"
                            @bind-Value="ViewModel.Months" ErrorText="@ViewModel.Error"/>
         @if(ViewModel.Rejection is not null)
         {

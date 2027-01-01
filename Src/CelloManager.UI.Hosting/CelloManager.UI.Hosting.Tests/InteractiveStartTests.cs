@@ -33,6 +33,7 @@ public sealed class InteractiveStartTests
         Assert.Equal(2, Regex.Count(html, "<!--Blazor:\\{\"type\":\"auto\""));
         Assert.DoesNotContain("prerenderId", html);
         Assert.Contains("_framework/blazor.web.js", html);
+        Assert.Contains("_content/CelloManager.UI/selectOnFocus.js", html);
         Assert.Contains($"<base href=\"{expectedBase}\" />", html);
     }
 

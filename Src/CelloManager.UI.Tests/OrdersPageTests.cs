@@ -65,6 +65,16 @@ public sealed class OrdersPageTests : OrderTestContext
     }
 
     [Fact]
+    public async Task BrowserSelectsTheDeliveredAmountOnFocus()
+    {
+        AddOrder(Time, Matt50, Matt70);
+
+        IRenderedComponent<OrdersPage> page = await OpenDialog();
+
+        await SelectOnFocusAssert.BrowserSelects(JSInterop, page.FindAll($"{Dialog} input[type=number]"), 2);
+    }
+
+    [Fact]
     public void CardUsesTheSingularForOneSpool()
     {
         AddOrder(Time, Gloss60);

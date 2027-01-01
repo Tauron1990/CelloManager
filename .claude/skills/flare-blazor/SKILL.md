@@ -108,6 +108,7 @@ Use a nullable `TValue` so that an empty field is not silently `0`.
 
 - **English texts.** Flare ships English and Russian only. Set visible defaults in German yourself, for example `ConfirmAsync("Löschen?", "…", "Löschen", "Abbrechen")`. For the built-in texts of grids and pickers, see `docs/en/localization.md` (`IStringLocalizer<FlareStrings>`).
 - **Intranet.** The built-in icons are inline SVG and need no network. Do not add `.Symbols` icon packages or other web fonts. The Material themes already request Roboto from Google Fonts; a client without internet falls back to another font.
+- **No `SelectAllOnFocus`.** It calls `select()` from .NET. On the server renderer the call arrives late and takes the focus back from the next field, without end if two such fields are near each other. Use `InputAttributes="FieldAttributes.SelectOnFocus"`, which selects in the browser.
 - **Insecure context.** Test clipboard, notification and similar components through a non-`localhost` HTTP address.
 - **More packages.** Canvas (`FlareCanvasDataGrid`), Gantt, Scheduler, Kanban, Carousel, Query, RichTextEditor, Media, QrCode, Barcode, Transfer and others are separate `Flare.Components.*` packages. If one is missing, the tag renders as unknown HTML with warning RZ10012. Keep all Flare packages on the same version.
 
