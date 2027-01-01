@@ -27,6 +27,7 @@ public static class ClientCoreConfig
         collection.AddTransient(GetRestService<ISpoolPriceManagerApi>(baseUri, "api/spool-price-manager"));
         collection.AddTransient(GetRestService<IOrderManagerApi>(baseUri, "api/order-manager"));
         collection.AddTransient(GetRestService<IOrderMailManagerApi>(baseUri, "api/order-mail-manager"));
+        collection.AddTransient(GetRestService<IOrderLevelManagerApi>(baseUri, "api/order-level-manager"));
         collection.AddTransient(GetRestService<IDocumentManagerApi>(baseUri, "api/document-manager"));
         collection.AddTransient(GetRestService<IImportFileManagerApi>(baseUri, "api/import-file-manager"));
         collection.AddTransient(GetRestService<IUpdateManagerApi>(baseUri, "api/update-manager"));
@@ -37,6 +38,7 @@ public static class ClientCoreConfig
         collection.AddScoped<ISpoolPriceManager, SpoolPriceManagerApi>();
         collection.AddScoped<IOrderManager, OrderManagerApi>();
         collection.AddScoped<IOrderMailManager, OrderMailManagerApi>();
+        collection.AddScoped<IOrderLevelManager, OrderLevelManagerApi>();
         collection.AddScoped<IDocumentManager, DocumentManagerApi>();
         collection.AddScoped<IImportFileManager, ImportFileManagerApi>();
         collection.AddScoped<IServerLogManager, ServerLogManagerApi>();

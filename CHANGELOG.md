@@ -4,6 +4,10 @@ Die Änderungen bis Version 1.7 stehen in den [GitHub-Releases](https://github.c
 
 ## [Unveröffentlicht]
 
+### Neu
+
+- In den Optionen legen im Tab „Cello Manager“ die „Bestellstufen“ fest, ab wie vielen fehlenden Rollen eine Folie je nach benötigter Menge bestellt wird. Sie gelten für alle Folien und Browser; ohne Änderung wird wie bisher bestellt.
+
 ### Verbessert
 
 - In den Optionen sind die Rahmen nur noch so breit wie nötig und in allen Tabs möglichst gleich breit. Nur „Meldungen“ wird breiter, wenn die Tabelle den Platz braucht.

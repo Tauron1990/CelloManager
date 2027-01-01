@@ -95,7 +95,7 @@ Paths are relative to `Src`. `Host` is `CelloManager.UI.Hosting/CelloManager.UI.
 
 ## Steps
 
-### [ ] Step 1: Complete the contract
+### [x] Step 1: Complete the contract
 
 - **Files:** `Src/ColloManager.Services/Logic/Foil/Orders/OrderLevelSettings.cs`, `Src/ColloManager.Services/SerializerContext.cs` (modify)
 - **Change in `OrderLevelSettings`:** keep the constants, signatures and comments.
@@ -125,7 +125,7 @@ Paths are relative to `Src`. `Host` is `CelloManager.UI.Hosting/CelloManager.UI.
 - **Run:** `dotnet test --project Src/ColloManager.Services.Tests/ColloManager.Services.Tests.csproj`
 - **Expected:** 79 passed. The tests of the other projects still fail.
 
-### [ ] Step 2: Store the levels and use them for orders
+### [x] Step 2: Store the levels and use them for orders
 
 - **Files:** `Src/CelloManager.Core/Logic/Foil/OrderLevelManager.cs`, `Src/CelloManager.Core/Logic/Foil/OrderManager.cs` (modify)
 - **Read first:** `Src/CelloManager.Core/Logic/Foil/OrderMailManager.cs`
@@ -147,7 +147,7 @@ Paths are relative to `Src`. `Host` is `CelloManager.UI.Hosting/CelloManager.UI.
 - **Run:** `dotnet test --project Src/CelloManager.Core.Tests/CelloManager.Core.Tests.csproj`
 - **Expected:** 421 passed, 6 skipped. UI and hosting tests still fail.
 
-### [ ] Step 3: Connect server and client
+### [x] Step 3: Connect server and client
 
 - **Files:** `Host/Services/OrderLevelManagerApi.cs` (create), `Host/Services/EventsApiHelper.cs`, `Host/Program.cs`, `Client/Core/OrderLevelManagerApi.cs`, `Client/Core/EventApi.cs`, `Client/Core/ClientCoreConfig.cs` (modify); `Host` and `Client` as under "Scope"
 - **Change in the host:**
@@ -161,7 +161,7 @@ Paths are relative to `Src`. `Host` is `CelloManager.UI.Hosting/CelloManager.UI.
 - **Run:** `dotnet test --project Src/CelloManager.UI.Hosting/CelloManager.UI.Hosting.Tests/CelloManager.UI.Hosting.Tests.csproj`
 - **Expected:** 266 passed. UI tests still fail.
 
-### [ ] Step 4: Create the view models
+### [x] Step 4: Create the view models
 
 - **Files:** in `Src/CelloManager.UI`: `ViewModels/Foil/OrderLevelViewModel.cs`, `ViewModels/Foil/OrderLevelSettingsViewModel.cs` (create), `CelloManagerUI.cs` (modify)
 - **Read first:** in the same folder `OrderMailSettingsViewModel.cs`, `CustomOrderViewModel.cs`, `CustomOrderPositionViewModel.cs`
@@ -209,7 +209,7 @@ Paths are relative to `Src`. `Host` is `CelloManager.UI.Hosting/CelloManager.UI.
 - **Run:** `dotnet test --project Src/CelloManager.UI.Tests/CelloManager.UI.Tests.csproj`
 - **Expected:** builds; still exactly the 24 UI acceptance tests fail.
 
-### [ ] Step 5: Show the frame in the options
+### [x] Step 5: Show the frame in the options
 
 - **Files:** in `Src/CelloManager.UI`: `Components/Foil/OrderLevelRow.razor`, `Components/Foil/OrderLevelSettingsPanel.razor` (create), `Pages/Options.razor`, `Pages/Options.razor.cs` (modify)
 - **Read first:** `.claude/skills/flare-blazor/SKILL.md`, `Components/Foil/OrderMailSettingsPanel.razor`, `CustomOrderForm.razor`, `CustomOrderPositionField.razor`
@@ -238,7 +238,7 @@ Paths are relative to `Src`. `Host` is `CelloManager.UI.Hosting/CelloManager.UI.
 - **Run:** `dotnet test --project Src/CelloManager.UI.Tests/CelloManager.UI.Tests.csproj`, then `dotnet build Src/CelloManager.UI.Hosting/CelloManager.UI.Hosting/CelloManager.UI.Hosting.csproj`
 - **Expected:** 310 passed; build without errors and without `RZ10012`.
 
-### [ ] Step 6: Update the documentation
+### [x] Step 6: Update the documentation
 
 - **Files:** `AGENTS.md`, `CHANGELOG.md`, `docs/service-specification.md`, `docs/features/app-layout.md` (modify)
 - **Change:**
@@ -250,7 +250,7 @@ Paths are relative to `Src`. `Host` is `CelloManager.UI.Hosting/CelloManager.UI.
 - **Run:** `git diff --stat -- AGENTS.md CHANGELOG.md docs`
 - **Expected:** exactly these four files.
 
-### [ ] Step 7: Verify everything
+### [x] Step 7: Verify everything
 
 - **Run:** the four test commands, `git diff 249efc8fff2253a5d42ed6dc985f2f6230bbfbf7 -- Src/ColloManager.Services.Tests Src/CelloManager.Core.Tests Src/CelloManager.UI.Tests Src/CelloManager.UI.Hosting/CelloManager.UI.Hosting.Tests` and `git grep -n -e NotImplementedException -e CanSpoolOrderd -- Src/ColloManager.Services Src/CelloManager.Core/Logic Src/CelloManager.UI.Hosting/CelloManager.UI.Hosting.Client`
 - **Expected:** 79, 421 (6 skipped), 310 and 266 passed; the other two commands print nothing.
@@ -296,8 +296,8 @@ Co-Authored-By: Claude Sonnet 5.6 <noreply@anthropic.com>
 
 ## Completion checklist
 
-- [ ] R1, R22 to R27, the error cases and the storage: acceptance tests pass unchanged (steps 1 to 5)
-- [ ] Existing behavior: all other tests give their baseline result (step 7)
-- [ ] No stub and no `CanSpoolOrderd` left, no `RZ10012` (steps 5 and 7)
-- [ ] Changelog and documentation updated, marks left to the reviewer (step 6)
-- [ ] UI checks reported as open
+- [x] R1, R22 to R27, the error cases and the storage: acceptance tests pass unchanged (steps 1 to 5)
+- [x] Existing behavior: all other tests give their baseline result (step 7)
+- [x] No stub and no `CanSpoolOrderd` left, no `RZ10012` (steps 5 and 7)
+- [x] Changelog and documentation updated, marks left to the reviewer (step 6)
+- [x] UI checks reported as open

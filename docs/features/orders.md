@@ -20,17 +20,7 @@ Der Button „E-Mail“ auf der Karte ist in [Bestell-E-Mail](order-mail.md) bes
 
 ### Bestellen
 
-- **R1:** Für jede Folie zählt der Bestand zuzüglich aller offenen Bestellungen. Bestellt wird erst, wenn davon genug fehlt:
-
-  | Benötigte Menge | Bestellt wird ab |
-  | --- | --- |
-  | nicht gesetzt oder 0 | nie |
-  | 1 bis 2 | 1 fehlenden Rolle |
-  | 3 bis 6 | 2 fehlenden Rollen |
-  | 7 bis 9 | 3 fehlenden Rollen |
-  | ab 10 | 5 fehlenden Rollen |
-
-- **R1 (approved):** Für jede Folie zählt der Bestand zuzüglich aller offenen Bestellungen. Es gilt die Bestellstufe mit dem höchsten „Ab Bedarf“, das die benötigte Menge nicht übersteigt. Bestellt wird, wenn mindestens so viele Rollen fehlen, wie diese Stufe angibt. Ist die benötigte Menge nicht gesetzt oder 0, wird nie bestellt. Ohne gespeicherte Werte gelten diese Standardwerte; sie entsprechen der Tabelle oben:
+- **R1:** Für jede Folie zählt der Bestand zuzüglich aller offenen Bestellungen. Es gilt die Bestellstufe mit dem höchsten „Ab Bedarf“, das die benötigte Menge nicht übersteigt. Bestellt wird, wenn mindestens so viele Rollen fehlen, wie diese Stufe angibt. Ist die benötigte Menge nicht gesetzt oder 0, wird nie bestellt. Ohne gespeicherte Werte gelten diese Standardwerte:
 
   | Ab Bedarf | Bestellen ab fehlenden |
   | --- | --- |
@@ -100,12 +90,12 @@ Die Stufen aus R1 lassen sich ohne neue Programmversion ändern. Sie gelten geme
 └────────────────────────────────────────┘
 ```
 
-- **R22 (approved):** Verlangt eine Stufe mehr fehlende Rollen, als die Folie überhaupt benötigt, wird bestellt, sobald keine Rolle mehr vorhanden oder bestellt ist. So fällt keine Folie aus der Bestellung.
-- **R23 (approved):** Der Tab „Cello Manager“ der Optionen zeigt über der [Bestell-E-Mail](order-mail.md) einen eigenen Rahmen „Bestellstufen“. Stufen lassen sich dort ändern, hinzufügen und entfernen. Die Stufe ab Bedarf 1 bleibt immer bestehen; nur ihre fehlende Menge ist änderbar.
-- **R24 (approved):** Beide Werte einer Stufe sind Pflicht und ganze Zahlen von 1 bis 32766. Jedes „Ab Bedarf“ kommt nur einmal vor, und es gibt höchstens 20 Stufen. Fehler stehen am Feld und sperren „Speichern“. Der Server prüft erneut.
-- **R25 (approved):** Erst „Speichern“ übernimmt die Änderungen. Sie gelten dann ohne Neuladen in allen Browsern, auch für den Zustand von „Bestellen“ (R3) und für „Bedarf übernehmen“ (R18). Es wird nichts automatisch bestellt, und offene Bestellungen bleiben unverändert. Danach sind die Stufen nach „Ab Bedarf“ sortiert.
-- **R26 (approved):** „Standardwerte“ trägt die Standardwerte aus R1 in das Formular ein. Gespeichert werden sie erst mit „Speichern“.
-- **R27 (approved):** Speichert ein anderer Browser, während hier getippt wird, bleiben die ungespeicherten Eingaben erhalten; der letzte Speichervorgang gilt.
+- **R22:** Verlangt eine Stufe mehr fehlende Rollen, als die Folie überhaupt benötigt, wird bestellt, sobald keine Rolle mehr vorhanden oder bestellt ist. So fällt keine Folie aus der Bestellung.
+- **R23:** Der Tab „Cello Manager“ der Optionen zeigt über der [Bestell-E-Mail](order-mail.md) einen eigenen Rahmen „Bestellstufen“. Stufen lassen sich dort ändern, hinzufügen und entfernen. Die Stufe ab Bedarf 1 bleibt immer bestehen; nur ihre fehlende Menge ist änderbar.
+- **R24:** Beide Werte einer Stufe sind Pflicht und ganze Zahlen von 1 bis 32766. Jedes „Ab Bedarf“ kommt nur einmal vor, und es gibt höchstens 20 Stufen. Fehler stehen am Feld und sperren „Speichern“. Der Server prüft erneut.
+- **R25:** Erst „Speichern“ übernimmt die Änderungen. Sie gelten dann ohne Neuladen in allen Browsern, auch für den Zustand von „Bestellen“ (R3) und für „Bedarf übernehmen“ (R18). Es wird nichts automatisch bestellt, und offene Bestellungen bleiben unverändert. Danach sind die Stufen nach „Ab Bedarf“ sortiert.
+- **R26:** „Standardwerte“ trägt die Standardwerte aus R1 in das Formular ein. Gespeichert werden sie erst mit „Speichern“.
+- **R27:** Speichert ein anderer Browser, während hier getippt wird, bleiben die ungespeicherten Eingaben erhalten; der letzte Speichervorgang gilt.
 
 ## Fehler- und Grenzfälle
 
@@ -123,15 +113,15 @@ Die Stufen aus R1 lassen sich ohne neue Programmversion ändern. Sie gelten geme
 | Eigene Bestellung: Eine gewählte Folie wird inzwischen gelöscht oder umbenannt | Die Position zeigt „neu“. Bestellt wird der eingetragene Name |
 | Eigene Bestellung: Ein anderer Browser bestellt nach „Bedarf übernehmen“ denselben Bedarf | Keine Sperre: Bestellt wird, was im Dialog steht |
 | Eigene Bestellung: Die E-Mail schlägt fehl | Die Bestellung bleibt angelegt, der Grund wird gemeldet |
-| Bestellstufen (approved): Der gespeicherte Eintrag ist unlesbar oder ungültig | Es gelten die Standardwerte, das Serverprotokoll enthält eine Warnung |
-| Bestellstufen (approved): Der Server lehnt die Eingaben ab | Der Grund steht am Formular; der alte Stand bleibt gespeichert |
-| Bestellstufen (approved): Das Speichern schlägt fehl | Einblendung; die Eingaben bleiben für einen neuen Versuch erhalten |
+| Bestellstufen: Der gespeicherte Eintrag ist unlesbar oder ungültig | Es gelten die Standardwerte, das Serverprotokoll enthält eine Warnung |
+| Bestellstufen: Der Server lehnt die Eingaben ab | Der Grund steht am Formular; der alte Stand bleibt gespeichert |
+| Bestellstufen: Das Speichern schlägt fehl | Einblendung; die Eingaben bleiben für einen neuen Versuch erhalten |
 
 ## Daten
 
 Eine offene Bestellung speichert Zeitpunkt sowie Name, Kategorie und Menge jeder Folie. Mit dem Abschluss wird sie gelöscht; ein Archiv und die Abweichungen werden nicht gespeichert.
 
-(approved) Die Bestellstufen liegen zentral in der vorhandenen Tabelle `Options`.
+Die Bestellstufen liegen zentral in der vorhandenen Tabelle `Options`.
 
 ## Abgrenzung
 

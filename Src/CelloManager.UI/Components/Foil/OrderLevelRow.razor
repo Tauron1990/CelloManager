@@ -1,0 +1,20 @@
+@inherits ReactiveComponentBase<OrderLevelViewModel>
+
+@if(ViewModel is not null)
+{
+    <FlareStack Row StretchFirst>
+        <FlareStack Row StretchItems Align="FlareAlignItems.End">
+            <FlareNumericField TValue="int?" Label="Ab Bedarf" Required Immediate SelectAllOnFocus Disabled="ViewModel.IsFixed"
+                               @bind-Value="ViewModel.MinNeed" ErrorText="@ViewModel.MinNeedError"/>
+            <FlareNumericField TValue="int?" Label="Bestellen ab fehlenden" Required Immediate SelectAllOnFocus
+                               @bind-Value="ViewModel.Missing" ErrorText="@ViewModel.MissingError"/>
+        </FlareStack>
+        @RemoveContent
+    </FlareStack>
+}
+
+@code {
+    /// <summary>Rendered here, because the label of the button changes with the value and only the row notices that.</summary>
+    [Parameter]
+    public RenderFragment? RemoveContent { get; set; }
+}

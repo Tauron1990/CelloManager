@@ -15,10 +15,12 @@ public sealed class OrderManager : IOrderManager
 {
     private readonly ILogger<OrderManager> _logger;
     private readonly SpoolRepository _repository;
+    private readonly IOrderLevelManager _levels;
 
     public OrderManager(SpoolRepository repository, IOrderLevelManager levels, ILogger<OrderManager> logger)
     {
         _repository = repository;
+        _levels = levels;
         _logger = logger;
 
         Orders = repository.Orders;
@@ -26,7 +28,8 @@ public sealed class OrderManager : IOrderManager
         CanOrder = repository.Spools.QueryWhenChanged().Select(q => q.Items).StartWith()
                              .CombineLatest
                               (
-                                  repository.Orders.QueryWhenChanged().Select(q => q.Items.ToImmutableList()).StartWith(ImmutableList<PendingOrder>.Empty)
+                                  repository.Orders.QueryWhenChanged().Select(q => q.Items.ToImmutableList()).StartWith(ImmutableList<PendingOrder>.Empty),
+                                  levels.Settings
                               )
                              .Select(ValidateCanOrder);
     }
@@ -37,7 +40,9 @@ public sealed class OrderManager : IOrderManager
 
     public async Task<Maybe<PendingOrder>> PlaceOrder()
     {
-        PendingOrder? order = await _repository.TryAddOrder(CreateOrder).ConfigureAwait(false);
+        // Read before the repository is locked, because its callback cannot wait.
+        OrderLevelSettings levels = await _levels.Settings.FirstAsync();
+        PendingOrder? order = await _repository.TryAddOrder((spools, orders) => CreateOrder(spools, orders, levels)).ConfigureAwait(false);
         if(order is null)
         {
             _logger.LogDebug(new EventId(3001, "OrderNotPlaced"), "No order was placed because no inventory items require ordering");
@@ -64,11 +69,15 @@ public sealed class OrderManager : IOrderManager
         return order;
     }
 
-    public Task<ImmutableList<OrderPosition>> GetMissingPositions()
-        => _repository.Read(
-            (spools, orders) => FindMissing(spools, orders)
+    public async Task<ImmutableList<OrderPosition>> GetMissingPositions()
+    {
+        // Read before the repository is locked, because its callback cannot wait.
+        OrderLevelSettings levels = await _levels.Settings.FirstAsync();
+        return await _repository.Read(
+            (spools, orders) => FindMissing(spools, orders, levels)
                                .Select(spool => new OrderPosition(spool.Name, spool.Category, GetMissingAmount(spool)))
-                               .ToImmutableList());
+                               .ToImmutableList()).ConfigureAwait(false);
+    }
 
     public async Task<bool> CompledOrder(PendingOrder order, bool skipApplying, ImmutableList<DeliveredSpool>? delivered = null)
     {
@@ -81,13 +90,13 @@ public sealed class OrderManager : IOrderManager
         return true;
     }
 
-    private bool ValidateCanOrder((IEnumerable<SpoolData>, ImmutableList<PendingOrder>) arg)
+    private bool ValidateCanOrder((IEnumerable<SpoolData>, ImmutableList<PendingOrder>, OrderLevelSettings) arg)
     {
-        (IEnumerable<SpoolData> data, ImmutableList<PendingOrder> orders) = arg;
+        (IEnumerable<SpoolData> data, ImmutableList<PendingOrder> orders, OrderLevelSettings levels) = arg;
 
         return data
               .Select(Selector)
-              .Any(CanSpoolOrderd);
+              .Any(spool => levels.ShouldOrder(spool.NeedAmount, spool.Amount));
 
         SpoolData Selector(SpoolData spoolData)
             => orders.SelectMany(o => o.Spools)
@@ -98,9 +107,9 @@ public sealed class OrderManager : IOrderManager
                           (spool, order) => spool with { Amount = spool.Amount + order.Amount });
     }
 
-    private static PendingOrder? CreateOrder(IEnumerable<SpoolData> spools, IEnumerable<PendingOrder> orders)
+    private static PendingOrder? CreateOrder(IEnumerable<SpoolData> spools, IEnumerable<PendingOrder> orders, OrderLevelSettings levels)
     {
-        ImmutableList<SpoolData> toOrder = FindMissing(spools, orders);
+        ImmutableList<SpoolData> toOrder = FindMissing(spools, orders, levels);
 
         return toOrder.Count == 0 ? null : PendingOrder.New(toOrder, GetMissingAmount);
     }
@@ -108,7 +117,7 @@ public sealed class OrderManager : IOrderManager
     private static SpoolAmount GetMissingAmount(SpoolData spool) => spool.NeedAmount - spool.Amount;
 
     // The returned amounts include what is already ordered.
-    private static ImmutableList<SpoolData> FindMissing(IEnumerable<SpoolData> spools, IEnumerable<PendingOrder> orders)
+    private static ImmutableList<SpoolData> FindMissing(IEnumerable<SpoolData> spools, IEnumerable<PendingOrder> orders, OrderLevelSettings levels)
         =>
         [
             .. spools
@@ -122,18 +131,6 @@ public sealed class OrderManager : IOrderManager
                                                  .Where(os => os.SpoolId == sd.Id)
                                                  .Sum(os => os.Amount),
                          })
-              .Where(CanSpoolOrderd),
+              .Where(spool => levels.ShouldOrder(spool.NeedAmount, spool.Amount)),
         ];
-
-    private static bool CanSpoolOrderd(SpoolData spoolData)
-    {
-        return (int)spoolData.NeedAmount switch
-        {
-            0 => false,
-            >= 10 => spoolData.NeedAmount - 4 > spoolData.Amount,
-            >= 7 => spoolData.NeedAmount - 2 > spoolData.Amount,
-            >= 3 => spoolData.NeedAmount - 1 > spoolData.Amount,
-            _ => spoolData.Amount < spoolData.NeedAmount,
-        };
-    }
 }
