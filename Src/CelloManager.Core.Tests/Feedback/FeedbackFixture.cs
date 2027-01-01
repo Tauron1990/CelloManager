@@ -60,7 +60,17 @@ internal sealed class FeedbackFixture : IAsyncDisposable
         }
 
         FeedbackFixture fixture = new(connection);
-        await fixture.Open();
+        try
+        {
+            await fixture.Open();
+        }
+        catch
+        {
+            // The worker of the database would otherwise stay behind and slow down other tests.
+            await fixture.DisposeAsync();
+            throw;
+        }
+
         return fixture;
     }
 
