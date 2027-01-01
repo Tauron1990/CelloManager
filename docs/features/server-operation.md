@@ -40,6 +40,7 @@ Ein Doppelklick auf `CelloManager starten.cmd` öffnet ein Fenster mit den Adres
 - **R12:** Die Daten liegen beim Benutzer, der den Server startet: unter Windows in `%APPDATA%\Tauron\CelloManager`, unter Linux normalerweise in `~/.config/Tauron/CelloManager`. `DatabaseDirectory` wählt einen anderen Ordner, der bei Bedarf angelegt wird.
 - **R13:** Ältere Datenbanken werden beim Start automatisch auf das aktuelle Schema gebracht.
 - **R14:** Einmal im Jahr verkleinert der Server seine Datenbankdateien. Ein verpasster Lauf wird nachgeholt.
+- **R14 (approved):** Der Server pflegt seine Datenbankdateien jede Nacht und verkleinert sie bei Bedarf; siehe [Datenbankpflege](database-care.md).
 - **R15:** Der Ordner `Log` enthält eine Datei je Tag; die letzten drei bleiben erhalten.
 
 ## Fehler- und Grenzfälle
