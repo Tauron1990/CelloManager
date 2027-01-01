@@ -33,6 +33,7 @@ public sealed partial class MailTemplateEditorViewModel : ViewModelBase
         _original = ToTemplate();
 
         ChangedInput().Subscribe(_ => ReviewInput()).DisposeWith(CompositeDisposable);
+        GeneralFields.FinishedInput().Merge(PositionFields.FinishedInput()).Subscribe(_ => RenamePlaceholders()).DisposeWith(CompositeDisposable);
         ExplainInput();
         DisposeCommands();
     }
@@ -119,6 +120,7 @@ public sealed partial class MailTemplateEditorViewModel : ViewModelBase
     [ReactiveCommand(CanExecute = nameof(CanSend))]
     private async Task Save()
     {
+        RenamePlaceholders();
         Rejection = null;
         try
         {
@@ -139,6 +141,7 @@ public sealed partial class MailTemplateEditorViewModel : ViewModelBase
     [ReactiveCommand(CanExecute = nameof(CanSend))]
     private async Task Preview()
     {
+        RenamePlaceholders();
         Rejection = null;
         try
         {
@@ -209,7 +212,48 @@ public sealed partial class MailTemplateEditorViewModel : ViewModelBase
         }
 
         HasPositions = !PositionFields.Fields.IsEmpty;
-        Problem = ToTemplate().FindProblem();
+        MailTemplate template = ToTemplate();
+        Problem = template.FindProblem();
+        GeneralFields.Warning = MailRemovedFields.ExplainGeneral(template, GeneralFields.Removed);
+        PositionFields.Warning = MailRemovedFields.ExplainPositions(template, PositionFields.Removed);
+    }
+
+    // The texts follow only finished placeholders, because an unfinished one can be the name of something else.
+    private void RenamePlaceholders()
+    {
+        Dictionary<string, string> general = FinishPlaceholders(GeneralFields);
+        Dictionary<string, string> positions = FinishPlaceholders(PositionFields);
+        if(general.Count == 0 && positions.Count == 0)
+        {
+            return;
+        }
+
+        // A new field can have taken the former name of another one; then the general field wins.
+        Dictionary<string, string> line = new(general, StringComparer.Ordinal);
+        foreach ((string previous, string current) in positions)
+        {
+            _ = line.TryAdd(previous, current);
+        }
+
+        Dictionary<string, string> none = new(StringComparer.Ordinal);
+        Subject = MailPlaceholderReferences.Rename(Subject ?? string.Empty, general, none);
+        PositionLine = MailPlaceholderReferences.Rename(PositionLine ?? string.Empty, line, none);
+        Text = MailPlaceholderReferences.Rename(Text ?? string.Empty, general, positions);
+    }
+
+    private static Dictionary<string, string> FinishPlaceholders(MailFieldListViewModel list)
+    {
+        Dictionary<string, string> renamed = new(StringComparer.Ordinal);
+        foreach (MailFieldViewModel field in list.Fields)
+        {
+            // No text uses a new field yet.
+            if(field.TryFinishPlaceholder(out string previous, out string current) && previous.Length > 0)
+            {
+                renamed[previous] = current;
+            }
+        }
+
+        return renamed;
     }
 
     private void ExplainInput()

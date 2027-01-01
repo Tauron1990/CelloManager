@@ -24,6 +24,10 @@
                 </ActionsContent>
             </MailFieldRow>
         }
+        @if(ViewModel.Warning is not null)
+        {
+            <FlareAlert Severity="AlertSeverity.Warning" Style="white-space: pre-line">@ViewModel.Warning</FlareAlert>
+        }
         <FlareStack Row>
             <CommandHelper Command="@ViewModel.AddCommand" Context="cParam">
                 <FlareButton Variant="ButtonVariant.Tonal" OnClick="cParam.OnExecute" Disabled="cParam.IsDisabled">

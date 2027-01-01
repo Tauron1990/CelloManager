@@ -6,10 +6,12 @@
     <FlarePaper Outlined Padding="FlareSpacing.Medium" role="group" aria-label="@ViewModel.Title">
         <FlareStack>
             <FlareStack Row Wrap Align="FlareAlignItems.Start">
-                <FlareTextField Label="Bezeichnung" Required Immediate Style="@FieldStyle"
-                                @bind-Value="ViewModel.Label" ErrorText="@ViewModel.LabelError"/>
-                <FlareTextField Label="Platzhalter" Required Immediate Style="@FieldStyle"
-                                @bind-Value="ViewModel.Placeholder" ErrorText="@ViewModel.PlaceholderError"/>
+                <CommandHelper Command="@ViewModel.FinishInputCommand" Context="cParam">
+                    <FlareTextField Label="Bezeichnung" Required Immediate Style="@FieldStyle" OnBlur="cParam.OnExecute"
+                                    @bind-Value="ViewModel.Label" ErrorText="@ViewModel.LabelError"/>
+                    <FlareTextField Label="Platzhalter" Required Immediate Style="@FieldStyle" OnBlur="cParam.OnExecute"
+                                    @bind-Value="ViewModel.Placeholder" ErrorText="@ViewModel.PlaceholderError"/>
+                </CommandHelper>
                 <FlareSelect TValue="MailFieldKind" Label="Art" Style="@FieldStyle" Items="MailFieldViewModel.Kinds"
                              ItemLabel="@(MailFieldViewModel.GetKindName)" @bind-Value="ViewModel.Kind"/>
             </FlareStack>

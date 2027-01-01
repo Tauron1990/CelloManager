@@ -102,7 +102,7 @@ Die Vorlagen gelten für alle Browser. Änderungen erscheinen dort ohne Neuladen
 
 - **R9:** Ein freiwilliges Feld ohne Eingabe ergibt einen leeren Text.
 - **R10:** Den Platzhalter schlägt der Editor aus der Bezeichnung vor, zum Beispiel `liefer_adresse` für „Liefer-Adresse“; Umlaute werden umgeschrieben (`ä` zu `ae`). Er lässt sich ändern. Erlaubt sind Kleinbuchstaben von a bis z, Ziffern und Unterstriche, am Anfang ein Buchstabe, höchstens 50 Zeichen. Er ist in der ganzen Vorlage eindeutig und darf weder ein Name aus R12 noch ein Schlüsselwort von Scriban sein.
-- **R11:** Felder lassen sich hinzufügen, entfernen und in der Reihenfolge verschieben. Ändert sich ein Platzhalter, passt der Editor die Texte nicht an.
+- **R11:** Felder lassen sich hinzufügen, entfernen und in der Reihenfolge verschieben. Ändert sich ein Platzhalter, passt der Editor Betreff, „Zeile je Position“ und Text an, sobald der Benutzer das Feld verlässt und der neue Name gültig und eindeutig ist. Wird ein Feld entfernt, das ein Text noch verwendet, nennt ein Hinweis unter den Feldern den Platzhalter und die betroffenen Texte. Er verschwindet, sobald sie passen, und verhindert weder das Bearbeiten noch den Versuch zu speichern.
 
 ### Texte der Vorlage
 
@@ -186,6 +186,9 @@ Kein Versand durch den Server, keine Anhänge, kein CC oder BCC, kein Verlauf un
 - Gewählt: Tabelle `Options`. Verworfen: eigene Tabelle mit Migration. Grund: Die wenigen Vorlagen werden immer vollständig geladen und nie einzeln abgefragt.
 
 - Gewählt: Hilfe je Textfeld mit den Platzhaltern der eigenen Vorlage. Verworfen: eine allgemeine Tabelle unter dem Text. Grund: Sie wurde leicht übersehen und nannte die eigenen Felder nicht.
+
+- Gewählt: Texte erst nach dem Verlassen des Feldes anpassen. Verworfen: bei jedem Tastendruck. Grund: Ein halb getippter Name kann kurz dem eines anderen Platzhalters gleichen und ließe sich danach nicht mehr unterscheiden.
+- Gewählt: bleibender Hinweis nach dem Entfernen. Verworfen: Rückfrage vor dem Entfernen. Grund: Der Hinweis unterbricht nicht und zeigt beim Anpassen, was noch fehlt.
 
 ## Offene Fragen
 

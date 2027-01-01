@@ -20,12 +20,14 @@ public sealed partial class MailFieldViewModel : ViewModelBase
         _suggestion = suggestion;
         Label = field.Label;
         Placeholder = field.Placeholder;
+        UsedPlaceholder = field.Placeholder;
         Kind = field.Kind;
         IsRequired = field.IsRequired;
         OptionsText = string.Join('\n', field.Options);
         EnterDefault(field);
         FollowInput();
         ExplainInput();
+        _ = FinishInputCommand.DisposeWith(CompositeDisposable);
     }
 
     public static IReadOnlyList<MailFieldKind> Kinds { get; } = Enum.GetValues<MailFieldKind>();
@@ -73,6 +75,9 @@ public sealed partial class MailFieldViewModel : ViewModelBase
     [ObservableAsProperty]
     public partial string? DefaultError { get; }
 
+    /// <summary>The last finished placeholder, which the texts use; empty for a new field.</summary>
+    public string UsedPlaceholder { get; private set; }
+
     public string Title => string.IsNullOrWhiteSpace(Label) ? "Neues Feld" : $"Feld „{Label.Trim()}“";
 
     public static MailFieldViewModel CreateNew(ErrorDispatcher errorDispatcher)
@@ -108,6 +113,26 @@ public sealed partial class MailFieldViewModel : ViewModelBase
             Kind != MailFieldKind.YesNo && IsRequired,
             ReadDefault(),
             Kind == MailFieldKind.Choice ? ReadOptions() : []);
+
+    /// <summary>Takes over a finished placeholder. Returns false if it did not change or is not valid yet.</summary>
+    public bool TryFinishPlaceholder(out string previous, out string current)
+    {
+        previous = UsedPlaceholder;
+        current = Placeholder?.Trim() ?? string.Empty;
+        if(string.Equals(previous, current, StringComparison.Ordinal) || GetPlaceholderError(current, IsDuplicate) is not null)
+        {
+            return false;
+        }
+
+        UsedPlaceholder = current;
+        return true;
+    }
+
+    /// <summary>Executed when the user leaves the label or the placeholder; the editor listens to it.</summary>
+    [ReactiveCommand]
+    private static void FinishInput()
+    {
+    }
 
     private string ReadDefault()
         => Kind switch

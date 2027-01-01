@@ -15,6 +15,7 @@ public sealed class MailTemplateEditorTests : MailTemplateTestContext
     private const string Preview = "Vorschau";
     private const string Cancel = "Abbrechen";
     private const string Line = "Zeile je Position";
+    private const string StillUsed = "steht noch in";
     private const string Duplicate = "Den Platzhalter gibt es schon.";
 
     private static readonly MailTemplate Full = Template("Büro") with
@@ -133,17 +134,189 @@ public sealed class MailTemplateEditorTests : MailTemplateTestContext
 
     /// <summary>The texts already use the placeholder of an existing field.</summary>
     [Fact]
-    public async Task RenamingAnExistingFieldKeepsItsPlaceholderAndTheTexts()
+    public async Task ChangingTheLabelOfAnExistingFieldKeepsItsPlaceholder()
     {
         IRenderedComponent<Emails> page = await OpenEditor(Template("Büro"));
 
         await Input(page, "Bezeichnung", "Artikel");
-        Assert.Equal("produkt", Value(Controls(page, "Platzhalter")[0]));
-        await Input(page, "Platzhalter", "artikel");
+        await Leave(page, "Bezeichnung");
 
-        page.WaitForAssertion(() => Assert.Equal("artikel", Value(Controls(page, "Platzhalter")[0])));
+        Assert.Equal("produkt", Value(Controls(page, "Platzhalter")[0]));
         Assert.Equal("{{ menge }} x {{ produkt }}", Value(Control(page, Line)));
     }
+
+    [Fact]
+    public async Task ChangedPlaceholderIsRenamedInTheTexts()
+    {
+        IRenderedComponent<Emails> page = await OpenEditor(Template("Büro") with
+        {
+            Subject = "{{ stelle }} {{ menge }}",
+            Fields = [NewField("Kostenstelle", "stelle")],
+            PositionLine = "{{ stelle }} {{ menge }}",
+            Text = "{{ stelle }} {{ positionen }}{{ for p in positionsliste }}{{ p.menge }}{{ end }}",
+        });
+
+        await Input(page, "Platzhalter", "kst", 0);
+        await Leave(page, "Platzhalter", 0);
+        await Input(page, "Platzhalter", "anzahl", 2);
+        await Leave(page, "Platzhalter", 2);
+
+        page.WaitForAssertion(() => Assert.Equal("{{ kst }} {{ anzahl }}", Value(Control(page, Line))));
+        // The subject cannot use the fields of a position.
+        Assert.Equal("{{ kst }} {{ menge }}", Value(Control(page, "Betreff")));
+        Assert.Equal("{{ kst }} {{ positionen }}{{ for p in positionsliste }}{{ p.anzahl }}{{ end }}", Value(Control(page, "Text")));
+    }
+
+    /// <summary>An unfinished name may be invalid or belong to another field for a moment.</summary>
+    [Fact]
+    public async Task TextsFollowOnlyAFinishedAndValidPlaceholder()
+    {
+        IRenderedComponent<Emails> page = await OpenEditor(Template("Büro"));
+
+        foreach(string unfinished in (string[])["", "P", "menge"])
+        {
+            await Input(page, "Platzhalter", unfinished);
+            await Leave(page, "Platzhalter");
+            Assert.Equal("{{ menge }} x {{ produkt }}", Value(Control(page, Line)));
+        }
+
+        await Input(page, "Platzhalter", "artikel");
+        Assert.Equal("{{ menge }} x {{ produkt }}", Value(Control(page, Line)));
+        await Leave(page, "Platzhalter");
+
+        page.WaitForAssertion(() => Assert.Equal("{{ menge }} x {{ artikel }}", Value(Control(page, Line))));
+    }
+
+    [Fact]
+    public async Task PlaceholdersCanBeExchanged()
+    {
+        IRenderedComponent<Emails> page = await OpenEditor(Template("Büro"));
+
+        await Input(page, "Platzhalter", "menge", 0);
+        await Leave(page, "Platzhalter", 0);
+        await Input(page, "Platzhalter", "produkt", 1);
+        await Leave(page, "Platzhalter", 1);
+
+        page.WaitForAssertion(() => Assert.Equal("{{ produkt }} x {{ menge }}", Value(Control(page, Line))));
+    }
+
+    /// <summary>A new field took the name while the other field had none, and both get valid names at the same moment.</summary>
+    [Fact]
+    public async Task TwoFieldsWithTheSameFormerPlaceholderCanBeRenamed()
+    {
+        IRenderedComponent<Emails> page = await OpenEditor(Template("Büro") with { Subject = "{{ x }}", Fields = [NewField("Stelle", "x")] });
+        await Rename(0, "");
+        await Click(page, "Feld hinzufügen", 1);
+        await Rename(3, "x");
+        await Rename(3, "q");
+        await Rename(0, "q");
+
+        // Only now both are unique.
+        await Input(page, "Platzhalter", "r", 0);
+        await Leave(page, "Platzhalter", 0);
+
+        page.WaitForAssertion(() => Assert.Equal("{{ r }}", Value(Control(page, "Betreff"))));
+
+        async Task Rename(int index, string placeholder)
+        {
+            await Input(page, "Platzhalter", placeholder, index);
+            if(placeholder != "q")
+            {
+                await Leave(page, "Platzhalter", index);
+            }
+        }
+    }
+
+    [Fact]
+    public async Task PlaceholderThatFollowsTheLabelIsRenamedToo()
+    {
+        IRenderedComponent<Emails> page = await OpenEditor(Template("Büro"));
+        await Click(page, "Feld hinzufügen", 0);
+        await Input(page, "Bezeichnung", "Ort");
+        await Leave(page, "Bezeichnung");
+        await Input(page, "Betreff", "{{ ort }}");
+
+        await Input(page, "Bezeichnung", "Stadt");
+        await Leave(page, "Bezeichnung");
+
+        page.WaitForAssertion(() => Assert.Equal("{{ stadt }}", Value(Control(page, "Betreff"))));
+    }
+
+    /// <summary>Saving with the keyboard does not leave the field.</summary>
+    [Fact]
+    public async Task SavingRenamesAnUnfinishedPlaceholderToo()
+    {
+        IRenderedComponent<Emails> page = await OpenEditor(Template("Büro"));
+        await Input(page, "Platzhalter", "artikel");
+
+        await Click(page, Save);
+
+        Assert.Equal("{{ menge }} x {{ artikel }}", Assert.Single(MailTemplates.Saved).PositionLine);
+    }
+
+    [Fact]
+    public async Task RemovedFieldIsReportedWhileATextUsesIt()
+    {
+        IRenderedComponent<Emails> page = await OpenEditor(Template("Büro") with
+        {
+            Subject = "{{ stelle }}",
+            Fields = [NewField("Kostenstelle", "stelle"), NewField("Hinweis", "hinweis")],
+            PositionLine = "{{ menge }} {{ stelle }}",
+        });
+
+        await ClickLabelled(page, "Feld „Hinweis“ entfernen");
+        await ClickLabelled(page, "Feld „Produkt“ entfernen");
+        page.WaitForAssertion(() => Assert.Equal(2, Controls(page, "Bezeichnung").Length));
+        Assert.DoesNotContain(StillUsed, PageText(page), StringComparison.Ordinal);
+
+        await ClickLabelled(page, "Feld „Kostenstelle“ entfernen");
+        AssertText(page, "„Kostenstelle“ ist entfernt, aber {{ stelle }} steht noch in: Betreff, Zeile je Position.");
+        await Input(page, "Betreff", "Bestellung");
+        AssertText(page, "„Kostenstelle“ ist entfernt, aber {{ stelle }} steht noch in: Zeile je Position.");
+        await Input(page, Line, "{{ menge }}");
+        page.WaitForAssertion(() => Assert.DoesNotContain(StillUsed, PageText(page), StringComparison.Ordinal));
+    }
+
+    [Fact]
+    public async Task ReplacedFieldIsNotReported()
+    {
+        IRenderedComponent<Emails> page = await OpenEditor(Template("Büro"));
+        await ClickLabelled(page, "Feld „Produkt“ entfernen");
+        AssertText(page, "„Produkt“ ist entfernt, aber {{ produkt }} steht noch in: Zeile je Position.");
+
+        await Click(page, "Feld hinzufügen", 1);
+        await Input(page, "Bezeichnung", "Produkt", 1);
+
+        page.WaitForAssertion(() => Assert.DoesNotContain(StillUsed, PageText(page), StringComparison.Ordinal));
+    }
+
+    [Fact]
+    public async Task LastRemovedPositionFieldIsReportedWithTheListOfPositions()
+    {
+        IRenderedComponent<Emails> page = await OpenEditor(Template("Büro"));
+
+        await ClickLabelled(page, "Feld „Produkt“ entfernen");
+        await ClickLabelled(page, "Feld „Menge“ entfernen");
+
+        AssertText(page, "Ohne Felder je Position gibt es keine Positionen, aber {{ positionen }} steht noch in: Text.");
+        Assert.DoesNotContain("ist entfernt", PageText(page), StringComparison.Ordinal);
+        await Input(page, "Text", "Bitte um Rückruf");
+        page.WaitForAssertion(() => Assert.DoesNotContain(StillUsed, PageText(page), StringComparison.Ordinal));
+    }
+
+    [Fact]
+    public async Task RemovedFieldIsReportedWithItsNewPlaceholder()
+    {
+        IRenderedComponent<Emails> page = await OpenEditor(Template("Büro"));
+        await Input(page, "Platzhalter", "artikel");
+        await Leave(page, "Platzhalter");
+
+        await ClickLabelled(page, "Feld „Produkt“ entfernen");
+
+        AssertText(page, "„Produkt“ ist entfernt, aber {{ artikel }} steht noch in: Zeile je Position.");
+    }
+
+    private static Task Leave(IRenderedComponent<Emails> page, string label, int index = 0) => Controls(page, label)[index].BlurAsync(new());
 
     [Fact]
     public async Task FieldsCanBeMovedAndRemoved()
