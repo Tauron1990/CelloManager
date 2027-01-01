@@ -2,6 +2,7 @@ using System.Text.Json.Serialization.Metadata;
 using CelloManager.Core;
 using CelloManager.Core.Data;
 using CelloManager.Core.Logic.Feedback;
+using CelloManager.Core.Logic.Https;
 using CelloManager.Core.Logic.Updates;
 using CelloManager.UI.Hosting;
 using CelloManager.UI.Hosting.Services;
@@ -57,13 +58,21 @@ builder.Services.AddSingleton<EventsApiHelper>();
 builder.Services.AddSingleton(ContainerEnvironment.Detect());
 builder.Services.AddScoped<FeedbackAccessSource>();
 builder.Services.AddScoped<IFeedbackAccessSource>(provider => provider.GetRequiredService<FeedbackAccessSource>());
-builder.Services.AddSingleton(new TrustedHosts(builder.Configuration.GetSection("TrustedHosts").Get<string[]>()));
+TrustedHosts trustedHosts = new(builder.Configuration.GetSection("TrustedHosts").Get<string[]>());
+builder.Services.AddSingleton(trustedHosts);
+
+// An invalid value prevents the start, so that nobody believes by mistake that HTTPS is turned on.
+HttpsStart https = HttpsStart.Read(builder.Configuration, DataModule.GetDirectory(builder.Configuration["DatabaseDirectory"]));
+HttpsModule.Config(builder.Services, https, new HttpsEnvironment([.. trustedHosts.Names], PrivateNetworks.GetOwnAddresses, HttpsEndpoint.GetPorts(builder.Configuration), installation is { StartScript: > 0 }));
+string? portProblem = https is { Settings.IsEnabled: true, Problem: null } ? HttpsEndpoint.Add(builder, https.Settings.Port) : null;
 
 Logging.ConfigurateLogger(builder.Logging, installation?.LogDirectory ?? "Log");
 
 WebApplication app = builder.Build();
 ServerRestart restart = app.Services.GetRequiredService<ServerRestart>();
 InstallationStartUp startUp = app.Services.GetRequiredService<InstallationStartUp>();
+HttpsServer httpsServer = app.Services.GetRequiredService<HttpsServer>();
+if(portProblem is not null) httpsServer.ReportPortProblem(portProblem);
 
 // Must come first: the forwarded headers replace the address of the connection.
 app.UseMiddleware<FeedbackAccessMiddleware>();
@@ -92,6 +101,9 @@ if(!string.IsNullOrWhiteSpace(pathBase))
     app.UsePathBase(pathBase);
 }
 
+// After the path base, because its rules contain paths, and before everything that answers.
+app.UseMiddleware<HttpAccessMiddleware>();
+
 // Without this explicit call, routing runs first in the pipeline and matches paths that still contain the path base.
 app.UseRouting();
 
@@ -115,6 +127,7 @@ ImportFileManagerApi.RegisterEndpoints(app);
 UpdateManagerApi.RegisterEndpoints(app);
 FeedbackManagerApi.RegisterEndpoints(app);
 DatabaseCareManagerApi.RegisterEndpoints(app);
+HttpsManagerApi.RegisterEndpoints(app);
 
 app.UseHealthChecks("/health");
 

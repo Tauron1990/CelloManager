@@ -54,6 +54,9 @@ public interface IEventApiConnection
     [SseEvent(SsEventNames.DatabaseCare)]
     IObservable<string> DatabaseCare { get; }
 
+    [SseEvent(SsEventNames.HttpsStatus)]
+    IObservable<string> HttpsStatus { get; }
+
     [SseEvent(nameof(EventTick))]
     IObservable<string> EventTick { get; }
 }

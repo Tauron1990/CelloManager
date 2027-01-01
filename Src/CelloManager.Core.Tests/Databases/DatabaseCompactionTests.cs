@@ -188,6 +188,7 @@ public sealed class DatabaseCompactionTests
     [Theory]
     [InlineData(BackgroundWorkKind.ExpiredData, "abgelaufene Daten")]
     [InlineData(BackgroundWorkKind.Update, "Update")]
+    [InlineData(BackgroundWorkKind.Restart, "startet gerade neu")]
     [InlineData(BackgroundWorkKind.DatabaseCare, "läuft bereits")]
     public async Task OtherBackgroundWorkIsNamedAsTheReason(BackgroundWorkKind kind, string expected)
     {

@@ -11,6 +11,7 @@ using ColloManager.Services.Logic.Foil.Orders;
 using ColloManager.Services.Logic.Foil.SpoolManager;
 using ColloManager.Services.Logic.Foil.SpoolPriceManager;
 using ColloManager.Services.Logic.Foil.StockHistory;
+using ColloManager.Services.Logic.Https;
 using ColloManager.Services.Logic.Logging;
 using ColloManager.Services.Logic.Updates;
 using Flare.Extensions;
@@ -31,6 +32,7 @@ public abstract class OrderTestContext : BunitContext
     private readonly FakeUpdateManager _updates = new();
     private readonly FakeFeedbackManager _feedback = new();
     private readonly FakeServerLogManager _serverLog = new();
+    private readonly FakeHttpsManager _https = new();
 
     protected OrderTestContext()
     {
@@ -48,6 +50,7 @@ public abstract class OrderTestContext : BunitContext
         Services.AddSingleton<IUpdateManager>(_updates);
         Services.AddSingleton<IFeedbackManager>(_feedback);
         Services.AddSingleton<IServerLogManager>(_serverLog);
+        Services.AddSingleton<IHttpsManager>(_https);
         CelloManagerUI.Register(Services);
         Services.AddSingleton<IPageReloader>(new FakePageReloader());
     }
@@ -71,6 +74,7 @@ public abstract class OrderTestContext : BunitContext
         _updates.Dispose();
         _feedback.Dispose();
         _serverLog.Dispose();
+        _https.Dispose();
         CultureInfo.CurrentCulture = _previousCulture;
     }
 

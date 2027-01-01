@@ -17,6 +17,7 @@ using ColloManager.Services.Logic.Databases;
 using ColloManager.Services.Logic.Feedback;
 using ColloManager.Services.Logic.Foil.Orders;
 using ColloManager.Services.Logic.Foil.SpoolManager;
+using ColloManager.Services.Logic.Https;
 using ColloManager.Services.Logic.Logging;
 using ColloManager.Services.Logic.Mails;
 using ColloManager.Services.Serialization;
@@ -242,6 +243,22 @@ public sealed class EventReconnectTests
     }
 
     [Fact]
+    public async Task HttpsStatus_ReachesLateSubscribersAndIsUpdatedAfterAReconnect()
+    {
+        using Fixture fixture = new();
+        HttpsStatus running = new(HttpsState.Running, new HttpsSettings(true), "https://PC:5001");
+        fixture.Connection.Send(SsEventNames.HttpsStatus, running);
+        List<HttpsStatus> received = [];
+        using IDisposable subscription = fixture.Api.HttpsStatus.Subscribe(received.Add);
+
+        await fixture.Interrupt(true);
+        fixture.Scheduler.AdvanceBy(TimeSpan.FromSeconds(1));
+        fixture.Connection.Send(SsEventNames.HttpsStatus, running with { State = HttpsState.Faulted, Problem = "Grund" });
+
+        Assert.Equal([running, running with { State = HttpsState.Faulted, Problem = "Grund" }], received);
+    }
+
+    [Fact]
     public void MailTemplates_ReachEarlyAndLateSubscribers()
     {
         using Fixture fixture = new();
@@ -376,7 +393,7 @@ public sealed class EventReconnectTests
             SsEventNames.CurrentSpools, SsEventNames.KnownSpools, SsEventNames.SpoolAmount, SsEventNames.CompledPrice,
             SsEventNames.CanOrder, SsEventNames.Orders, SsEventNames.ServerLog, SsEventNames.OrderMailSettings, SsEventNames.OrderLevelSettings,
             SsEventNames.MailTemplates, SsEventNames.UpdateStatus, SsEventNames.StockHistoryFoils, SsEventNames.UndoSettings,
-            SsEventNames.Feedback, SsEventNames.FeedbackRetention, SsEventNames.DatabaseCare, nameof(EventTick),
+            SsEventNames.Feedback, SsEventNames.FeedbackRetention, SsEventNames.DatabaseCare, SsEventNames.HttpsStatus, nameof(EventTick),
         ];
 
         private readonly HashSet<DateTimeOffset> _failures = [];
@@ -422,6 +439,8 @@ public sealed class EventReconnectTests
         public IObservable<string> FeedbackRetention => Open(SsEventNames.FeedbackRetention);
 
         public IObservable<string> DatabaseCare => Open(SsEventNames.DatabaseCare);
+
+        public IObservable<string> HttpsStatus => Open(SsEventNames.HttpsStatus);
 
         public IObservable<string> EventTick => Open(nameof(EventTick));
 

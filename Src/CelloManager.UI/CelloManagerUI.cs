@@ -3,6 +3,7 @@ using CelloManager.UI.ViewModels;
 using CelloManager.UI.ViewModels.Databases;
 using CelloManager.UI.ViewModels.Feedback;
 using CelloManager.UI.ViewModels.Foil;
+using CelloManager.UI.ViewModels.Https;
 using CelloManager.UI.ViewModels.Logging;
 using CelloManager.UI.ViewModels.Mails;
 using CelloManager.UI.ViewModels.Theme;
@@ -50,6 +51,8 @@ public static class CelloManagerUI
         collection.AddScoped<FeedbackListViewModel>();
         collection.AddScoped<FeedbackRetentionViewModel>();
         collection.AddScoped<DatabaseCareViewModel>();
+        collection.AddScoped<HttpsViewModel>();
+        collection.AddScoped<HttpsNoticeViewModel>();
         collection.AddScoped<UpdateViewModel>();
         collection.AddScoped<UpdateNoticeViewModel>();
         collection.AddScoped<IPageReloader, PageReloader>();

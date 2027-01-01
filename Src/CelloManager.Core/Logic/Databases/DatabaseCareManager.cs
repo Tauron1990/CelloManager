@@ -94,6 +94,7 @@ public sealed class DatabaseCareManager(
         {
             BackgroundWorkKind.ExpiredData => "Gerade werden abgelaufene Daten gelöscht. Bitte später noch einmal versuchen.",
             BackgroundWorkKind.Update => "Gerade wird ein Update eingespielt. Bitte später noch einmal versuchen.",
+            BackgroundWorkKind.Restart => "CelloManager startet gerade neu. Bitte danach noch einmal versuchen.",
             _ => "Die Datenbankpflege läuft bereits.",
         };
 

@@ -3,6 +3,7 @@ using ColloManager.Services.Logic.Databases;
 using ColloManager.Services.Logic.Feedback;
 using ColloManager.Services.Logic.Foil.Orders;
 using ColloManager.Services.Logic.Foil.StockHistory;
+using ColloManager.Services.Logic.Https;
 using ColloManager.Services.Logic.Logging;
 using ColloManager.Services.Logic.Mails;
 using ColloManager.Services.Logic.Updates;
@@ -43,4 +44,6 @@ public interface IEventApi
     IObservable<FeedbackRetention> FeedbackRetention { get; }
 
     IObservable<DatabaseCareStatus> DatabaseCare { get; }
+
+    IObservable<HttpsStatus> HttpsStatus { get; }
 }

@@ -15,6 +15,7 @@ using ColloManager.Services.Logic.Foil.Orders;
 using ColloManager.Services.Logic.Foil.SpoolManager;
 using ColloManager.Services.Logic.Foil.SpoolPriceManager;
 using ColloManager.Services.Logic.Foil.StockHistory;
+using ColloManager.Services.Logic.Https;
 using ColloManager.Services.Logic.Logging;
 using ColloManager.Services.Logic.Mails;
 using ColloManager.Services.Logic.Updates;
@@ -54,6 +55,7 @@ public abstract class EditorTestContext : BunitContext
         Services.AddSingleton<IUpdateManager>(Updates);
         Services.AddSingleton<IFeedbackManager>(Feedback);
         Services.AddSingleton<IDatabaseCareManager>(Care);
+        Services.AddSingleton<IHttpsManager>(Https);
         CelloManagerUI.Register(Services);
         Services.AddSingleton<IPageReloader>(Reloader);
         Services.AddSingleton<IBrowserTimeZone>(new FakeBrowserTimeZone());
@@ -82,6 +84,8 @@ public abstract class EditorTestContext : BunitContext
 
     private protected FakeDatabaseCareManager Care { get; } = new();
 
+    private protected FakeHttpsManager Https { get; } = new();
+
     private protected FakePageReloader Reloader { get; } = new();
 
     private protected FakeFeedbackManager Feedback { get; } = new();
@@ -104,6 +108,7 @@ public abstract class EditorTestContext : BunitContext
         Updates.Dispose();
         Feedback.Dispose();
         Care.Dispose();
+        Https.Dispose();
         CultureInfo.CurrentCulture = _previousCulture;
     }
 

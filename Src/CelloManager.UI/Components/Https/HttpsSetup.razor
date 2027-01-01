@@ -1,0 +1,32 @@
+@inherits ReactiveComponentBase<HttpsViewModel>
+
+@if(ViewModel is not null)
+{
+    <FlareStack>
+        <FlareText Typo="TypographyScale.TitleSmall">Diesen PC einrichten</FlareText>
+        <FlareStack Row>
+            <FlareButton Variant="ButtonVariant.Tonal" Href="@HttpsGuide.RootCertificatePath" download>Stammzertifikat herunterladen</FlareButton>
+        </FlareStack>
+        <FlareCollapse Header="Anleitung für Windows" @bind-Expanded="_isExpanded">
+            <FlareStack Gap="FlareSpacing.Small">
+                <ol>
+                    @foreach(string step in HttpsGuide.Steps)
+                    {
+                        <li><FlareText>@step</FlareText></li>
+                    }
+                </ol>
+                <FlareText>@HttpsGuide.OtherSystems</FlareText>
+            </FlareStack>
+        </FlareCollapse>
+        <FlareStack Gap="FlareSpacing.XSmall" Style="overflow-wrap: anywhere">
+            <FlareText>Fingerabdruck (SHA-1, wie ihn Windows zeigt):</FlareText>
+            <FlareText Mono>@ViewModel.RootSha1</FlareText>
+            <FlareText>Fingerabdruck (SHA-256):</FlareText>
+            <FlareText Mono>@ViewModel.RootSha256</FlareText>
+        </FlareStack>
+    </FlareStack>
+}
+
+@code {
+    private bool _isExpanded;
+}
