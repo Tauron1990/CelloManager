@@ -187,7 +187,7 @@ public async Task<bool> Delete(EntityId id)
   - deliver the current state at once to every new subscriber, because each browser connection subscribes separately and there is no other initial load;
   - never fail or complete: an error in one stream ends the whole event connection, including the streams of all other services;
   - contain no per-client state.
-- Log completed and rejected operations with a stable `EventId`. Used ranges: 100 spool repository, 1000 database, 2000 spools, 3000 orders, 4000 request protection, 5000 import folders, 6000 order mail, 7000 automatic update, 8000 PDF documents, 9000 order levels, 10000 mail templates, 11000 stock history, 12000 time zone of the browser, 13000 feedback, 14000 care of the databases, 15000 HTTPS. A new service takes the next free block of 1000.
+- Log completed and rejected operations with a stable `EventId`. Used ranges: 100 spool repository, 1000 database, 2000 spools, 3000 orders, 4000 request protection, 5000 import folders, 6000 order mail, 7000 automatic update, 8000 PDF documents, 9000 order levels, 10000 mail templates, 11000 stock history, 12000 time zone of the browser, 13000 feedback, 14000 care of the databases, 15000 HTTPS, 16000 jobs. A new service takes the next free block of 1000.
 
 ## 7. Endpoints
 
@@ -244,6 +244,7 @@ public static class SampleManagerApi
 | Optional value is missing | 200 with `null` | Returns `Unit.Default` as `Maybe<T>` |
 | Valid request, but a rule means there is nothing to do or it is rejected | 200 with `false` | Returns `false` |
 | Addressed entity does not exist (any more) | 404 | Returns `false` |
+| Request conflicts with the stored state, for example because it has changed since the input was started | 409 with the result | Returns the result |
 | Incomplete or malformed request | 400 with problem details | `ApiException`: a programming error |
 | Processing failed with a reason for the user | 422 with `ErrorMessage` | Returns the `ErrorMessage` |
 | Unexpected exception | 500 through the exception handler | `ApiException` |

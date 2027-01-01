@@ -1,0 +1,84 @@
+@using System.Collections.Immutable
+@inherits ReactiveComponentBase<JobsViewModel>
+
+@if(ViewModel is not null)
+{
+    <FlareDataGrid Items="Rows" RowKey="@(row => row.Key)" TableAriaLabel="@(IsCompletedList ? "Abgeschlossene Aufträge" : "Offene Aufträge")"
+                   Dense Presentation="DataGridPresentation.Table" RowClassFunc="GetRowClass">
+        <Columns>
+            @if(IsCompletedList)
+            {
+                <FlareColumn Title="Abgeschlossen">
+                    <Template Context="row">
+                        <FlareText Class="job-text">@row.CompletedText</FlareText>
+                    </Template>
+                </FlareColumn>
+            }
+            else
+            {
+                <FlareColumn Title="Dringlichkeit">
+                    <Template Context="row">
+                        <JobUrgencyMark Urgency="row.Job.Urgency"/>
+                    </Template>
+                </FlareColumn>
+                <FlareColumn Title="Termin">
+                    <Template Context="row">
+                        <FlareText Class="job-text">@row.DueText</FlareText>
+                        @if(row.IsOverdue)
+                        {
+                            <FlareText Color="FlareColor.Error">überfällig</FlareText>
+                        }
+                    </Template>
+                </FlareColumn>
+            }
+            <FlareColumn Title="Auftrag">
+                <Template Context="row">
+                    <FlareText Class="job-text" Style="@EnteredStyle">@row.Job.Name</FlareText>
+                    @if(row.Job.Customer is not null)
+                    {
+                        <FlareText Class="job-text" Style="@EnteredStyle">@row.Job.Customer</FlareText>
+                    }
+                </Template>
+            </FlareColumn>
+            <FlareColumn Title="Teil">
+                <Template Context="row">
+                    <FlareText Class="job-text" Style="@EnteredStyle">@row.PartName</FlareText>
+                </Template>
+            </FlareColumn>
+            <FlareColumn Title="Folie">
+                <Template Context="row">
+                    <FlareText Class="job-text" Style="@EnteredStyle">@row.Foil</FlareText>
+                    @if(row.IsFoilMissing)
+                    {
+                        <FlareText Color="FlareColor.Error" Style="white-space: nowrap">gibt es nicht mehr</FlareText>
+                    }
+                </Template>
+            </FlareColumn>
+            <FlareColumn Title="Seiten">
+                <Template Context="row">
+                    <FlareText Class="job-text">@row.Part.Sides</FlareText>
+                </Template>
+            </FlareColumn>
+            <FlareColumn Title="Bogen">
+                <Template Context="row">
+                    <FlareText Class="job-text" Style="white-space: nowrap">@($"{row.Sheets} · {row.Size}")</FlareText>
+                    <JobActions ViewModel="ViewModel" Row="row" ShowMenu/>
+                </Template>
+            </FlareColumn>
+        </Columns>
+    </FlareDataGrid>
+}
+
+@code {
+    private const string EnteredStyle = "min-width: 4.5rem; overflow-wrap: anywhere";
+
+    [Parameter]
+    [EditorRequired]
+    public ImmutableList<JobRowModel> Rows { get; set; } = [];
+
+    [Parameter]
+    public bool IsCompletedList { get; set; }
+
+    // A completed part of an open job.
+    private string GetRowClass(JobRowModel row) => !IsCompletedList && !row.Part.IsOpen ? "job-completed" : string.Empty;
+}

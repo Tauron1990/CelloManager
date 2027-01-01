@@ -1,0 +1,49 @@
+@inherits ReactiveComponentBase<CompletedJobsViewModel>
+
+@if(ViewModel is not null)
+{
+    <FlareStack>
+        @if(!ViewModel.Rows.IsEmpty)
+        {
+            <JobList ViewModel="Actions" Rows="ViewModel.Rows" IsCompletedList/>
+        }
+        else if(ViewModel.IsLoaded)
+        {
+            <FlareEmptyState Title="Keine abgeschlossenen Aufträge"/>
+        }
+        else if(!ViewModel.HasFailed)
+        {
+            <FlareStack Row Justify="FlareJustifyContent.Center">
+                <FlareProgressCircular aria-label="Die Aufträge werden geladen"/>
+            </FlareStack>
+        }
+        @if(ViewModel.HasFailed)
+        {
+            <FlareAlert Severity="AlertSeverity.Error">Die abgeschlossenen Aufträge konnten nicht geladen werden.</FlareAlert>
+            <FlareStack Row Justify="FlareJustifyContent.Center">
+                <CommandHelper Command="@ViewModel.RetryCommand" Context="cParam">
+                    <FlareButton Variant="ButtonVariant.Tonal" OnClick="cParam.OnExecute" Disabled="cParam.IsDisabled">
+                        Erneut laden
+                    </FlareButton>
+                </CommandHelper>
+            </FlareStack>
+        }
+        else if(ViewModel.HasOlder)
+        {
+            <FlareStack Row Justify="FlareJustifyContent.Center">
+                <CommandHelper Command="@ViewModel.ShowOlderCommand" Context="cParam">
+                    <FlareButton Variant="ButtonVariant.Tonal" OnClick="cParam.OnExecute" Disabled="cParam.IsDisabled">
+                        Ältere anzeigen
+                    </FlareButton>
+                </CommandHelper>
+            </FlareStack>
+        }
+    </FlareStack>
+}
+
+@code {
+    /// <summary>The actions of the rows.</summary>
+    [Parameter]
+    [EditorRequired]
+    public JobsViewModel? Actions { get; set; }
+}

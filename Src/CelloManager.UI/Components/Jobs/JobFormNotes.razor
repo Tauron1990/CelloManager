@@ -1,0 +1,14 @@
+@inherits ReactiveComponentBase<JobEditorViewModel>
+
+@* Stands beside the buttons and not in the form, because a long form hides its end. *@
+@if(ViewModel is not null)
+{
+    @if(ViewModel.CompletesJob)
+    {
+        <FlareAlert Severity="AlertSeverity.Info">Alle übrigen Teile sind erledigt. Mit dem Speichern ist der Auftrag abgeschlossen.</FlareAlert>
+    }
+    @if(ViewModel.Rejection is not null)
+    {
+        <FlareAlert Severity="AlertSeverity.Error">@ViewModel.Rejection</FlareAlert>
+    }
+}

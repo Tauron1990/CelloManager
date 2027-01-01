@@ -13,6 +13,7 @@ using ColloManager.Services.Logic.Foil.Orders;
 using ColloManager.Services.Logic.Foil.SpoolManager;
 using ColloManager.Services.Logic.Foil.StockHistory;
 using ColloManager.Services.Logic.Https;
+using ColloManager.Services.Logic.Jobs;
 using ColloManager.Services.Logic.Logging;
 using ColloManager.Services.Logic.Mails;
 using ColloManager.Services.Logic.Updates;
@@ -39,6 +40,8 @@ public sealed partial class EventApi : IEventApi
     private readonly ReplaySubject<MailTemplateList> _mailTemplates = new(1);
     private readonly ReplaySubject<UpdateStatus> _updateStatus = new(1);
     private readonly ReplaySubject<FeedbackRetention> _feedbackRetention = new(1);
+    private readonly ReplaySubject<JobList> _jobs = new(1);
+    private readonly ReplaySubject<JobRetention> _jobRetention = new(1);
     private readonly ReplaySubject<DatabaseCareStatus> _databaseCare = new(1);
     private readonly ReplaySubject<HttpsStatus> _httpsStatus = new(1);
     private readonly JsonSerializerOptions _json;
@@ -77,6 +80,8 @@ public sealed partial class EventApi : IEventApi
             ReadValue(connection.UpdateStatus, _updateStatus),
             ReadChanges(connection.Feedback, _feedback),
             ReadValue(connection.FeedbackRetention, _feedbackRetention),
+            ReadValue(connection.Jobs, _jobs),
+            ReadValue(connection.JobRetention, _jobRetention),
             ReadValue(connection.DatabaseCare, _databaseCare),
             ReadValue(connection.HttpsStatus, _httpsStatus),
             connection.EventTick.Select(_ => (Action)(() => { })),
@@ -117,6 +122,10 @@ public sealed partial class EventApi : IEventApi
     public IObservable<IChangeSet<FeedbackEntry, EntityId>> Feedback => _feedback.Connect();
 
     public IObservable<FeedbackRetention> FeedbackRetention => _feedbackRetention.AsObservable();
+
+    public IObservable<JobList> Jobs => _jobs.AsObservable();
+
+    public IObservable<JobRetention> JobRetention => _jobRetention.AsObservable();
 
     public IObservable<DatabaseCareStatus> DatabaseCare => _databaseCare.AsObservable();
 

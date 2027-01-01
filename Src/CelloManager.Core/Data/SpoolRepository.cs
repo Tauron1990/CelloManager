@@ -13,7 +13,6 @@ using ColloManager.Services.Logic.Foil.StockHistory;
 using DynamicData;
 using DynamicData.Kernel;
 using Microsoft.EntityFrameworkCore;
-using Microsoft.EntityFrameworkCore.Storage;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using ReflectionIT.DisposeGenerator.Attributes;
@@ -33,9 +32,12 @@ public sealed partial class SpoolRepository([FromKeyedServices(BackEndExtensions
     [Dispose] private readonly SourceCache<PriceDefinition, EntityId> _priceses = new(pd => pd.Id);
 
     [Dispose] private readonly StockLedger _ledger = new(manager, timeProvider ?? TimeProvider.System);
+    [Dispose] private readonly JobStore _jobs = new(manager, errorDispatcher, timeProvider ?? TimeProvider.System);
     [Dispose] private readonly SourceCache<SpoolData, EntityId> _spools = new(sd => sd.Id);
 
     public StockLedger Ledger => _ledger;
+
+    public JobStore Jobs => _jobs;
 
     public IObservable<SpoolAmount> SpoolCount => _spools.CountChanged.ObserveOn(Scheduler.Default).Select(SpoolAmount.From);
 
@@ -67,6 +69,7 @@ public sealed partial class SpoolRepository([FromKeyedServices(BackEndExtensions
         _priceses.AddOrUpdate(await manager.Query(context => context.Prices, sel => sel.Select(d => d.FromDatabase())).ConfigureAwait(false));
 
         await _ledger.Init(id => _spools.Lookup(id).HasValue).ConfigureAwait(false);
+        await _jobs.Init().ConfigureAwait(false);
 
         RepositoryLoaded(_spools.Count, _orders.Count, _priceses.Count);
     }
@@ -127,7 +130,7 @@ public sealed partial class SpoolRepository([FromKeyedServices(BackEndExtensions
         }
     }
 
-    // Spool and orders are saved by one work item, so that an order never refers to a name that was not stored.
+    // Spool, orders, history and jobs are saved in one transaction, so that none refers to a name that was not stored.
     private async Task Rename(EntityId oldId, Optional<SpoolData> old, SpoolData renamed, StockMovementDb[] movements)
     {
         PendingOrder[] changedOrders =
@@ -137,21 +140,21 @@ public sealed partial class SpoolRepository([FromKeyedServices(BackEndExtensions
                       .Where(order => !ReferenceEquals(order.Old, order.New))
                       .Select(order => order.New),
         ];
-        DatabaseWorkitem workItem = new(
-            async db =>
-            {
-                db.Spools.Add(renamed.ToDatabase());
-                db.Orders.UpdateRange(changedOrders.Select(order => order.ToDatabase()));
-                db.StockMovements.AddRange(movements);
-                if(old.HasValue)
-                {
-                    db.Spools.Remove(old.Value.ToDatabase());
-                    await SaveWithHistory(db, oldId, renamed).ConfigureAwait(false);
-                }
-            },
-            errorDispatcher.Send);
-
-        await manager.RunItem(workItem).ConfigureAwait(false);
+        await _jobs.Rename(
+                       oldId,
+                       renamed,
+                       async db =>
+                       {
+                           db.Spools.Add(renamed.ToDatabase());
+                           db.Orders.UpdateRange(changedOrders.Select(order => order.ToDatabase()));
+                           db.StockMovements.AddRange(movements);
+                           if(old.HasValue)
+                           {
+                               db.Spools.Remove(old.Value.ToDatabase());
+                               await StockLedger.Rename(db, oldId, renamed).ConfigureAwait(false);
+                           }
+                       })
+                   .ConfigureAwait(false);
 
         _spools.Edit(update =>
                      {
@@ -160,18 +163,6 @@ public sealed partial class SpoolRepository([FromKeyedServices(BackEndExtensions
                      });
         _orders.AddOrUpdate(changedOrders);
         _ledger.Publish(movements, old.HasValue ? oldId : null, renamed);
-    }
-
-    // The history is renamed by a statement of its own and not by SaveChanges, so both need a common transaction.
-    private static async Task SaveWithHistory(SpoolDataBase db, EntityId oldId, SpoolData renamed)
-    {
-        IDbContextTransaction transaction = await db.Database.BeginTransactionAsync().ConfigureAwait(false);
-        await using (transaction.ConfigureAwait(false))
-        {
-            await StockLedger.Rename(db, oldId, renamed).ConfigureAwait(false);
-            await db.SaveChangesAsync().ConfigureAwait(false);
-            await transaction.CommitAsync().ConfigureAwait(false);
-        }
     }
 
     public async Task<Unit> UpdateSpool(SpoolData data)

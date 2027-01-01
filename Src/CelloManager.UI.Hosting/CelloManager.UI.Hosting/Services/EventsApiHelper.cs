@@ -12,6 +12,7 @@ using ColloManager.Services.Logic.Foil.Orders;
 using ColloManager.Services.Logic.Foil.SpoolManager;
 using ColloManager.Services.Logic.Foil.SpoolPriceManager;
 using ColloManager.Services.Logic.Foil.StockHistory;
+using ColloManager.Services.Logic.Jobs;
 using ColloManager.Services.Logic.Logging;
 using ColloManager.Services.Logic.Mails;
 using ColloManager.Services.Logic.Updates;
@@ -35,6 +36,7 @@ public sealed class EventsApiHelper(
     IUpdateManager updateManager,
     FeedbackRepository feedbackRepository,
     FeedbackRetentionStore feedbackRetentionStore,
+    IJobManager jobManager,
     IDatabaseCareManager databaseCareManager,
     HttpsServer httpsServer,
     IHostApplicationLifetime lifetime)
@@ -113,6 +115,8 @@ public sealed class EventsApiHelper(
             SerializeC(updateManager.Status, SsEventNames.UpdateStatus),
             SerializeChangeSet(feedbackRepository.Entries, SsEventNames.Feedback),
             SerializeC(feedbackRetentionStore.Retention, SsEventNames.FeedbackRetention),
+            SerializeC(jobManager.Jobs, SsEventNames.Jobs),
+            SerializeC(jobManager.Retention, SsEventNames.JobRetention),
             SerializeC(databaseCareManager.Status, SsEventNames.DatabaseCare),
             SerializeC(httpsServer.Status, SsEventNames.HttpsStatus));
     }

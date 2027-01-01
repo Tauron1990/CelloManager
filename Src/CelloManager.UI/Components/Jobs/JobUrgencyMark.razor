@@ -1,0 +1,20 @@
+@using ColloManager.Services.Logic.Jobs
+
+<FlareStack Row Gap="FlareSpacing.Small" Align="FlareAlignItems.Center">
+    <span class="@CssClass" aria-hidden="true"></span>
+    <FlareText Element="span" Class="job-text">@JobTexts.GetName(Urgency)</FlareText>
+</FlareStack>
+
+@code {
+    [Parameter]
+    [EditorRequired]
+    public JobUrgency Urgency { get; set; }
+
+    private string CssClass
+        => Urgency switch
+        {
+            JobUrgency.Rush => "job-urgency job-urgency--rush",
+            JobUrgency.Urgent => "job-urgency job-urgency--urgent",
+            _ => "job-urgency",
+        };
+}

@@ -1,0 +1,32 @@
+@using Flare.Icons
+@inherits ReactiveComponentBase<JobsViewModel>
+
+@if(ViewModel is not null)
+{
+    <FlareStack Row>
+        <FlareMenu Anchor="MenuAnchor.BottomEnd" AriaLabel="@Label">
+            <Activator Context="activator">
+                <FlareIconButton Size="FlareSize.Sm" Icon="FlareIcons.MoreVert" AriaLabel="@Label" @attributes="activator.Attributes"/>
+            </Activator>
+            <ChildContent>
+                @if(Row.Job.IsOpen)
+                {
+                    <CommandHelper Command="@ViewModel.EditCommand" CommandParameter="Row" Context="cParam">
+                        <FlareMenuItem OnClick="cParam.OnExecute" Disabled="cParam.IsDisabled">Bearbeiten</FlareMenuItem>
+                    </CommandHelper>
+                }
+                <CommandHelper Command="@ViewModel.DeleteCommand" CommandParameter="Row" Context="cParam">
+                    <FlareMenuItem OnClick="cParam.OnExecute" Disabled="cParam.IsDisabled">Löschen</FlareMenuItem>
+                </CommandHelper>
+            </ChildContent>
+        </FlareMenu>
+    </FlareStack>
+}
+
+@code {
+    [Parameter]
+    [EditorRequired]
+    public JobRowModel Row { get; set; } = null!;
+
+    private string Label => $"Weitere Aktionen für {Row.Job.Name}";
+}

@@ -8,7 +8,7 @@ Gelöschte Daten lassen in den Datenbankdateien leeren Platz zurück, und ohne P
 
 ## Verhalten
 
-Jede Nacht um 3 Uhr löscht der Server zuerst abgelaufene Daten ([Rückmeldungen](feedback.md), R20). Danach aktualisiert er die Statistik, mit der SQLite schnelle Abfragen plant (`PRAGMA optimize`), und prüft, ob sich das Verkleinern (`VACUUM`) lohnt. Davon ist in der Oberfläche nichts zu sehen.
+Jede Nacht um 3 Uhr löscht der Server zuerst abgelaufene Daten ([Rückmeldungen](feedback.md), R20, und [Aufträge](jobs.md), R27). Danach aktualisiert er die Statistik, mit der SQLite schnelle Abfragen plant (`PRAGMA optimize`), und prüft, ob sich das Verkleinern (`VACUUM`) lohnt. Davon ist in der Oberfläche nichts zu sehen.
 
 In den Optionen steht im Tab „Allgemein“ unter den Angaben zum Programm ein eigener Rahmen:
 
