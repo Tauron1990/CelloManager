@@ -166,7 +166,7 @@ public sealed class JobFinishingTests
         await Assert.ThrowsAnyAsync<Exception>(() => fixture.Manager.Create(new SaveJobRequest(JobFixture.NewJob("4712", With(Secret)), [])));
 
         Assert.NotEmpty(fixture.Log);
-        Assert.NotEmpty(fixture.Reported);
+        await JobManagerTests.WaitFor(() => !fixture.Reported.IsEmpty);
         AssertSecret(fixture);
     }
 
