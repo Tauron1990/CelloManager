@@ -54,6 +54,7 @@ Das Dashboard zeigt eine Karte mit der Anzahl der Folien und ihrem Gesamtwert. �
 
 - **R11:** Ohne Angabe oder mit unbekanntem Namen öffnet sich „Allgemein“. Groß- und Kleinschreibung ist unerheblich.
 - **R12:** Ein Tabwechsel passt die Adresse an, ohne einen Eintrag im Browserverlauf anzulegen. Ungespeicherte Eingaben in den anderen Tabs bleiben erhalten.
+- **R13 (approved):** Vor „Aktualisierung“ steht der Tab „HTTPS“ (`options/https`); siehe [Verschlüsselter Zugriff](https.md).
 
 ## Fehler- und Grenzfälle
 

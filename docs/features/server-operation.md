@@ -28,6 +28,7 @@ Ein Doppelklick auf `CelloManager starten.cmd` öffnet ein Fenster mit den Adres
 - **R9:** Andere Webseiten können die Anwendung verlinken, aber nicht einbetten.
 - **R10:** Hinter einem Reverse Proxy kann die Anwendung unter einem Unterpfad laufen (`PathBase`).
 - **R11:** `/health` meldet, ob der Server läuft.
+- **R19 (approved):** Zusätzlich lässt sich HTTPS einschalten; siehe [Verschlüsselter Zugriff](https.md). Ohne diese Einstellung ändert sich nichts.
 
 ### Start der Oberfläche
 
