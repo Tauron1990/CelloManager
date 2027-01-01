@@ -15,9 +15,11 @@ Die Änderungen bis Version 1.7 stehen in den [GitHub-Releases](https://github.c
 ### Verbessert
 
 - In den Optionen sind die Rahmen nur noch so breit wie nötig und in allen Tabs möglichst gleich breit. Nur „Meldungen“ wird breiter, wenn die Tabelle den Platz braucht.
+- Zahlen, Zeiten und Sortierung sind jetzt immer deutsch, auch wenn Browser oder Server eine andere Sprache verwenden.
 
 ### Behoben
 
+- Folien mit Komma im Namen, zum Beispiel „63,5“, stehen jetzt auch dann an der richtigen Stelle, wenn Browser oder Server nicht auf Deutsch eingestellt sind.
 - Steht in der Vorlage der Bestell-E-Mail ein unbekannter Platzhalter, ist die Meldung jetzt deutsch und nennt die möglichen Platzhalter.
 - Der Rahmen um den Inhalt umschließt jetzt auch lange Seiten vollständig. Bisher endete er mitten im Inhalt.
 - In schmalen Fenstern, zum Beispiel auf dem Smartphone, ist der Gesamtwert in der Kopfzeile nicht mehr abgeschnitten. Er steht dort unter dem Titel der Seite; „Cello Manager“ und „By Dr. Pixel“ entfallen.

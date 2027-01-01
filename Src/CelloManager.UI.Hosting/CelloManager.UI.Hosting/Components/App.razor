@@ -1,6 +1,6 @@
 @* The page of every address outside the API. The client's index.html contains the same elements for the offline shell; change both together. *@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="de">
 <head>
     <meta charset="utf-8"/>
     <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
@@ -50,6 +50,8 @@
     // Only for a page that runs on the server. The attempts never end, so that it works again after hours, as in the browser.
     const delays = [0, 1000, 2000, 4000, 8000, 16000];
     Blazor.start({
+        // Selects the language data that WebAssembly loads; must be the culture of GermanCulture.cs.
+        webAssembly: { applicationCulture: 'de-DE' },
         circuit: {
             reconnectionOptions: {
                 maxRetries: Number.MAX_SAFE_INTEGER,

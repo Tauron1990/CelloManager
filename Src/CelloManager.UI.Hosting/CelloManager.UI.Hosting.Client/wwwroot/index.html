@@ -1,6 +1,6 @@
 ﻿<!DOCTYPE html>
 <!-- The offline shell of the service worker and of the standalone client. App.razor of the host contains the same elements; change both together. -->
-<html lang="en">
+<html lang="de">
 <head>
     <meta charset="utf-8"/>
     <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
@@ -48,7 +48,9 @@
 </script>
 <!-- Tells Program.cs to start the application in #app. -->
 <script>globalThis.celloManagerOfflineShell = true;</script>
-<script src="_framework/blazor.webassembly.js"></script>
+<script autostart="false" src="_framework/blazor.webassembly.js"></script>
+<!-- Selects the language data that WebAssembly loads; must be the culture of GermanCulture.cs. -->
+<script>Blazor.start({ applicationCulture: 'de-DE' });</script>
 <script>
     if ('serviceWorker' in navigator) {
         window.addEventListener('load', () => {

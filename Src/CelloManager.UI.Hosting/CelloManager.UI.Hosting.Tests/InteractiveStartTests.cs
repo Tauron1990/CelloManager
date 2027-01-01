@@ -1,4 +1,5 @@
 // ReSharper disable All
+using System.Globalization;
 using System.Net;
 using System.Reflection;
 using System.Text.RegularExpressions;
@@ -64,6 +65,27 @@ public sealed class InteractiveStartTests
         Assert.Empty(files.Except(FindFiles(page)));
         Assert.Contains("celloManagerOfflineShell = true", shell);
         Assert.DoesNotContain("celloManagerOfflineShell", page);
+    }
+
+    /// <summary>Otherwise a browser with another language loads no German data and the start fails.</summary>
+    [Theory]
+    [InlineData("/")]
+    [InlineData("/index.html")]
+    public async Task EveryPage_StartsInGerman(string path)
+    {
+        string html = await GetPage(path);
+
+        Assert.Contains("<html lang=\"de\">", html);
+        Assert.Contains($"applicationCulture: '{GermanCulture.Name}'", html);
+    }
+
+    [Fact]
+    public async Task Server_RunsInGerman()
+    {
+        await GetPage("/");
+
+        Assert.Equal(GermanCulture.Name, CultureInfo.DefaultThreadCurrentCulture?.Name);
+        Assert.Equal(GermanCulture.Name, CultureInfo.DefaultThreadCurrentUICulture?.Name);
     }
 
     [Theory]

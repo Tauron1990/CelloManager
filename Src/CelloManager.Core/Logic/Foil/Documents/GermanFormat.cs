@@ -1,11 +1,12 @@
 using System.Globalization;
+using ColloManager.Services;
 
 namespace CelloManager.Core.Logic.Foil.Documents;
 
 /// <summary>German texts of the documents, whatever the language of the caller is.</summary>
 internal static class GermanFormat
 {
-    private static readonly CultureInfo Culture = CultureInfo.GetCultureInfo("de-DE");
+    private static readonly CultureInfo Culture = GermanCulture.Culture;
 
     public static string Number(int value) => value.ToString("N0", Culture);
 

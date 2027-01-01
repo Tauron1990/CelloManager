@@ -10,6 +10,8 @@ using ColloManager.Services.Serialization;
 using Microsoft.AspNetCore.Hosting.StaticWebAssets;
 using Microsoft.AspNetCore.Mvc;
 
+GermanCulture.UseEverywhere();
+
 using StopSignals signals = new();
 
 Installation? installation = Installation.Detect(AppContext.BaseDirectory, Environment.GetEnvironmentVariable(Installation.StartScriptVariable));

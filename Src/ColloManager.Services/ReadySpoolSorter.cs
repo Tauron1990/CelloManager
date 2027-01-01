@@ -10,7 +10,7 @@ public static class ReadySpoolSorter
 
     public static readonly IComparer<ReadySpoolModel> ModelSorter = Comparer<ReadySpoolModel>.Create(Comparison);
 
-    public static readonly IComparer<SpoolCategory> CategorySorter = Comparer<SpoolCategory>.Create((x, y) => x.CompareTo(y));
+    public static readonly IComparer<SpoolCategory> CategorySorter = Comparer<SpoolCategory>.Create((x, y) => CompareTexts(x.Value, y.Value));
 
     public static readonly IComparer<ReadySpoolModel> CategoryModelSorter = Comparer<ReadySpoolModel>.Create(CatComparison);
 
@@ -19,6 +19,8 @@ public static class ReadySpoolSorter
 
     private static int CatComparison(ReadySpoolModel x, ReadySpoolModel y)
         => CategorySorter.Compare(x.Category, y.Category);
+
+    private static int CompareTexts(string x, string y) => string.Compare(x, y, GermanCulture.Culture, CompareOptions.None);
 
     private sealed class NameComparer : IComparer<SpoolName>, IComparer<string>
     {
@@ -53,8 +55,7 @@ public static class ReadySpoolSorter
                 return digit2.CompareTo(digit1);
             }
 
-            // ReSharper disable once StringCompareToIsCultureSpecific
-            return x.CompareTo(y);
+            return CompareTexts(x, y);
         }
 
         private static double ExtractDigit(string name)
@@ -65,7 +66,7 @@ public static class ReadySpoolSorter
                 return -1;
             }
 
-            if(double.TryParse(name.AsSpan()[..count], NumberStyles.Any, CultureInfo.CurrentUICulture, out double result))
+            if(double.TryParse(name.AsSpan()[..count], NumberStyles.Any, GermanCulture.Culture, out double result))
             {
                 return result;
             }

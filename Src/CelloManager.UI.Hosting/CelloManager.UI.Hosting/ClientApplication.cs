@@ -1,8 +1,6 @@
-using System.Globalization;
 using CelloManager.UI.Hosting.Client;
 using CelloManager.UI.Hosting.Components;
 using ColloManager.Services;
-using Microsoft.AspNetCore.Localization;
 
 namespace CelloManager.UI.Hosting;
 
@@ -38,7 +36,6 @@ public static class ClientApplication
             app =>
             {
                 app.Use(RejectOtherRequests);
-                app.UseWhen(IsCircuit, circuit => circuit.UseRequestLocalization(CreateLocalization()));
                 app.UseRouting();
                 app.UseAntiforgery();
                 app.UseEndpoints(endpoints => endpoints.MapRazorComponents<App>()
@@ -65,18 +62,5 @@ public static class ClientApplication
         }
 
         return next(context);
-    }
-
-    // Numbers and dates follow the language of the browser, also while the user interface runs on the server.
-    private static RequestLocalizationOptions CreateLocalization()
-    {
-        CultureInfo[] cultures = [.. CultureInfo.GetCultures(CultureTypes.AllCultures).Where(culture => !culture.Equals(CultureInfo.InvariantCulture))];
-        return new RequestLocalizationOptions
-               {
-                   DefaultRequestCulture = new RequestCulture(CultureInfo.CurrentCulture),
-                   SupportedCultures = cultures,
-                   SupportedUICultures = cultures,
-                   RequestCultureProviders = [new AcceptLanguageHeaderRequestCultureProvider()],
-               };
     }
 }

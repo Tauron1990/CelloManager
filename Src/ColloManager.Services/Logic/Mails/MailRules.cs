@@ -43,7 +43,7 @@ public static partial class MailRules
 
     public const string PositionListPlaceholder = "positionsliste";
 
-    private static readonly CultureInfo German = CultureInfo.GetCultureInfo("de-DE");
+    private static readonly CultureInfo German = GermanCulture.Culture;
 
     // The keywords of Scriban have another meaning than a variable, at least at some places.
     private static readonly FrozenSet<string> ReservedNames = FrozenSet.Create(
