@@ -128,6 +128,11 @@ By default the host stores `spools.db` and `tasks.db` in `%APPDATA%\Tauron\Cello
 `~/.config/Tauron/CelloManager` (`XDG_CONFIG_HOME` replaces `~/.config`). Set `DatabaseDirectory` (for example,
 `--DatabaseDirectory=C:\Temp\cello`) to use another directory; it is created if missing.
 
+Every night at 3:00 in the time zone of the server the host updates the statistics of both databases and compacts a file
+if more than a quarter of it is empty. This needs free space of twice the size of the file on the same drive, and SQLite
+also uses the folder for temporary files. A container usually runs in UTC; set the environment variable TZ to change
+that.
+
 ## Import directories
 
 Path-based imports (`/api/spool-manager/import` and `/api/spool-manager/legacy-import`) only open files below permitted

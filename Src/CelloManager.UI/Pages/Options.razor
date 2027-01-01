@@ -6,8 +6,11 @@
 @* Not lazy: all areas stay mounted, so that switching keeps unsaved input. *@
 <FlareTabs ActiveKey="@ViewModel?.SelectedTab" ActiveKeyChanged="OnTabSelected">
     <FlareTab Key="@OptionsViewModel.GeneralTab" Label="Allgemein">
-        <FlarePaper Outlined Padding="FlareSpacing.Large" Style="@FrameStyle">
+        <FlarePaper Outlined Padding="FlareSpacing.Large" Style="@UpperFrameStyle">
             <AboutPanel/>
+        </FlarePaper>
+        <FlarePaper Outlined Padding="FlareSpacing.Large" Style="@FrameStyle">
+            <DatabaseCarePanel/>
         </FlarePaper>
     </FlareTab>
     <FlareTab Key="@OptionsViewModel.CelloManagerTab" Label="Cello Manager">

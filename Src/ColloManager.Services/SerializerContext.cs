@@ -3,6 +3,7 @@ using System.Text.Json;
 using System.Text.Json.Serialization;
 using ColloManager_Services;
 using ColloManager.Services.Data;
+using ColloManager.Services.Logic.Databases;
 using ColloManager.Services.Logic.Feedback;
 using ColloManager.Services.Logic.Foil.Documents;
 using ColloManager.Services.Logic.Foil.ImportFiles;
@@ -49,6 +50,7 @@ namespace ColloManager.Services;
 [JsonSerializable(typeof(MailPreview))]
 [JsonSerializable(typeof(PdfFile))]
 [JsonSerializable(typeof(FeedbackRetention))]
+[JsonSerializable(typeof(DatabaseCareStatus))]
 [JsonSerializable(typeof(FeedbackAccess))]
 [JsonSerializable(typeof(FeedbackContext))]
 [JsonSerializable(typeof(FeedbackSubmission))]

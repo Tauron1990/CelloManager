@@ -7,6 +7,7 @@ using Bunit;
 using CelloManager.UI.Pages;
 using ColloManager.Services;
 using ColloManager.Services.Data;
+using ColloManager.Services.Logic.Databases;
 using ColloManager.Services.Logic.Feedback;
 using ColloManager.Services.Logic.Foil.Documents;
 using ColloManager.Services.Logic.Foil.ImportFiles;
@@ -52,6 +53,7 @@ public abstract class EditorTestContext : BunitContext
         Services.AddSingleton<IDocumentManager>(new FakeDocumentManager());
         Services.AddSingleton<IUpdateManager>(Updates);
         Services.AddSingleton<IFeedbackManager>(Feedback);
+        Services.AddSingleton<IDatabaseCareManager>(Care);
         CelloManagerUI.Register(Services);
         Services.AddSingleton<IPageReloader>(Reloader);
         Services.AddSingleton<IBrowserTimeZone>(new FakeBrowserTimeZone());
@@ -78,6 +80,8 @@ public abstract class EditorTestContext : BunitContext
 
     private protected FakeUpdateManager Updates { get; } = new();
 
+    private protected FakeDatabaseCareManager Care { get; } = new();
+
     private protected FakePageReloader Reloader { get; } = new();
 
     private protected FakeFeedbackManager Feedback { get; } = new();
@@ -99,6 +103,7 @@ public abstract class EditorTestContext : BunitContext
         MailTemplates.Dispose();
         Updates.Dispose();
         Feedback.Dispose();
+        Care.Dispose();
         CultureInfo.CurrentCulture = _previousCulture;
     }
 

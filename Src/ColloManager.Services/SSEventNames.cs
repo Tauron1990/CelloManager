@@ -1,4 +1,4 @@
-﻿namespace ColloManager.Services;
+namespace ColloManager.Services;
 
 public static class SsEventNames
 {
@@ -31,4 +31,6 @@ public static class SsEventNames
     public const string Feedback = "Feedback";
 
     public const string FeedbackRetention = "FeedbackRetention";
+
+    public const string DatabaseCare = "DatabaseCare";
 }

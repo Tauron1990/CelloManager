@@ -26,18 +26,7 @@ When an idea is removed, renumber the list. Remove it from the "needs" of other 
 
 ## List
 
-1. Database care (medium): replace the yearly `VACUUM` of `TasksInit`, which is R14 of `docs/features/server-operation.md`.
-   The user decided:
-   - `PRAGMA optimize` runs regularly.
-   - `VACUUM` runs only when more than a quarter of the file is empty, no other background work is running and the disk
-     has enough free space.
-   - A button also starts it, and the page shows how much space it would save.
-   - The yearly date is dropped. An existing schedule in `tasks.db` must be removed as well.
-
-   Open: how often `PRAGMA optimize` and the check for `VACUUM` run; whether the button ignores the limit of a quarter,
-   although never the free space; where it is placed; and whether all of this applies to `spools.db` and `tasks.db`, as
-   the yearly run does today.
-2. Optional HTTPS (medium): let whoever runs the server turn on HTTPS with a certificate of their own. Without one,
+1. Optional HTTPS (medium): let whoever runs the server turn on HTTPS with a certificate of their own. Without one,
    everything stays as it is: plain HTTP remains the default, every feature must keep working with it, and nothing may
    depend on HTTPS. The rules in "Deployment constraints" of `AGENTS.md` and the decision for HTTP in
    `docs/features/server-operation.md` have to be adapted to this.
@@ -48,7 +37,7 @@ When an idea is removed, renumber the list. Remove it from the "needs" of other 
    Open: the purpose that matters most to the user; where the certificate comes from, for example the company or one that
    the server creates and every PC has to trust; whether HTTP stays reachable beside HTTPS; how it is set up; and what
    happens when the certificate expires or cannot be read.
-3. Job planning (large, group of 6 steps): plan the jobs for applying the film, which are on paper today. The user
+2. Job planning (large, group of 6 steps): plan the jobs for applying the film, which are on paper today. The user
    decided:
    - A job has a number or name, a customer, a delivery date and an urgency, shown like the colored sleeves of the paper
      slips and as a word: white is normal, yellow is quick and red is urgent. Date and urgency apply to the
@@ -83,14 +72,14 @@ When an idea is removed, renumber the list. Remove it from the "needs" of other 
    5. Check stock (medium, needs Show consumption): warn when the rolls will probably not be enough for all open parts,
       taking open orders into account.
    6. Plan as PDF (small, needs Manual order): print the list in its order.
-4. AI foundation (medium): connect an AI service. It must be possible to turn it off, because its use needs a permission
+3. AI foundation (medium): connect an AI service. It must be possible to turn it off, because its use needs a permission
    for compliance reasons. Get that permission before starting on this idea or one that needs it.
-5. Delivery note scanning (large, needs the AI foundation): read foils and amounts from a photo or scan with AI and
+4. Delivery note scanning (large, needs the AI foundation): read foils and amounts from a photo or scan with AI and
    prefill the delivery.
-6. Job slip scanning (medium, needs delivery note scanning and the step Jobs with parts of job planning): read the paper
+5. Job slip scanning (medium, needs delivery note scanning and the step Jobs with parts of job planning): read the paper
    slip of a job from a photo or scan in the same way and prefill a new job with its parts. The user checks and completes
    the data before saving. The slips contain names of customers, so the permission for the AI service must cover them.
    Open: whether the slips are printed or written by hand, and whether they always look the same.
-7. Demand forecast (large, needs the AI foundation): suggest needed amounts with AI.
-8. AI help for job planning (large, needs job planning and the AI foundation): support the user in planning the
+6. Demand forecast (large, needs the AI foundation): suggest needed amounts with AI.
+7. AI help for job planning (large, needs job planning and the AI foundation): support the user in planning the
    jobs.

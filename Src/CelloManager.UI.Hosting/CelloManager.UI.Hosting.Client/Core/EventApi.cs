@@ -7,6 +7,7 @@ using System.Text.Json;
 using System.Text.Json.Serialization.Metadata;
 using ColloManager.Services;
 using ColloManager.Services.Data;
+using ColloManager.Services.Logic.Databases;
 using ColloManager.Services.Logic.Feedback;
 using ColloManager.Services.Logic.Foil.Orders;
 using ColloManager.Services.Logic.Foil.SpoolManager;
@@ -37,6 +38,7 @@ public sealed partial class EventApi : IEventApi
     private readonly ReplaySubject<MailTemplateList> _mailTemplates = new(1);
     private readonly ReplaySubject<UpdateStatus> _updateStatus = new(1);
     private readonly ReplaySubject<FeedbackRetention> _feedbackRetention = new(1);
+    private readonly ReplaySubject<DatabaseCareStatus> _databaseCare = new(1);
     private readonly JsonSerializerOptions _json;
     private readonly IScheduler _scheduler;
     private int _failedAttempts;
@@ -73,6 +75,7 @@ public sealed partial class EventApi : IEventApi
             ReadValue(connection.UpdateStatus, _updateStatus),
             ReadChanges(connection.Feedback, _feedback),
             ReadValue(connection.FeedbackRetention, _feedbackRetention),
+            ReadValue(connection.DatabaseCare, _databaseCare),
             connection.EventTick.Select(_ => (Action)(() => { })),
         ];
 
@@ -111,6 +114,8 @@ public sealed partial class EventApi : IEventApi
     public IObservable<IChangeSet<FeedbackEntry, EntityId>> Feedback => _feedback.Connect();
 
     public IObservable<FeedbackRetention> FeedbackRetention => _feedbackRetention.AsObservable();
+
+    public IObservable<DatabaseCareStatus> DatabaseCare => _databaseCare.AsObservable();
 
     private void ClearCollections()
     {

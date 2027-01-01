@@ -47,7 +47,7 @@ public sealed class InstallationStartUpTests
         directory.State.Write(new InstallationState("2.2.0", "2.1.0", Update, new UpdateResult("2.3.0", UpdateTestDirectory.Since, "zu langsam")));
         Installation installation = directory.Installation("2.3.0");
         UpdateInstaller installer = CreateInstaller(directory, installation);
-        UpdateManager manager = new(new Version(2, 3, 0), installation, ServerPlatform.Windows, new FakeReleaseSource(), installer, new NoRestart(), TimeProvider.System, NullLogger<UpdateManager>.Instance);
+        UpdateManager manager = new(new Version(2, 3, 0), installation, ServerPlatform.Windows, new FakeReleaseSource(), installer, new NoRestart(), new BackgroundWork(), TimeProvider.System, NullLogger<UpdateManager>.Instance);
         InstallationStartUp startUp = new(installation, true, installer, manager, TimeProvider.System, NullLogger<InstallationStartUp>.Instance);
 
         await startUp.StartedAsync(TestContext.Current.CancellationToken);

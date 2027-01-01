@@ -114,6 +114,7 @@ DocumentManagerApi.RegisterEndpoints(app);
 ImportFileManagerApi.RegisterEndpoints(app);
 UpdateManagerApi.RegisterEndpoints(app);
 FeedbackManagerApi.RegisterEndpoints(app);
+DatabaseCareManagerApi.RegisterEndpoints(app);
 
 app.UseHealthChecks("/health");
 
