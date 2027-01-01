@@ -4,6 +4,8 @@ Die Änderungen bis Version 1.7 stehen in den [GitHub-Releases](https://github.c
 
 ## [Unveröffentlicht]
 
+## [3.2.0] - 2027-01-01
+
 ### Neu
 
 - In den Optionen legen im Tab „Cello Manager“ die „Bestellstufen“ fest, ab wie vielen fehlenden Rollen eine Folie je nach benötigter Menge bestellt wird. Sie gelten für alle Folien und Browser; ohne Änderung wird wie bisher bestellt.
