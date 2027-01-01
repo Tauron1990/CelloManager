@@ -334,6 +334,7 @@ Whoever reviews and commits a completed change (the user, a stronger model, or t
 1. Start the host only with `--DatabaseDirectory=C:\Temp\cello`; see "Data safety" in `AGENTS.md`.
 2. Work through the UI checks of the plan or, without a plan, through the changed pages: navigation, interactions, relevant states, keyboard use and a narrow and a wide window.
 3. If a feature depends on the browser context, check it through a non-`localhost` HTTP address. A successful test on `localhost` does not prove that it works in the intranet; see "Deployment constraints" in `AGENTS.md`.
+   Two console errors are harmless: a 404 for `_framework/dotnet-browser-tools/hot-reload-settings.json` occurs only in debug builds, and the built-in browser of the Claude app cannot register the service worker, unlike regular browsers.
 4. Stop the host that you started.
 5. Fix the problems you find and repeat phase 6 for the correction.
 6. Note what could not be checked, for example printing, a second computer or matters of taste. It goes into the final report and does not block the merge.

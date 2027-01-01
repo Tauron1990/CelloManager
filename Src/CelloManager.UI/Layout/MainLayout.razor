@@ -12,8 +12,9 @@
     <FlareLayoutAppBar DrawerToggle>
         <FlareAppBar Style="flex: 1 1 auto">
             <TitleContent>
-                <FlareStack Row Gap="FlareSpacing.Large">
-                    <FlareText Inherit Element="span">Cello Manager</FlareText>
+                @* Narrow windows have no room for everything; client.css stacks page title and total there. *@
+                <FlareStack Row Gap="FlareSpacing.Large" Class="app-bar-title">
+                    <FlareText Inherit Element="span" Class="app-bar-wide-only">Cello Manager</FlareText>
                     <ObservableRenderer Observable="@LayoutData?.PageTitleChanged" Context="subTitle">
                         <FlareText Typo="TypographyScale.HeadlineSmall">@subTitle</FlareText>
                     </ObservableRenderer>
@@ -21,7 +22,7 @@
                 </FlareStack>
             </TitleContent>
             <Trailing>
-                <FlareText>By Dr. Pixel</FlareText>
+                <FlareText Class="app-bar-wide-only">By Dr. Pixel</FlareText>
             </Trailing>
         </FlareAppBar>
     </FlareLayoutAppBar>
