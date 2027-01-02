@@ -9,6 +9,7 @@ using ColloManager.Services.Logic.Foil.Documents;
 using ColloManager.Services.Logic.Foil.ImportFiles;
 using ColloManager.Services.Logic.Foil.Orders;
 using ColloManager.Services.Logic.Foil.SpoolManager;
+using ColloManager.Services.Logic.Foil.SpoolPriceManager;
 using ColloManager.Services.Logic.Foil.StockHistory;
 using ColloManager.Services.Logic.Https;
 using ColloManager.Services.Logic.Jobs;
@@ -32,6 +33,7 @@ namespace ColloManager.Services;
 [JsonSerializable(typeof(EventTick))]
 [JsonSerializable(typeof(UpdateSpoolRequest))]
 [JsonSerializable(typeof(PriceDefinition))]
+[JsonSerializable(typeof(RollLengthList))]
 [JsonSerializable(typeof(InventoryData))]
 [JsonSerializable(typeof(ImportFolderContent))]
 [JsonSerializable(typeof(CompledOrderRequest))]
@@ -64,6 +66,7 @@ namespace ColloManager.Services;
 [JsonSerializable(typeof(JobResult))]
 [JsonSerializable(typeof(JobRetention))]
 [JsonSerializable(typeof(FinishingList))]
+[JsonSerializable(typeof(ConsumptionSettings))]
 [JsonSerializable(typeof(UpdateStatus))]
 [JsonSerializable(typeof(HttpsStatus))]
 [JsonSerializable(typeof(HttpsInput))]

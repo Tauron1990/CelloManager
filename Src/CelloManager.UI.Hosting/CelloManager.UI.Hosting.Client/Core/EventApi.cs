@@ -11,6 +11,7 @@ using ColloManager.Services.Logic.Databases;
 using ColloManager.Services.Logic.Feedback;
 using ColloManager.Services.Logic.Foil.Orders;
 using ColloManager.Services.Logic.Foil.SpoolManager;
+using ColloManager.Services.Logic.Foil.SpoolPriceManager;
 using ColloManager.Services.Logic.Foil.StockHistory;
 using ColloManager.Services.Logic.Https;
 using ColloManager.Services.Logic.Jobs;
@@ -103,6 +104,8 @@ public sealed partial class EventApi : IEventApi
 
     public IObservable<SpoolPrice> CompledPrice => _compledPrice.AsObservable();
 
+    public IObservable<RollLengthList> RollLengths => throw new NotImplementedException();
+
     public IObservable<bool> CanOrder => _canOrder.AsObservable();
 
     public IObservable<IChangeSet<PendingOrder, EntityId>> PendingOrders => _pendingOrders.Connect();
@@ -130,6 +133,8 @@ public sealed partial class EventApi : IEventApi
     public IObservable<JobRetention> JobRetention => _jobRetention.AsObservable();
 
     public IObservable<FinishingList> JobFinishing => _jobFinishing.AsObservable();
+
+    public IObservable<ConsumptionSettings> JobConsumption => throw new NotImplementedException();
 
     public IObservable<DatabaseCareStatus> DatabaseCare => _databaseCare.AsObservable();
 

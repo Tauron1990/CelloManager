@@ -10,6 +10,8 @@ public static class SsEventNames
 
     public const string CompledPrice = "CompledPrice";
 
+    public const string RollLengths = "RollLengths";
+
     public const string CanOrder = "CanOrder";
 
     public const string Orders = "Orders";
@@ -37,6 +39,8 @@ public static class SsEventNames
     public const string JobRetention = "JobRetention";
 
     public const string JobFinishing = "JobFinishing";
+
+    public const string JobConsumption = "JobConsumption";
 
     public const string DatabaseCare = "DatabaseCare";
 

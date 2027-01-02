@@ -17,6 +17,7 @@ using ColloManager.Services.Logic.Databases;
 using ColloManager.Services.Logic.Feedback;
 using ColloManager.Services.Logic.Foil.Orders;
 using ColloManager.Services.Logic.Foil.SpoolManager;
+using ColloManager.Services.Logic.Foil.SpoolPriceManager;
 using ColloManager.Services.Logic.Https;
 using ColloManager.Services.Logic.Jobs;
 using ColloManager.Services.Logic.Logging;
@@ -220,6 +221,34 @@ public sealed class EventReconnectTests
         using IDisposable lateSubscription = fixture.Api.JobFinishing.Subscribe(late.Add);
 
         Assert.Equal([["Arbeit A", "Arbeit B"], []], early.Select(list => list.Entries));
+        Assert.Empty(Assert.Single(late).Entries);
+    }
+
+    /// <summary>Otherwise the consumption of the jobs would flicker with every interruption.</summary>
+    [Fact]
+    public async Task SurchargeAndRollLengths_StayUntilTheNextValuesArrive()
+    {
+        using Fixture fixture = new();
+        RollLengthList lengths = new([new RollLength(First.Category, 3000)]);
+        List<ConsumptionSettings> surcharges = [];
+        List<RollLengthList> early = [];
+        List<RollLengthList> late = [];
+        using IDisposable surchargeSubscription = fixture.Api.JobConsumption.Subscribe(surcharges.Add);
+        using IDisposable earlySubscription = fixture.Api.RollLengths.Subscribe(early.Add);
+        fixture.Connection.Send(SsEventNames.JobConsumption, new ConsumptionSettings(2.5m));
+        fixture.Connection.Send(SsEventNames.RollLengths, lengths);
+
+        await fixture.Interrupt();
+        fixture.Scheduler.AdvanceBy(TimeSpan.FromSeconds(1));
+        fixture.Connection.Send(SsEventNames.SpoolAmount, (SpoolAmount)1);
+        Assert.Equal(new ConsumptionSettings(2.5m), Assert.Single(surcharges));
+        Assert.Equal(lengths.Entries, Assert.Single(early).Entries);
+        fixture.Connection.Send(SsEventNames.JobConsumption, new ConsumptionSettings(5));
+        fixture.Connection.Send(SsEventNames.RollLengths, RollLengthList.Empty);
+        using IDisposable lateSubscription = fixture.Api.RollLengths.Subscribe(late.Add);
+
+        Assert.Equal([new ConsumptionSettings(2.5m), new ConsumptionSettings(5)], surcharges);
+        Assert.Equal([1, 0], early.Select(list => list.Entries.Count));
         Assert.Empty(Assert.Single(late).Entries);
     }
 
@@ -437,7 +466,7 @@ public sealed class EventReconnectTests
             SsEventNames.CurrentSpools, SsEventNames.KnownSpools, SsEventNames.SpoolAmount, SsEventNames.CompledPrice,
             SsEventNames.CanOrder, SsEventNames.Orders, SsEventNames.ServerLog, SsEventNames.OrderMailSettings, SsEventNames.OrderLevelSettings,
             SsEventNames.MailTemplates, SsEventNames.UpdateStatus, SsEventNames.StockHistoryFoils, SsEventNames.UndoSettings,
-            SsEventNames.Feedback, SsEventNames.FeedbackRetention, SsEventNames.Jobs, SsEventNames.JobRetention, SsEventNames.JobFinishing, SsEventNames.DatabaseCare, SsEventNames.HttpsStatus, nameof(EventTick),
+            SsEventNames.Feedback, SsEventNames.FeedbackRetention, SsEventNames.Jobs, SsEventNames.JobRetention, SsEventNames.JobFinishing, SsEventNames.JobConsumption, SsEventNames.RollLengths, SsEventNames.DatabaseCare, SsEventNames.HttpsStatus, nameof(EventTick),
         ];
 
         private readonly HashSet<DateTimeOffset> _failures = [];
@@ -487,6 +516,10 @@ public sealed class EventReconnectTests
         public IObservable<string> JobRetention => Open(SsEventNames.JobRetention);
 
         public IObservable<string> JobFinishing => Open(SsEventNames.JobFinishing);
+
+        public IObservable<string> JobConsumption => Open(SsEventNames.JobConsumption);
+
+        public IObservable<string> RollLengths => Open(SsEventNames.RollLengths);
 
         public IObservable<string> DatabaseCare => Open(SsEventNames.DatabaseCare);
 

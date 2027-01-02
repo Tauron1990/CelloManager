@@ -34,6 +34,7 @@ public static class LogicModule
            .AddSingleton<FeedbackCleanUp>()
            .AddSingleton<JobRetentionStore>()
            .AddSingleton<JobFinishingStore>()
+           .AddSingleton<JobConsumptionStore>()
            .AddSingleton<JobCleanUp>()
            .AddSingleton<IJobManager, JobManager>()
            .AddScoped<IFeedbackManager, FeedbackManager>()

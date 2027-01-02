@@ -18,6 +18,7 @@ internal sealed class FakeJobManager : IJobManager, IDisposable
     {
         Current.OnNext(JobRetention.Default);
         CurrentFinishing.OnNext(FinishingList.Empty);
+        CurrentConsumption.OnNext(ConsumptionSettings.Default);
     }
 
     public ImmutableList<Job> Stored { get; private set; } = [];
@@ -26,6 +27,17 @@ internal sealed class FakeJobManager : IJobManager, IDisposable
 
     /// <summary>The types of finishing; a new value is like a change by another browser.</summary>
     public ReplaySubject<FinishingList> CurrentFinishing { get; } = new(1);
+
+    /// <summary>The surcharge for waste; a new value is like a change by another browser.</summary>
+    public ReplaySubject<ConsumptionSettings> CurrentConsumption { get; } = new(1);
+
+    /// <summary>False before the server has sent the surcharge.</summary>
+    public bool SendsConsumption { get; set; } = true;
+
+    /// <summary>Lets saving the surcharge fail like invalid input.</summary>
+    public ErrorMessage? ConsumptionRejection { get; set; }
+
+    public List<ConsumptionSettings> SavedConsumption { get; } = [];
 
     /// <summary>False before the server has sent the types of finishing.</summary>
     public bool SendsFinishing { get; set; } = true;
@@ -67,11 +79,14 @@ internal sealed class FakeJobManager : IJobManager, IDisposable
 
     public IObservable<FinishingList> Finishing => SendsFinishing ? CurrentFinishing : Observable.Never<FinishingList>();
 
+    public IObservable<ConsumptionSettings> Consumption => SendsConsumption ? CurrentConsumption : Observable.Never<ConsumptionSettings>();
+
     public void Dispose()
     {
         _list.Dispose();
         Current.Dispose();
         CurrentFinishing.Dispose();
+        CurrentConsumption.Dispose();
     }
 
     /// <summary>Replaces all jobs like a change by another browser.</summary>
@@ -140,6 +155,23 @@ internal sealed class FakeJobManager : IJobManager, IDisposable
 
         SavedFinishing.Add(list);
         CurrentFinishing.OnNext(list);
+        return Task.FromResult<ErrorMessage?>(null);
+    }
+
+    public Task<ErrorMessage?> SaveConsumption(ConsumptionSettings settings)
+    {
+        if(RequestError is not null)
+        {
+            return Task.FromException<ErrorMessage?>(RequestError);
+        }
+
+        if(ConsumptionRejection is not null)
+        {
+            return Task.FromResult<ErrorMessage?>(ConsumptionRejection);
+        }
+
+        SavedConsumption.Add(settings);
+        CurrentConsumption.OnNext(settings);
         return Task.FromResult<ErrorMessage?>(null);
     }
 

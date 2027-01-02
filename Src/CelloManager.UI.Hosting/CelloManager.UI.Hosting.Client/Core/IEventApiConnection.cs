@@ -18,6 +18,9 @@ public interface IEventApiConnection
     [SseEvent(SsEventNames.CompledPrice)]
     IObservable<string> CompledPrice { get; }
 
+    [SseEvent(SsEventNames.RollLengths)]
+    IObservable<string> RollLengths { get; }
+
     [SseEvent(SsEventNames.CanOrder)]
     IObservable<string> CanOrder { get; }
 
@@ -59,6 +62,9 @@ public interface IEventApiConnection
 
     [SseEvent(SsEventNames.JobFinishing)]
     IObservable<string> JobFinishing { get; }
+
+    [SseEvent(SsEventNames.JobConsumption)]
+    IObservable<string> JobConsumption { get; }
 
     [SseEvent(SsEventNames.DatabaseCare)]
     IObservable<string> DatabaseCare { get; }

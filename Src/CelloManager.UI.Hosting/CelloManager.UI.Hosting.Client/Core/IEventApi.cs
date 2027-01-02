@@ -2,6 +2,7 @@
 using ColloManager.Services.Logic.Databases;
 using ColloManager.Services.Logic.Feedback;
 using ColloManager.Services.Logic.Foil.Orders;
+using ColloManager.Services.Logic.Foil.SpoolPriceManager;
 using ColloManager.Services.Logic.Foil.StockHistory;
 using ColloManager.Services.Logic.Https;
 using ColloManager.Services.Logic.Jobs;
@@ -21,6 +22,9 @@ public interface IEventApi
     IObservable<SpoolAmount> SpoolAmount { get; }
 
     IObservable<SpoolPrice> CompledPrice { get; }
+
+    /// <summary>The lengths of the rolls by category; the last list stays during an interruption.</summary>
+    IObservable<RollLengthList> RollLengths { get; }
 
     IObservable<bool> CanOrder { get; }
 
@@ -51,6 +55,9 @@ public interface IEventApi
 
     /// <summary>The types of finishing that can be selected for a part; the last list stays during an interruption.</summary>
     IObservable<FinishingList> JobFinishing { get; }
+
+    /// <summary>The surcharge for waste; the last one stays during an interruption.</summary>
+    IObservable<ConsumptionSettings> JobConsumption { get; }
 
     IObservable<DatabaseCareStatus> DatabaseCare { get; }
 

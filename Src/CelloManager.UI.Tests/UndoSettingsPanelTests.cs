@@ -24,13 +24,14 @@ public sealed class UndoSettingsPanelTests : EditorTestContext
         IRenderedComponent<Options> page = OpenPage();
 
         IElement[] frames = [.. Panel(page).Children];
-        Assert.Equal(6, frames.Length);
+        Assert.Equal(7, frames.Length);
         Assert.Contains("Bestellstufen", frames[0].TextContent, StringComparison.Ordinal);
         Assert.Contains(Title, frames[1].TextContent, StringComparison.Ordinal);
         Assert.Contains("Bestell-E-Mail", frames[2].TextContent, StringComparison.Ordinal);
         Assert.Contains("Aufbewahrung von Rückmeldungen", frames[3].TextContent, StringComparison.Ordinal);
         Assert.Contains("Aufbewahrung von Aufträgen", frames[4].TextContent, StringComparison.Ordinal);
         Assert.Contains("Weiterverarbeitung", frames[5].TextContent, StringComparison.Ordinal);
+        Assert.Contains("Verbrauch der Aufträge", frames[6].TextContent, StringComparison.Ordinal);
         Assert.Equal("7", Field(page).GetAttribute("value"));
     }
 
