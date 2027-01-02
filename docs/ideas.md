@@ -39,14 +39,16 @@ When an idea is removed, renumber the list. Remove it from the "needs" of other 
    1. Multiple machines (large): plan the parts for several machines. Open: how many machines there are and how they
       differ, for example in foil width or sheet format, whether the program or the user assigns the parts, and whether
       each machine gets its own list and its own PDF.
-3. AI foundation (medium): connect an AI service. It must be possible to turn it off, because its use needs a permission
-   for compliance reasons. Get that permission before starting on this idea or one that needs it.
-4. Delivery note scanning (large, needs the AI foundation): read foils and amounts from a photo or scan with AI and
-   prefill the delivery.
-5. Job slip scanning (medium, needs delivery note scanning): read the paper
-   slip of a job from a photo or scan in the same way and prefill a new job with its parts. The user checks and completes
-   the data before saving. The slips contain names of customers, so the permission for the AI service must cover them.
-   Open: whether the slips are printed or written by hand, and whether they always look the same.
-6. Demand forecast (large, needs the AI foundation): suggest needed amounts with AI.
-7. AI help for job planning (large, needs job planning and the AI foundation): support the user in planning the
-   jobs.
+3. AI features (large, group of 5 steps): support the work with an AI service. The use of the service needs a permission
+   for compliance reasons. Get that permission before starting on any of these steps.
+
+   Steps:
+   1. AI foundation (medium): connect an AI service. It must be possible to turn it off.
+   2. Delivery note scanning (large, needs the AI foundation): read foils and amounts from a photo or scan with AI and
+      prefill the delivery.
+   3. Job slip scanning (medium, needs delivery note scanning): read the paper slip of a job from a photo or scan in the
+      same way and prefill a new job with its parts. The user checks and completes the data before saving. The slips
+      contain names of customers, so the permission for the AI service must cover them. Open: whether the slips are
+      printed or written by hand, and whether they always look the same.
+   4. Demand forecast (large, needs the AI foundation): suggest needed amounts with AI.
+   5. AI help for job planning (large, needs job planning and the AI foundation): support the user in planning the jobs.
