@@ -430,6 +430,7 @@ Der Plan als PDF baut auf der Reihenfolge von Hand (R41 bis R55) und dem Verbrau
 - **R79 (approved):** Das Format ist A4 quer. Die Überschrift „Auftragsplan“ nennt Datum und Uhrzeit der Erstellung, am Ende steht die Zahl der Teile, zum Beispiel „Gesamt: 1 Teil“ oder „Gesamt: 3 Teile“. Spaltenköpfe wiederholen sich auf Folgeseiten, eine Zeile wird nicht auf zwei Seiten verteilt, und die Fußzeile nennt „Seite x von y“. Lange Texte brechen um und werden nicht abgeschnitten.
 - **R80 (approved):** Die Datei heißt `Auftragsplan-JJJJ-MM-TT.pdf` mit dem Tag der Erstellung.
 - **R81 (approved):** Im Übrigen gelten R2 und R10 bis R12 von [PDF-Download](pdf-download.md): gesperrte Knöpfe während des Erstellens, Ortszeit des Servers, deutsche Formate, ein einheitlicher Stand und keine Schriften auf dem Server. „überfällig“ richtet sich im PDF nach dem Tag des Servers.
+- **R100 (approved):** „Plan als PDF“ ist ein geteilter Knopf: Ein Klick zeigt den Plan in einem neuen Tab, „Als Datei speichern“ im Menü speichert ihn. Dafür gelten R13 bis R19 von [PDF-Download](pdf-download.md), mit dem Dateinamen aus R80. Das ersetzt das direkte Speichern.
 
 ### Mehrere Maschinen
 
@@ -590,7 +591,7 @@ Die mit `(approved)` markierten Anforderungen werden in diesen Schritten umgeset
 | 1. Verbrauch | R56 bis R62 | – |
 | 2. Reihenfolge von Hand | R41 bis R55 | – |
 | 3. Mehrere Maschinen | R82 bis R97 | Verbrauch, Reihenfolge von Hand |
-| 4. Plan als PDF | R74 bis R81, R99 | Verbrauch, Reihenfolge von Hand, Mehrere Maschinen |
+| 4. Plan als PDF | R74 bis R81, R99, R100 | Verbrauch, Reihenfolge von Hand, Mehrere Maschinen |
 | 5. Bestandsprüfung | R63 bis R73, R98 | Verbrauch |
 
 - Die Reihenfolge von Hand berücksichtigt schon, dass feste Plätze mit Schritt 3 je Maschine gelten (R95). Die Fixierungen werden so gespeichert, dass die Maschine später ohne Umbau dazukommen kann.
