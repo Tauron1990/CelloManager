@@ -581,6 +581,21 @@ Zur Weiterverarbeitung gehören nicht das Abhaken einzelner Arbeitsschritte, Men
 - Gewählt: Maschinen sind in den Optionen einstellbar und lassen sich entfernen. Verworfen: zwei fest eingebaute Maschinen. Grund: Der Maschinenpark kann sich ändern, wenn auch selten.
 - Gewählt: ein Abschnitt je Maschine mit einer Auswahl. Verworfen: ein eigener Tab je Maschine. Grund: So bleibt der ganze Plan auf einen Blick sichtbar, und der PC an der Maschine zeigt trotzdem nur seine Liste.
 
+## Reihenfolge der Umsetzung
+
+Die mit `(approved)` markierten Anforderungen werden in diesen Schritten umgesetzt, jeder als eigene Änderung. Ein fertiger Schritt entfällt hier, mit dem letzten der ganze Abschnitt.
+
+| Schritt | Anforderungen | Braucht |
+| --- | --- | --- |
+| 1. Verbrauch | R56 bis R62 | – |
+| 2. Reihenfolge von Hand | R41 bis R55 | – |
+| 3. Mehrere Maschinen | R82 bis R97 | Verbrauch, Reihenfolge von Hand |
+| 4. Plan als PDF | R74 bis R81, R99 | Verbrauch, Reihenfolge von Hand, Mehrere Maschinen |
+| 5. Bestandsprüfung | R63 bis R73, R98 | Verbrauch |
+
+- Die Reihenfolge von Hand berücksichtigt schon, dass feste Plätze mit Schritt 3 je Maschine gelten (R95). Die Fixierungen werden so gespeichert, dass die Maschine später ohne Umbau dazukommen kann.
+- Die Bestandsprüfung kann vorgezogen werden, sobald es den Verbrauch gibt. Ohne Maschinen ist R98 von selbst erfüllt.
+
 ## Offene Fragen
 
 Keine
