@@ -24,8 +24,8 @@ Three parts are in files of their own, because most tasks do not need them. Read
 
 - **With a plan:** go through all phases in order. Skip the specification or the acceptance tests only where their sections allow it.
 - **Without a plan:** go from phase 0 to 5, then through 6 to 8. The main session implements the change itself and may use subagents.
-- **With a specification:** if phase 1 produced or extended a specification, phase 1 ends its session, and that session starts a new one at phase 2; see "Separate brainstorming session". There a planning subagent carries out phases 2 to 4; see "Plan with a subagent".
-- **As the planning subagent:** follow only phases 2 to 4, `Plan.md` and the specification.
+- **With a specification:** if phase 1 produced or extended a specification, phase 1 ends its session, and that session starts a new one at phase 2; see "Separate brainstorming session" in [specification.md](docs/workflow/specification.md). There a planning subagent carries out phases 2 to 4; see "Plan with a subagent" in [planning.md](docs/workflow/planning.md).
+- **As the planning subagent:** follow only phases 2 to 4, `Plan.md` and the specification, with the sections "Using skills and subagents" and "Commits" below.
 - **As the subagent that implements a plan:** follow only phase 5 and the plan.
 
 ## What the user does
@@ -38,7 +38,7 @@ The user states the request, answers questions that only the user can decide, ap
 
 ## Using skills and subagents
 
-- Order of precedence: the user, then `AGENTS.md`, this file and `Plan.md`, then skills. Skills supply the method; storage locations, approvals, tests and commits follow the project rules. The phases name the known deviations.
+- Order of precedence: the user, then `AGENTS.md`, this file with its parts in `docs/workflow/` and `Plan.md`, then skills. Skills supply the method; storage locations, approvals, tests and commits follow the project rules. The phases name the known deviations.
 - Load a skill when its phase or step begins, and only if it fits the task.
 - If a skill, plugin or tool is unavailable, for example in another agent, follow the phase without it.
 - This workflow is the user's standing request to use subagents: every model, including a planning or implementing subagent, may start them in any phase whenever it considers them appropriate, without asking. The planning subagent and the implementing subagent described below are the default for changes with a specification or a plan.
@@ -81,13 +81,13 @@ In between, describe the intended change to the user in a few sentences and star
 
 - `develop` collects the changes for the next version. Task branches start from it and are merged back into it.
 - `master` holds the released versions and changes only through pull requests that the user merges.
-- `release/<version>` prepares a new version; see "Releases".
+- `release/<version>` prepares a new version; see [releases.md](docs/workflow/releases.md).
 
 ### Task branch
 
 Every change, including documentation, is made on a local branch `task/<topic>` and merged into `develop` without a pull request; see phase 8.
 
-1. First clean up after a merged release pull request; see "Releases".
+1. First clean up after a merged release pull request; see "After the merge" in [releases.md](docs/workflow/releases.md).
 2. Create the branch before the first commit of the change, at the latest before the first edit in phase 5: `git fetch origin`, then `git switch --no-track -c task/<topic> origin/develop`. The base branch is `develop` unless the user names another one.
 3. If the task branch of the same change already exists, continue on it.
 4. If the folder holds another unfinished change, leave it alone and work in a separate Git worktree. Remove that worktree during the cleanup.
@@ -218,7 +218,7 @@ If the user wants to see the change before the merge, wait for the answer.
 - Exception for small models (such as Qwen3.5-9B or other small local models): do not commit. Leave the completed changes uncommitted in the working tree, report the changed files and the check results, and stop. The user or a stronger model reviews the diff and commits it.
 - Exception for whoever implements a plan from `plans/`, whatever the model (the subagent from phase 5 or a model in a new session): do not commit, merge or move the plan, even if the plan contains a commit command. Run the plan's checks, leave the changes uncommitted on the task branch, report the changed files and the check results, and stop. The main session, the user or a stronger model does the final review and commits. Without a plan, Sonnet commits like all other models.
 - In all other cases, models commit completed and verified changes directly, without waiting for a separate request. Include only files that belong to the task; leave unrelated user changes, including already staged ones, out of the commit.
-- Exception for planners, including the planning subagent: commit acceptance tests that still fail, together with their stubs, only on the local task branch described under "Acceptance tests". Say in the commit message that the implementation is pending. Commit the finished plan separately as described under "Where plans are stored".
+- Exception for planners, including the planning subagent: commit acceptance tests that still fail, together with their stubs, only on the local task branch described under "Acceptance tests" in [planning.md](docs/workflow/planning.md). Say in the commit message that the implementation is pending. Commit the finished plan separately as described under "Where plans are stored" in the same file.
 - The commit message must describe the changes and note which AI made them, including the model, for example as a trailer: `Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>`.
 - Never commit directly on `develop` or `master`. `develop` changes only through merged task branches and merges of `master`, `master` only through pull requests. Never push with force.
 

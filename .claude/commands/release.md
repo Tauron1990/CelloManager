@@ -8,7 +8,7 @@ disable-model-invocation: true
 
 Arguments of the user: `$ARGUMENTS`
 
-The user has asked for a release by typing this command. Read the sections "Releases", "Final review" and "Commits" of `Workflow.md` completely now and follow them; they are the source of truth, and this file only decides where to start. Tell the user about progress and results in German.
+The user has asked for a release by typing this command. Read `docs/workflow/releases.md` and the sections "Final review", "Phase 8: Deliver" and "Commits" of `Workflow.md` completely now and follow them; they are the source of truth, and this file only decides where to start. Tell the user about progress and results in German.
 
 ## 1. Check
 
@@ -29,7 +29,7 @@ Take the first case that applies:
 2. **A release pull request is merged, but `origin/develop` lacks commits of `origin/master`, the release branch still exists, or `Version` on `origin/master` has no published release:** carry out what is missing of *After the merge*, then check the publication as described below. Then stop. Do not prepare another version in the same run.
 3. **A branch `release/*` exists without a pull request:** an earlier preparation was interrupted. Check what it contains, continue there instead of starting again, and repeat the checks.
 4. **`Unveröffentlicht` has no entries:** there is nothing to release. Check the publication of the last version as described below, report both and stop.
-5. **Otherwise:** carry out *Preparation* and *Pull request*. Use the version from the argument; without one, choose it by the rules in `Workflow.md` and state the reason. If a version from the argument contradicts these rules, for example a patch with new features, ask before continuing.
+5. **Otherwise:** carry out *Preparation* and *Pull request*. Use the version from the argument; without one, choose it by the rules in `docs/workflow/releases.md` and state the reason. If a version from the argument contradicts these rules, for example a patch with new features, ask before continuing.
 
 To check the publication, look at the release with `gh release view v<version> --json isDraft,assets,body` and at the run of `release.yml`. The release is complete if it is not a draft, has both ZIPs, its text ends with `<!-- Startskript: N -->` and the label of the Linux ZIP contains `(Startskript N)`. If the run is still in progress, say so and tell the user to type `/release` again later. If it failed, follow *Failure*.
 

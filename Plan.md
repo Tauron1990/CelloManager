@@ -1,12 +1,12 @@
 # Implementation planning guide
 
-This guide is the template for writing and structuring an implementation plan. [Workflow.md](Workflow.md) describes when a plan is needed, the steps before and after it, where it is stored and how it is checked and implemented.
+This guide is the template for writing and structuring an implementation plan. [Workflow.md](Workflow.md) describes when a plan is needed and how it is implemented, [planning.md](docs/workflow/planning.md) the steps before and after writing it, where it is stored and how it is checked.
 
 Write for an implementer who has the repository but not your investigation or assumptions. Omit irrelevant steps and do not expand the scope.
 
 Write plans in English: it matches the code and the repository rules.
 
-Recommend one implementer for the whole plan as described under "Recommended implementer" in [Workflow.md](Workflow.md), unless the user names one. Claude Sonnet is the minimum: write every plan so that Sonnet can implement it reliably, and do not add detail that only a smaller model would need. Whichever model it is, the planner does the investigation, design and decisions. The implementer reads the named files, applies existing patterns and writes routine code on its own, but must not have to make design decisions. A smaller task may have fewer steps, but never less clear ones.
+Recommend one implementer for the whole plan as described under "Recommended implementer" in [planning.md](docs/workflow/planning.md), unless the user names one. Claude Sonnet is the minimum: write every plan so that Sonnet can implement it reliably, and do not add detail that only a smaller model would need. Whichever model it is, the planner does the investigation, design and decisions. The implementer reads the named files, applies existing patterns and writes routine code on its own, but must not have to make design decisions. A smaller task may have fewer steps, but never less clear ones.
 
 ## Plan format
 
