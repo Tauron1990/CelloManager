@@ -214,6 +214,25 @@ Wie früh „Wird knapp“ erscheint, folgt den [Bestellstufen](orders.md#bestel
 │ bestellt würde. Mehr warnt früher, weniger später.│
 ```
 
+### Plan als PDF (approved)
+
+Neben „Neuer Auftrag“ steht der Knopf „Plan als PDF“. Ein Klick erstellt das PDF auf dem Server, danach speichert der Browser es als Datei. Es ist für den Ausdruck an der Maschine gedacht:
+
+```text
+Auftragsplan                                                          A4 quer
+Stand: 08.01.2027 07:15
+
+Nr.  Dringlichkeit  Termin      Auftrag   Teil      Folie    Weiterverarbeitung  Bogen                     Erledigt
+ 1   □ Normal       15.01.2027  4720      Teil 1    50 Matt                      1.200 · 70 × 100 cm         [ ]
+                                                    1 Seite                      1.200 m · ca. 0,4 Rollen
+ 2   ■ Dringend     08.01.2027  4711      Umschlag  50 Matt  Arbeit A            2.500 · 70 × 100 cm         [ ]
+                                                    1 Seite                      2.500 m · ca. 0,9 Rollen
+ 3   ■ Eilig        07.01.2027  Kalender  Teil 1    25 Matt  Arbeit B            800 · 48,7 × 33 cm          [ ]
+                    überfällig                      1 Seite                      264 m · ca. 0,1 Rollen
+
+Gesamt: 3 Teile                                                                                Seite 1 von 1
+```
+
 ## Anforderungen
 
 ### Auftrag
@@ -296,14 +315,14 @@ Für erledigte Teile und gleichzeitige Änderungen gelten R12 und R14 auch für 
 - **R41 (approved):** Die offenen Teile werden einzeln sortiert, nach derselben Regel wie in R15: Dringlichkeit, Liefertermin, Nummer oder Name. Danach gilt die Reihenfolge der Teile im Auftrag. Der letzte Satz von R15 entfällt: Durch das Verschieben können die Teile eines Auftrags getrennt stehen.
 - **R42 (approved):** Ein verschobenes Teil ist auf seinem neuen Platz fest. Die übrigen Teile füllen die freien Plätze in der Reihenfolge von R41. Ein Platz ist die Stelle unter den offenen Teilen, von 1 an gezählt. Zwei Teile sind nie auf demselben Platz fest.
 - **R43 (approved):** Nach dem Verschieben steht die Liste genau so da, wie sie beim Loslassen zu sehen war. Feste Teile, an denen das Teil vorbeigezogen wurde, weichen um einen Platz aus und bleiben fest.
-- **R44 (approved):** Wird ein offenes Teil erledigt oder gelöscht, rücken alle festen Teile dahinter um einen Platz auf. So kommt jedes feste Teil irgendwann als Nächstes dran.
+- **R44 (approved):** Wird ein offenes Teil erledigt, aus seinem Auftrag entfernt oder mit ihm gelöscht, rücken alle festen Teile dahinter um einen Platz auf. So kommt jedes feste Teil irgendwann als Nächstes dran.
 - **R45 (approved):** Neue Aufträge verschieben feste Teile nicht. Auch ein neuer dringender Auftrag steht hinter einem Teil, das auf Platz 1 fest ist.
 - **R46 (approved):** Eine geänderte Dringlichkeit, ein geänderter Liefertermin oder Name sortiert nur die Teile neu, die nicht fest sind.
 - **R47 (approved):** „Als Nächstes“ macht das Teil auf Platz 1 fest, auch wenn es dort schon steht. „Nach oben“ und „Nach unten“ verschieben es um einen Platz und machen es dort fest. Ein Eintrag ist gesperrt, wenn er nichts ändern würde.
 - **R48 (approved):** „Fixierung lösen“ sortiert das Teil wieder automatisch ein. Andere feste Teile behalten ihren Platz.
 - **R49 (approved):** Feste Teile sind an einem Zeichen zu erkennen, das auch ohne Farbe auffällt und für Vorleseprogramme einen Text hat.
 - **R50 (approved):** Alles, was das Ziehen kann, geht auch über das Menü „⋮“, also mit der Tastatur, auf Touchgeräten und auf den Karten in schmalen Fenstern. Die Karten haben keinen Griff.
-- **R51 (approved):** Erledigte Teile offener Aufträge stehen abgesetzt unter allen offenen Teilen, das zuletzt erledigte zuerst. Sie zählen nicht als Platz und lassen sich nicht verschieben. Die oberste Zeile ist damit immer das nächste Teil.
+- **R51 (approved):** Erledigte Teile offener Aufträge stehen abgesetzt unter allen offenen Teilen, das zuletzt erledigte zuerst. Sie zählen nicht als Platz und lassen sich nicht verschieben. Die oberste Zeile ist damit immer das nächste Teil. Das ersetzt Punkt 2 unter [Erledigen und zurücknehmen](#erledigen-und-zurücknehmen), nach dem sie an ihrem Platz bleiben.
 - **R52 (approved):** „Rückgängig“ macht auch die Folgen für die Reihenfolge rückgängig: Ein Teil, das fest war, ist wieder auf demselben Platz fest, ein anderes wird automatisch einsortiert. Feste Teile, die dadurch hinter ihm stehen, rücken wieder um einen Platz nach hinten. Unmittelbar nach dem Erledigen ergibt das genau die vorherige Reihenfolge. Das gilt auch, wenn der Auftrag schon abgeschlossen war.
 - **R53 (approved):** Die Reihenfolge ist in allen Browsern dieselbe und ändert sich ohne Neuladen. Sie lässt sich in jedem Browser ändern.
 - **R54 (approved):** Verschieben und „Fixierung lösen“ zählen nicht als Änderung des Auftrags nach R14. Offene Auftragsdialoge bleiben gültig, und ihr „Speichern“ ändert keine Fixierung vorhandener Teile.
@@ -346,6 +365,19 @@ Die Bestandsprüfung baut auf dem Verbrauch (R56 bis R62) auf.
 - **R72 (approved):** Die Prüfung sperrt, bestellt und bucht nichts. „Bestellen“ und „Bedarf übernehmen“ rechnen weiter ohne die Aufträge.
 - **R73 (approved):** Der Prozentwert gilt für alle Folien, ist eine ganze Zahl von 0 bis 300 und beträgt ohne gespeicherten Wert 100. Er steht unter dem Zuschlag aus R62 im selben Rahmen und wird mit demselben „Speichern“ übernommen. Für Eingabe, Prüfung und Änderung in jedem Browser gilt R62. Die Bestellstufen ändert er nicht.
 
+### Plan als PDF
+
+Der Plan als PDF baut auf der Reihenfolge von Hand (R41 bis R55) und dem Verbrauch (R56 bis R62) auf, nicht auf der Bestandsprüfung.
+
+- **R74 (approved):** „Plan als PDF“ steht neben „Neuer Auftrag“ und nur, wenn es mindestens ein offenes Teil gibt.
+- **R75 (approved):** Das PDF enthält alle offenen Teile aller offenen Aufträge in der Reihenfolge der Liste „Offen“, auch mit ihren festen Plätzen. Erledigte Teile, Fixierungszeichen und die Bestandsprüfung stehen nicht darin.
+- **R76 (approved):** Jede Zeile nennt Platz, Dringlichkeit, Liefertermin mit „überfällig“, Nummer oder Name des Auftrags, Teil, Folie mit „gibt es nicht mehr“, kaschierte Seiten, Weiterverarbeitung, Bogenzahl, Format und Verbrauch, mit denselben Texten und Rundungen wie die Liste. Dazu kommt ein leeres Kästchen zum Abhaken von Hand.
+- **R77 (approved):** Der Kunde steht nicht im PDF.
+- **R78 (approved):** Die Dringlichkeit ist auch im Schwarz-Weiß-Druck an ihrem Wort zu erkennen.
+- **R79 (approved):** Das Format ist A4 quer. Die Überschrift „Auftragsplan“ nennt Datum und Uhrzeit der Erstellung, am Ende steht die Zahl der Teile, zum Beispiel „Gesamt: 1 Teil“ oder „Gesamt: 3 Teile“. Spaltenköpfe wiederholen sich auf Folgeseiten, eine Zeile wird nicht auf zwei Seiten verteilt, und die Fußzeile nennt „Seite x von y“. Lange Texte brechen um und werden nicht abgeschnitten.
+- **R80 (approved):** Die Datei heißt `Auftragsplan-JJJJ-MM-TT.pdf` mit dem Tag der Erstellung.
+- **R81 (approved):** Im Übrigen gelten R2 und R10 bis R12 von [PDF-Download](pdf-download.md): gesperrte Knöpfe während des Erstellens, Ortszeit des Servers, deutsche Formate, ein einheitlicher Stand und keine Schriften auf dem Server. „überfällig“ richtet sich im PDF nach dem Tag des Servers.
+
 ## Fehler- und Grenzfälle
 
 | Fall | Erwartetes Verhalten |
@@ -387,6 +419,10 @@ Die Bestandsprüfung baut auf dem Verbrauch (R56 bis R62) auf.
 | Der gespeicherte Prozentwert ist unlesbar oder ungültig | Es gelten 100 %, bis ein neuer gespeichert ist; das Serverprotokoll enthält eine Warnung |
 | Der Prozentwert ist 0 | „Wird knapp“ erscheint bei Folien mit benötigter Menge nur, wenn genau nichts übrig bliebe; alles andere bleibt |
 | Viele Folien oder lange Namen | Der Rahmen wird höher, die Zeilen brechen um; die Seite wird nicht breiter als das Fenster |
+| Beim Erstellen des PDFs gibt es keine offenen Teile mehr | Einblendung „Es gibt keine offenen Teile.“, keine Datei |
+| Das PDF lässt sich nicht erstellen, oder der Server ist nicht erreichbar | Einblendung mit dem Fehler, ein neuer Versuch ist möglich |
+| Der Plan ändert sich nach dem Ausdruck | Das Blatt zeigt den alten Stand; die Uhrzeit in der Überschrift macht das erkennbar |
+| Die Rollenlänge fehlt | Im PDF stehen wie in der Liste nur die Meter |
 
 ## Daten
 
@@ -434,6 +470,8 @@ Zur Weiterverarbeitung gehören nicht das Abhaken einzelner Arbeitsschritte, Men
 - Gewählt: Ohne benötigte Menge wird gewarnt, wenn weniger als 1 Rolle übrig bliebe. Verworfen: keine Reserve. Grund: Auch solche Folien sollen nicht unbemerkt zu Ende gehen.
 - Gewählt: ein Rahmen über der Liste. Verworfen: ein Hinweis an jedem betroffenen Teil. Grund: In den Zeilen ist wenig Platz, und die Hinweise würden mit jedem Verschieben wandern.
 - Gewählt: Folien ohne Rollenlänge werden genannt. Verworfen: sie still auszulassen. Grund: Es sähe sonst so aus, als wäre alles geprüft.
+- Gewählt: Der Plan als PDF enthält den Kunden nicht. Verworfen: der Kunde unter der Nummer wie in der Liste. Grund: Das Blatt liegt offen herum oder landet im Papierkorb, und für die Arbeit an der Maschine reichen Nummer oder Name, Teil und Folie.
+- Gewählt: A4 quer. Verworfen: A4 hoch wie die übrigen PDFs. Grund: Die Liste hat zu viele Spalten.
 
 ## Offene Fragen
 
