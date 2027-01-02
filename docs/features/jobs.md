@@ -137,6 +137,28 @@ Im Auftragsdialog hat jedes Teil unter der Bogenzahl eine Auswahl, in der sich m
 
 Ist die Liste leer und nichts gewählt, steht dort stattdessen: „Die Einträge werden in den Optionen angelegt.“
 
+### Reihenfolge von Hand (approved)
+
+Die Liste „Offen“ bleibt immer automatisch sortiert. Ein Teil, das von Hand verschoben wird, ist danach auf seinem Platz fest. Alle anderen Teile füllen die übrigen Plätze.
+
+```text
+      Dringlichkeit  Termin      Auftrag   Teil
+⠿ 📌  □ Normal       15.01.2027  4720      Teil 1    …  [⋮]   fest auf Platz 1
+⠿     ■ Dringend     08.01.2027  4711      Umschlag  …  [⋮]
+⠿ 📌  ■ Eilig        12.01.2027  Kalender  Teil 1    …  [⋮]   fest auf Platz 3
+⠿     ■ Dringend     08.01.2027  4711      Beileger  …  [⋮]
+⠿     ■ Eilig        09.01.2027  4715      Teil 1    …  [⋮]
+
+Erledigte Teile offener Aufträge
+      ■ Dringend     08.01.2027  4711      Karte     …  [⋮]
+                                                     ✓ Erledigt  [Rückgängig]
+```
+
+1. In der Tabelle wird ein Teil am Griff „⠿“ an den gewünschten Platz gezogen.
+2. In der Tabelle und auf den Karten stehen hinter „⋮“ über „Bearbeiten“ außerdem „Als Nächstes“, „Nach oben“ und „Nach unten“, bei festen Teilen auch „Fixierung lösen“.
+3. Feste Teile tragen das Zeichen „📌“, auf der Karte in der Kopfzeile.
+4. Erledigte Teile offener Aufträge stehen abgeschwächt unter den offenen.
+
 ## Anforderungen
 
 ### Auftrag
@@ -214,6 +236,24 @@ Ist die Liste leer und nichts gewählt, steht dort stattdessen: „Die Einträge
 
 Für erledigte Teile und gleichzeitige Änderungen gelten R12 und R14 auch für die Weiterverarbeitung.
 
+### Reihenfolge von Hand
+
+- **R41 (approved):** Die offenen Teile werden einzeln sortiert, nach derselben Regel wie in R15: Dringlichkeit, Liefertermin, Nummer oder Name. Danach gilt die Reihenfolge der Teile im Auftrag. Der letzte Satz von R15 entfällt: Durch das Verschieben können die Teile eines Auftrags getrennt stehen.
+- **R42 (approved):** Ein verschobenes Teil ist auf seinem neuen Platz fest. Die übrigen Teile füllen die freien Plätze in der Reihenfolge von R41. Ein Platz ist die Stelle unter den offenen Teilen, von 1 an gezählt. Zwei Teile sind nie auf demselben Platz fest.
+- **R43 (approved):** Nach dem Verschieben steht die Liste genau so da, wie sie beim Loslassen zu sehen war. Feste Teile, an denen das Teil vorbeigezogen wurde, weichen um einen Platz aus und bleiben fest.
+- **R44 (approved):** Wird ein offenes Teil erledigt oder gelöscht, rücken alle festen Teile dahinter um einen Platz auf. So kommt jedes feste Teil irgendwann als Nächstes dran.
+- **R45 (approved):** Neue Aufträge verschieben feste Teile nicht. Auch ein neuer dringender Auftrag steht hinter einem Teil, das auf Platz 1 fest ist.
+- **R46 (approved):** Eine geänderte Dringlichkeit, ein geänderter Liefertermin oder Name sortiert nur die Teile neu, die nicht fest sind.
+- **R47 (approved):** „Als Nächstes“ macht das Teil auf Platz 1 fest, auch wenn es dort schon steht. „Nach oben“ und „Nach unten“ verschieben es um einen Platz und machen es dort fest. Ein Eintrag ist gesperrt, wenn er nichts ändern würde.
+- **R48 (approved):** „Fixierung lösen“ sortiert das Teil wieder automatisch ein. Andere feste Teile behalten ihren Platz.
+- **R49 (approved):** Feste Teile sind an einem Zeichen zu erkennen, das auch ohne Farbe auffällt und für Vorleseprogramme einen Text hat.
+- **R50 (approved):** Alles, was das Ziehen kann, geht auch über das Menü „⋮“, also mit der Tastatur, auf Touchgeräten und auf den Karten in schmalen Fenstern. Die Karten haben keinen Griff.
+- **R51 (approved):** Erledigte Teile offener Aufträge stehen abgesetzt unter allen offenen Teilen, das zuletzt erledigte zuerst. Sie zählen nicht als Platz und lassen sich nicht verschieben. Die oberste Zeile ist damit immer das nächste Teil.
+- **R52 (approved):** „Rückgängig“ macht auch die Folgen für die Reihenfolge rückgängig: Ein Teil, das fest war, ist wieder auf demselben Platz fest, ein anderes wird automatisch einsortiert. Feste Teile, die dadurch hinter ihm stehen, rücken wieder um einen Platz nach hinten. Unmittelbar nach dem Erledigen ergibt das genau die vorherige Reihenfolge. Das gilt auch, wenn der Auftrag schon abgeschlossen war.
+- **R53 (approved):** Die Reihenfolge ist in allen Browsern dieselbe und ändert sich ohne Neuladen. Sie lässt sich in jedem Browser ändern.
+- **R54 (approved):** Verschieben und „Fixierung lösen“ zählen nicht als Änderung des Auftrags nach R14. Offene Auftragsdialoge bleiben gültig, und ihr „Speichern“ ändert keine Fixierung vorhandener Teile.
+- **R55 (approved):** Gespeichert werden nur die Fixierungen, nicht die berechnete Reihenfolge. Ändert eine neue Programmversion die Regel aus R41, gilt sie sofort für alle offenen Teile, und die Fixierungen bleiben.
+
 ## Fehler- und Grenzfälle
 
 | Fall | Erwartetes Verhalten |
@@ -239,16 +279,25 @@ Für erledigte Teile und gleichzeitige Änderungen gelten R12 und R14 auch für 
 | Das Speichern der Liste scheitert | Einblendung; die Eingaben bleiben stehen |
 | Die gespeicherte Liste ist unlesbar oder ungültig | Sie gilt als leer, bis eine neue gespeichert ist; das Serverprotokoll enthält eine Warnung ohne die Einträge. Die Texte an den Teilen bleiben erhalten |
 | Sehr lange Einträge | Sie brechen um; die Seite wird nicht breiter als das Fenster |
+| Zwei Browser verschieben verschiedene Teile | Beides gilt nacheinander. Hat sich die Liste inzwischen geändert, zählt der Platz, auf den gezogen wurde, höchstens der letzte |
+| Zwei Browser verschieben dasselbe Teil | Es gilt das letzte Verschieben; keiner bekommt einen Fehler |
+| Das verschobene Teil wurde inzwischen erledigt oder gelöscht | Einblendung, dass es nicht mehr offen ist; die Reihenfolge bleibt |
+| Das Verschieben scheitert, zum Beispiel ohne Verbindung | Einblendung; die Liste zeigt wieder den alten Stand |
+| Ein Teil wird dort losgelassen, wo es schon stand | Nichts ändert sich, es wird auch nicht fest |
+| Die Liste ändert sich während des Ziehens | Das Ziehen darf abbrechen; die Liste zeigt danach den aktuellen Stand |
+| Ältere Datenbank ohne Fixierungen | Sie wird beim Start erweitert; kein Teil ist fest |
 
 ## Daten
 
 Gespeichert werden je Auftrag Nummer oder Name, Kunde, Liefertermin und Dringlichkeit, je Teil Bezeichnung, Name und Kategorie der Folie, kaschierte Seiten, Breite, Länge, Bogenzahl und der Zeitpunkt, an dem es erledigt wurde, dazu die Texte der gewählten Weiterverarbeitungen, außerdem die Frist und die Liste der Weiterverarbeitungen. Alles liegt in der Datenbank auf dem Server und ist für alle im Netzwerk lesbar, auch die Namen der Kunden. Wer etwas geändert hat, wird nicht gespeichert, weil es keine Anmeldung gibt.
 
+Mit R55 (approved) kommt je Teil der feste Platz hinzu.
+
 Kaschierte Seiten, Format, Richtung und Bogenzahl werden jetzt nur angezeigt. Sie werden schon gespeichert, damit sich der Verbrauch später auch für vorhandene Aufträge berechnen lässt.
 
 ## Abgrenzung
 
-Keine Reihenfolge der Aufträge von Hand, keine Anzeige des Verbrauchs, keine Prüfung des Bestands und kein PDF; das sind spätere Schritte. Keine Suche und keine Filter, keine Notizen und keine Anhänge, keine Kundenverwaltung, kein Kopieren von Aufträgen und kein Hinweis auf doppelte Nummern. Die Aufträge gehören nicht zum [Datenexport](data-transfer.md), und das Dashboard zeigt sie nicht.
+Die Reihenfolge von Hand, die Anzeige des Verbrauchs, die Prüfung des Bestands und das PDF gibt es noch nicht; das sind spätere Schritte mit eigens markierten Anforderungen. Keine Suche und keine Filter, keine Notizen und keine Anhänge, keine Kundenverwaltung, kein Kopieren von Aufträgen und kein Hinweis auf doppelte Nummern. Die Aufträge gehören nicht zum [Datenexport](data-transfer.md), und das Dashboard zeigt sie nicht.
 
 Zur Weiterverarbeitung gehören nicht das Abhaken einzelner Arbeitsschritte, Mengen, Dauer und Termine je Eintrag sowie Filtern oder Sortieren der Auftragsliste danach.
 
@@ -269,6 +318,10 @@ Zur Weiterverarbeitung gehören nicht das Abhaken einzelner Arbeitsschritte, Men
 - Gewählt: Ein entfernter Eintrag bleibt in der Auftragsliste ohne Hinweis stehen. Verworfen: „gibt es nicht mehr“ wie bei den Folien. Grund: Die Arbeit ist trotzdem zu tun.
 - Gewählt: Reihenfolge von Hand. Verworfen: alphabetisch. Grund: Die Liste kann so der Folge der Arbeitsschritte entsprechen.
 - Gewählt: eigene Spalte, die Seiten ziehen unter die Folie. Verworfen: eine Spalte mehr. Grund: Die Tabelle ist bei mittlerer Breite schon eng.
+- Gewählt: Die automatische Sortierung läuft immer, verschobene Teile sind auf ihrem Platz fest. Verworfen: eine Reihenfolge, die nach dem ersten Verschieben ganz von Hand gilt und sich über einen Knopf zurücksetzen lässt. Grund: Neue und geänderte Aufträge finden ihren Platz weiter selbst, und es gibt keinen Umschalter.
+- Gewählt: Feste Teile rücken auf, wenn davor etwas erledigt wird. Verworfen: ein dauerhaft gleicher Platz. Grund: Ein Teil auf Platz 2 bliebe sonst immer das zweite und käme nie dran.
+- Gewählt: Erledigte Teile offener Aufträge stehen unter den offenen. Verworfen: Sie bleiben an ihrem Platz. Grund: Sonst stünde Erledigtes über dem nächsten Teil, und die Plätze wären nicht eindeutig.
+- Gewählt: kein Eintrag „Ganz nach unten“. Grund: Feste Teile rücken auf, das Teil bliebe also nicht das letzte.
 
 ## Offene Fragen
 
