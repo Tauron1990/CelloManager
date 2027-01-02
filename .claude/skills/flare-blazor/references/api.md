@@ -21,6 +21,7 @@ Contents: [Shared](#shared-parameters) - [Layout](#layout) - [Text and buttons](
 - `FlareText`: `Typo` (`TypographyScale.BodyMedium`), `Align` (`TextAlign`), `Color`, `Weight`, `Element`, `Inherit`, `MaxLines` (0), `Mono`, `Block`, `Transform`
 - `FlareButton`: `Variant`, `Color`, `Size`, `Shape`, `Disabled`, `Loading`, `LoadingText`, `LeadingIcon`, `TrailingIcon` (fragments), `Href`, `Target`, `Type` (`ButtonType.Button`), `FullWidth`, `Selected`, `Tooltip`, `AriaLabel`, `OnClick`
 - `FlareIconButton`: `Icon` (`FlareIcon?`), `Variant` (`ButtonVariant.Text`), `Color`, `Size`, `Shape`, `Disabled`, `Loading`, `Selected`, `Edge`, `Href`, `Tooltip`, `AriaLabel`, `OnClick`
+- `FlareSplitButton`: `ChildContent`, `MenuItems` (fragment with `FlareMenuItem`), `Variant`, `Color`, `Size`, `Disabled`, `Loading`, `FullWidth`, `Href`, `Target`, `Placement`, `MaxHeight`, `AriaLabel`, `MenuAriaLabel`, `OnClick`. Trap: with `Disabled`, a mouse click on the arrow still opens the menu. Set `Style="pointer-events: none"` while it is disabled and disable the menu items as well; see `Components/Foil/PdfButton.razor`.
 
 Icon in a text button:
 
