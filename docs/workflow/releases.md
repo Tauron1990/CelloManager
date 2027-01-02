@@ -1,0 +1,19 @@
+# Workflow: releases
+
+Part of [Workflow.md](../../Workflow.md). Read this file before preparing a release and when cleaning up after a merged release pull request.
+
+## Releases
+
+[CHANGELOG.md](../../CHANGELOG.md) is written in German for end users. Add every user-visible change to its `Unveröffentlicht` section in the same commit as the change; internal changes get no entry.
+
+A pull request is only for a new version, and only the user merges it. Prepare one when the user asks for a release, not after every change. In Claude Code the user can type `/release [version]` for this; the same command cleans up after the merge (`.claude/commands/release.md`).
+
+The steps:
+
+1. *Preparation* on a branch `release/<version>` from the current `origin/develop`: if `origin/master` has commits that `origin/develop` lacks, merge it into the release branch first. Then choose the version (major if users must act, minor for new features, patch for fixes only), rename `Unveröffentlicht` to `[<version>] - <yyyy-MM-dd>` and add a new empty `Unveröffentlicht` section above it, raise `Version` in `Directory.Build.props`, commit both files, and run `scripts\New-Release.ps1` without `-Upload`, which tests, builds the ZIPs for Windows and Linux and checks both. The one for Linux is checked in WSL, which needs a distribution with `curl` and with `python3` or `unzip`.
+2. *Pull request:* push the branch and open the pull request against `master` with `gh pr create`. Write title and description in German from the changelog: a short summary, the visible changes, what users must do, the version that the merge publishes, the checks that were run and what could not be checked. No secrets or personal data. Fix failing checks that the release causes. Then give the user the link and the version. Never merge it yourself.
+3. *Release:* the merged pull request starts `.github/workflows/release.yml`. If the tag of the version already exists, the run ends without a release. Otherwise three jobs follow one another: `build` tests again on Windows, builds both ZIPs and checks the one for Windows; `linux` runs the Core tests on Linux and checks the other ZIP; `publish` publishes the release on GitHub with both ZIPs and the changelog section as text. It runs only if both checks have passed. Installations then offer the version to their users, so everything must be checked before the merge. A direct push to `master` does not start this workflow.
+4. *After the merge:* confirm with `gh pr view <number> --json state,headRefOid` that the state is `MERGED` and that the local branch has no commit after `headRefOid`; otherwise keep the branch and tell the user. Run `git switch master`, `git pull --ff-only` and `git fetch --prune --tags`, then bring the release back into `develop`: `git switch develop`, `git pull --ff-only`, `git merge origin/master` and `git push origin develop`. Delete the release branch as in phase 8 and check that the release is published. Merge `master` into `develop` in the same way after any other pull request that was merged into `master`.
+5. *Release text:* the marker `<!-- Startskript: N -->` at the end must stay when the text is edited, because the automatic update on Windows reads it. In the same way, `(Startskript N)` must stay in the label of the Linux ZIP, because the update on Linux reads it.
+6. *Failure:* nothing is published. Find the cause in the log. If the repository needs a correction, make it on a new branch `release/<version>` from `origin/master` and open another pull request against `master`; its merge starts the run again. Otherwise start the run again by hand.
+7. *By hand:* GitHub, Actions, "Release", "Run workflow", or `gh workflow run release.yml`; add `-f upload=false` for a trial run. `scripts\New-Release.ps1 -Upload` still works locally and also needs WSL.
