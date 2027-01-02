@@ -51,3 +51,14 @@ When an idea is removed, renumber the list. Remove it from the "needs" of other 
       printed or written by hand, and whether they always look the same.
    4. Demand forecast (large, needs the AI foundation): suggest needed amounts with AI.
    5. AI help for job planning (large, needs job planning and the AI foundation): support the user in planning the jobs.
+4. Plugins (large): add new functions as separate files, without a new version of CelloManager. The user wants to install
+   additions later, not only to switch existing areas off. Much is open:
+   - Who writes the plugins, and which functions are the first ones. A concrete first plugin would answer much of the rest.
+   - How a plugin gets its pages into the user interface, which runs on the server at first and then as WebAssembly in the
+     browser, so the browser has to load the files of the plugin as well.
+   - Which services and data a plugin may use, whether it stores data of its own, and how that data is migrated, backed up
+     and removed with the plugin.
+   - Where plugins are kept, so that an update of CelloManager does not remove them, and what happens to a plugin that
+     does not fit the new version.
+   - Who may install one. A plugin runs with all rights of the server, so a limit like the one for changing
+     feedback may be needed, which is only possible on the PC of the server.
