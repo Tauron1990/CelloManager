@@ -137,6 +137,102 @@ Im Auftragsdialog hat jedes Teil unter der Bogenzahl eine Auswahl, in der sich m
 
 Ist die Liste leer und nichts gewählt, steht dort stattdessen: „Die Einträge werden in den Optionen angelegt.“
 
+### Reihenfolge von Hand (approved)
+
+Die Liste „Offen“ bleibt immer automatisch sortiert. Ein Teil, das von Hand verschoben wird, ist danach auf seinem Platz fest. Alle anderen Teile füllen die übrigen Plätze.
+
+```text
+      Dringlichkeit  Termin      Auftrag   Teil
+⠿ 📌  □ Normal       15.01.2027  4720      Teil 1    …  [⋮]   fest auf Platz 1
+⠿     ■ Dringend     08.01.2027  4711      Umschlag  …  [⋮]
+⠿ 📌  ■ Eilig        12.01.2027  Kalender  Teil 1    …  [⋮]   fest auf Platz 3
+⠿     ■ Dringend     08.01.2027  4711      Beileger  …  [⋮]
+⠿     ■ Eilig        09.01.2027  4715      Teil 1    …  [⋮]
+
+Erledigte Teile offener Aufträge
+      ■ Dringend     08.01.2027  4711      Karte     …  [⋮]
+                                                     ✓ Erledigt  [Rückgängig]
+```
+
+1. In der Tabelle wird ein Teil am Griff „⠿“ an den gewünschten Platz gezogen.
+2. In der Tabelle und auf den Karten stehen hinter „⋮“ über „Bearbeiten“ außerdem „Als Nächstes“, „Nach oben“ und „Nach unten“, bei festen Teilen auch „Fixierung lösen“.
+3. Feste Teile tragen das Zeichen „📌“, auf der Karte in der Kopfzeile.
+4. Erledigte Teile offener Aufträge stehen abgeschwächt unter den offenen.
+
+### Verbrauch (approved)
+
+Unter Bogenzahl und Format steht, wie viel Folie ein Teil ungefähr braucht. Die Rollen stehen nur da, wenn die Rollenlänge der Kategorie bekannt ist:
+
+```text
+Folie        Weiterverarbeitung  Bogen
+50 Matt      Arbeit A            2.500 · 70 × 100 cm        [⋮]
+1 Seite                          2.500 m · ca. 0,9 Rollen
+                                 [Erledigt]
+30 Glanz                         5.000 · 50 × 70 cm         [⋮]
+2 Seiten                         7.000 m
+                                 [Erledigt]
+```
+
+Auf der Karte ist es eine eigene Zeile unter der Bogenzahl. Die Rollenlänge wird wie bisher im Editor unter „Preise“ eingetragen, siehe [Preise und Gesamtwert](foil-prices.md).
+
+Der Zuschlag für Verschnitt steht in den Optionen im Tab „Cello Manager“ unter der Weiterverarbeitung in einem eigenen Rahmen:
+
+```text
+┌ Verbrauch der Aufträge ───────────────────────────┐
+│ Dieser Zuschlag wird auf den berechneten          │
+│ Verbrauch aller Aufträge aufgeschlagen, zum       │
+│ Beispiel für Einrichten und Ausschuss.            │
+│ Zuschlag für Verschnitt [ 0 ] %                   │
+│ [Speichern]                                       │
+└───────────────────────────────────────────────────┘
+```
+
+### Bestandsprüfung (approved)
+
+Über der Liste „Offen“ steht ein Rahmen, wenn die Folie für die offenen Teile nicht reicht oder knapp wird:
+
+```text
+┌ Folie für die offenen Aufträge ─────────────────────────────────┐
+│ ⚠ Reicht wahrscheinlich nicht                                   │
+│   50 Matt    gebraucht ca. 3,4 · Bestand 2 · bestellt 1         │
+│   30 Glanz   gebraucht ca. 1,2 · Bestand 0 · bestellt 0         │
+│              gibt es nicht mehr                                 │
+│ Reicht erst mit der offenen Bestellung                          │
+│   25 Matt    gebraucht ca. 2,1 · Bestand 1 · bestellt 8         │
+│ Wird knapp                                                      │
+│   70 Matt    gebraucht ca. 3,2 · Bestand 8 · bestellt 0         │
+│              danach übrig ca. 4,8 · Reserve 5                   │
+│ Nicht geprüft, Rollenlänge fehlt: 70 Glanz, 40 Glanz            │
+└─────────────────────────────────────────────────────────────────┘
+```
+
+Wie früh „Wird knapp“ erscheint, folgt den [Bestellstufen](orders.md#bestellstufen). In den Optionen lässt sich das im Rahmen „Verbrauch der Aufträge“ verschieben, ohne die Bestellstufen zu ändern:
+
+```text
+│ Reserve für die Bestandsprüfung [ 100 ] %         │
+│ 100 % warnt, sobald nach den Bestellstufen        │
+│ bestellt würde. Mehr warnt früher, weniger später.│
+```
+
+### Plan als PDF (approved)
+
+Neben „Neuer Auftrag“ steht der Knopf „Plan als PDF“. Ein Klick erstellt das PDF auf dem Server, danach speichert der Browser es als Datei. Es ist für den Ausdruck an der Maschine gedacht:
+
+```text
+Auftragsplan                                                          A4 quer
+Stand: 08.01.2027 07:15
+
+Nr.  Dringlichkeit  Termin      Auftrag   Teil      Folie    Weiterverarbeitung  Bogen                     Erledigt
+ 1   □ Normal       15.01.2027  4720      Teil 1    50 Matt                      1.200 · 70 × 100 cm         [ ]
+                                                    1 Seite                      1.200 m · ca. 0,4 Rollen
+ 2   ■ Dringend     08.01.2027  4711      Umschlag  50 Matt  Arbeit A            2.500 · 70 × 100 cm         [ ]
+                                                    1 Seite                      2.500 m · ca. 0,9 Rollen
+ 3   ■ Eilig        07.01.2027  Kalender  Teil 1    25 Matt  Arbeit B            800 · 48,7 × 33 cm          [ ]
+                    überfällig                      1 Seite                      264 m · ca. 0,1 Rollen
+
+Gesamt: 3 Teile                                                                                Seite 1 von 1
+```
+
 ## Anforderungen
 
 ### Auftrag
@@ -214,6 +310,74 @@ Ist die Liste leer und nichts gewählt, steht dort stattdessen: „Die Einträge
 
 Für erledigte Teile und gleichzeitige Änderungen gelten R12 und R14 auch für die Weiterverarbeitung.
 
+### Reihenfolge von Hand
+
+- **R41 (approved):** Die offenen Teile werden einzeln sortiert, nach derselben Regel wie in R15: Dringlichkeit, Liefertermin, Nummer oder Name. Danach gilt die Reihenfolge der Teile im Auftrag. Der letzte Satz von R15 entfällt: Durch das Verschieben können die Teile eines Auftrags getrennt stehen.
+- **R42 (approved):** Ein verschobenes Teil ist auf seinem neuen Platz fest. Die übrigen Teile füllen die freien Plätze in der Reihenfolge von R41. Ein Platz ist die Stelle unter den offenen Teilen, von 1 an gezählt. Zwei Teile sind nie auf demselben Platz fest.
+- **R43 (approved):** Nach dem Verschieben steht die Liste genau so da, wie sie beim Loslassen zu sehen war. Feste Teile, an denen das Teil vorbeigezogen wurde, weichen um einen Platz aus und bleiben fest.
+- **R44 (approved):** Wird ein offenes Teil erledigt, aus seinem Auftrag entfernt oder mit ihm gelöscht, rücken alle festen Teile dahinter um einen Platz auf. So kommt jedes feste Teil irgendwann als Nächstes dran.
+- **R45 (approved):** Neue Aufträge verschieben feste Teile nicht. Auch ein neuer dringender Auftrag steht hinter einem Teil, das auf Platz 1 fest ist.
+- **R46 (approved):** Eine geänderte Dringlichkeit, ein geänderter Liefertermin oder Name sortiert nur die Teile neu, die nicht fest sind.
+- **R47 (approved):** „Als Nächstes“ macht das Teil auf Platz 1 fest, auch wenn es dort schon steht. „Nach oben“ und „Nach unten“ verschieben es um einen Platz und machen es dort fest. Ein Eintrag ist gesperrt, wenn er nichts ändern würde.
+- **R48 (approved):** „Fixierung lösen“ sortiert das Teil wieder automatisch ein. Andere feste Teile behalten ihren Platz.
+- **R49 (approved):** Feste Teile sind an einem Zeichen zu erkennen, das auch ohne Farbe auffällt und für Vorleseprogramme einen Text hat.
+- **R50 (approved):** Alles, was das Ziehen kann, geht auch über das Menü „⋮“, also mit der Tastatur, auf Touchgeräten und auf den Karten in schmalen Fenstern. Die Karten haben keinen Griff.
+- **R51 (approved):** Erledigte Teile offener Aufträge stehen abgesetzt unter allen offenen Teilen, das zuletzt erledigte zuerst. Sie zählen nicht als Platz und lassen sich nicht verschieben. Die oberste Zeile ist damit immer das nächste Teil. Das ersetzt Punkt 2 unter [Erledigen und zurücknehmen](#erledigen-und-zurücknehmen), nach dem sie an ihrem Platz bleiben.
+- **R52 (approved):** „Rückgängig“ macht auch die Folgen für die Reihenfolge rückgängig: Ein Teil, das fest war, ist wieder auf demselben Platz fest, ein anderes wird automatisch einsortiert. Feste Teile, die dadurch hinter ihm stehen, rücken wieder um einen Platz nach hinten. Unmittelbar nach dem Erledigen ergibt das genau die vorherige Reihenfolge. Das gilt auch, wenn der Auftrag schon abgeschlossen war.
+- **R53 (approved):** Die Reihenfolge ist in allen Browsern dieselbe und ändert sich ohne Neuladen. Sie lässt sich in jedem Browser ändern.
+- **R54 (approved):** Verschieben und „Fixierung lösen“ zählen nicht als Änderung des Auftrags nach R14. Offene Auftragsdialoge bleiben gültig, und ihr „Speichern“ ändert keine Fixierung vorhandener Teile.
+- **R55 (approved):** Gespeichert werden nur die Fixierungen, nicht die berechnete Reihenfolge. Ändert eine neue Programmversion die Regel aus R41, gilt sie sofort für alle offenen Teile, und die Fixierungen bleiben.
+
+### Verbrauch
+
+- **R56 (approved):** Der Verbrauch eines Teils in Metern ist `Länge des Bogens in cm / 100 × Bogenzahl × kaschierte Seiten × (1 + Zuschlag in % / 100)`. Gerechnet wird mit einer Bahn Bogen, die ohne Lücke und ohne Überlappung auf der Folie liegen. Die Breite des Bogens zählt nicht mit.
+- **R57 (approved):** Der Verbrauch in Rollen ist der Verbrauch in Metern geteilt durch die Rollenlänge, die für die Kategorie der Folie gespeichert ist.
+- **R58 (approved):** Angezeigt wird immer aufgerundet: Meter auf ganze Zahlen, Rollen auf eine Nachkommastelle. Die Rollen werden aus den nicht gerundeten Metern berechnet. Beispiel: 2.500 Bogen zu 100 cm auf einer Seite, ohne Zuschlag und mit 3.000 m je Rolle, ergeben „2.500 m · ca. 0,9 Rollen“, mit 5 % Zuschlag „2.625 m · ca. 0,9 Rollen“.
+- **R59 (approved):** Ist für die Kategorie keine gültige Rollenlänge gespeichert, stehen nur die Meter da, ohne Hinweis. Ein Preis von 0 stört nicht.
+- **R60 (approved):** Der Verbrauch steht in beiden Tabs, in der Tabelle in der Spalte „Bogen“ und auf der Karte. Eine eigene Spalte bekommt er nicht.
+- **R61 (approved):** Der Verbrauch wird nur angezeigt und weder gespeichert noch gebucht. Er folgt Änderungen von Auftrag, Rollenlänge und Zuschlag in allen Browsern ohne Neuladen, auch bei erledigten Teilen.
+- **R62 (approved):** Der Zuschlag gilt für alle Aufträge. Er ist Pflicht, liegt zwischen 0 und 100 % mit höchstens einer Nachkommastelle und beträgt ohne gespeicherten Wert 0 %. „Speichern“ ist gesperrt, solange die Eingabe fehlt oder ungültig ist. Ungültige Eingaben werden am Feld erklärt. Der Server prüft erneut. Der Zuschlag lässt sich in jedem Browser ändern.
+
+### Bestandsprüfung
+
+Die Bestandsprüfung baut auf dem Verbrauch (R56 bis R62) auf.
+
+- **R63 (approved):** Der Bedarf einer Folie ist die Summe des nicht gerundeten Verbrauchs in Rollen (R57) aller offenen Teile mit dieser Folie, auch aus verschiedenen Aufträgen. Erledigte Teile zählen nicht. Geprüft werden nur Folien, die ein offenes Teil braucht.
+- **R64 (approved):** Die Reserve einer Folie ist die Menge, bei der nach den [Bestellstufen](orders.md#bestellstufen) bestellt würde: benötigte Menge minus die fehlenden Rollen der erreichten Stufe, mindestens 0, multipliziert mit dem Prozentwert aus den Optionen. Ist die benötigte Menge nicht gesetzt oder 0 oder gibt es die Folie nicht mehr, gilt statt der Reserve eine feste Grenze von 1 Rolle, unabhängig vom Prozentwert. Mit den Standardstufen und 100 % ergibt das:
+
+  | Benötigt | Bestellen ab fehlenden | Reserve |
+  | --- | --- | --- |
+  | 1 | 1 | 0 |
+  | 3 | 2 | 1 |
+  | 7 | 3 | 4 |
+  | 10 | 5 | 5 |
+
+- **R65 (approved):** Jede geprüfte Folie steht höchstens einmal im Rahmen, und zwar in der ersten zutreffenden Gruppe:
+  1. „Reicht wahrscheinlich nicht“: Der Bedarf ist größer als Bestand und offene Bestellungen zusammen.
+  2. „Reicht erst mit der offenen Bestellung“: Der Bedarf ist größer als der Bestand.
+  3. „Wird knapp“: Von Bestand und offenen Bestellungen zusammen bliebe nach allen offenen Teilen höchstens die Reserve übrig, bei Folien ohne benötigte Menge weniger als 1 Rolle.
+- **R66 (approved):** Jede Zeile nennt Folie, Bedarf, Bestand und bestellte Rollen, bei „Wird knapp“ auch den Rest und die Reserve, bei Folien ohne benötigte Menge nur den Rest. Der Bedarf wird auf eine Nachkommastelle aufgerundet, der Rest abgerundet, die Reserve gerundet und ohne „,0“ angezeigt. Entschieden wird immer mit den nicht gerundeten Werten. Innerhalb einer Gruppe sind die Folien wie in der [Folienansicht](foil-viewer.md) sortiert.
+- **R67 (approved):** Folien ohne gültige Rollenlänge nennt eine eigene Zeile „Nicht geprüft, Rollenlänge fehlt“.
+- **R68 (approved):** Eine Folie, die es nicht mehr gibt, hat den Bestand 0 und den Zusatz „gibt es nicht mehr“. Offene Bestellungen mit ihrem Namen und ihrer Kategorie zählen mit.
+- **R69 (approved):** Der Bestand zählt ganze Rollen. Angebrochene und für laufende Arbeiten schon entnommene Rollen zählen nicht mit, weil ihr Rest nicht bekannt ist. Die Prüfung warnt dadurch eher zu früh als zu spät.
+- **R70 (approved):** Der Rahmen steht nur im Tab „Offen“, in jeder Fensterbreite. Gibt es nichts zu nennen, fehlt er ganz. Die Gruppen sind auch ohne Farbe an ihrem Text zu unterscheiden. An den Zeilen der Auftragsliste steht kein Hinweis.
+- **R71 (approved):** Der Rahmen folgt Änderungen von Aufträgen, Bestand, benötigten Mengen, Bestellungen, Bestellstufen, Rollenlängen, Zuschlag und Prozentwert in allen Browsern ohne Neuladen.
+- **R72 (approved):** Die Prüfung sperrt, bestellt und bucht nichts. „Bestellen“ und „Bedarf übernehmen“ rechnen weiter ohne die Aufträge.
+- **R73 (approved):** Der Prozentwert gilt für alle Folien, ist eine ganze Zahl von 0 bis 300 und beträgt ohne gespeicherten Wert 100. Er steht unter dem Zuschlag aus R62 im selben Rahmen und wird mit demselben „Speichern“ übernommen. Für Eingabe, Prüfung und Änderung in jedem Browser gilt R62. Die Bestellstufen ändert er nicht.
+
+### Plan als PDF
+
+Der Plan als PDF baut auf der Reihenfolge von Hand (R41 bis R55) und dem Verbrauch (R56 bis R62) auf, nicht auf der Bestandsprüfung.
+
+- **R74 (approved):** „Plan als PDF“ steht neben „Neuer Auftrag“ und nur, wenn es mindestens ein offenes Teil gibt.
+- **R75 (approved):** Das PDF enthält alle offenen Teile aller offenen Aufträge in der Reihenfolge der Liste „Offen“, auch mit ihren festen Plätzen. Erledigte Teile, Fixierungszeichen und die Bestandsprüfung stehen nicht darin.
+- **R76 (approved):** Jede Zeile nennt Platz, Dringlichkeit, Liefertermin mit „überfällig“, Nummer oder Name des Auftrags, Teil, Folie mit „gibt es nicht mehr“, kaschierte Seiten, Weiterverarbeitung, Bogenzahl, Format und Verbrauch, mit denselben Texten und Rundungen wie die Liste. Dazu kommt ein leeres Kästchen zum Abhaken von Hand.
+- **R77 (approved):** Der Kunde steht nicht im PDF.
+- **R78 (approved):** Die Dringlichkeit ist auch im Schwarz-Weiß-Druck an ihrem Wort zu erkennen.
+- **R79 (approved):** Das Format ist A4 quer. Die Überschrift „Auftragsplan“ nennt Datum und Uhrzeit der Erstellung, am Ende steht die Zahl der Teile, zum Beispiel „Gesamt: 1 Teil“ oder „Gesamt: 3 Teile“. Spaltenköpfe wiederholen sich auf Folgeseiten, eine Zeile wird nicht auf zwei Seiten verteilt, und die Fußzeile nennt „Seite x von y“. Lange Texte brechen um und werden nicht abgeschnitten.
+- **R80 (approved):** Die Datei heißt `Auftragsplan-JJJJ-MM-TT.pdf` mit dem Tag der Erstellung.
+- **R81 (approved):** Im Übrigen gelten R2 und R10 bis R12 von [PDF-Download](pdf-download.md): gesperrte Knöpfe während des Erstellens, Ortszeit des Servers, deutsche Formate, ein einheitlicher Stand und keine Schriften auf dem Server. „überfällig“ richtet sich im PDF nach dem Tag des Servers.
+
 ## Fehler- und Grenzfälle
 
 | Fall | Erwartetes Verhalten |
@@ -239,16 +403,42 @@ Für erledigte Teile und gleichzeitige Änderungen gelten R12 und R14 auch für 
 | Das Speichern der Liste scheitert | Einblendung; die Eingaben bleiben stehen |
 | Die gespeicherte Liste ist unlesbar oder ungültig | Sie gilt als leer, bis eine neue gespeichert ist; das Serverprotokoll enthält eine Warnung ohne die Einträge. Die Texte an den Teilen bleiben erhalten |
 | Sehr lange Einträge | Sie brechen um; die Seite wird nicht breiter als das Fenster |
+| Zwei Browser verschieben verschiedene Teile | Beides gilt nacheinander. Hat sich die Liste inzwischen geändert, zählt der Platz, auf den gezogen wurde, höchstens der letzte |
+| Zwei Browser verschieben dasselbe Teil | Es gilt das letzte Verschieben; keiner bekommt einen Fehler |
+| Das verschobene Teil wurde inzwischen erledigt oder gelöscht | Einblendung, dass es nicht mehr offen ist; die Reihenfolge bleibt |
+| Das Verschieben scheitert, zum Beispiel ohne Verbindung | Einblendung; die Liste zeigt wieder den alten Stand |
+| Ein Teil wird dort losgelassen, wo es schon stand | Nichts ändert sich, es wird auch nicht fest |
+| Die Liste ändert sich während des Ziehens | Das Ziehen darf abbrechen; die Liste zeigt danach den aktuellen Stand |
+| Ältere Datenbank ohne Fixierungen | Sie wird beim Start erweitert; kein Teil ist fest |
+| Die Folie eines Teils gibt es nicht mehr | Der Verbrauch steht weiter da; maßgeblich ist die Rollenlänge ihrer Kategorie |
+| Die Rollenlängen sind noch nicht geladen | Es stehen nur die Meter da; die Rollen kommen ohne Neuladen dazu |
+| Ein anderer Browser ändert den Zuschlag, während hier getippt wird | Die ungespeicherte Eingabe bleibt erhalten; der letzte Speichervorgang gilt |
+| Das Speichern des Zuschlags scheitert | Einblendung; die Eingabe bleibt stehen |
+| Der gespeicherte Zuschlag ist unlesbar oder ungültig | Es gilt 0 %, bis ein neuer gespeichert ist; das Serverprotokoll enthält eine Warnung |
+| Bestand, Bestellungen, Bestellstufen oder Rollenlängen sind noch nicht geladen | Der Rahmen erscheint erst, wenn alles vorliegt, damit keine falsche Warnung aufblitzt |
+| Der gespeicherte Prozentwert ist unlesbar oder ungültig | Es gelten 100 %, bis ein neuer gespeichert ist; das Serverprotokoll enthält eine Warnung |
+| Der Prozentwert ist 0 | „Wird knapp“ erscheint bei Folien mit benötigter Menge nur, wenn genau nichts übrig bliebe; alles andere bleibt |
+| Viele Folien oder lange Namen | Der Rahmen wird höher, die Zeilen brechen um; die Seite wird nicht breiter als das Fenster |
+| Beim Erstellen des PDFs gibt es keine offenen Teile mehr | Einblendung „Es gibt keine offenen Teile.“, keine Datei |
+| Das PDF lässt sich nicht erstellen, oder der Server ist nicht erreichbar | Einblendung mit dem Fehler, ein neuer Versuch ist möglich |
+| Der Plan ändert sich nach dem Ausdruck | Das Blatt zeigt den alten Stand; die Uhrzeit in der Überschrift macht das erkennbar |
+| Die Rollenlänge fehlt | Im PDF stehen wie in der Liste nur die Meter |
 
 ## Daten
 
 Gespeichert werden je Auftrag Nummer oder Name, Kunde, Liefertermin und Dringlichkeit, je Teil Bezeichnung, Name und Kategorie der Folie, kaschierte Seiten, Breite, Länge, Bogenzahl und der Zeitpunkt, an dem es erledigt wurde, dazu die Texte der gewählten Weiterverarbeitungen, außerdem die Frist und die Liste der Weiterverarbeitungen. Alles liegt in der Datenbank auf dem Server und ist für alle im Netzwerk lesbar, auch die Namen der Kunden. Wer etwas geändert hat, wird nicht gespeichert, weil es keine Anmeldung gibt.
 
+Mit R73 (approved) kommt der Prozentwert für die Reserve hinzu.
+
+Mit R62 (approved) kommt der Zuschlag für Verschnitt hinzu.
+
+Mit R55 (approved) kommt je Teil der feste Platz hinzu.
+
 Kaschierte Seiten, Format, Richtung und Bogenzahl werden jetzt nur angezeigt. Sie werden schon gespeichert, damit sich der Verbrauch später auch für vorhandene Aufträge berechnen lässt.
 
 ## Abgrenzung
 
-Keine Reihenfolge der Aufträge von Hand, keine Anzeige des Verbrauchs, keine Prüfung des Bestands und kein PDF; das sind spätere Schritte. Keine Suche und keine Filter, keine Notizen und keine Anhänge, keine Kundenverwaltung, kein Kopieren von Aufträgen und kein Hinweis auf doppelte Nummern. Die Aufträge gehören nicht zum [Datenexport](data-transfer.md), und das Dashboard zeigt sie nicht.
+Die Reihenfolge von Hand, die Anzeige des Verbrauchs, die Prüfung des Bestands und das PDF gibt es noch nicht; das sind spätere Schritte mit eigens markierten Anforderungen. Keine Suche und keine Filter, keine Notizen und keine Anhänge, keine Kundenverwaltung, kein Kopieren von Aufträgen und kein Hinweis auf doppelte Nummern. Die Aufträge gehören nicht zum [Datenexport](data-transfer.md), und das Dashboard zeigt sie nicht.
 
 Zur Weiterverarbeitung gehören nicht das Abhaken einzelner Arbeitsschritte, Mengen, Dauer und Termine je Eintrag sowie Filtern oder Sortieren der Auftragsliste danach.
 
@@ -269,6 +459,19 @@ Zur Weiterverarbeitung gehören nicht das Abhaken einzelner Arbeitsschritte, Men
 - Gewählt: Ein entfernter Eintrag bleibt in der Auftragsliste ohne Hinweis stehen. Verworfen: „gibt es nicht mehr“ wie bei den Folien. Grund: Die Arbeit ist trotzdem zu tun.
 - Gewählt: Reihenfolge von Hand. Verworfen: alphabetisch. Grund: Die Liste kann so der Folge der Arbeitsschritte entsprechen.
 - Gewählt: eigene Spalte, die Seiten ziehen unter die Folie. Verworfen: eine Spalte mehr. Grund: Die Tabelle ist bei mittlerer Breite schon eng.
+- Gewählt: Die automatische Sortierung läuft immer, verschobene Teile sind auf ihrem Platz fest. Verworfen: eine Reihenfolge, die nach dem ersten Verschieben ganz von Hand gilt und sich über einen Knopf zurücksetzen lässt. Grund: Neue und geänderte Aufträge finden ihren Platz weiter selbst, und es gibt keinen Umschalter.
+- Gewählt: Feste Teile rücken auf, wenn davor etwas erledigt wird. Verworfen: ein dauerhaft gleicher Platz. Grund: Ein Teil auf Platz 2 bliebe sonst immer das zweite und käme nie dran.
+- Gewählt: Erledigte Teile offener Aufträge stehen unter den offenen. Verworfen: Sie bleiben an ihrem Platz. Grund: Sonst stünde Erledigtes über dem nächsten Teil, und die Plätze wären nicht eindeutig.
+- Gewählt: kein Eintrag „Ganz nach unten“. Grund: Feste Teile rücken auf, das Teil bliebe also nicht das letzte.
+- Gewählt: ein Zuschlag in Prozent für alle Aufträge in den Optionen. Verworfen: kein Zuschlag oder feste Meter je Teil. Grund: Der Wert lässt sich an die Erfahrung anpassen, ohne dass jedes Teil eine weitere Eingabe braucht.
+- Gewählt: Ohne bekannte Rollenlänge stehen nur die Meter da. Verworfen: ein Hinweis in jeder Zeile. Grund: Die Liste ist schon eng, und die Meter sind auch allein brauchbar.
+- Gewählt: Der Verbrauch steht unter der Bogenzahl. Verworfen: eine eigene Spalte. Grund: Die Tabelle ist bei mittlerer Breite schon eng.
+- Gewählt: Die Reserve folgt aus benötigter Menge und Bestellstufen und lässt sich mit einem Prozentwert verschieben. Verworfen: eine feste Reserve in Rollen, ein Aufschlag in Prozent auf den Bedarf oder gar keine Reserve. Grund: Von Folien, die in größerer Zahl vorhanden sind, wird oft mehr gebraucht, und sie müssen früher bestellt werden.
+- Gewählt: Ohne benötigte Menge wird gewarnt, wenn weniger als 1 Rolle übrig bliebe. Verworfen: keine Reserve. Grund: Auch solche Folien sollen nicht unbemerkt zu Ende gehen.
+- Gewählt: ein Rahmen über der Liste. Verworfen: ein Hinweis an jedem betroffenen Teil. Grund: In den Zeilen ist wenig Platz, und die Hinweise würden mit jedem Verschieben wandern.
+- Gewählt: Folien ohne Rollenlänge werden genannt. Verworfen: sie still auszulassen. Grund: Es sähe sonst so aus, als wäre alles geprüft.
+- Gewählt: Der Plan als PDF enthält den Kunden nicht. Verworfen: der Kunde unter der Nummer wie in der Liste. Grund: Das Blatt liegt offen herum oder landet im Papierkorb, und für die Arbeit an der Maschine reichen Nummer oder Name, Teil und Folie.
+- Gewählt: A4 quer. Verworfen: A4 hoch wie die übrigen PDFs. Grund: Die Liste hat zu viele Spalten.
 
 ## Offene Fragen
 

@@ -26,36 +26,27 @@ When an idea is removed, renumber the list. Remove it from the "needs" of other 
 
 ## List
 
-1. Job planning (large, group of 4 steps): plan the jobs for applying the film, which are on paper today. The user
-   decided:
-   - A job has a number or name, a customer, a delivery date and an urgency, shown like the colored sleeves of the paper
-     slips and as a word: white is normal, yellow is quick and red is urgent. Date and urgency apply to the
-     whole job.
-   - A job has one or more parts, for example a cover and an insert. Each part has its own foil, one or two laminated
-     sides, sheet format, number of sheets and finishing. Parts, not jobs, are put in order and completed; a job is
-     completed when all its parts are.
-   - The stock stays in whole rolls. The consumption of a part is only shown, never booked.
-   - The finishing is only shown. The user estimates its duration, so no date is calculated from it.
-
-   Jobs with parts and their finishing exist already, see `docs/features/jobs.md`. The remaining steps build on them.
+1. Print button for the job plan (small, needs Plan as PDF from job planning): a button "Drucken" beside "Plan als PDF"
+   that opens the PDF in the print dialog of the browser. The user still confirms the printer there, because browsers do
+   not print silently. Where the browser cannot print a PDF from a page, which is likely on phones and tablets, saving
+   the file remains the fallback. Check it in the browsers in use, over plain HTTP. `docs/features/pdf-download.md`
+   excludes printing from the program so far. Open: whether the other PDFs get the button too.
+2. Better sorting of the jobs (large, group of 1 step so far, needs job planning): improve how the open parts are sorted
+   automatically. Today only the urgency, the delivery date and the name count. Pinning a part to its place
+   (`docs/features/jobs.md`, R42) must stay possible. The user wants to collect further improvements here.
 
    Steps:
-   1. Manual order (medium): move single parts, with the same order in all browsers. Open: where a
-      new urgent job goes in a list that was already ordered by hand.
-   2. Show consumption (small): show the length in meters and the approximate number of rolls for
-      each part. The length of a roll is only known for categories with a price. The length of the sheet runs along
-      the foil (`docs/features/jobs.md`, R9); open is whether to add waste.
-   3. Check stock (medium, needs Show consumption): warn when the rolls will probably not be enough for all open parts,
-      taking open orders into account.
-   4. Plan as PDF (small, needs Manual order): print the list in its order.
-2. AI foundation (medium): connect an AI service. It must be possible to turn it off, because its use needs a permission
+   1. Multiple machines (large): plan the parts for several machines. Open: how many machines there are and how they
+      differ, for example in foil width or sheet format, whether the program or the user assigns the parts, and whether
+      each machine gets its own list and its own PDF.
+3. AI foundation (medium): connect an AI service. It must be possible to turn it off, because its use needs a permission
    for compliance reasons. Get that permission before starting on this idea or one that needs it.
-3. Delivery note scanning (large, needs the AI foundation): read foils and amounts from a photo or scan with AI and
+4. Delivery note scanning (large, needs the AI foundation): read foils and amounts from a photo or scan with AI and
    prefill the delivery.
-4. Job slip scanning (medium, needs delivery note scanning): read the paper
+5. Job slip scanning (medium, needs delivery note scanning): read the paper
    slip of a job from a photo or scan in the same way and prefill a new job with its parts. The user checks and completes
    the data before saving. The slips contain names of customers, so the permission for the AI service must cover them.
    Open: whether the slips are printed or written by hand, and whether they always look the same.
-5. Demand forecast (large, needs the AI foundation): suggest needed amounts with AI.
-6. AI help for job planning (large, needs job planning and the AI foundation): support the user in planning the
+6. Demand forecast (large, needs the AI foundation): suggest needed amounts with AI.
+7. AI help for job planning (large, needs job planning and the AI foundation): support the user in planning the
    jobs.
