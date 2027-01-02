@@ -13,11 +13,8 @@
         </CommandHelper>
         @if(ViewModel.Orders.Count > 0)
         {
-            <CommandHelper Command="@ViewModel.PdfDownload.DownloadOrdersCommand" Context="cParam">
-                <FlareButton Variant="ButtonVariant.Outlined" OnClick="cParam.OnExecute" Disabled="cParam.IsDisabled">
-                    Alle als PDF
-                </FlareButton>
-            </CommandHelper>
+            <PdfButton ShowCommand="@ViewModel.PdfDownload.ShowOrdersCommand" SaveCommand="@ViewModel.PdfDownload.SaveOrdersCommand"
+                       Text="Alle als PDF" MenuAriaLabel="Weitere Aktionen für alle Bestellungen als PDF"/>
         }
     </FlareStack>
 }
@@ -55,11 +52,9 @@
                                      OnClick="cParam.OnExecute" Disabled="cParam.IsDisabled">E-Mail
                         </FlareButton>
                     </CommandHelper>
-                    <CommandHelper Command="@ViewModel.PdfDownload.DownloadOrderCommand" CommandParameter="order.Order.Id" Context="cParam">
-                        <FlareButton Variant="ButtonVariant.Text" AriaLabel="@($"{order.Title} als PDF herunterladen")"
-                                     OnClick="cParam.OnExecute" Disabled="cParam.IsDisabled">PDF
-                        </FlareButton>
-                    </CommandHelper>
+                    <PdfButton ShowCommand="@ViewModel.PdfDownload.ShowOrderCommand" SaveCommand="@ViewModel.PdfDownload.SaveOrderCommand"
+                               CommandParameter="order.Order.Id" Text="PDF" AriaLabel="@($"{order.Title} als PDF anzeigen")"
+                               MenuAriaLabel="@($"Weitere Aktionen für {order.Title} als PDF")" Variant="ButtonVariant.Text"/>
                 </FlareCardActions>
             </FlareCard>
         }

@@ -22,6 +22,7 @@ public static class DocumentManagerApi
                         api.MapGet("/count-list", ([FromServices] IDocumentManager manager) => Respond(manager.CreateCountList()));
                         api.MapGet("/order/{orderId}", ([FromServices] IDocumentManager manager, [FromRoute] EntityId orderId) => Respond(manager.CreateOrder(orderId)));
                         api.MapGet("/orders", ([FromServices] IDocumentManager manager) => Respond(manager.CreateOrders()));
+                        DocumentView.MapEndpoints(api);
                     });
             });
     }

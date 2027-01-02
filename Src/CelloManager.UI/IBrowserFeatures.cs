@@ -11,4 +11,8 @@ public interface IBrowserFeatures
 
     /// <summary>Returns false if the browser refused it.</summary>
     Task<bool> Copy(string text);
+
+    /// <summary>Opens an address in a new tab. Browsers only allow it within a few seconds after a click.</summary>
+    /// <param name="address">Relative to the base address of the application, without a leading slash.</param>
+    Task<TabResult> OpenTab(string address);
 }

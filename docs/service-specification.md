@@ -237,6 +237,7 @@ public static class SampleManagerApi
 - `GET` only reads, because the cross-site protection does not check it; `POST` creates, triggers an action or checks a request body; `PUT` replaces a whole record and must be idempotent; `PATCH` changes a record in any other way, for example by a difference; `DELETE` deletes and takes the id from the route, without a body.
 - Check every property of a body before using it, including nested ones: reference types for `null`, value object structs with `IsInitialized()`. Predefined instances such as `NotSet` (-1) pass deserialization, so exclude them where they are not allowed.
 - Files are accepted only as paths resolved through `ImportFileResolver`.
+- An address that a browser opens itself, such as those in `DocumentView`, answers errors with a German page from `NoticePage` instead of JSON, sends `no-store` and catches exceptions itself; here missing data is 404 and a failure 500.
 
 | Situation | Response | Client proxy |
 |---|---|---|

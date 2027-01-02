@@ -14,6 +14,11 @@ internal sealed class FakeBrowserFeatures : IBrowserFeatures
 
     public string? Clipboard { get; private set; }
 
+    public TabResult TabResult { get; set; } = TabResult.Opened;
+
+    /// <summary>The addresses for which a new tab was requested.</summary>
+    public List<string> Tabs { get; } = [];
+
     public Task<string> GetUserAgent() => Task.FromResult(UserAgent);
 
     public Task<bool> CanCopy() => Task.FromResult(HasClipboard);
@@ -22,5 +27,11 @@ internal sealed class FakeBrowserFeatures : IBrowserFeatures
     {
         if(AllowsCopy) Clipboard = text;
         return Task.FromResult(AllowsCopy);
+    }
+
+    public Task<TabResult> OpenTab(string address)
+    {
+        Tabs.Add(address);
+        return Task.FromResult(TabResult);
     }
 }

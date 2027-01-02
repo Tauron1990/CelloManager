@@ -12,42 +12,14 @@ public static class HttpsNoticePage
 {
     private const string Title = "CelloManager ist nur noch verschlüsselt erreichbar";
 
-    private const string Style = """
-                                 :root { color-scheme: light dark; --text: #1b1b1f; --back: #f4f4f7; --card: #ffffff; --link: #0b57d0; --line: #c8c8d0; }
-                                 @media (prefers-color-scheme: dark) { :root { --text: #e6e6ea; --back: #131316; --card: #1f1f24; --link: #a8c7fa; --line: #45454d; } }
-                                 body { margin: 0; padding: 1rem; background: var(--back); color: var(--text); font: 1rem/1.5 system-ui, sans-serif; }
-                                 main { max-width: 42rem; margin: 2rem auto; padding: 1rem 1.5rem; background: var(--card); border: 1px solid var(--line); border-radius: .75rem; }
-                                 h1 { font-size: 1.4rem; line-height: 1.3; }
-                                 h2 { font-size: 1.1rem; }
-                                 a { color: var(--link); overflow-wrap: anywhere; }
-                                 li { margin: .4rem 0; }
-                                 code { overflow-wrap: anywhere; }
-                                 """;
-
     public static string Create(HttpsServer server, HttpRequest request)
     {
         HttpsStatus status = server.CurrentStatus;
         string address = Encode(server.GetAddress(request.Host.Host));
-        return $"""
-                <!DOCTYPE html>
-                <html lang="de">
-                <head>
-                <meta charset="utf-8">
-                <meta name="viewport" content="width=device-width, initial-scale=1">
-                <title>{Title}</title>
-                <style>
-                {Style}
-                </style>
-                </head>
-                <body>
-                <main>
-                <h1>{Title}</h1>
+        return NoticePage.Create(Title, $"""
                 <p>Neue Adresse: <a href="{address}">{address}</a></p>
-                {CreateFault(status)}{CreateSetup(status, request.PathBase)}</main>
-                </body>
-                </html>
-
-                """;
+                {CreateFault(status)}{CreateSetup(status, request.PathBase)}
+                """);
     }
 
     // The problem itself is only shown in CelloManager, because it can contain paths of the server.
