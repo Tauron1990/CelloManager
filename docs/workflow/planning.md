@@ -22,7 +22,7 @@ If phase 1 produced or extended a specification, one subagent carries out phases
 1. The main session checks that the specification or the affected requirements are `approved` and committed.
 2. It starts one new subagent (Agent tool, type `general-purpose`, not a fork) without setting `model`, so that it uses the model of the main session. The assignment contains:
    - the path of the specification, the requirements to plan and the current branch;
-   - the instruction to read `Workflow.md`, this file, `Plan.md` and the specification first, and to follow phases 2 to 4 with their skills; `AGENTS.md` only if the agent does not load it by itself, as subagents of Claude Code do through `CLAUDE.md`;
+   - the instruction to read `Workflow.md`, this file, `Plan.md` and the specification first (of `jobs.md` only the parts named in `AGENTS.md`), and to follow phases 2 to 4 with their skills; `AGENTS.md` only if the agent does not load it by itself, as subagents of Claude Code do through `CLAUDE.md`;
    - an implementer named by the user, if there is one;
    - the instruction to commit only the acceptance tests with their stubs and the finished plan, not to push, not to implement the change and not to change the specification;
    - the required report: path and status of the plan, branch and commits, recommended implementer with the reason, result of the checks before handoff, assumptions and open questions.

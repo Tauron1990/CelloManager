@@ -83,6 +83,11 @@ The solution and Core project reference `Src\CelloManager.Data\CelloManager.Data
 
 - Before planning or implementing a feature that adds or changes a service, read [docs/service-specification.md](docs/service-specification.md). It describes the path from the shared contract to the client; update it when that path changes.
 - Specifications of individual features are in `docs/features/`, one file per feature. Before changing a feature, read its specification if one exists. Its `Status` line decides how to read it: only `implemented` describes existing behavior, except for requirements marked `(draft)` or `(approved)`; `draft` and `approved` describe something that is not, or not fully, built. When a change alters specified behavior, update the specification in the same commit. See "Feature specifications" in [specification.md](docs/workflow/specification.md) for when and how to write one.
+- `docs/features/jobs.md` is long. For one of the steps in its section "Reihenfolge der Umsetzung", do not read the whole file. List the headings with their line numbers first, then read:
+  - "Ziel", "Fehler- und Grenzfälle", "Daten", "Abgrenzung", "Entscheidungen", "Reihenfolge der Umsetzung" and "Offene Fragen";
+  - the parts of "Verhalten" and "Anforderungen" that belong to the step, to the steps it needs (column "Braucht") and to the existing behavior it changes.
+
+  Then search the file for the numbers of the requirements of the step, and read every other place that mentions them or that they refer to. Read the whole file when the specification itself is extended or when a cross-reference stays unclear.
 - If JetBrains Rider MCP tools are available, read [.agents/skills/jetbrains-rider/SKILL.md](.agents/skills/jetbrains-rider/SKILL.md) before using them.
 - When preparing an implementation plan, follow phases 2 to 4 in [planning.md](docs/workflow/planning.md), and [Plan.md](Plan.md) for granular steps, acceptance criteria and verification.
 - Add every user-visible change to the `Unveröffentlicht` section of [CHANGELOG.md](CHANGELOG.md) in the same commit; see "Releases" in [Workflow.md](Workflow.md).
