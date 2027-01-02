@@ -3,6 +3,7 @@ using CelloManager.Core;
 using CelloManager.Core.Logic.Updates;
 using CelloManager.UI.Hosting.Services;
 using ColloManager.Services.Logic.Foil.SpoolManager;
+using EverTask.Logger;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.AspNetCore.TestHost;
@@ -25,6 +26,8 @@ internal sealed class IsolatedHostFactory(ISpoolManager manager, string? pathBas
     {
         // EverTask receives its storage path during service registration, so ConfigureTestServices would be too late.
         builder.UseSetting("DatabaseDirectory", DatabaseDirectory);
+        // Every start creates both databases, and their SQL would be most of the output.
+        builder.UseSetting("Logging:LogLevel:Microsoft.EntityFrameworkCore", "Warning");
         if(pathBase is not null)
         {
             builder.UseSetting("PathBase", pathBase);
@@ -52,6 +55,8 @@ internal sealed class IsolatedHostFactory(ISpoolManager manager, string? pathBas
         // Tests must never send requests to GitHub.
         services.RemoveAll<IReleaseSource>();
         services.AddSingleton(releases ?? new FakeReleaseSource());
+        services.RemoveAll(typeof(IEverTaskLogger<>));
+        services.AddSingleton(typeof(IEverTaskLogger<>), typeof(QuietEverTaskLogger<>));
         services.RemoveAll<EventsApiHelper>();
         services.AddScoped<EventsApiHelper>();
         ServiceDescriptor? repositoryStartup = services.FirstOrDefault(service =>

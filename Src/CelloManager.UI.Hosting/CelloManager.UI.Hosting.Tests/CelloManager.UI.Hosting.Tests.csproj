@@ -5,6 +5,9 @@
         <ImplicitUsings>enable</ImplicitUsings>
         <IsPackable>false</IsPackable>
         <IsTestProject>true</IsTestProject>
+        <!-- Every running server blocks a thread of the pool, and the pool grows by only one or two threads per second. Without this
+             reserve, the servers that start side by side wait for each other until requests time out. -->
+        <ThreadPoolMinThreads>256</ThreadPoolMinThreads>
     </PropertyGroup>
 
     <ItemGroup>
