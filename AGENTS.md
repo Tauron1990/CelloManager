@@ -71,8 +71,11 @@ dotnet test .\Src\ColloManager.Services.Tests\ColloManager.Services.Tests.csproj
 dotnet test .\Src\CelloManager.Core.Tests\CelloManager.Core.Tests.csproj
 dotnet test .\Src\CelloManager.UI.Tests\CelloManager.UI.Tests.csproj
 dotnet test .\Src\CelloManager.UI.Hosting\CelloManager.UI.Hosting.Tests\CelloManager.UI.Hosting.Tests.csproj
+dotnet test --solution .\CelloManager.slnx
 powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\New-Release.ps1
 ```
+
+`dotnet test --solution` builds once and runs all four test projects at the same time, in about 40 seconds instead of one after the other. It writes more than 1 MB, so redirect the output to a file and read only the summary at its end and the lines that begin with `fehlerhaft`.
 
 The solution and Core project reference `Src\CelloManager.Data\CelloManager.Data.csproj`.
 
