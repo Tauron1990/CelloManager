@@ -11,6 +11,7 @@ public sealed class JobManager(
     SpoolRepository repository,
     JobRetentionStore retentionStore,
     JobFinishingStore finishingStore,
+    JobConsumptionStore consumptionStore,
     TimeProvider timeProvider,
     ILogger<JobManager> logger) : IJobManager
 {
@@ -19,6 +20,8 @@ public sealed class JobManager(
     public IObservable<JobRetention> Retention => retentionStore.Retention;
 
     public IObservable<FinishingList> Finishing => finishingStore.Finishing;
+
+    public IObservable<ConsumptionSettings> Consumption => consumptionStore.Consumption;
 
     public Task<JobResult> Create(SaveJobRequest request) => Save(request, repository.Jobs.Create);
 
@@ -77,6 +80,18 @@ public sealed class JobManager(
         }
 
         await finishingStore.Save(normalized).ConfigureAwait(false);
+        return null;
+    }
+
+    public async Task<ErrorMessage?> SaveConsumption(ConsumptionSettings settings)
+    {
+        if(settings.FindProblem() is { } problem)
+        {
+            LogRejection(problem);
+            return new ErrorMessage("Verbrauch der Aufträge", problem);
+        }
+
+        await consumptionStore.Save(settings).ConfigureAwait(false);
         return null;
     }
 

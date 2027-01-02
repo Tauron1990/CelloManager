@@ -49,6 +49,9 @@ public sealed partial class SpoolRepository([FromKeyedServices(BackEndExtensions
 
     public IObservable<IChangeSet<PendingOrder, EntityId>> Orders => _orders.Connect().ObserveOn(Scheduler.Default);
 
+    /// <summary>Starts with the current prices, also if there are none.</summary>
+    public IObservable<IEnumerable<PriceDefinition>> PriceList => _priceses.Connect(suppressEmptyChangeSets: false).Select(_ => PriceItems).ObserveOn(Scheduler.Default);
+
     public IObservable<IChangeSet<PriceDefinition, EntityId>> Prices => _priceses.Connect().ObserveOn(Scheduler.Default);
 
 

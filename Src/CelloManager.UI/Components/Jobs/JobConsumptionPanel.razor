@@ -1,0 +1,29 @@
+@inherits ReactiveInjectableComponentBase<JobConsumptionViewModel>
+
+@if(ViewModel is not null)
+{
+    <FlareStack>
+        <FlareText Typo="TypographyScale.TitleMedium">Verbrauch der Aufträge</FlareText>
+        <FlareText Typo="TypographyScale.BodySmall">
+            Dieser Zuschlag wird auf den berechneten Verbrauch aller Aufträge aufgeschlagen, zum Beispiel für Einrichten und Ausschuss.
+        </FlareText>
+        <FlareNumericField TValue="decimal?" Label="Zuschlag für Verschnitt" Suffix="%" Step="0.1"
+                           Required Immediate InputAttributes="FieldAttributes.SelectOnFocus" Disabled="!ViewModel.IsLoaded"
+                           @bind-Value="ViewModel.WastePercent" ErrorText="@ViewModel.Error"/>
+        @if(ViewModel.Rejection is not null)
+        {
+            <FlareAlert Severity="AlertSeverity.Error">@ViewModel.Rejection</FlareAlert>
+        }
+        @if(ViewModel.Message is not null)
+        {
+            <FlareAlert Severity="AlertSeverity.Success">@ViewModel.Message</FlareAlert>
+        }
+        <FlareStack Row>
+            <CommandHelper Command="@ViewModel.SaveCommand" Context="cParam">
+                <FlareButton Variant="ButtonVariant.Filled" OnClick="cParam.OnExecute" Disabled="cParam.IsDisabled">
+                    Speichern
+                </FlareButton>
+            </CommandHelper>
+        </FlareStack>
+    </FlareStack>
+}

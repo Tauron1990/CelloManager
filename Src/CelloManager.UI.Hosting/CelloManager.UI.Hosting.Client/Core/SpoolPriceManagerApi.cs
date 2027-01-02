@@ -9,6 +9,8 @@ public sealed class SpoolPriceManagerApi(IEventApi events, ISpoolPriceManagerApi
 {
     public IObservable<SpoolPrice> CompledPrice => events.CompledPrice;
 
+    public IObservable<RollLengthList> RollLengths => events.RollLengths;
+
     public async Task<Maybe<PriceDefinition>> Find(PriceName name)
     {
         PriceDefinition? definition = await api.Find(name).ConfigureAwait(false);

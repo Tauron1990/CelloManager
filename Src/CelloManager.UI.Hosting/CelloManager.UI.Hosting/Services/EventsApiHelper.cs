@@ -104,6 +104,7 @@ public sealed class EventsApiHelper(
             SerializeChangeSet(spoolManager.KnowenCategorys, SsEventNames.KnownSpools),
             SerializeC(spoolManager.Count, SsEventNames.SpoolAmount),
             SerializeC(spoolPriceManager.CompledPrice, SsEventNames.CompledPrice),
+            SerializeC(spoolPriceManager.RollLengths, SsEventNames.RollLengths),
             SerializeChangeSet(orderManager.Orders, SsEventNames.Orders),
             SerializeC(orderManager.CanOrder, SsEventNames.CanOrder),
             SerializeChangeSet(serverLogManager.Entries, SsEventNames.ServerLog),
@@ -118,6 +119,7 @@ public sealed class EventsApiHelper(
             SerializeC(jobManager.Jobs, SsEventNames.Jobs),
             SerializeC(jobManager.Retention, SsEventNames.JobRetention),
             SerializeC(jobManager.Finishing, SsEventNames.JobFinishing),
+            SerializeC(jobManager.Consumption, SsEventNames.JobConsumption),
             SerializeC(databaseCareManager.Status, SsEventNames.DatabaseCare),
             SerializeC(httpsServer.Status, SsEventNames.HttpsStatus));
     }

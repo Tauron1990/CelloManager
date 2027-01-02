@@ -11,6 +11,7 @@ using ColloManager.Services.Logic.Databases;
 using ColloManager.Services.Logic.Feedback;
 using ColloManager.Services.Logic.Foil.Orders;
 using ColloManager.Services.Logic.Foil.SpoolManager;
+using ColloManager.Services.Logic.Foil.SpoolPriceManager;
 using ColloManager.Services.Logic.Foil.StockHistory;
 using ColloManager.Services.Logic.Https;
 using ColloManager.Services.Logic.Jobs;
@@ -43,6 +44,8 @@ public sealed partial class EventApi : IEventApi
     private readonly ReplaySubject<JobList> _jobs = new(1);
     private readonly ReplaySubject<JobRetention> _jobRetention = new(1);
     private readonly ReplaySubject<FinishingList> _jobFinishing = new(1);
+    private readonly ReplaySubject<ConsumptionSettings> _jobConsumption = new(1);
+    private readonly ReplaySubject<RollLengthList> _rollLengths = new(1);
     private readonly ReplaySubject<DatabaseCareStatus> _databaseCare = new(1);
     private readonly ReplaySubject<HttpsStatus> _httpsStatus = new(1);
     private readonly JsonSerializerOptions _json;
@@ -68,6 +71,7 @@ public sealed partial class EventApi : IEventApi
         [
             ReadValue(connection.SpoolAmount, _spoolAmount),
             ReadValue(connection.CompledPrice, _compledPrice),
+            ReadValue(connection.RollLengths, _rollLengths),
             ReadValue(connection.CanOrder, _canOrder),
             ReadChanges(connection.CurrentSpools, _readySpools),
             ReadChanges(connection.KnownCategorys, _knowenCategorys),
@@ -84,6 +88,7 @@ public sealed partial class EventApi : IEventApi
             ReadValue(connection.Jobs, _jobs),
             ReadValue(connection.JobRetention, _jobRetention),
             ReadValue(connection.JobFinishing, _jobFinishing),
+            ReadValue(connection.JobConsumption, _jobConsumption),
             ReadValue(connection.DatabaseCare, _databaseCare),
             ReadValue(connection.HttpsStatus, _httpsStatus),
             connection.EventTick.Select(_ => (Action)(() => { })),
@@ -102,6 +107,8 @@ public sealed partial class EventApi : IEventApi
     public IObservable<SpoolAmount> SpoolAmount => _spoolAmount.AsObservable();
 
     public IObservable<SpoolPrice> CompledPrice => _compledPrice.AsObservable();
+
+    public IObservable<RollLengthList> RollLengths => _rollLengths.AsObservable();
 
     public IObservable<bool> CanOrder => _canOrder.AsObservable();
 
@@ -130,6 +137,8 @@ public sealed partial class EventApi : IEventApi
     public IObservable<JobRetention> JobRetention => _jobRetention.AsObservable();
 
     public IObservable<FinishingList> JobFinishing => _jobFinishing.AsObservable();
+
+    public IObservable<ConsumptionSettings> JobConsumption => _jobConsumption.AsObservable();
 
     public IObservable<DatabaseCareStatus> DatabaseCare => _databaseCare.AsObservable();
 

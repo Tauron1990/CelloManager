@@ -19,6 +19,8 @@ public sealed record JobRowModel(Job Job, JobPart Part, string PartName)
 
     public string CompletedText { get; init; } = string.Empty;
 
+    public string ConsumptionText { get; private init; } = string.Empty;
+
     public string UrgencyText => JobTexts.GetName(Job.Urgency);
 
     public string DueText => JobTexts.Format(Job.DueDate);
@@ -35,10 +37,14 @@ public sealed record JobRowModel(Job Job, JobPart Part, string PartName)
 
     public string Description => $"{Job.Name}, {PartName}";
 
+    /// <summary>A copy with the consumption of the part, which is empty while the basis is unknown.</summary>
+    public JobRowModel WithConsumption(JobConsumptionBasis? basis) => this with { ConsumptionText = basis?.GetText(Part) ?? string.Empty };
+
     internal static string GetDefaultName(int index) => $"Teil {index + 1}";
 
     /// <summary>The rows of the open jobs. The foils are null while they are unknown.</summary>
-    public static ImmutableList<JobRowModel> CreateOpen(IEnumerable<Job> jobs, IReadOnlySet<EntityId>? foils, DateOnly today)
+    public static ImmutableList<JobRowModel> CreateOpen(
+        IEnumerable<Job> jobs, IReadOnlySet<EntityId>? foils, DateOnly today, JobConsumptionBasis? consumption)
         =>
         [
             .. jobs.OrderByDescending(job => job.Urgency)
@@ -50,12 +56,18 @@ public sealed record JobRowModel(Job Job, JobPart Part, string PartName)
                                   {
                                       IsOverdue = row.Part.IsOpen && row.Job.DueDate < today,
                                       IsFoilMissing = row.Part.IsOpen && foils is not null && !foils.Contains(row.Part.FoilId),
-                                  }),
+                                  })
+                   .Select(row => row.WithConsumption(consumption)),
         ];
 
     /// <summary>The rows of the completed jobs, in the order of the server.</summary>
-    public static ImmutableList<JobRowModel> CreateCompleted(IEnumerable<Job> jobs, TimeZoneInfo timeZone)
-        => [.. jobs.SelectMany(Create).Select(row => row with { CompletedText = FormatDay(row.Part.Completed, timeZone) })];
+    public static ImmutableList<JobRowModel> CreateCompleted(IEnumerable<Job> jobs, TimeZoneInfo timeZone, JobConsumptionBasis? consumption)
+        =>
+        [
+            .. jobs.SelectMany(Create)
+                   .Select(row => row with { CompletedText = FormatDay(row.Part.Completed, timeZone) })
+                   .Select(row => row.WithConsumption(consumption)),
+        ];
 
     private static IEnumerable<JobRowModel> Create(Job job)
         => job.Parts.Select((part, index) => new JobRowModel(job, part, part.Label ?? GetDefaultName(index)));

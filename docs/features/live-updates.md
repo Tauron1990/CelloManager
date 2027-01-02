@@ -40,7 +40,7 @@ Jede geöffnete Anwendung hält eine Verbindung zum Server. Ändert jemand etwas
 
 ## Abgrenzung
 
-Kein Arbeiten ohne Verbindung, kein Nachholen von Aktionen, keine Anzeige anderer Benutzer. Einzelne Preise werden nicht live übertragen, siehe [Preise und Gesamtwert](foil-prices.md).
+Kein Arbeiten ohne Verbindung, kein Nachholen von Aktionen, keine Anzeige anderer Benutzer. Einzelne Preise werden nicht live übertragen, nur der Gesamtwert und die Rollenlängen, siehe [Preise und Gesamtwert](foil-prices.md).
 
 ## Entscheidungen
 

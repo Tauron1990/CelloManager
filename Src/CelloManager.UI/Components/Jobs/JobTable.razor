@@ -63,6 +63,10 @@
             <FlareColumn Title="Bogen">
                 <Template Context="row">
                     <FlareText Class="job-text"><span style="white-space: nowrap">@row.Sheets ·</span> <span style="white-space: nowrap">@row.Size</span></FlareText>
+                    @if(row.ConsumptionText.Length > 0)
+                    {
+                        <FlareText Class="job-text">@row.ConsumptionText</FlareText>
+                    }
                     <JobActions ViewModel="ViewModel" Row="row"/>
                 </Template>
             </FlareColumn>

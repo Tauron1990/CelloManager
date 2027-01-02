@@ -159,7 +159,7 @@ Erledigte Teile offener Aufträge
 3. Feste Teile tragen das Zeichen „📌“, auf der Karte in der Kopfzeile.
 4. Erledigte Teile offener Aufträge stehen abgeschwächt unter den offenen.
 
-### Verbrauch (approved)
+### Verbrauch
 
 Unter Bogenzahl und Format steht, wie viel Folie ein Teil ungefähr braucht. Die Rollen stehen nur da, wenn die Rollenlänge der Kategorie bekannt ist:
 
@@ -383,13 +383,13 @@ Für erledigte Teile und gleichzeitige Änderungen gelten R12 und R14 auch für 
 
 ### Verbrauch
 
-- **R56 (approved):** Der Verbrauch eines Teils in Metern ist `Länge des Bogens in cm / 100 × Bogenzahl × kaschierte Seiten × (1 + Zuschlag in % / 100)`. Gerechnet wird mit einer Bahn Bogen, die ohne Lücke und ohne Überlappung auf der Folie liegen. Die Breite des Bogens zählt nicht mit.
-- **R57 (approved):** Der Verbrauch in Rollen ist der Verbrauch in Metern geteilt durch die Rollenlänge, die für die Kategorie der Folie gespeichert ist.
-- **R58 (approved):** Angezeigt wird immer aufgerundet: Meter auf ganze Zahlen, Rollen auf eine Nachkommastelle. Die Rollen werden aus den nicht gerundeten Metern berechnet. Beispiel: 2.500 Bogen zu 100 cm auf einer Seite, ohne Zuschlag und mit 3.000 m je Rolle, ergeben „2.500 m · ca. 0,9 Rollen“, mit 5 % Zuschlag „2.625 m · ca. 0,9 Rollen“.
-- **R59 (approved):** Ist für die Kategorie keine gültige Rollenlänge gespeichert, stehen nur die Meter da, ohne Hinweis. Ein Preis von 0 stört nicht.
-- **R60 (approved):** Der Verbrauch steht in beiden Tabs, in der Tabelle in der Spalte „Bogen“ und auf der Karte. Eine eigene Spalte bekommt er nicht.
-- **R61 (approved):** Der Verbrauch wird nur angezeigt und weder gespeichert noch gebucht. Er folgt Änderungen von Auftrag, Rollenlänge und Zuschlag in allen Browsern ohne Neuladen, auch bei erledigten Teilen.
-- **R62 (approved):** Der Zuschlag gilt für alle Aufträge. Er ist Pflicht, liegt zwischen 0 und 100 % mit höchstens einer Nachkommastelle und beträgt ohne gespeicherten Wert 0 %. „Speichern“ ist gesperrt, solange die Eingabe fehlt oder ungültig ist. Ungültige Eingaben werden am Feld erklärt. Der Server prüft erneut. Der Zuschlag lässt sich in jedem Browser ändern.
+- **R56:** Der Verbrauch eines Teils in Metern ist `Länge des Bogens in cm / 100 × Bogenzahl × kaschierte Seiten × (1 + Zuschlag in % / 100)`. Gerechnet wird mit einer Bahn Bogen, die ohne Lücke und ohne Überlappung auf der Folie liegen. Die Breite des Bogens zählt nicht mit.
+- **R57:** Der Verbrauch in Rollen ist der Verbrauch in Metern geteilt durch die Rollenlänge, die für die Kategorie der Folie gespeichert ist.
+- **R58:** Angezeigt wird immer aufgerundet: Meter auf ganze Zahlen, Rollen auf eine Nachkommastelle. Die Rollen werden aus den nicht gerundeten Metern berechnet. Beispiel: 2.500 Bogen zu 100 cm auf einer Seite, ohne Zuschlag und mit 3.000 m je Rolle, ergeben „2.500 m · ca. 0,9 Rollen“, mit 5 % Zuschlag „2.625 m · ca. 0,9 Rollen“.
+- **R59:** Ist für die Kategorie keine gültige Rollenlänge gespeichert, stehen nur die Meter da, ohne Hinweis. Ein Preis von 0 stört nicht.
+- **R60:** Der Verbrauch steht in beiden Tabs, in der Tabelle in der Spalte „Bogen“ und auf der Karte. Eine eigene Spalte bekommt er nicht.
+- **R61:** Der Verbrauch wird nur angezeigt und weder gespeichert noch gebucht. Er folgt Änderungen von Auftrag, Rollenlänge und Zuschlag in allen Browsern ohne Neuladen, auch bei erledigten Teilen.
+- **R62:** Der Zuschlag gilt für alle Aufträge. Er ist Pflicht, liegt zwischen 0 und 100 % mit höchstens einer Nachkommastelle und beträgt ohne gespeicherten Wert 0 %. „Speichern“ ist gesperrt, solange die Eingabe fehlt oder ungültig ist. Ungültige Eingaben werden am Feld erklärt. Der Server prüft erneut. Der Zuschlag lässt sich in jedem Browser ändern.
 
 ### Bestandsprüfung
 
@@ -528,21 +528,19 @@ Die Maschinen bauen auf der Reihenfolge von Hand (R41 bis R55) und dem Verbrauch
 
 ## Daten
 
-Gespeichert werden je Auftrag Nummer oder Name, Kunde, Liefertermin und Dringlichkeit, je Teil Bezeichnung, Name und Kategorie der Folie, kaschierte Seiten, Breite, Länge, Bogenzahl und der Zeitpunkt, an dem es erledigt wurde, dazu die Texte der gewählten Weiterverarbeitungen, außerdem die Frist und die Liste der Weiterverarbeitungen. Alles liegt in der Datenbank auf dem Server und ist für alle im Netzwerk lesbar, auch die Namen der Kunden. Wer etwas geändert hat, wird nicht gespeichert, weil es keine Anmeldung gibt.
+Gespeichert werden je Auftrag Nummer oder Name, Kunde, Liefertermin und Dringlichkeit, je Teil Bezeichnung, Name und Kategorie der Folie, kaschierte Seiten, Breite, Länge, Bogenzahl und der Zeitpunkt, an dem es erledigt wurde, dazu die Texte der gewählten Weiterverarbeitungen, außerdem die Frist, die Liste der Weiterverarbeitungen und der Zuschlag für Verschnitt. Alles liegt in der Datenbank auf dem Server und ist für alle im Netzwerk lesbar, auch die Namen der Kunden. Wer etwas geändert hat, wird nicht gespeichert, weil es keine Anmeldung gibt.
 
 Mit R82 bis R97 (approved) kommen die Maschinen mit Name und Maßen hinzu, je Teil die von Hand gewählte Maschine und die Maschine, an der es fest ist. Die automatische Zuordnung wird nicht gespeichert. Die Auswahl „Anzeigen“ liegt nur im Browser.
 
 Mit R73 (approved) kommt der Prozentwert für die Reserve hinzu.
 
-Mit R62 (approved) kommt der Zuschlag für Verschnitt hinzu.
-
 Mit R55 (approved) kommt je Teil der feste Platz hinzu.
 
-Kaschierte Seiten, Format, Richtung und Bogenzahl werden jetzt nur angezeigt. Sie werden schon gespeichert, damit sich der Verbrauch später auch für vorhandene Aufträge berechnen lässt.
+Der Verbrauch wird nicht gespeichert, sondern aus Format, Bogenzahl, kaschierten Seiten, Zuschlag und Rollenlänge berechnet.
 
 ## Abgrenzung
 
-Die Reihenfolge von Hand, die Anzeige des Verbrauchs, die Prüfung des Bestands und das PDF gibt es noch nicht; das sind spätere Schritte mit eigens markierten Anforderungen. Keine Suche und keine Filter, keine Notizen und keine Anhänge, keine Kundenverwaltung, kein Kopieren von Aufträgen und kein Hinweis auf doppelte Nummern. Die Aufträge gehören nicht zum [Datenexport](data-transfer.md), und das Dashboard zeigt sie nicht.
+Die Reihenfolge von Hand, die Prüfung des Bestands und das PDF gibt es noch nicht; das sind spätere Schritte mit eigens markierten Anforderungen. Keine Suche und keine Filter, keine Notizen und keine Anhänge, keine Kundenverwaltung, kein Kopieren von Aufträgen und kein Hinweis auf doppelte Nummern. Die Aufträge gehören nicht zum [Datenexport](data-transfer.md), und das Dashboard zeigt sie nicht.
 
 Zur Weiterverarbeitung gehören nicht das Abhaken einzelner Arbeitsschritte, Mengen, Dauer und Termine je Eintrag sowie Filtern oder Sortieren der Auftragsliste danach.
 
@@ -588,14 +586,13 @@ Die mit `(approved)` markierten Anforderungen werden in diesen Schritten umgeset
 
 | Schritt | Anforderungen | Braucht |
 | --- | --- | --- |
-| 1. Verbrauch | R56 bis R62 | – |
-| 2. Reihenfolge von Hand | R41 bis R55 | – |
-| 3. Mehrere Maschinen | R82 bis R97 | Verbrauch, Reihenfolge von Hand |
-| 4. Plan als PDF | R74 bis R81, R99, R100 | Verbrauch, Reihenfolge von Hand, Mehrere Maschinen |
-| 5. Bestandsprüfung | R63 bis R73, R98 | Verbrauch |
+| 1. Reihenfolge von Hand | R41 bis R55 | – |
+| 2. Mehrere Maschinen | R82 bis R97 | Reihenfolge von Hand |
+| 3. Plan als PDF | R74 bis R81, R99, R100 | Reihenfolge von Hand, Mehrere Maschinen |
+| 4. Bestandsprüfung | R63 bis R73, R98 | – |
 
-- Die Reihenfolge von Hand berücksichtigt schon, dass feste Plätze mit Schritt 3 je Maschine gelten (R95). Die Fixierungen werden so gespeichert, dass die Maschine später ohne Umbau dazukommen kann.
-- Die Bestandsprüfung kann vorgezogen werden, sobald es den Verbrauch gibt. Ohne Maschinen ist R98 von selbst erfüllt.
+- Die Reihenfolge von Hand berücksichtigt schon, dass feste Plätze mit Schritt 2 je Maschine gelten (R95). Die Fixierungen werden so gespeichert, dass die Maschine später ohne Umbau dazukommen kann.
+- Die Bestandsprüfung kann vorgezogen werden. Ohne Maschinen ist R98 von selbst erfüllt.
 
 ## Offene Fragen
 

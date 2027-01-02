@@ -12,6 +12,9 @@ internal sealed class FakeSpoolPriceManager : ISpoolPriceManager, IDisposable
 {
     public ReplaySubject<SpoolPrice> Total { get; } = new(1);
 
+    /// <summary>The lengths of the rolls; there is no list before the server has sent one.</summary>
+    public ReplaySubject<RollLengthList> CurrentRollLengths { get; } = new(1);
+
     public Dictionary<string, PriceDefinition> Prices { get; } = new(StringComparer.Ordinal);
 
     /// <summary>Requests for these categories stay open until the test completes them.</summary>
@@ -23,9 +26,15 @@ internal sealed class FakeSpoolPriceManager : ISpoolPriceManager, IDisposable
 
     public Exception? UpdateError { get; set; }
 
-    public void Dispose() => Total.Dispose();
+    public void Dispose()
+    {
+        Total.Dispose();
+        CurrentRollLengths.Dispose();
+    }
 
     public IObservable<SpoolPrice> CompledPrice => Total;
+
+    public IObservable<RollLengthList> RollLengths => CurrentRollLengths;
 
     public Task<Maybe<PriceDefinition>> Find(PriceName name)
     {

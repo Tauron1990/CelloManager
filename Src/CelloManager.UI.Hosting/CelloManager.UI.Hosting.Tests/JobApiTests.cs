@@ -12,6 +12,7 @@ using ColloManager_Services;
 using ColloManager.Services;
 using ColloManager.Services.Data;
 using ColloManager.Services.Logic.Foil.SpoolManager;
+using ColloManager.Services.Logic.Foil.SpoolPriceManager;
 using ColloManager.Services.Logic.Jobs;
 using ColloManager.Services.Serialization;
 using DynamicData;
@@ -89,6 +90,10 @@ public sealed class JobApiTests : IAsyncDisposable
     [InlineData("PUT", "complete/no-id/no-id", null)]
     [InlineData("PUT", "reopen/no-id/no-id", null)]
     [InlineData("PUT", "retention", "{}")]
+    [InlineData("PUT", "consumption", "{}")]
+    [InlineData("PUT", "consumption", "null")]
+    [InlineData("PUT", "consumption", """{"wastePercent":null}""")]
+    [InlineData("PUT", "consumption", """{"wastePercent":"viel"}""")]
     [InlineData("DELETE", "delete/no-id", null)]
     public async Task IncompleteRequest_IsRejected(string method, string path, string? json)
         => Assert.Equal(HttpStatusCode.BadRequest, await Send(method, path, json));
@@ -99,6 +104,7 @@ public sealed class JobApiTests : IAsyncDisposable
     [InlineData("PUT", $"complete/{Id}/{Id}", null)]
     [InlineData("PUT", $"reopen/{Id}/{Id}", null)]
     [InlineData("PUT", "retention", """{"months":1}""")]
+    [InlineData("PUT", "consumption", """{"wastePercent":1}""")]
     [InlineData("DELETE", $"delete/{Id}", null)]
     public async Task ForeignWebsite_MayNotChangeAnything(string method, string path, string? json)
         => Assert.Equal(HttpStatusCode.Forbidden, await Send(method, path, json, "http://evil.example"));
@@ -120,6 +126,19 @@ public sealed class JobApiTests : IAsyncDisposable
         await client.CompletePart(job.Id, job.Parts[0].Id);
 
         Assert.Equal(list.Entries, Assert.Single(Assert.Single((await client.GetCompleted(50)).Jobs).Parts).Finishing.Entries);
+    }
+
+    [Fact]
+    public async Task ClientCanChangeTheSurcharge()
+    {
+        IJobManager client = CreateClient();
+
+        Assert.Null(await client.SaveConsumption(new ConsumptionSettings(2.5m)));
+        Assert.Equal("Der Wert muss zwischen 0 und 100 liegen.", (await client.SaveConsumption(new ConsumptionSettings(100.1m)))?.Message);
+        Assert.Equal("Es ist höchstens eine Nachkommastelle erlaubt.", (await client.SaveConsumption(new ConsumptionSettings(2.55m)))?.Message);
+
+        IJobManager server = _factory.Services.GetRequiredService<IJobManager>();
+        Assert.Equal(new ConsumptionSettings(2.5m), await server.Consumption.FirstAsync().Timeout(Limit));
     }
 
     [Theory]
@@ -152,6 +171,12 @@ public sealed class JobApiTests : IAsyncDisposable
 
         await client.SaveFinishing(new FinishingList(["Arbeit A"]));
         Assert.Equal(["Arbeit A"], (await ReadEvent<FinishingList>(reader, SsEventNames.JobFinishing)).Entries);
+
+        await client.SaveConsumption(new ConsumptionSettings(2.5m));
+        Assert.Equal(new ConsumptionSettings(2.5m), await ReadEvent<ConsumptionSettings>(reader, SsEventNames.JobConsumption));
+
+        await _factory.Services.GetRequiredService<ISpoolPriceManager>().Update(PriceDefinition.New("Matt", 0, 3000));
+        Assert.Equal([new RollLength(SpoolCategory.From("Matt"), 3000)], (await ReadEvent<RollLengthList>(reader, SsEventNames.RollLengths)).Entries);
     }
 
     public async ValueTask DisposeAsync()

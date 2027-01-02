@@ -1,7 +1,9 @@
 using System.Collections.Immutable;
+using System.Reactive.Disposables;
 using System.Reactive.Linq;
 using ColloManager.Services;
 using ColloManager.Services.Data;
+using ColloManager.Services.Logic.Foil.SpoolPriceManager;
 using ColloManager.Services.Logic.Jobs;
 using ReactiveUI.SourceGenerators;
 
@@ -11,6 +13,7 @@ namespace CelloManager.UI.ViewModels.Jobs;
 public sealed partial class CompletedJobsViewModel : ViewModelBase
 {
     private readonly IJobManager _jobManager;
+    private readonly ISpoolPriceManager _spoolPriceManager;
     private readonly IBrowserTimeZone _timeZone;
 
     // All requests run one after the other; whatever arrives in the meantime is only noted.
@@ -18,11 +21,14 @@ public sealed partial class CompletedJobsViewModel : ViewModelBase
     private int _wanted = JobRules.PageSize;
     private EntityId? _wantedVersion;
     private (EntityId? Version, int Count) _shown;
+    private JobConsumptionBasis? _consumption;
 
-    public CompletedJobsViewModel(ErrorDispatcher errorDispatcher, IJobManager jobManager, IBrowserTimeZone timeZone)
+    public CompletedJobsViewModel(
+        ErrorDispatcher errorDispatcher, IJobManager jobManager, ISpoolPriceManager spoolPriceManager, IBrowserTimeZone timeZone)
         : base(errorDispatcher)
     {
         _jobManager = jobManager;
+        _spoolPriceManager = spoolPriceManager;
         _timeZone = timeZone;
         _ = ShowOlderCommand.DisposeWith(CompositeDisposable);
         _ = RetryCommand.DisposeWith(CompositeDisposable);
@@ -50,7 +56,9 @@ public sealed partial class CompletedJobsViewModel : ViewModelBase
         _wanted = JobRules.PageSize;
         _wantedVersion = null;
         _shown = default;
-        return _jobManager.Jobs.ObserveOnUserInterface().Subscribe(jobs => Refresh(jobs.CompletedVersion));
+        return new CompositeDisposable(
+            JobConsumptionBasis.Watch(_jobManager, _spoolPriceManager).Subscribe(Apply),
+            _jobManager.Jobs.ObserveOnUserInterface().Subscribe(jobs => Refresh(jobs.CompletedVersion)));
     }
 
     [ReactiveCommand(CanExecute = nameof(CanShowOlder))]
@@ -64,6 +72,13 @@ public sealed partial class CompletedJobsViewModel : ViewModelBase
     private Task Retry() => Load();
 
     private IObservable<bool> CanShowOlder() => this.WhenAnyValue(m => m.HasOlder);
+
+    // The loaded jobs stay; only their texts change.
+    private void Apply(JobConsumptionBasis? consumption)
+    {
+        _consumption = consumption;
+        Rows = Rows.ConvertAll(row => row.WithConsumption(consumption));
+    }
 
     private void Refresh(EntityId version)
     {
@@ -109,7 +124,7 @@ public sealed partial class CompletedJobsViewModel : ViewModelBase
             return;
         }
 
-        Rows = JobRowModel.CreateCompleted(completed.Jobs, timeZone);
+        Rows = JobRowModel.CreateCompleted(completed.Jobs, timeZone, _consumption);
         HasOlder = completed.HasOlder;
         IsLoaded = true;
         _shown = wanted;

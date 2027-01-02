@@ -56,6 +56,7 @@ public static class CelloManagerUI
         collection.AddScoped<CompletedJobsViewModel>();
         collection.AddScoped<JobRetentionViewModel>();
         collection.AddScoped<JobFinishingViewModel>();
+        collection.AddScoped<JobConsumptionViewModel>();
         collection.AddScoped<DatabaseCareViewModel>();
         collection.AddScoped<HttpsViewModel>();
         collection.AddScoped<HttpsNoticeViewModel>();

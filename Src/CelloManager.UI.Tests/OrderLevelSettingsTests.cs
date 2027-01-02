@@ -34,13 +34,13 @@ public sealed class OrderLevelSettingsTests : EditorTestContext
         Assert.DoesNotContain("Bestell-E-Mail", Frame(page).TextContent, StringComparison.Ordinal);
     }
 
-    /// <summary>Two fields for each of the four levels, then those of the undo time and of both retention times.</summary>
+    /// <summary>Two fields for each of the four levels, then those of the undo time, of both retention times and of the surcharge for waste.</summary>
     [Fact]
     public async Task BrowserSelectsEveryNumberOfTheTabOnFocus()
     {
         IRenderedComponent<Options> page = OpenPage();
 
-        await SelectOnFocusAssert.BrowserSelects(JSInterop, Panel(page).QuerySelectorAll("input[type=number]"), 11);
+        await SelectOnFocusAssert.BrowserSelects(JSInterop, Panel(page).QuerySelectorAll("input[type=number]"), 12);
     }
 
     [Fact]

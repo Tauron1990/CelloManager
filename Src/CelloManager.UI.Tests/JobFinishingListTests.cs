@@ -70,7 +70,7 @@ public sealed class JobFinishingListTests : JobTestContext
         IRenderedComponent<JobsPage> page = OpenPage();
 
         page.WaitForAssertion(() => Assert.Equal(2, Cards(Panel(page, tab)).Count));
-        Assert.Equal(["50 Matt · 1 Seite", "Weiterverarbeitung: Arbeit A, Arbeit B", "2.500 Bogen · 70 × 100 cm"], Lines(Cards(Panel(page, tab))[0]).TakeLast(3));
+        Assert.Equal(["50 Matt · 1 Seite", "Weiterverarbeitung: Arbeit A, Arbeit B", "2.500 Bogen · 70 × 100 cm", "2.500 m"], Lines(Cards(Panel(page, tab))[0]).TakeLast(4));
         Assert.DoesNotContain("Weiterverarbeitung", Text(Cards(Panel(page, tab))[1]), StringComparison.Ordinal);
         Assert.Single(Cards(Panel(page, tab))[0].QuerySelectorAll("button[aria-haspopup]"));
     }
