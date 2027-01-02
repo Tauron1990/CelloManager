@@ -13,7 +13,13 @@ public sealed class BrowserFeatures(IJSRuntime runtime, ILogger<BrowserFeatures>
 
     public Task<bool> Copy(string text) => Invoke("copy", false, text);
 
-    public Task<TabResult> OpenTab(string address) => throw new NotImplementedException();
+    public async Task<TabResult> OpenTab(string address)
+        => await Invoke("openTab", string.Empty, address).ConfigureAwait(true) switch
+        {
+            "opened" => TabResult.Opened,
+            "blocked" => TabResult.Blocked,
+            _ => TabResult.Failed,
+        };
 
     private async Task<TResult> Invoke<[DynamicallyAccessedMembers(
             DynamicallyAccessedMemberTypes.PublicConstructors | DynamicallyAccessedMemberTypes.PublicFields | DynamicallyAccessedMemberTypes.PublicProperties

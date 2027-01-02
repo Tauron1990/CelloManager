@@ -15,3 +15,12 @@ export async function copy(text) {
         return false;
     }
 }
+
+// The address is relative to the base element of the page. Only the returned window tells whether the browser blocked the tab,
+// therefore "noopener", which hides it, must not be used.
+export function openTab(address) {
+    const tab = window.open(address, '_blank');
+    if (!tab || tab.closed) return 'blocked';
+    tab.opener = null;
+    return 'opened';
+}

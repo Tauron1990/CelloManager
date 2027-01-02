@@ -10,11 +10,8 @@
         <HeaderEnd>
             <FlareStack Row Wrap Gap="FlareSpacing.Small" Justify="FlareJustifyContent.End">
                 <FlareButton Variant="ButtonVariant.Outlined" Href="correction">Bestand korrigieren</FlareButton>
-                <CommandHelper Command="@ViewModel.PdfDownload.DownloadStockListCommand" Context="cParam">
-                    <FlareButton Variant="ButtonVariant.Outlined" OnClick="cParam.OnExecute" Disabled="cParam.IsDisabled">
-                        Bestand als PDF
-                    </FlareButton>
-                </CommandHelper>
+                <PdfButton ShowCommand="@ViewModel.PdfDownload.ShowStockListCommand" SaveCommand="@ViewModel.PdfDownload.SaveStockListCommand"
+                           Text="Bestand als PDF" MenuAriaLabel="Weitere Aktionen für den Bestand als PDF"/>
                 <CommandHelper Command="@ViewModel.PlaceOrderCommand" Context="cParam">
                     <FlareButton Variant="ButtonVariant.Filled" OnClick="cParam.OnExecute" Disabled="cParam.IsDisabled">
                         Bestellen

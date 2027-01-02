@@ -9,6 +9,10 @@ Die Änderungen bis Version 1.7 stehen in den [GitHub-Releases](https://github.c
 - Die neue Seite „Aufträge“ ersetzt die Auftragszettel aus Papier. Ein Auftrag hat einen Liefertermin, eine Dringlichkeit und ein oder mehrere Teile mit Folie, Format und Bogenzahl; beim Wechsel in ein Zahlenfeld ist der Wert markiert und lässt sich direkt überschreiben. Die Liste zeigt alle offenen Teile nach Dringlichkeit und Termin; „Erledigt“ hakt ein Teil ab, und fertige Aufträge wechseln in den Tab „Abgeschlossen“. Wird eine Folie umbenannt, ändern sich die Aufträge mit. Der Bestand ändert sich durch Aufträge nicht. Abgeschlossene Aufträge löscht der Server nach einer Frist, die in den Optionen im Tab „Cello Manager“ festgelegt wird (anfangs 24 Monate).
 - Zu jedem Teil eines Auftrags lässt sich die Weiterverarbeitung angeben, also was nach dem Kaschieren damit geschieht. Welche Arbeiten zur Wahl stehen, legt eine Liste in den Optionen im Tab „Cello Manager“ fest; sie ist anfangs leer. Die Auftragsliste zeigt die gewählten Arbeiten in einer eigenen Spalte, die kaschierten Seiten stehen dort jetzt unter der Folie.
 
+### Verbessert
+
+- PDFs öffnen sich jetzt in einem neuen Tab des Browsers und lassen sich dort ansehen, drucken und speichern. Der Pfeil neben jedem PDF-Knopf bietet weiterhin „Als Datei speichern“. Blockiert der Browser den neuen Tab, wird das PDF wie bisher als Datei gespeichert. Die Karte auf dem Dashboard heißt jetzt „PDF“.
+
 ### Behoben
 
 - Beim schnellen Wechsel zwischen Zahlenfeldern, zum Beispiel unter „Bestand korrigieren“, beim Prüfen einer Lieferung und in den Optionen, springt der Fokus beim ersten Besuch nicht mehr zwischen den Feldern hin und her. Eine getippte Zahl landet dadurch immer im gewählten Feld und ersetzt dort weiterhin den bisherigen Wert.

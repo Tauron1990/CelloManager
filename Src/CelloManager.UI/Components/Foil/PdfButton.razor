@@ -1,0 +1,15 @@
+@typeparam TParam
+@typeparam TResult
+
+@* Flare lets clicks on a disabled button through to the wrapper that opens the menu, so the whole locked button ignores the pointer. *@
+<CommandHelper Command="@ShowCommand" CommandParameter="@CommandParameter" Context="show">
+    <FlareSplitButton Variant="@Variant" FullWidth="@FullWidth" AriaLabel="@AriaLabel" MenuAriaLabel="@MenuAriaLabel"
+                      OnClick="show.OnExecute" Disabled="show.IsDisabled" Style="@(show.IsDisabled ? "pointer-events: none" : null)">
+        <ChildContent>@Text</ChildContent>
+        <MenuItems>
+            <CommandHelper Command="@SaveCommand" CommandParameter="@CommandParameter" Context="save">
+                <FlareMenuItem OnClick="save.OnExecute" Disabled="save.IsDisabled">Als Datei speichern</FlareMenuItem>
+            </CommandHelper>
+        </MenuItems>
+    </FlareSplitButton>
+</CommandHelper>

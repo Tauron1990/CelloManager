@@ -4,27 +4,14 @@
 
 ## Ziel
 
-Folienbestand und offene Bestellungen lassen sich als PDF speichern, um sie abzulegen, weiterzugeben oder auszudrucken. Für die Inventur gibt es eine Liste, in die der gezählte Bestand von Hand eingetragen wird.
+Folienbestand und offene Bestellungen lassen sich als PDF im Browser ansehen und als Datei speichern, um sie abzulegen, weiterzugeben oder auszudrucken. Für die Inventur gibt es eine Liste, in die der gezählte Bestand von Hand eingetragen wird.
 
 ## Verhalten
 
-1. Das Dashboard hat neben der Folienkarte eine Karte „PDF-Download“. Sie nennt die Zahl der offenen Bestellungen und hat die Knöpfe „Bestandsliste“, „Inventurliste“ und „Bestellungen“.
+1. Das Dashboard hat neben der Folienkarte eine Karte „PDF“. Sie nennt die Zahl der offenen Bestellungen und hat die Knöpfe „Bestandsliste“, „Inventurliste“ und „Bestellungen“.
 2. Auf der Seite „Bestellungen“ hat jede Karte einen Knopf „PDF“. Neben „Eigene Bestellung“ steht „Alle als PDF“.
-3. Die [Folienansicht](foil-viewer.md) hat neben „Bestellen“ den Knopf „Bestand als PDF“. Er speichert die Bestandsliste mit den Folien aller Kategorien.
-4. Ein Klick erstellt das PDF auf dem Server, danach speichert der Browser es als Datei. Eine Erfolgsmeldung gibt es nicht.
-
-```text
-┌ PDF-Download ────────────┐    Bestandsliste            Inventurliste
-│ Offene Bestellungen: 3   │    Name  Anzahl  Benötigt   Name  Anzahl  Benötigt  Gezählt
-│ [Bestandsliste]          │    70         4         6   70         4         6  [     ]
-│ [Inventurliste]          │    50         2         –   50         2         –  [     ]
-│ [Bestellungen]           │    Gesamt: 7 Rollen
-└──────────────────────────┘
-```
-
-### Anzeige im Browser (approved)
-
-Ein Klick auf einen PDF-Knopf zeigt das PDF künftig in einem neuen Tab. Der Pfeil daneben öffnet ein Menü mit „Als Datei speichern“; es speichert wie bisher. Die Karte im Dashboard heißt dann „PDF“.
+3. Die [Folienansicht](foil-viewer.md) hat neben „Bestellen“ den Knopf „Bestand als PDF“. Er zeigt die Bestandsliste mit den Folien aller Kategorien.
+4. Ein Klick auf einen dieser Knöpfe erstellt das PDF auf dem Server und zeigt es in einem neuen Tab. Der Pfeil daneben öffnet ein Menü mit „Als Datei speichern“; damit speichert der Browser das PDF als Datei. Eine Erfolgsmeldung gibt es nicht.
 
 ```text
 ┌ PDF ─────────────────────┐    Karte einer Bestellung:
@@ -38,6 +25,16 @@ Ein Klick auf einen PDF-Knopf zeigt das PDF künftig in einem neuen Tab. Der Pfe
 Klick ──► PDF wird erstellt, Knöpfe gesperrt ──► neuer Tab mit dem PDF
                     │                                  │ Tab blockiert
                     └ Fehler: Einblendung, kein Tab    └ Datei speichern und Hinweis
+```
+
+Die beiden Folienlisten:
+
+```text
+Bestandsliste            Inventurliste
+Name  Anzahl  Benötigt   Name  Anzahl  Benötigt  Gezählt
+70         4         6   70         4         6  [     ]
+50         2         –   50         2         –  [     ]
+Gesamt: 7 Rollen
 ```
 
 ## Anforderungen
@@ -68,28 +65,28 @@ Klick ──► PDF wird erstellt, Knöpfe gesperrt ──► neuer Tab mit dem 
 
 ### Anzeige im Browser
 
-- **R13 (approved):** Jeder PDF-Knopf ist geteilt: Der Knopf zeigt das PDF in einem neuen Tab, der Pfeil daneben öffnet ein Menü mit „Als Datei speichern“. Die Beschriftungen bleiben, auch R1 gilt weiter. Beide Teile lassen sich mit der Tastatur bedienen und haben für Vorleseprogramme eigene Namen. Die Karte im Dashboard heißt „PDF“ statt „PDF-Download“.
-- **R14 (approved):** R2 gilt für beide Teile aller PDF-Knöpfe, beim Anzeigen wie beim Speichern.
-- **R15 (approved):** Der neue Tab öffnet sich erst, wenn der Server das PDF ohne Fehler erstellt hat. Bei einem Fehler erscheint eine Einblendung, und es öffnet sich kein Tab. CelloManager bleibt im bisherigen Tab unverändert geöffnet.
-- **R16 (approved):** Blockiert der Browser den neuen Tab, wird das PDF als Datei gespeichert. Dazu erscheint der Hinweis „Der Browser hat den neuen Tab blockiert. Das PDF wurde stattdessen als Datei gespeichert.“
-- **R17 (approved):** Wird das PDF aus der Anzeige gespeichert, schlägt der Browser den Dateinamen nach R9 vor.
-- **R18 (approved):** Der Tab zeigt den Stand, den der Server beim Öffnen hat. Neu laden zeigt den dann aktuellen Stand. Gibt es für das PDF keine Daten mehr oder schlägt das Erstellen fehl, steht im Tab ein verständlicher deutscher Text statt eines PDFs.
-- **R19 (approved):** Anzeigen und Speichern funktionieren über einfaches HTTP von anderen Computern und auch beim ersten Besuch, solange die Oberfläche noch auf dem Server läuft.
+- **R13:** Jeder PDF-Knopf ist geteilt: Der Knopf zeigt das PDF in einem neuen Tab, der Pfeil daneben öffnet ein Menü mit „Als Datei speichern“. Beide Teile lassen sich mit der Tastatur bedienen und haben für Vorleseprogramme eigene Namen.
+- **R14:** R2 gilt für beide Teile aller PDF-Knöpfe, beim Anzeigen wie beim Speichern.
+- **R15:** Der neue Tab öffnet sich erst, wenn der Server das PDF ohne Fehler erstellt hat. Bei einem Fehler erscheint eine Einblendung, und es öffnet sich kein Tab. CelloManager bleibt im bisherigen Tab unverändert geöffnet.
+- **R16:** Blockiert der Browser den neuen Tab, wird das PDF als Datei gespeichert. Dazu erscheint der Hinweis „Der Browser hat den neuen Tab blockiert. Das PDF wurde stattdessen als Datei gespeichert.“
+- **R17:** Wird das PDF aus der Anzeige gespeichert, schlägt der Browser den Dateinamen nach R9 vor.
+- **R18:** Der Tab zeigt den Stand, den der Server beim Öffnen hat. Neu laden zeigt den dann aktuellen Stand. Gibt es für das PDF keine Daten mehr oder schlägt das Erstellen fehl, steht im Tab ein verständlicher deutscher Text statt eines PDFs.
+- **R19:** Anzeigen und Speichern funktionieren über einfaches HTTP von anderen Computern und auch beim ersten Besuch, solange die Oberfläche noch auf dem Server läuft.
 
 ## Fehler- und Grenzfälle
 
 | Fall | Erwartetes Verhalten |
 | --- | --- |
-| Die Bestellung wurde inzwischen abgeschlossen | Einblendung „Die Bestellung ist nicht mehr offen. Sie wurde vermutlich bereits abgeschlossen.“, keine Datei |
-| Es gibt keine Folien mehr | Einblendung „Es gibt keine Folien.“, keine Datei |
-| Es gibt keine offenen Bestellungen mehr | Einblendung „Es gibt keine offenen Bestellungen.“, keine Datei |
+| Die Bestellung wurde inzwischen abgeschlossen | Einblendung „Die Bestellung ist nicht mehr offen. Sie wurde vermutlich bereits abgeschlossen.“, kein Tab und keine Datei |
+| Es gibt keine Folien mehr | Einblendung „Es gibt keine Folien.“, kein Tab und keine Datei |
+| Es gibt keine offenen Bestellungen mehr | Einblendung „Es gibt keine offenen Bestellungen.“, kein Tab und keine Datei |
 | Der Server ist nicht erreichbar oder das Erstellen schlägt fehl | Einblendung mit dem Fehler, ein neuer Versuch ist möglich |
 | Mehrere Browser erstellen gleichzeitig PDFs | Jeder erhält seine vollständige Datei |
 | Zwei Bestellungen aus derselben Minute | Die Dateinamen sind gleich; der Browser benennt die zweite Datei um |
-| (approved) Das Erstellen dauert länger als etwa 5 Sekunden | Der Browser blockiert den neuen Tab meist; es gilt R16 |
-| (approved) Der Browser zeigt keine PDFs an, zum Beispiel auf manchen Handys und Tablets | Der Browser lädt die Datei herunter, mit dem Namen nach R9 |
-| (approved) Die angezeigte Bestellung wird abgeschlossen | Die Anzeige bleibt; nach dem Neuladen steht dort „Die Bestellung ist nicht mehr offen. Sie wurde vermutlich bereits abgeschlossen.“ |
-| (approved) Beim Neuladen ist der Server nicht erreichbar | Der Browser zeigt seine eigene Fehlerseite |
+| Das Erstellen dauert länger als etwa 5 Sekunden | Der Browser blockiert den neuen Tab meist; es gilt R16 |
+| Der Browser zeigt keine PDFs an, zum Beispiel auf manchen Handys und Tablets | Der Browser lädt die Datei herunter, mit dem Namen nach R9 |
+| Die angezeigte Bestellung wird abgeschlossen | Die Anzeige bleibt; nach dem Neuladen steht dort „Die Bestellung ist nicht mehr offen. Sie wurde vermutlich bereits abgeschlossen.“ |
+| Beim Neuladen ist der Server nicht erreichbar | Der Browser zeigt seine eigene Fehlerseite |
 
 ## Daten
 
@@ -108,9 +105,9 @@ Keine abgeschlossenen Bestellungen (sie werden gelöscht, siehe [Bestellungen](o
 - Gewählt: PDFsharp/MigraDoc. Verworfen: QuestPDF. Grund: QuestPDF ist nur unter Bedingungen kostenlos, die vom Umsatz und der Art des Betriebs abhängen.
 - Gewählt: PDFsharp/MigraDoc 6.2.4 (MIT). Verworfen: Version 6.5. Grund: Sie benötigt das Paket `empira.License`, dessen Lizenztext keine Erlaubnis zur Weitergabe enthält.
 - Gewählt: Die Schrift Liberation Sans ist im Programm enthalten. Verworfen: Schriften des Servers. Grund: Unter Linux fehlt Arial meist, dann ließe sich kein PDF erstellen. Liberation Sans hat dieselben Zeichenbreiten wie Arial und darf unter der SIL Open Font License 1.1 weitergegeben werden.
-- (approved) Gewählt: geteilter Knopf, der anzeigt und im Menü das Speichern anbietet. Verworfen: Speichern als Hauptaktion; zwei Knöpfe je PDF. Grund: Die Anzeige ist der häufigere Wunsch, und aus ihr lässt sich auch speichern und drucken. Zwei Knöpfe je PDF würden Karten und Kopfzeilen überladen.
-- (approved) Gewählt: Der Tab öffnet sich erst nach dem Erstellen. Verworfen: sofort einen leeren Tab öffnen und später füllen. Grund: Nach einem Fehler oder Verbindungsabbruch bliebe ein leerer Tab stehen. In Chrome und Edge klappte das Öffnen im Versuch noch 4 Sekunden nach dem Klick.
-- (approved) Gewählt: Der Tab zeigt eine Adresse des Servers, die nur liest. Verworfen: eine Adresse im Speicher des Browsers (Blob). Grund: Beim Speichern aus der Anzeige ginge der Dateiname verloren, und Neuladen wäre nicht möglich. Dafür erstellt der Server das PDF beim Anzeigen zweimal.
+- Gewählt: geteilter Knopf, der anzeigt und im Menü das Speichern anbietet. Verworfen: Speichern als Hauptaktion; zwei Knöpfe je PDF. Grund: Die Anzeige ist der häufigere Wunsch, und aus ihr lässt sich auch speichern und drucken. Zwei Knöpfe je PDF würden Karten und Kopfzeilen überladen.
+- Gewählt: Der Tab öffnet sich erst nach dem Erstellen. Verworfen: sofort einen leeren Tab öffnen und später füllen. Grund: Nach einem Fehler oder Verbindungsabbruch bliebe ein leerer Tab stehen. In Chrome und Edge klappte das Öffnen im Versuch noch 4 Sekunden nach dem Klick.
+- Gewählt: Der Tab zeigt eine Adresse des Servers, die nur liest. Verworfen: eine Adresse im Speicher des Browsers (Blob). Grund: Beim Speichern aus der Anzeige ginge der Dateiname verloren, und Neuladen wäre nicht möglich. Dafür erstellt der Server das PDF beim Anzeigen zweimal.
 
 ## Offene Fragen
 
