@@ -233,6 +233,59 @@ Nr.  Dringlichkeit  Termin      Auftrag   Teil      Folie    Weiterverarbeitung 
 Gesamt: 3 Teile                                                                                Seite 1 von 1
 ```
 
+### Mehrere Maschinen (approved)
+
+Die Maschinen stehen in den Optionen im Tab „Cello Manager“ unter „Verbrauch der Aufträge“ in einem eigenen Rahmen, der anfangs leer ist. Die Breite ist die Einlaufbreite quer zur Folie, die Länge läuft entlang der Folie:
+
+```text
+┌ Maschinen ──────────────────────────────────────────────────┐
+│ Ab zwei Maschinen hat jede ihre eigene Liste. Ein Teil      │
+│ kommt auf die schmalste Maschine, auf die der Bogen passt.  │
+│ Name [ Große  ]  Breite bis [ 105 ] cm  Länge bis [  90 ] cm  [🗑]
+│ Name [ Kleine ]  Breite bis [  75 ] cm  Länge bis [ 105 ] cm  [🗑]
+│ [Maschine hinzufügen]                                       │
+│ [Speichern]                                                 │
+└─────────────────────────────────────────────────────────────┘
+```
+
+Die Liste „Offen“ hat dann je Maschine einen Abschnitt mit eigenen Plätzen:
+
+```text
+Anzeigen: [Alle]  Große  Kleine
+
+Große · 2 Teile · 4.200 m
+⠿ 📌  □ Normal    15.01.2027  4720  Teil 1    100 Matt  …  [⋮]
+⠿     ■ Dringend  08.01.2027  4711  Umschlag  100 Matt  …  [⋮]
+
+Kleine · 1 Teil · 2.500 m
+⠿     ■ Dringend  08.01.2027  4711  Beileger  50 Glanz  …  [⋮]
+
+Ohne passende Maschine · 1 Teil · 300 m
+      ■ Eilig     12.01.2027  4730  Teil 1    100 Matt  …  [⋮]
+```
+
+Bei hoher Auslastung oder einer Störung wechselt ein Teil über „⋮“ und „Maschine wechseln …“. Passt der Bogen auf die andere Maschine nur quer, wird er gedreht und braucht dann meist eine andere Folie:
+
+```text
+┌ Maschine wechseln ───────────────────────────┐
+│ 4711 · Umschlag                              │
+│ Von Große nach [ Kleine                   ▾] │
+│ Der Bogen wird gedreht:                      │
+│ 100 × 70 cm  →  70 × 100 cm                  │
+│ Folie [ 70 Matt                           ▾] │
+│ Verbrauch: 700 m  →  1.000 m                 │
+│                     [Abbrechen]  [Wechseln]  │
+└──────────────────────────────────────────────┘
+```
+
+Im Auftragsdialog steht unter der Länge die Maschine:
+
+```text
+│ Breite, quer zur Folie      [ 100   ] cm         │
+│ Länge, entlang der Folie    [  70   ] cm  [Drehen]
+│ Maschine [ Automatisch: Große                 ▾] │
+```
+
 ## Anforderungen
 
 ### Auftrag
@@ -378,6 +431,43 @@ Der Plan als PDF baut auf der Reihenfolge von Hand (R41 bis R55) und dem Verbrau
 - **R80 (approved):** Die Datei heißt `Auftragsplan-JJJJ-MM-TT.pdf` mit dem Tag der Erstellung.
 - **R81 (approved):** Im Übrigen gelten R2 und R10 bis R12 von [PDF-Download](pdf-download.md): gesperrte Knöpfe während des Erstellens, Ortszeit des Servers, deutsche Formate, ein einheitlicher Stand und keine Schriften auf dem Server. „überfällig“ richtet sich im PDF nach dem Tag des Servers.
 
+### Mehrere Maschinen
+
+Die Maschinen bauen auf der Reihenfolge von Hand (R41 bis R55) und dem Verbrauch (R56 bis R62) auf. Was R82 bis R99 zu Bestandsprüfung und PDF sagen, gilt, sobald es diese gibt.
+
+#### Maschinen in den Optionen
+
+- **R82 (approved):** Die Liste hat höchstens 10 Maschinen und beginnt leer. Jede hat einen Namen mit 1 bis 50 Zeichen, der nur einmal vorkommt, auch nicht in anderer Groß- und Kleinschreibung, und eine größte Breite und Länge. Für diese Maße gelten die Grenzen aus R9.
+- **R83 (approved):** Maschinen lassen sich hinzufügen, ändern und entfernen. Alles gilt erst mit „Speichern“, dann aber in allen Browsern ohne Neuladen. „Speichern“ ist gesperrt, solange eine Eingabe fehlt oder ungültig ist. Ungültige Eingaben werden am Feld erklärt. Der Server prüft erneut. Jeder Browser kann die Liste ändern.
+- **R84 (approved):** Entfernt man eine Maschine, der offene Teile zugeordnet sind, nennt „Speichern“ zuerst deren Zahl und fragt nach. Danach werden diese Teile nach R86 neu zugeordnet; ihre Wahl von Hand und ihre festen Plätze entfallen. Kein Teil wird gelöscht, und Format und Folie bleiben, wie sie sind.
+- **R85 (approved):** Mit weniger als zwei Maschinen hat die Liste keine Wirkung: Es gibt dann eine gemeinsame Liste ohne Abschnitte, Auswahl und Maschinenwechsel.
+
+#### Zuordnung
+
+- **R86 (approved):** Jedes Teil gehört zu einer Maschine. Ein Bogen passt, wenn seine Breite und Länge in der eingetragenen Richtung höchstens so groß sind wie die der Maschine. Automatisch gilt unter den passenden die mit der kleinsten Breite, dann die mit der kleinsten Länge, dann die erste der Liste.
+- **R87 (approved):** Im Auftragsdialog und beim Maschinenwechsel lässt sich stattdessen eine Maschine von Hand wählen. Diese Wahl gilt, solange der Bogen auf sie passt, sonst gilt wieder R86.
+- **R88 (approved):** Der Auftragsdialog zeigt zu jedem Teil die automatische Maschine, sobald Breite und Länge gültig sind. „Drehen“ tauscht Breite und Länge. Passt der Bogen nur gedreht auf eine Maschine oder auf keine, steht das als Hinweis da. Er sperrt „Speichern“ nicht.
+- **R89 (approved):** Teile, die in der eingetragenen Richtung auf keine Maschine passen, stehen in einem eigenen Abschnitt „Ohne passende Maschine“ nach allen Maschinen. Dort wird automatisch sortiert, und Teile lassen sich nicht verschieben. Sie lassen sich erledigen und wechseln.
+
+#### Maschine wechseln
+
+- **R90 (approved):** „Maschine wechseln …“ steht im Menü „⋮“ jedes offenen Teils und gilt nur für dieses. Zur Wahl stehen die anderen Maschinen, auf die der Bogen in der eingetragenen Richtung oder gedreht passt. Gibt es keine, ist der Eintrag gesperrt.
+- **R91 (approved):** Passt der Bogen nur gedreht, tauscht der Wechsel Breite und Länge. Passt er in beiden Richtungen, bleibt die Richtung, und er lässt sich im Dialog auf Wunsch drehen.
+- **R92 (approved):** Der Dialog zeigt altes und neues Format und den alten und neuen Verbrauch nach R56 bis R59. Ohne Drehen ist die bisherige Folie vorbelegt. Mit Drehen ist die Folie leer und muss gewählt werden; auch die bisherige darf es sein. Ohne Folie ist „Wechseln“ gesperrt.
+- **R93 (approved):** „Wechseln“ ändert Maschine, Format und Folie gemeinsam oder gar nicht. Es ist eine Änderung des Auftrags nach R14 und wird nur gespeichert, wenn sich der Auftrag seit dem Öffnen nicht geändert hat.
+
+#### Liste und Reihenfolge
+
+- **R94 (approved):** „Offen“ hat je Maschine einen Abschnitt in der Reihenfolge der Optionen. Die Überschrift nennt die Maschine, die Zahl ihrer offenen Teile und deren Verbrauch in Metern. Ein Abschnitt ohne Teile bleibt mit „Keine offenen Teile“ stehen. Die erledigten Teile offener Aufträge (R51) stehen gemeinsam ganz unten.
+- **R95 (approved):** Plätze, Fixierungen, Aufrücken und alle Befehle aus R41 bis R55 gelten je Maschine. Gezogen wird nur innerhalb eines Abschnitts.
+- **R96 (approved):** Kommt ein Teil auf eine andere Maschine, auch durch ein neues Format oder geänderte Maschinen, ist es nicht mehr fest und wird dort automatisch einsortiert. Auf der alten Maschine rücken feste Teile dahinter auf (R44). Nach „Rückgängig“ (R52) ist es nur dann wieder fest, wenn es noch zur selben Maschine gehört.
+- **R97 (approved):** Mit „Anzeigen“ lässt sich die Liste auf eine Maschine beschränken, auch die erledigten Teile. „Ohne passende Maschine“ bleibt immer sichtbar, solange es solche Teile gibt. Der Browser merkt sich die Auswahl, andere Browser betrifft sie nicht.
+
+#### Bestandsprüfung und PDF
+
+- **R98 (approved):** Die Bestandsprüfung (R63 bis R73) zählt die Teile aller Maschinen zusammen, unabhängig von „Anzeigen“.
+- **R99 (approved):** Der Plan als PDF (R74 bis R81) ist eine Datei für alle Maschinen, unabhängig von „Anzeigen“. Jede Maschine mit offenen Teilen beginnt auf einer neuen Seite mit der Überschrift „Auftragsplan – “ und ihrem Namen, eigener Nummerierung und eigener Gesamtzahl. Teile ohne passende Maschine stehen zuletzt. „Seite x von y“ zählt über die ganze Datei.
+
 ## Fehler- und Grenzfälle
 
 | Fall | Erwartetes Verhalten |
@@ -423,10 +513,23 @@ Der Plan als PDF baut auf der Reihenfolge von Hand (R41 bis R55) und dem Verbrau
 | Das PDF lässt sich nicht erstellen, oder der Server ist nicht erreichbar | Einblendung mit dem Fehler, ein neuer Versuch ist möglich |
 | Der Plan ändert sich nach dem Ausdruck | Das Blatt zeigt den alten Stand; die Uhrzeit in der Überschrift macht das erkennbar |
 | Die Rollenlänge fehlt | Im PDF stehen wie in der Liste nur die Meter |
+| Eine Maschine wird umbenannt | Ihre Teile, die Wahl von Hand und die festen Plätze bleiben |
+| Die Maße einer Maschine ändern sich | Die Teile werden nach R86 und R87 neu zugeordnet; nur Teile, die dabei die Maschine wechseln, verlieren ihren festen Platz |
+| Die gemerkte Auswahl „Anzeigen“ nennt eine entfernte Maschine | Es werden alle angezeigt |
+| Der Browser kann die Auswahl „Anzeigen“ nicht speichern | Sie gilt bis zum Neuladen; eine Meldung gibt es nicht |
+| Die gewählte Maschine wird entfernt, während ein Dialog offen ist | Der Wechsel meldet es und speichert nichts; im Auftragsdialog gilt wieder „Automatisch“ |
+| Ein Teil wird erledigt oder gelöscht, während „Maschine wechseln“ offen ist | „Wechseln“ meldet es, nichts wird gespeichert |
+| Zwei Browser ändern die Liste der Maschinen | Die Änderung des anderen verwirft keine ungespeicherte Eingabe; gespeichert bleibt, was zuletzt gespeichert wurde |
+| Das Speichern der Maschinen oder ein Wechsel scheitert | Einblendung; die Eingaben bleiben stehen |
+| Die gespeicherten Maschinen sind unlesbar oder ungültig | Die Liste gilt als leer, bis eine neue gespeichert ist; das Serverprotokoll enthält eine Warnung. Die Wahl von Hand an den Teilen bleibt erhalten |
+| Vorhandene Aufträge, wenn die ersten Maschinen angelegt werden | Ihre offenen Teile werden nach R86 zugeordnet; feste Plätze aus der gemeinsamen Liste entfallen |
+| Von zwei Maschinen wird eine entfernt | Es gibt wieder eine gemeinsame Liste, in der zunächst kein Teil fest ist |
 
 ## Daten
 
 Gespeichert werden je Auftrag Nummer oder Name, Kunde, Liefertermin und Dringlichkeit, je Teil Bezeichnung, Name und Kategorie der Folie, kaschierte Seiten, Breite, Länge, Bogenzahl und der Zeitpunkt, an dem es erledigt wurde, dazu die Texte der gewählten Weiterverarbeitungen, außerdem die Frist und die Liste der Weiterverarbeitungen. Alles liegt in der Datenbank auf dem Server und ist für alle im Netzwerk lesbar, auch die Namen der Kunden. Wer etwas geändert hat, wird nicht gespeichert, weil es keine Anmeldung gibt.
+
+Mit R82 bis R97 (approved) kommen die Maschinen mit Name und Maßen hinzu, je Teil die von Hand gewählte Maschine und die Maschine, an der es fest ist. Die automatische Zuordnung wird nicht gespeichert. Die Auswahl „Anzeigen“ liegt nur im Browser.
 
 Mit R73 (approved) kommt der Prozentwert für die Reserve hinzu.
 
@@ -472,6 +575,11 @@ Zur Weiterverarbeitung gehören nicht das Abhaken einzelner Arbeitsschritte, Men
 - Gewählt: Folien ohne Rollenlänge werden genannt. Verworfen: sie still auszulassen. Grund: Es sähe sonst so aus, als wäre alles geprüft.
 - Gewählt: Der Plan als PDF enthält den Kunden nicht. Verworfen: der Kunde unter der Nummer wie in der Liste. Grund: Das Blatt liegt offen herum oder landet im Papierkorb, und für die Arbeit an der Maschine reichen Nummer oder Name, Teil und Folie.
 - Gewählt: A4 quer. Verworfen: A4 hoch wie die übrigen PDFs. Grund: Die Liste hat zu viele Spalten.
+- Gewählt: Die Maschine folgt automatisch aus dem Format und lässt sich von Hand ändern. Verworfen: jedes Mal selbst wählen. Grund: Meist entscheidet das Format, nur bei hoher Auslastung oder einer Störung nicht.
+- Gewählt: Der Wechsel dreht den Bogen nur, wenn er sonst nicht passt, und verlangt dann die Wahl der Folie. Verworfen: nur die Maschine ändern. Grund: Gedreht läuft der Bogen mit einer anderen Folienbreite und einem anderen Verbrauch, sonst rechnete die Bestandsprüfung mit der falschen Folie.
+- Gewählt: Teile wechseln einzeln. Verworfen: eine Maschine als gestört melden und alle Teile auf einmal umziehen oder nach Auslastung verteilen lassen. Grund: Zu jedem gedrehten Teil muss die passende Folie gewählt werden.
+- Gewählt: Maschinen sind in den Optionen einstellbar und lassen sich entfernen. Verworfen: zwei fest eingebaute Maschinen. Grund: Der Maschinenpark kann sich ändern, wenn auch selten.
+- Gewählt: ein Abschnitt je Maschine mit einer Auswahl. Verworfen: ein eigener Tab je Maschine. Grund: So bleibt der ganze Plan auf einen Blick sichtbar, und der PC an der Maschine zeigt trotzdem nur seine Liste.
 
 ## Offene Fragen
 
