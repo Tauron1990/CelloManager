@@ -187,6 +187,33 @@ Der Zuschlag für Verschnitt steht in den Optionen im Tab „Cello Manager“ un
 └───────────────────────────────────────────────────┘
 ```
 
+### Bestandsprüfung (approved)
+
+Über der Liste „Offen“ steht ein Rahmen, wenn die Folie für die offenen Teile nicht reicht oder knapp wird:
+
+```text
+┌ Folie für die offenen Aufträge ─────────────────────────────────┐
+│ ⚠ Reicht wahrscheinlich nicht                                   │
+│   50 Matt    gebraucht ca. 3,4 · Bestand 2 · bestellt 1         │
+│   30 Glanz   gebraucht ca. 1,2 · Bestand 0 · bestellt 0         │
+│              gibt es nicht mehr                                 │
+│ Reicht erst mit der offenen Bestellung                          │
+│   25 Matt    gebraucht ca. 2,1 · Bestand 1 · bestellt 8         │
+│ Wird knapp                                                      │
+│   70 Matt    gebraucht ca. 3,2 · Bestand 8 · bestellt 0         │
+│              danach übrig ca. 4,8 · Reserve 5                   │
+│ Nicht geprüft, Rollenlänge fehlt: 70 Glanz, 40 Glanz            │
+└─────────────────────────────────────────────────────────────────┘
+```
+
+Wie früh „Wird knapp“ erscheint, folgt den [Bestellstufen](orders.md#bestellstufen). In den Optionen lässt sich das im Rahmen „Verbrauch der Aufträge“ verschieben, ohne die Bestellstufen zu ändern:
+
+```text
+│ Reserve für die Bestandsprüfung [ 100 ] %         │
+│ 100 % warnt, sobald nach den Bestellstufen        │
+│ bestellt würde. Mehr warnt früher, weniger später.│
+```
+
 ## Anforderungen
 
 ### Auftrag
@@ -292,6 +319,33 @@ Für erledigte Teile und gleichzeitige Änderungen gelten R12 und R14 auch für 
 - **R61 (approved):** Der Verbrauch wird nur angezeigt und weder gespeichert noch gebucht. Er folgt Änderungen von Auftrag, Rollenlänge und Zuschlag in allen Browsern ohne Neuladen, auch bei erledigten Teilen.
 - **R62 (approved):** Der Zuschlag gilt für alle Aufträge. Er ist Pflicht, liegt zwischen 0 und 100 % mit höchstens einer Nachkommastelle und beträgt ohne gespeicherten Wert 0 %. „Speichern“ ist gesperrt, solange die Eingabe fehlt oder ungültig ist. Ungültige Eingaben werden am Feld erklärt. Der Server prüft erneut. Der Zuschlag lässt sich in jedem Browser ändern.
 
+### Bestandsprüfung
+
+Die Bestandsprüfung baut auf dem Verbrauch (R56 bis R62) auf.
+
+- **R63 (approved):** Der Bedarf einer Folie ist die Summe des nicht gerundeten Verbrauchs in Rollen (R57) aller offenen Teile mit dieser Folie, auch aus verschiedenen Aufträgen. Erledigte Teile zählen nicht. Geprüft werden nur Folien, die ein offenes Teil braucht.
+- **R64 (approved):** Die Reserve einer Folie ist die Menge, bei der nach den [Bestellstufen](orders.md#bestellstufen) bestellt würde: benötigte Menge minus die fehlenden Rollen der erreichten Stufe, mindestens 0, multipliziert mit dem Prozentwert aus den Optionen. Ist die benötigte Menge nicht gesetzt oder 0 oder gibt es die Folie nicht mehr, gilt statt der Reserve eine feste Grenze von 1 Rolle, unabhängig vom Prozentwert. Mit den Standardstufen und 100 % ergibt das:
+
+  | Benötigt | Bestellen ab fehlenden | Reserve |
+  | --- | --- | --- |
+  | 1 | 1 | 0 |
+  | 3 | 2 | 1 |
+  | 7 | 3 | 4 |
+  | 10 | 5 | 5 |
+
+- **R65 (approved):** Jede geprüfte Folie steht höchstens einmal im Rahmen, und zwar in der ersten zutreffenden Gruppe:
+  1. „Reicht wahrscheinlich nicht“: Der Bedarf ist größer als Bestand und offene Bestellungen zusammen.
+  2. „Reicht erst mit der offenen Bestellung“: Der Bedarf ist größer als der Bestand.
+  3. „Wird knapp“: Von Bestand und offenen Bestellungen zusammen bliebe nach allen offenen Teilen höchstens die Reserve übrig, bei Folien ohne benötigte Menge weniger als 1 Rolle.
+- **R66 (approved):** Jede Zeile nennt Folie, Bedarf, Bestand und bestellte Rollen, bei „Wird knapp“ auch den Rest und die Reserve, bei Folien ohne benötigte Menge nur den Rest. Der Bedarf wird auf eine Nachkommastelle aufgerundet, der Rest abgerundet, die Reserve gerundet und ohne „,0“ angezeigt. Entschieden wird immer mit den nicht gerundeten Werten. Innerhalb einer Gruppe sind die Folien wie in der [Folienansicht](foil-viewer.md) sortiert.
+- **R67 (approved):** Folien ohne gültige Rollenlänge nennt eine eigene Zeile „Nicht geprüft, Rollenlänge fehlt“.
+- **R68 (approved):** Eine Folie, die es nicht mehr gibt, hat den Bestand 0 und den Zusatz „gibt es nicht mehr“. Offene Bestellungen mit ihrem Namen und ihrer Kategorie zählen mit.
+- **R69 (approved):** Der Bestand zählt ganze Rollen. Angebrochene und für laufende Arbeiten schon entnommene Rollen zählen nicht mit, weil ihr Rest nicht bekannt ist. Die Prüfung warnt dadurch eher zu früh als zu spät.
+- **R70 (approved):** Der Rahmen steht nur im Tab „Offen“, in jeder Fensterbreite. Gibt es nichts zu nennen, fehlt er ganz. Die Gruppen sind auch ohne Farbe an ihrem Text zu unterscheiden. An den Zeilen der Auftragsliste steht kein Hinweis.
+- **R71 (approved):** Der Rahmen folgt Änderungen von Aufträgen, Bestand, benötigten Mengen, Bestellungen, Bestellstufen, Rollenlängen, Zuschlag und Prozentwert in allen Browsern ohne Neuladen.
+- **R72 (approved):** Die Prüfung sperrt, bestellt und bucht nichts. „Bestellen“ und „Bedarf übernehmen“ rechnen weiter ohne die Aufträge.
+- **R73 (approved):** Der Prozentwert gilt für alle Folien, ist eine ganze Zahl von 0 bis 300 und beträgt ohne gespeicherten Wert 100. Er steht unter dem Zuschlag aus R62 im selben Rahmen und wird mit demselben „Speichern“ übernommen. Für Eingabe, Prüfung und Änderung in jedem Browser gilt R62. Die Bestellstufen ändert er nicht.
+
 ## Fehler- und Grenzfälle
 
 | Fall | Erwartetes Verhalten |
@@ -329,10 +383,16 @@ Für erledigte Teile und gleichzeitige Änderungen gelten R12 und R14 auch für 
 | Ein anderer Browser ändert den Zuschlag, während hier getippt wird | Die ungespeicherte Eingabe bleibt erhalten; der letzte Speichervorgang gilt |
 | Das Speichern des Zuschlags scheitert | Einblendung; die Eingabe bleibt stehen |
 | Der gespeicherte Zuschlag ist unlesbar oder ungültig | Es gilt 0 %, bis ein neuer gespeichert ist; das Serverprotokoll enthält eine Warnung |
+| Bestand, Bestellungen, Bestellstufen oder Rollenlängen sind noch nicht geladen | Der Rahmen erscheint erst, wenn alles vorliegt, damit keine falsche Warnung aufblitzt |
+| Der gespeicherte Prozentwert ist unlesbar oder ungültig | Es gelten 100 %, bis ein neuer gespeichert ist; das Serverprotokoll enthält eine Warnung |
+| Der Prozentwert ist 0 | „Wird knapp“ erscheint bei Folien mit benötigter Menge nur, wenn genau nichts übrig bliebe; alles andere bleibt |
+| Viele Folien oder lange Namen | Der Rahmen wird höher, die Zeilen brechen um; die Seite wird nicht breiter als das Fenster |
 
 ## Daten
 
 Gespeichert werden je Auftrag Nummer oder Name, Kunde, Liefertermin und Dringlichkeit, je Teil Bezeichnung, Name und Kategorie der Folie, kaschierte Seiten, Breite, Länge, Bogenzahl und der Zeitpunkt, an dem es erledigt wurde, dazu die Texte der gewählten Weiterverarbeitungen, außerdem die Frist und die Liste der Weiterverarbeitungen. Alles liegt in der Datenbank auf dem Server und ist für alle im Netzwerk lesbar, auch die Namen der Kunden. Wer etwas geändert hat, wird nicht gespeichert, weil es keine Anmeldung gibt.
+
+Mit R73 (approved) kommt der Prozentwert für die Reserve hinzu.
 
 Mit R62 (approved) kommt der Zuschlag für Verschnitt hinzu.
 
@@ -370,6 +430,10 @@ Zur Weiterverarbeitung gehören nicht das Abhaken einzelner Arbeitsschritte, Men
 - Gewählt: ein Zuschlag in Prozent für alle Aufträge in den Optionen. Verworfen: kein Zuschlag oder feste Meter je Teil. Grund: Der Wert lässt sich an die Erfahrung anpassen, ohne dass jedes Teil eine weitere Eingabe braucht.
 - Gewählt: Ohne bekannte Rollenlänge stehen nur die Meter da. Verworfen: ein Hinweis in jeder Zeile. Grund: Die Liste ist schon eng, und die Meter sind auch allein brauchbar.
 - Gewählt: Der Verbrauch steht unter der Bogenzahl. Verworfen: eine eigene Spalte. Grund: Die Tabelle ist bei mittlerer Breite schon eng.
+- Gewählt: Die Reserve folgt aus benötigter Menge und Bestellstufen und lässt sich mit einem Prozentwert verschieben. Verworfen: eine feste Reserve in Rollen, ein Aufschlag in Prozent auf den Bedarf oder gar keine Reserve. Grund: Von Folien, die in größerer Zahl vorhanden sind, wird oft mehr gebraucht, und sie müssen früher bestellt werden.
+- Gewählt: Ohne benötigte Menge wird gewarnt, wenn weniger als 1 Rolle übrig bliebe. Verworfen: keine Reserve. Grund: Auch solche Folien sollen nicht unbemerkt zu Ende gehen.
+- Gewählt: ein Rahmen über der Liste. Verworfen: ein Hinweis an jedem betroffenen Teil. Grund: In den Zeilen ist wenig Platz, und die Hinweise würden mit jedem Verschieben wandern.
+- Gewählt: Folien ohne Rollenlänge werden genannt. Verworfen: sie still auszulassen. Grund: Es sähe sonst so aus, als wäre alles geprüft.
 
 ## Offene Fragen
 
