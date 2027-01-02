@@ -14,7 +14,7 @@ public sealed class JobManagerApi(IEventApi events, IJobManagerApi api) : IJobMa
 
     public IObservable<FinishingList> Finishing => events.JobFinishing;
 
-    public IObservable<ConsumptionSettings> Consumption => throw new NotImplementedException();
+    public IObservable<ConsumptionSettings> Consumption => events.JobConsumption;
 
     public Task<JobResult> Create(SaveJobRequest request) => Send(() => api.Create(request));
 
@@ -43,7 +43,7 @@ public sealed class JobManagerApi(IEventApi events, IJobManagerApi api) : IJobMa
 
     public Task<ErrorMessage?> SaveFinishing(FinishingList list) => SendSetting(() => api.SaveFinishing(list));
 
-    public Task<ErrorMessage?> SaveConsumption(ConsumptionSettings settings) => throw new NotImplementedException();
+    public Task<ErrorMessage?> SaveConsumption(ConsumptionSettings settings) => SendSetting(() => api.SaveConsumption(settings));
 
     public Task<int> CountExpiring(JobRetention retention) => api.CountExpiring(retention.Months);
 

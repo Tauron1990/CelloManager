@@ -9,7 +9,7 @@ public sealed class SpoolPriceManagerApi(IEventApi events, ISpoolPriceManagerApi
 {
     public IObservable<SpoolPrice> CompledPrice => events.CompledPrice;
 
-    public IObservable<RollLengthList> RollLengths => throw new NotImplementedException();
+    public IObservable<RollLengthList> RollLengths => events.RollLengths;
 
     public async Task<Maybe<PriceDefinition>> Find(PriceName name)
     {

@@ -26,6 +26,22 @@ public static class JobTexts
 
     public static string Format(int number) => number.ToString("N0", GermanCulture.Culture);
 
+    /// <summary>
+    ///     Meters are rounded up to whole numbers and rolls to one decimal. Every space is non-breaking except the one between
+    ///     "·" and "ca.", so that a line can only end there.
+    /// </summary>
+    public static string Format(JobConsumption consumption)
+    {
+        string meters = $"{decimal.Ceiling(consumption.Meters).ToString("N0", GermanCulture.Culture)}\u00A0m";
+        if(consumption.Rolls is not { } rolls)
+        {
+            return meters;
+        }
+
+        string roundedRolls = (decimal.Ceiling(rolls * 10) / 10).ToString("N1", GermanCulture.Culture);
+        return $"{meters}\u00A0· ca.\u00A0{roundedRolls}\u00A0Rollen";
+    }
+
     public static string FormatSize(JobPart part)
         => $"{part.Width.ToString("0.#", GermanCulture.Culture)} × {part.Length.ToString("0.#", GermanCulture.Culture)} cm";
 

@@ -32,6 +32,7 @@ public static class JobManagerApi
         api.MapGet("/expiring/{months:int}", CountExpiring);
         api.MapPut("/retention", SaveRetention);
         api.MapPut("/finishing", SaveFinishing);
+        api.MapPut("/consumption", SaveConsumption);
     }
 
     private static async Task<Results<Ok<JobResult>, NotFound, UnprocessableEntity<ErrorMessage>, Conflict<JobResult>, ProblemHttpResult>> Create(
@@ -92,6 +93,14 @@ public static class JobManagerApi
         }
 
         ErrorMessage? error = await manager.SaveFinishing(list).ConfigureAwait(false);
+        return error is null ? TypedResults.Ok() : TypedResults.UnprocessableEntity(error);
+    }
+
+    private static async Task<Results<Ok, UnprocessableEntity<ErrorMessage>>> SaveConsumption(
+        [FromServices] IJobManager manager,
+        [FromBody] ConsumptionSettings settings)
+    {
+        ErrorMessage? error = await manager.SaveConsumption(settings).ConfigureAwait(false);
         return error is null ? TypedResults.Ok() : TypedResults.UnprocessableEntity(error);
     }
 

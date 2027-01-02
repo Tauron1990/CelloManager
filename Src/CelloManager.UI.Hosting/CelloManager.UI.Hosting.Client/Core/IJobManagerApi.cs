@@ -33,4 +33,7 @@ public interface IJobManagerApi
 
     [Put("/finishing")]
     Task SaveFinishing([Body] FinishingList list);
+
+    [Put("/consumption")]
+    Task SaveConsumption([Body] ConsumptionSettings settings);
 }

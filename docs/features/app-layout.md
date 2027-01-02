@@ -48,7 +48,7 @@ Das Dashboard zeigt eine Karte mit der Anzahl der Folien und ihrem Gesamtwert. �
   | Tab | Adresse | Inhalt |
   | --- | --- | --- |
   | Allgemein | `options/general` | „Über CelloManager“: Lizenz, Gewährleistungsausschluss und Link zum Quellcode |
-  | Cello Manager | `options/cellomanager` | [Bestellstufen](orders.md#bestellstufen), [Zeit für Rücknahmen](stock-history.md#zeit-für-rücknahmen-einstellen), [Bestell-E-Mail](order-mail.md), [Frist für Rückmeldungen](feedback.md#aufbewahrung), [Frist für Aufträge](jobs.md#aufbewahrung), [Weiterverarbeitung](jobs.md#weiterverarbeitung) |
+  | Cello Manager | `options/cellomanager` | [Bestellstufen](orders.md#bestellstufen), [Zeit für Rücknahmen](stock-history.md#zeit-für-rücknahmen-einstellen), [Bestell-E-Mail](order-mail.md), [Frist für Rückmeldungen](feedback.md#aufbewahrung), [Frist für Aufträge](jobs.md#aufbewahrung), [Weiterverarbeitung](jobs.md#weiterverarbeitung), [Verbrauch der Aufträge](jobs.md#verbrauch) |
   | Theme | `options/theme` | [Theme-Auswahl](theme-selection.md) |
   | HTTPS | `options/https` | [Verschlüsselter Zugriff](https.md) |
   | Aktualisierung | `options/update` | [Automatische Aktualisierung](auto-update.md) |

@@ -8,5 +8,9 @@ namespace ColloManager.Services.Logic.Jobs;
 public sealed record JobConsumption(decimal Meters, decimal? Rolls)
 {
     /// <summary>Expects one lane of sheets without gaps or overlaps. The width of the sheet does not count.</summary>
-    public static JobConsumption Calculate(JobPart part, ConsumptionSettings settings, RollLengthList rollLengths) => throw new NotImplementedException();
+    public static JobConsumption Calculate(JobPart part, ConsumptionSettings settings, RollLengthList rollLengths)
+    {
+        decimal meters = part.Length / 100 * part.Sheets * part.Sides * (1 + settings.WastePercent / 100);
+        return new JobConsumption(meters, meters / rollLengths.Find(part.FoilCategory));
+    }
 }

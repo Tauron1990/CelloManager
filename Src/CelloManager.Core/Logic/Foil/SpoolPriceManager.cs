@@ -30,7 +30,7 @@ public sealed class SpoolPriceManager : ISpoolPriceManager
 
     public IObservable<SpoolPrice> CompledPrice { get; }
 
-    public IObservable<RollLengthList> RollLengths => throw new NotImplementedException();
+    public IObservable<RollLengthList> RollLengths => _repository.PriceList.Select(RollLengthList.Create).DistinctUntilChanged();
 
     public Task<Maybe<PriceDefinition>> Find(PriceName name)
     {

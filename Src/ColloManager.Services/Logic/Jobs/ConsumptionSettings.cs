@@ -11,5 +11,13 @@ public sealed record ConsumptionSettings([property: JsonRequired] decimal WasteP
     public static ConsumptionSettings Default { get; } = new(0);
 
     /// <summary>Returns the reason for the user why the value must not be used, or null if it is valid.</summary>
-    public string? FindProblem() => throw new NotImplementedException();
+    public string? FindProblem()
+    {
+        if(WastePercent is < 0 or > MaxWastePercent)
+        {
+            return $"Der Wert muss zwischen 0 und {MaxWastePercent} liegen.";
+        }
+
+        return decimal.Round(WastePercent, 1) == WastePercent ? null : "Es ist höchstens eine Nachkommastelle erlaubt.";
+    }
 }

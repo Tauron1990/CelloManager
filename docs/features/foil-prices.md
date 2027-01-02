@@ -10,6 +10,8 @@ Der Wert des gesamten Folienbestands ist jederzeit sichtbar. Dafür werden Preis
 
 Im Tab „Preise“ des Editors (`editor`) wird eine Kategorie gewählt. Danach erscheinen ihr Preis (€/m²) und ihre Länge (m); ohne gespeicherten Preis sind beide Felder leer. „Speichern“ übernimmt die Werte und bestätigt das im Tab. Ohne Folien steht dort ein Hinweis, dass zuerst eine Folie angelegt werden muss.
 
+Aus der Länge berechnet die Auftragsliste außerdem den [Verbrauch in Rollen](jobs.md#verbrauch); der Preis spielt dafür keine Rolle.
+
 Der Gesamtwert steht auf jeder Seite in der Kopfzeile und als „Wert“ auf dem [Dashboard](app-layout.md). Er folgt jeder Änderung von Bestand und Preisen ohne Neuladen.
 
 ## Anforderungen

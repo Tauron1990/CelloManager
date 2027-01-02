@@ -4,6 +4,7 @@ using System.Reactive.Linq;
 using ColloManager.Services;
 using ColloManager.Services.Data;
 using ColloManager.Services.Logic.Foil.SpoolManager;
+using ColloManager.Services.Logic.Foil.SpoolPriceManager;
 using ColloManager.Services.Logic.Jobs;
 using Flare.Abstractions;
 using ReactiveUI.SourceGenerators;
@@ -16,6 +17,7 @@ public sealed partial class JobsViewModel : ViewModelBase
     private readonly SerialDisposable _currentEditor = new();
     private readonly IJobManager _jobManager;
     private readonly ISpoolManager _spoolManager;
+    private readonly ISpoolPriceManager _spoolPriceManager;
     private readonly IBrowserTimeZone _timeZone;
     private readonly TimeProvider _timeProvider;
     private readonly ISnackbarService _snackbarService;
@@ -25,6 +27,7 @@ public sealed partial class JobsViewModel : ViewModelBase
         ErrorDispatcher errorDispatcher,
         IJobManager jobManager,
         ISpoolManager spoolManager,
+        ISpoolPriceManager spoolPriceManager,
         CompletedJobsViewModel completed,
         IBrowserTimeZone timeZone,
         TimeProvider timeProvider,
@@ -33,6 +36,7 @@ public sealed partial class JobsViewModel : ViewModelBase
     {
         _jobManager = jobManager;
         _spoolManager = spoolManager;
+        _spoolPriceManager = spoolPriceManager;
         _timeZone = timeZone;
         _timeProvider = timeProvider;
         _snackbarService = snackbarService;
@@ -76,9 +80,10 @@ public sealed partial class JobsViewModel : ViewModelBase
                       .CombineLatest(
                            WatchFoilIds(),
                            Observable.FromAsync(_timeZone.Get),
-                           (jobs, foils, timeZone) => (Jobs: jobs, Foils: foils, TimeZone: timeZone))
+                           JobConsumptionBasis.Watch(_jobManager, _spoolPriceManager),
+                           (jobs, foils, timeZone, consumption) => (Jobs: jobs, Foils: foils, TimeZone: timeZone, Consumption: consumption))
                       .ObserveOnUserInterface()
-                      .Subscribe(state => Receive(state.Jobs, state.Foils, state.TimeZone));
+                      .Subscribe(state => Receive(state.Jobs, state.Foils, state.TimeZone, state.Consumption));
 
     // Without foils, nothing is marked as missing.
     private IObservable<IReadOnlySet<EntityId>?> WatchFoilIds()
@@ -86,10 +91,10 @@ public sealed partial class JobsViewModel : ViewModelBase
                    .Select(foils => (IReadOnlySet<EntityId>?)foils.Select(foil => SpoolData.CreateId(foil.Name, foil.Category)).ToHashSet())
                    .StartWith((IReadOnlySet<EntityId>?)null);
 
-    private void Receive(JobList jobs, IReadOnlySet<EntityId>? foils, TimeZoneInfo timeZone)
+    private void Receive(JobList jobs, IReadOnlySet<EntityId>? foils, TimeZoneInfo timeZone, JobConsumptionBasis? consumption)
     {
         DateOnly today = DateOnly.FromDateTime(TimeZoneInfo.ConvertTime(_timeProvider.GetUtcNow(), timeZone).DateTime);
-        Rows = JobRowModel.CreateOpen(jobs.Open, foils, today);
+        Rows = JobRowModel.CreateOpen(jobs.Open, foils, today, consumption);
         IsLoaded = true;
     }
 

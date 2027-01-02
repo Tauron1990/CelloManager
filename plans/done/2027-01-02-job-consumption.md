@@ -102,7 +102,7 @@ Paths are relative to `Src`. `Services` is `ColloManager.Services`, `Core` is `C
 
 ## Steps
 
-### [ ] Step 1: Calculate the consumption
+### [x] Step 1: Calculate the consumption
 
 - **Files:** `Src/ColloManager.Services/Logic/Jobs/ConsumptionSettings.cs`, `JobConsumption.cs`; `Src/ColloManager.Services/Logic/Foil/SpoolPriceManager/RollLengthList.cs` (modify)
 - **Change:**
@@ -121,7 +121,7 @@ Paths are relative to `Src`. `Services` is `ColloManager.Services`, `Core` is `C
 - **Run:** `dotnet build CelloManager.slnx`, then `dotnet test --project Src/ColloManager.Services.Tests`
 - **Expected:** build without errors; 342 passed.
 
-### [ ] Step 2: Store the surcharge and publish the lengths on the server
+### [x] Step 2: Store the surcharge and publish the lengths on the server
 
 - **Files:** `Src/CelloManager.Core/Logic/Jobs/JobConsumptionStore.cs`, `JobManager.cs`; `Src/CelloManager.Core/Data/SpoolRepository.cs`; `Src/CelloManager.Core/Logic/Foil/SpoolPriceManager.cs` (modify)
 - **Follow the pattern in:** `Src/CelloManager.Core/Logic/Jobs/JobRetentionStore.cs`; `JobManager.SaveRetention`
@@ -141,7 +141,7 @@ Paths are relative to `Src`. `Services` is `ColloManager.Services`, `Core` is `C
 - **Run:** `dotnet build CelloManager.slnx`, then `dotnet test --project Src/CelloManager.Core.Tests`
 - **Expected:** 818 tests, 810 passed, 8 skipped, none failed.
 
-### [ ] Step 3: Connect server and client
+### [x] Step 3: Connect server and client
 
 - **Files:** in `Src/CelloManager.UI.Hosting/CelloManager.UI.Hosting/Services/` `JobManagerApi.cs`, `EventsApiHelper.cs`; in `Src/CelloManager.UI.Hosting/CelloManager.UI.Hosting.Client/Core/` `IJobManagerApi.cs`, `JobManagerApi.cs`, `SpoolPriceManagerApi.cs`, `EventApi.cs` (all modify)
 - **Change:**
@@ -155,7 +155,7 @@ Paths are relative to `Src`. `Services` is `ColloManager.Services`, `Core` is `C
 - **Run:** `dotnet build CelloManager.slnx`, then `dotnet test --project Src/CelloManager.UI.Hosting/CelloManager.UI.Hosting.Tests`
 - **Expected:** 511 passed.
 
-### [ ] Step 4: Show the consumption in both lists
+### [x] Step 4: Show the consumption in both lists
 
 - **Files:** in `Src/CelloManager.UI/ViewModels/Jobs/` `JobConsumptionBasis.cs` (create), `JobTexts.cs`, `JobRowModel.cs`, `JobsViewModel.cs`, `CompletedJobsViewModel.cs` (modify); in `Src/CelloManager.UI/Components/Jobs/` `JobTable.razor`, `JobCards.razor` (modify)
 - **Change:**
@@ -178,7 +178,7 @@ Paths are relative to `Src`. `Services` is `ColloManager.Services`, `Core` is `C
 - **Run:** `dotnet build CelloManager.slnx`, then `dotnet test --project Src/CelloManager.UI.Tests`
 - **Expected:** 709 tests, 15 failed: the 13 cases of `JobConsumptionPanelTests`, `OrderLevelSettingsTests.BrowserSelectsEveryNumberOfTheTabOnFocus` and `UndoSettingsPanelTests.FrameStandsBetweenOrderLevelsAndOrderMail`. All `JobConsumptionListTests` pass.
 
-### [ ] Step 5: Set the surcharge in the options
+### [x] Step 5: Set the surcharge in the options
 
 - **Files:** `Src/CelloManager.UI/ViewModels/Jobs/JobConsumptionViewModel.cs`, `Src/CelloManager.UI/Components/Jobs/JobConsumptionPanel.razor` (create); `Src/CelloManager.UI/CelloManagerUI.cs`, `Src/CelloManager.UI/Pages/Options.razor` (modify)
 - **Follow the pattern in:** `JobRetentionViewModel.cs` and `JobRetentionPanel.razor` in the same folders, without the confirmation and the count of expiring jobs
@@ -201,7 +201,7 @@ Paths are relative to `Src`. `Services` is `ColloManager.Services`, `Core` is `C
 - **Run:** `dotnet build CelloManager.slnx`, then `dotnet test --project Src/CelloManager.UI.Tests`
 - **Expected:** 709 passed.
 
-### [ ] Step 6: Update the documentation
+### [x] Step 6: Update the documentation
 
 - **Files:** `CHANGELOG.md`; in `docs/features/` `jobs.md`, `foil-prices.md`, `app-layout.md`, `live-updates.md` (modify)
 - **Change:**
@@ -218,7 +218,7 @@ Paths are relative to `Src`. `Services` is `ColloManager.Services`, `Core` is `C
 - **Run:** `git diff --stat -- CHANGELOG.md docs` and `git grep -nE "R(5[6-9]|6[0-2]) \(approved\)|Verbrauch \(approved\)" -- docs`
 - **Expected:** five files changed; the second command finds nothing.
 
-### [ ] Step 7: Check everything
+### [x] Step 7: Check everything
 
 - **Run:** the four test commands one after the other, then `git diff --check` and `git status --short`
 - **Expected:** the numbers in column "After the implementation"; no whitespace errors; only files from the scope, and no changed test file.
@@ -253,10 +253,10 @@ Co-Authored-By: Claude Sonnet 5.6 <noreply@anthropic.com>
 
 ## Completion checklist
 
-- [ ] R56 to R59: Contract and List tests pass
-- [ ] R60: List tests pass; UI checks 1 to 3 (main session)
-- [ ] R61: List, Core, Api and Events tests pass; UI check 5 (main session)
-- [ ] R62: Contract, Core, Panel and Api tests pass; UI check 4 (main session)
-- [ ] Failure and boundary cases: the tests named in the table pass
-- [ ] Existing tests give their baseline result
-- [ ] Documentation and changelog updated
+- [x] R56 to R59: Contract and List tests pass
+- [x] R60: List tests pass; UI checks 1 to 3 (main session)
+- [x] R61: List, Core, Api and Events tests pass; UI check 5 (main session)
+- [x] R62: Contract, Core, Panel and Api tests pass; UI check 4 (main session)
+- [x] Failure and boundary cases: the tests named in the table pass
+- [x] Existing tests give their baseline result
+- [x] Documentation and changelog updated

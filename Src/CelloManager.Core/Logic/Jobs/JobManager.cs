@@ -7,7 +7,6 @@ using Microsoft.Extensions.Logging;
 namespace CelloManager.Core.Logic.Jobs;
 
 /// <summary>Checks the input. Numbers, names, customers and labels are never logged.</summary>
-#pragma warning disable CS9113
 public sealed class JobManager(
     SpoolRepository repository,
     JobRetentionStore retentionStore,
@@ -15,7 +14,6 @@ public sealed class JobManager(
     JobConsumptionStore consumptionStore,
     TimeProvider timeProvider,
     ILogger<JobManager> logger) : IJobManager
-#pragma warning restore CS9113
 {
     public IObservable<JobList> Jobs => repository.Jobs.Jobs;
 
@@ -23,7 +21,7 @@ public sealed class JobManager(
 
     public IObservable<FinishingList> Finishing => finishingStore.Finishing;
 
-    public IObservable<ConsumptionSettings> Consumption => throw new NotImplementedException();
+    public IObservable<ConsumptionSettings> Consumption => consumptionStore.Consumption;
 
     public Task<JobResult> Create(SaveJobRequest request) => Save(request, repository.Jobs.Create);
 
@@ -85,7 +83,17 @@ public sealed class JobManager(
         return null;
     }
 
-    public Task<ErrorMessage?> SaveConsumption(ConsumptionSettings settings) => throw new NotImplementedException();
+    public async Task<ErrorMessage?> SaveConsumption(ConsumptionSettings settings)
+    {
+        if(settings.FindProblem() is { } problem)
+        {
+            LogRejection(problem);
+            return new ErrorMessage("Verbrauch der Aufträge", problem);
+        }
+
+        await consumptionStore.Save(settings).ConfigureAwait(false);
+        return null;
+    }
 
     public async Task<int> CountExpiring(JobRetention retention)
     {

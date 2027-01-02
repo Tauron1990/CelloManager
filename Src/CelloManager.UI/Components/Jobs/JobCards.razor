@@ -39,6 +39,10 @@
                             <FlareText Class="job-text" Style="@EnteredStyle">Weiterverarbeitung: @row.FinishingText</FlareText>
                         }
                         <FlareText Class="job-text">@($"{row.Sheets} Bogen · {row.Size}")</FlareText>
+                        @if(row.ConsumptionText.Length > 0)
+                        {
+                            <FlareText Class="job-text">@row.ConsumptionText</FlareText>
+                        }
                         <JobActions ViewModel="ViewModel" Row="row"/>
                     </FlareStack>
                 </FlareCardContent>
