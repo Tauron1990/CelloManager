@@ -36,9 +36,8 @@ When an idea is removed, renumber the list. Remove it from the "needs" of other 
    (`docs/features/jobs.md`, R42) must stay possible. The user wants to collect further improvements here.
 
    Steps:
-   1. Multiple machines (large): plan the parts for several machines. Open: how many machines there are and how they
-      differ, for example in foil width or sheet format, whether the program or the user assigns the parts, and whether
-      each machine gets its own list and its own PDF.
+   1. Multiple machines (large): plan the parts for several machines. Specified and approved in `docs/features/jobs.md`,
+      R82 to R99. It stays here for now because the user wants to keep the group.
 3. AI features (large, group of 5 steps): support the work with an AI service. The use of the service needs a permission
    for compliance reasons. Get that permission before starting on any of these steps.
 
