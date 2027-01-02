@@ -159,6 +159,34 @@ Erledigte Teile offener Aufträge
 3. Feste Teile tragen das Zeichen „📌“, auf der Karte in der Kopfzeile.
 4. Erledigte Teile offener Aufträge stehen abgeschwächt unter den offenen.
 
+### Verbrauch (approved)
+
+Unter Bogenzahl und Format steht, wie viel Folie ein Teil ungefähr braucht. Die Rollen stehen nur da, wenn die Rollenlänge der Kategorie bekannt ist:
+
+```text
+Folie        Weiterverarbeitung  Bogen
+50 Matt      Arbeit A            2.500 · 70 × 100 cm        [⋮]
+1 Seite                          2.500 m · ca. 0,9 Rollen
+                                 [Erledigt]
+30 Glanz                         5.000 · 50 × 70 cm         [⋮]
+2 Seiten                         7.000 m
+                                 [Erledigt]
+```
+
+Auf der Karte ist es eine eigene Zeile unter der Bogenzahl. Die Rollenlänge wird wie bisher im Editor unter „Preise“ eingetragen, siehe [Preise und Gesamtwert](foil-prices.md).
+
+Der Zuschlag für Verschnitt steht in den Optionen im Tab „Cello Manager“ unter der Weiterverarbeitung in einem eigenen Rahmen:
+
+```text
+┌ Verbrauch der Aufträge ───────────────────────────┐
+│ Dieser Zuschlag wird auf den berechneten          │
+│ Verbrauch aller Aufträge aufgeschlagen, zum       │
+│ Beispiel für Einrichten und Ausschuss.            │
+│ Zuschlag für Verschnitt [ 0 ] %                   │
+│ [Speichern]                                       │
+└───────────────────────────────────────────────────┘
+```
+
 ## Anforderungen
 
 ### Auftrag
@@ -254,6 +282,16 @@ Für erledigte Teile und gleichzeitige Änderungen gelten R12 und R14 auch für 
 - **R54 (approved):** Verschieben und „Fixierung lösen“ zählen nicht als Änderung des Auftrags nach R14. Offene Auftragsdialoge bleiben gültig, und ihr „Speichern“ ändert keine Fixierung vorhandener Teile.
 - **R55 (approved):** Gespeichert werden nur die Fixierungen, nicht die berechnete Reihenfolge. Ändert eine neue Programmversion die Regel aus R41, gilt sie sofort für alle offenen Teile, und die Fixierungen bleiben.
 
+### Verbrauch
+
+- **R56 (approved):** Der Verbrauch eines Teils in Metern ist `Länge des Bogens in cm / 100 × Bogenzahl × kaschierte Seiten × (1 + Zuschlag in % / 100)`. Gerechnet wird mit einer Bahn Bogen, die ohne Lücke und ohne Überlappung auf der Folie liegen. Die Breite des Bogens zählt nicht mit.
+- **R57 (approved):** Der Verbrauch in Rollen ist der Verbrauch in Metern geteilt durch die Rollenlänge, die für die Kategorie der Folie gespeichert ist.
+- **R58 (approved):** Angezeigt wird immer aufgerundet: Meter auf ganze Zahlen, Rollen auf eine Nachkommastelle. Die Rollen werden aus den nicht gerundeten Metern berechnet. Beispiel: 2.500 Bogen zu 100 cm auf einer Seite, ohne Zuschlag und mit 3.000 m je Rolle, ergeben „2.500 m · ca. 0,9 Rollen“, mit 5 % Zuschlag „2.625 m · ca. 0,9 Rollen“.
+- **R59 (approved):** Ist für die Kategorie keine gültige Rollenlänge gespeichert, stehen nur die Meter da, ohne Hinweis. Ein Preis von 0 stört nicht.
+- **R60 (approved):** Der Verbrauch steht in beiden Tabs, in der Tabelle in der Spalte „Bogen“ und auf der Karte. Eine eigene Spalte bekommt er nicht.
+- **R61 (approved):** Der Verbrauch wird nur angezeigt und weder gespeichert noch gebucht. Er folgt Änderungen von Auftrag, Rollenlänge und Zuschlag in allen Browsern ohne Neuladen, auch bei erledigten Teilen.
+- **R62 (approved):** Der Zuschlag gilt für alle Aufträge. Er ist Pflicht, liegt zwischen 0 und 100 % mit höchstens einer Nachkommastelle und beträgt ohne gespeicherten Wert 0 %. „Speichern“ ist gesperrt, solange die Eingabe fehlt oder ungültig ist. Ungültige Eingaben werden am Feld erklärt. Der Server prüft erneut. Der Zuschlag lässt sich in jedem Browser ändern.
+
 ## Fehler- und Grenzfälle
 
 | Fall | Erwartetes Verhalten |
@@ -286,10 +324,17 @@ Für erledigte Teile und gleichzeitige Änderungen gelten R12 und R14 auch für 
 | Ein Teil wird dort losgelassen, wo es schon stand | Nichts ändert sich, es wird auch nicht fest |
 | Die Liste ändert sich während des Ziehens | Das Ziehen darf abbrechen; die Liste zeigt danach den aktuellen Stand |
 | Ältere Datenbank ohne Fixierungen | Sie wird beim Start erweitert; kein Teil ist fest |
+| Die Folie eines Teils gibt es nicht mehr | Der Verbrauch steht weiter da; maßgeblich ist die Rollenlänge ihrer Kategorie |
+| Die Rollenlängen sind noch nicht geladen | Es stehen nur die Meter da; die Rollen kommen ohne Neuladen dazu |
+| Ein anderer Browser ändert den Zuschlag, während hier getippt wird | Die ungespeicherte Eingabe bleibt erhalten; der letzte Speichervorgang gilt |
+| Das Speichern des Zuschlags scheitert | Einblendung; die Eingabe bleibt stehen |
+| Der gespeicherte Zuschlag ist unlesbar oder ungültig | Es gilt 0 %, bis ein neuer gespeichert ist; das Serverprotokoll enthält eine Warnung |
 
 ## Daten
 
 Gespeichert werden je Auftrag Nummer oder Name, Kunde, Liefertermin und Dringlichkeit, je Teil Bezeichnung, Name und Kategorie der Folie, kaschierte Seiten, Breite, Länge, Bogenzahl und der Zeitpunkt, an dem es erledigt wurde, dazu die Texte der gewählten Weiterverarbeitungen, außerdem die Frist und die Liste der Weiterverarbeitungen. Alles liegt in der Datenbank auf dem Server und ist für alle im Netzwerk lesbar, auch die Namen der Kunden. Wer etwas geändert hat, wird nicht gespeichert, weil es keine Anmeldung gibt.
+
+Mit R62 (approved) kommt der Zuschlag für Verschnitt hinzu.
 
 Mit R55 (approved) kommt je Teil der feste Platz hinzu.
 
@@ -322,6 +367,9 @@ Zur Weiterverarbeitung gehören nicht das Abhaken einzelner Arbeitsschritte, Men
 - Gewählt: Feste Teile rücken auf, wenn davor etwas erledigt wird. Verworfen: ein dauerhaft gleicher Platz. Grund: Ein Teil auf Platz 2 bliebe sonst immer das zweite und käme nie dran.
 - Gewählt: Erledigte Teile offener Aufträge stehen unter den offenen. Verworfen: Sie bleiben an ihrem Platz. Grund: Sonst stünde Erledigtes über dem nächsten Teil, und die Plätze wären nicht eindeutig.
 - Gewählt: kein Eintrag „Ganz nach unten“. Grund: Feste Teile rücken auf, das Teil bliebe also nicht das letzte.
+- Gewählt: ein Zuschlag in Prozent für alle Aufträge in den Optionen. Verworfen: kein Zuschlag oder feste Meter je Teil. Grund: Der Wert lässt sich an die Erfahrung anpassen, ohne dass jedes Teil eine weitere Eingabe braucht.
+- Gewählt: Ohne bekannte Rollenlänge stehen nur die Meter da. Verworfen: ein Hinweis in jeder Zeile. Grund: Die Liste ist schon eng, und die Meter sind auch allein brauchbar.
+- Gewählt: Der Verbrauch steht unter der Bogenzahl. Verworfen: eine eigene Spalte. Grund: Die Tabelle ist bei mittlerer Breite schon eng.
 
 ## Offene Fragen
 
